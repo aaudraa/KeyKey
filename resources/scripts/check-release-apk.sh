@@ -78,12 +78,31 @@ if ! grep -q 'android:networkSecurityConfig' <<< "$manifest"; then
   fail "networkSecurityConfig tanımlı değil."
 fi
 
-# Flutter'ın derin bağlantısı iki etkinlikte de kapalı olmalı; yoksa başka bir
-# uygulama adres taşıyan niyetle KeyKey'i istediği ekrana götürebilir.
-deeplink_off=$(awk '/E: activity /{n++} /flutter_deeplinking_enabled/{f=1; next} f && /:value[(]/{if ($0 ~ /=false|0x0/) c++; f=0} END {print c+0}' <<< "$manifest")
-activities=$(grep -c 'E: activity ' <<< "$manifest")
-if [[ "$deeplink_off" != "$activities" ]]; then
-  fail "flutter_deeplinking_enabled her etkinlikte false değil ($deeplink_off/$activities)."
+# Flutter'ın derin bağlantısı KeyKey'in her etkinliğinde kapalı olmalı; yoksa
+# başka bir uygulama adres taşıyan niyetle KeyKey'i istediği ekrana
+# götürebilir. Kütüphanelerin etkinlikleri (Google Play hizmetlerinin
+# yetkilendirme etkinlikleri, Drive senkronu) Flutter etkinliği değildir;
+# onlar dışa kapalı olmalı.
+bad_activities=$(awk '
+  function finish() {
+    if (!act) return
+    if (name ~ /^io[.]github[.]aaudraa[.]keykey[.]/) { own++; if (!off) printf "%s ", name }
+    else if (exported) printf "%s ", name
+    act = 0
+  }
+  /E: (activity|activity-alias|service|receiver|provider) / {
+    finish()
+    if ($0 ~ /E: activity /) { act = 1; name = ""; exported = 0; off = 0; named = 0; f = 0 }
+    next
+  }
+  act && !named && /android:name[(]/ { match($0, /="[^"]*"/); name = substr($0, RSTART + 2, RLENGTH - 3); named = 1; next }
+  act && /android:exported[(]/ { if ($0 ~ /=true|0xffffffff/) exported = 1 }
+  act && /flutter_deeplinking_enabled/ { f = 1; next }
+  act && f && /:value[(]/ { if ($0 ~ /(=false|0x0)$/) off = 1; f = 0 }
+  END { finish(); if (own == 0) printf "KeyKey-etkinliği-yok" }
+' <<< "$manifest")
+if [[ -n "$bad_activities" ]]; then
+  fail "Derin bağlantısı açık KeyKey etkinliği ya da dışa açık kütüphane etkinliği: $bad_activities"
 fi
 
 # İçerik denetimleri açılmış APK üzerinde yapılır.
