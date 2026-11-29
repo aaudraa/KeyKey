@@ -1,0 +1,247 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- QR okuma için kamera. İzin yalnızca tarama ekranı açılınca istenir. Kamerası
+         olmayan cihazlar da uygulamayı kurabilsin diye kamera zorunlu değil. -->
+    <uses-feature
+        android:name="android.hardware.camera.any"
+        android:required="false"
+        tools:replace="android:required" />
+    <!-- Kütüphanelerin eklediği ama bize gerekmeyen izinler. camera_android_camerax video
+         kaydı için ilk ikisini ister, üçüncüsü ondan türetilir. ACCESS_NETWORK_STATE,
+         image_picker'ın video için çektiği media3'ten gelir. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
+    <!-- KeyKey ekrandayken başka uygulamaların bindirme pencereleri gizlenir
+         (dokunma korsanlığı koruması, Android 12+). Kullanıcıya sorulmayan
+         normal bir izin. -->
+    <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" />
+    <!-- Yalnızca kullanıcının açtığı özellikler için: sızıntı kontrolü (Have
+         I Been Pwned, parolalar gönderilmez), senkron (uçtan uca şifreli) ve
+         uygulamanın sitesini doğrulama (assetlinks.json). Bkz.
+         resources/docs/guvenlik-tasarimi.md ("Ağ"). -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <application
+        android:label="KeyKey"
+        android:usesCleartextTraffic="false"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:localeConfig="@xml/locales_config"
+        android:name="${applicationName}"
+        android:icon="@mipmap/ic_launcher">
+        <activity
+            android:name=".MainActivity"
+            android:enableOnBackInvokedCallback="true"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <!-- Specifies an Android theme to apply to this Activity as soon as
+                 the Android process has started. This theme is visible to the user
+                 while the Flutter UI initializes. After that, this theme continues
+                 to determine the Window background behind the Flutter UI. -->
+            <meta-data
+              android:name="io.flutter.embedding.android.NormalTheme"
+              android:resource="@style/NormalTheme"
+              />
+            <!-- KeyKey bağlantıyla açılmaz. Flutter'ın derin bağlantısı açık
+                 kalsaydı, herhangi bir uygulama adres taşıyan bir niyetle kasa
+                 açıkken KeyKey'i istediği ekrana götürebilirdi. -->
+            <meta-data
+              android:name="flutter_deeplinking_enabled"
+              android:value="false" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <!-- Otomatik doldurma servisi. Yalnızca sistem bağlanabilir (BIND_AUTOFILL_SERVICE).
+             Kasaya dokunmaz; tek önerisi doldurma ekranını açar. -->
+        <service
+            android:name=".autofill.KeyKeyAutofillService"
+            android:exported="true"
+            android:label="@string/autofill_service_label"
+            android:permission="android.permission.BIND_AUTOFILL_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.autofill.AutofillService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.autofill"
+                android:resource="@xml/autofill_service" />
+        </service>
+        <!-- Doldurma ekranı. Dışarıya açık değil; yalnızca servisin kimlik doğrulama
+             niyetiyle açılır. Son uygulamalarda görünmez. -->
+        <activity
+            android:name=".autofill.AutofillActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/AutofillTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <meta-data
+                android:name="io.flutter.embedding.android.NormalTheme"
+                android:resource="@style/AutofillTheme" />
+            <meta-data
+                android:name="flutter_deeplinking_enabled"
+                android:value="false" />
+        </activity>
+        <!-- Passkey sağlayıcısı (Android 14+). Yalnızca sistem bağlanabilir
+             (BIND_CREDENTIAL_PROVIDER_SERVICE). Kasaya dokunmaz; oluşturmada ve
+             girişte passkey penceresini açan seçenekler verir. -->
+        <service
+            android:name=".passkey.KeyKeyCredentialService"
+            android:enabled="@bool/passkeys_supported"
+            android:exported="true"
+            android:label="@string/passkey_account_name"
+            android:icon="@mipmap/ic_launcher"
+            android:permission="android.permission.BIND_CREDENTIAL_PROVIDER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.credentials.CredentialProviderService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.credentials.provider"
+                android:resource="@xml/credential_provider" />
+        </service>
+        <!-- Passkey penceresi. Dışarıya açık değil; yalnızca servisin sisteme verdiği
+             PendingIntent ile açılır. -->
+        <activity
+            android:name=".passkey.PasskeyActivity"
+            android:enabled="@bool/passkeys_supported"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/AutofillTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <meta-data
+                android:name="io.flutter.embedding.android.NormalTheme"
+                android:resource="@style/AutofillTheme" />
+            <meta-data
+                android:name="flutter_deeplinking_enabled"
+                android:value="false" />
+        </activity>
+        <!-- Hesap seçilince hazır yanıtı veren görünmez ekran. -->
+        <activity
+            android:name=".passkey.PasskeyResponseActivity"
+            android:enabled="@bool/passkeys_supported"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <!-- Flutter'sız; yine de APK denetiminin "her etkinlikte deep link
+                 kapalı" kuralına uyar. -->
+            <meta-data
+                android:name="flutter_deeplinking_enabled"
+                android:value="false" />
+        </activity>
+        <!-- Pano temizliği: uygulama arka plandayken alarmla çalışır, dışarıya açık değil. -->
+        <receiver
+            android:name=".ClipboardClearReceiver"
+            android:exported="false" />
+        <!-- Don't delete the meta-data below.
+             This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+    </application>
+    <!-- Required to query activities that can process text, see:
+         https://developer.android.com/training/package-visibility and
+         https://developer.android.com/reference/android/content/Intent#ACTION_PROCESS_TEXT.
+
+         In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT"/>
+            <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- Kaydetme ekranını hedef uygulama başlatmadığı için Android, KeyKey'e
+             o uygulamayı kendiliğinden göstermiyor. Uygulamanın adı ve imzası
+             ilk kaydetmede de okunabilsin diye ana ekranda simgesi olan
+             uygulamalar görünür. Bütün paketleri görme izni (QUERY_ALL_PACKAGES)
+             Google Play'in politikası gereği istenmez. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <!-- Güvenilen tarayıcılar ayrıca adıyla bildirilir: ana ekranda
+             simgesi olmasa da imzaları okunur ve site adresine güvenilir.
+             TrustedBrowsersTest listeyi tarayıcı listesiyle eşit tutar. -->
+        <!-- güvenilen-tarayıcılar: başla. trusted-browsers.mjs üretir; elle düzenlenmez. -->
+        <package android:name="ai.perplexity.comet" />
+        <package android:name="app.vanadium.browser" />
+        <package android:name="com.amazon.cloud9" />
+        <package android:name="com.android.browser" />
+        <package android:name="com.android.chrome" />
+        <package android:name="com.brave.browser" />
+        <package android:name="com.brave.browser_beta" />
+        <package android:name="com.brave.browser_nightly" />
+        <package android:name="com.chrome.beta" />
+        <package android:name="com.chrome.canary" />
+        <package android:name="com.chrome.dev" />
+        <package android:name="com.citrix.Receiver" />
+        <package android:name="com.duckduckgo.mobile.android" />
+        <package android:name="com.duckduckgo.mobile.android.debug" />
+        <package android:name="com.heytap.browser" />
+        <package android:name="com.microsoft.emmx" />
+        <package android:name="com.microsoft.emmx.beta" />
+        <package android:name="com.microsoft.emmx.canary" />
+        <package android:name="com.microsoft.emmx.dev" />
+        <package android:name="com.naver.whale" />
+        <package android:name="com.netskope.browser" />
+        <package android:name="com.norton.neo" />
+        <package android:name="com.opera.browser" />
+        <package android:name="com.opera.browser.beta" />
+        <package android:name="com.opera.mini.native" />
+        <package android:name="com.opera.mini.native.beta" />
+        <package android:name="com.sec.android.app.sbrowser" />
+        <package android:name="com.sec.android.app.sbrowser.beta" />
+        <package android:name="com.talonsec.intune.talon" />
+        <package android:name="com.talonsec.talon" />
+        <package android:name="com.talonsec.talon_beta" />
+        <package android:name="com.vivaldi.browser" />
+        <package android:name="com.vivaldi.browser.snapshot" />
+        <package android:name="com.vivaldi.browser.sopranos" />
+        <package android:name="com.wsapp.browser" />
+        <package android:name="com.yandex.browser" />
+        <package android:name="com.yandex.browser.alpha" />
+        <package android:name="com.yandex.browser.beta" />
+        <package android:name="com.yandex.browser.broteam" />
+        <package android:name="com.yandex.browser.canary" />
+        <package android:name="com.yandex.browser.corp" />
+        <package android:name="com.zoho.primeum.stable" />
+        <package android:name="cz.seznam.sbrowser" />
+        <package android:name="io.github.jqssun.helium" />
+        <package android:name="io.island.Island" />
+        <package android:name="io.island.IslandBeta" />
+        <package android:name="io.island.IslandCanary" />
+        <package android:name="io.island.island.beta.intune" />
+        <package android:name="io.island.island.canary.intune" />
+        <package android:name="io.island.island.intune" />
+        <package android:name="net.quetta.browser" />
+        <package android:name="net.waterfox.android.release" />
+        <package android:name="org.chromium.chrome" />
+        <package android:name="org.mozilla.fenix" />
+        <package android:name="org.mozilla.fennec_aurora" />
+        <package android:name="org.mozilla.firefox" />
+        <package android:name="org.mozilla.firefox_beta" />
+        <package android:name="org.mozilla.focus" />
+        <package android:name="org.mozilla.focus.beta" />
+        <package android:name="org.mozilla.focus.nightly" />
+        <package android:name="org.mozilla.klar" />
+        <package android:name="org.mozilla.reference.browser" />
+        <package android:name="org.mozilla.rocket" />
+        <!-- güvenilen-tarayıcılar: bitir -->
+    </queries>
+</manifest>

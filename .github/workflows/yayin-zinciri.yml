@@ -1,0 +1,218 @@
+name: Yayın zinciri
+
+# Play'e gidecek AAB'yi derler, yükleme anahtarıyla imzalar ve denetler.
+# Gerçek yayında (prova: false) imzalı AAB'yi ve mapping.txt'yi "dist"
+# artifact'ine koyar; taslak GitHub sürümünü yayin.yml oluşturur. Provada
+# (prova: true) tek kullanımlık bir anahtar kullanılır, dosya toplanmaz. Bu iş
+# akışı yazma izni istemez: prova onu yalnızca okuma izniyle çağırır.
+# Çağıranlar: yayin.yml (etiket), yayin-provasi.yml (PR, haftalık).
+# Ayrıntılar: resources/docs/yayin.md
+on:
+  workflow_call:
+    inputs:
+      prova:
+        type: boolean
+        required: true
+    outputs:
+      version:
+        description: pubspec.yaml'daki sürüm (ör. 1.13.0)
+        value: ${{ jobs.derle.outputs.version }}
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  # ci.yml'deki sürümle aynı olmalı; ci.yml'deki "Sürüm uyumu" adımı denetler.
+  FLUTTER_VERSION: "3.47.9"
+  BUNDLETOOL_VERSION: "1.18.3"
+  BUNDLETOOL_SHA256: "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29"
+
+jobs:
+  # Derleme anahtara erişmez.
+  derle:
+    name: Derleme (imzasız AAB)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    outputs:
+      version: ${{ steps.surum.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+      - id: surum
+        name: Sürüm ve mağaza açıklamaları
+        env:
+          PROVA: ${{ inputs.prova }}
+          REF_NAME: ${{ github.ref_name }}
+          PYTHONIOENCODING: utf-8
+        run: |
+          version="$(sed -n 's/^version: *\([^+ ]*\).*$/\1/p' pubspec.yaml)"
+          if [[ "$PROVA" != "true" && "v${version}" != "${REF_NAME}" ]]; then
+            echo "HATA: etiket ${REF_NAME}, pubspec.yaml sürümü ${version}." >&2
+            exit 1
+          fi
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          python3 resources/scripts/check-fastlane.py
+      - run: flutter pub get
+      - name: AAB
+        env:
+          # İmzasız derleme; imza bir sonraki işte, anahtarın ortamında.
+          KEYKEY_IMZASIZ: "1"
+        run: |
+          source resources/scripts/yeniden-dene.sh
+          yeniden_dene_429 3 60 flutter build appbundle --release
+          mkdir out
+          cp build/app/outputs/bundle/release/app-release.aab out/imzasiz.aab
+          cp build/app/outputs/mapping/release/mapping.txt out/mapping.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: imzasiz
+          path: out/
+          if-no-files-found: error
+          # İmza işi dağıtım onayını bekler; GitHub onayı en çok 30 gün
+          # bekletir, dosyalar o süre boyunca kalmalı. Provada onay yok.
+          retention-days: ${{ inputs.prova && 1 || 30 }}
+
+  imza:
+    name: İmza ve denetim
+    needs: derle
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # Gerçek yayında yükleme anahtarı "yayin" ortamının gizli değerlerinde;
+    # ortam yalnızca v* etiketlerine açık ve proje sahibinin onayını ister.
+    # Provanın "prova" ortamında gizli değer yok, anahtar işin içinde
+    # üretilip atılır.
+    environment: ${{ inputs.prova && 'prova' || 'yayin' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: imzasiz
+          path: out
+
+      - name: Anahtarı hazırla
+        env:
+          PROVA: ${{ inputs.prova }}
+          KEYSTORE_BASE64: ${{ secrets.KEYKEY_UPLOAD_KEYSTORE_BASE64 }}
+          KEYKEY_UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.KEYKEY_UPLOAD_KEYSTORE_PASSWORD }}
+          KEYKEY_UPLOAD_KEY_PASSWORD: ${{ secrets.KEYKEY_UPLOAD_KEY_PASSWORD }}
+          SECRET_ALIAS: ${{ secrets.KEYKEY_UPLOAD_KEY_ALIAS }}
+          SECRET_CERT: ${{ vars.KEYKEY_UPLOAD_CERT_SHA256 }}
+        run: |
+          umask 077
+          keystore="${RUNNER_TEMP}/yukleme.jks"
+          echo "KEYKEY_UPLOAD_KEYSTORE=${keystore}" >> "$GITHUB_ENV"
+          if [[ "$PROVA" == "true" ]]; then
+            password="$(openssl rand -hex 24)"
+            echo "::add-mask::${password}"
+            keytool -genkeypair -keystore "$keystore" -storetype PKCS12 \
+              -alias prova -keyalg RSA -keysize 2048 -validity 1 \
+              -dname "CN=KeyKey prova" -storepass "$password" -keypass "$password" >/dev/null 2>&1
+            cert="$(keytool -list -v -keystore "$keystore" -storepass "$password" \
+              | sed -n 's/^[[:space:]]*SHA256: //p' | head -n 1 | tr -d ':' | tr 'A-F' 'a-f')"
+            {
+              echo "KEYKEY_UPLOAD_KEY_ALIAS=prova"
+              echo "PROVA_PASSWORD=${password}"
+              echo "EXPECTED_CERT=${cert}"
+            } >> "$GITHUB_ENV"
+            exit 0
+          fi
+          if [[ -z "${KEYSTORE_BASE64}" || -z "${SECRET_CERT}" ]]; then
+            echo "HATA: yayin ortamında KEYKEY_UPLOAD_KEYSTORE_BASE64 ya da KEYKEY_UPLOAD_CERT_SHA256 yok." >&2
+            exit 1
+          fi
+          printf '%s' "${KEYSTORE_BASE64}" | base64 --decode > "$keystore"
+          {
+            echo "KEYKEY_UPLOAD_KEY_ALIAS=${SECRET_ALIAS}"
+            echo "EXPECTED_CERT=${SECRET_CERT}"
+          } >> "$GITHUB_ENV"
+          # Parolalar imzalamadan önce denenir. -certreq özel anahtarı da açar.
+          if ! keytool -certreq -keystore "$keystore" -alias "${SECRET_ALIAS}" \
+              -storepass:env KEYKEY_UPLOAD_KEYSTORE_PASSWORD \
+              -keypass:env KEYKEY_UPLOAD_KEY_PASSWORD >/dev/null 2>&1; then
+            echo "HATA: yükleme anahtarı yayin ortamındaki parolalarla açılmıyor." >&2
+            exit 1
+          fi
+
+      # Parolalar gerçek yayında gizli değerlerden, provada önceki adımdan
+      # (maskelenmiş) gelir; ikisi de yalnızca adımın ortamında yaşar.
+      - name: İmzala ve evrensel APK'yı üret
+        env:
+          PROVA: ${{ inputs.prova }}
+          SECRET_STORE_PW: ${{ secrets.KEYKEY_UPLOAD_KEYSTORE_PASSWORD }}
+          SECRET_KEY_PW: ${{ secrets.KEYKEY_UPLOAD_KEY_PASSWORD }}
+        run: |
+          if [[ "$PROVA" == "true" ]]; then
+            export KEYKEY_UPLOAD_KEYSTORE_PASSWORD="$PROVA_PASSWORD"
+            export KEYKEY_UPLOAD_KEY_PASSWORD="$PROVA_PASSWORD"
+          else
+            export KEYKEY_UPLOAD_KEYSTORE_PASSWORD="$SECRET_STORE_PW"
+            export KEYKEY_UPLOAD_KEY_PASSWORD="$SECRET_KEY_PW"
+          fi
+          bash resources/scripts/imzala.sh out/imzasiz.aab out/keykey.aab
+          # Play'in cihazlara vereceği APK'ların içeriği AAB'den gelir; güvenlik
+          # denetimi AAB'den üretilen evrensel APK'da yapılır.
+          jar="${RUNNER_TEMP}/bundletool.jar"
+          curl -sSfL -o "$jar" "https://github.com/google/bundletool/releases/download/${BUNDLETOOL_VERSION}/bundletool-all-${BUNDLETOOL_VERSION}.jar"
+          echo "${BUNDLETOOL_SHA256}  ${jar}" | sha256sum --check
+          # APK yalnızca denetim için üretilir, dağıtılmaz. Yükleme anahtarı
+          # bundletool'a verilmez: APK tek kullanımlık bir anahtarla imzalanır.
+          apk_pw="$(openssl rand -hex 24)"
+          echo "::add-mask::${apk_pw}"
+          keytool -genkeypair -keystore "${RUNNER_TEMP}/apk-denetim.jks" -storetype PKCS12 \
+            -alias denetim -keyalg RSA -keysize 2048 -validity 1 \
+            -dname "CN=KeyKey APK denetimi" -storepass "$apk_pw" -keypass "$apk_pw" >/dev/null 2>&1
+          java -jar "$jar" build-apks --bundle=out/keykey.aab --output="${RUNNER_TEMP}/keykey.apks" \
+            --mode=universal --ks="${RUNNER_TEMP}/apk-denetim.jks" --ks-key-alias=denetim \
+            --ks-pass="pass:${apk_pw}" --key-pass="pass:${apk_pw}"
+          unzip -q -o "${RUNNER_TEMP}/keykey.apks" universal.apk -d "${RUNNER_TEMP}"
+
+      - name: Anahtarı sil
+        if: always()
+        run: rm -f "${RUNNER_TEMP}/yukleme.jks" "${RUNNER_TEMP}/apk-denetim.jks"
+
+      - name: İmza denetimi
+        run: |
+          cert="$(bash resources/scripts/aab-sertifikasi.sh out/keykey.aab)"
+          if [[ -z "$EXPECTED_CERT" || "$cert" != "$EXPECTED_CERT" ]]; then
+            echo "HATA: AAB sertifikası '${cert}', beklenen '${EXPECTED_CERT}'." >&2
+            exit 1
+          fi
+          echo "Yükleme sertifikası: ${cert}"
+
+      - name: APK güvenlik denetimi
+        run: bash resources/scripts/check-release-apk.sh "${RUNNER_TEMP}/universal.apk"
+
+      - name: Dosyaları topla
+        if: ${{ !inputs.prova }}
+        env:
+          VERSION: ${{ needs.derle.outputs.version }}
+        run: |
+          mkdir dist
+          cp out/keykey.aab "dist/keykey-${VERSION}.aab"
+          cp out/mapping.txt "dist/keykey-${VERSION}-mapping.txt"
+      - if: ${{ !inputs.prova }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 1

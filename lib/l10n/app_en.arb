@@ -1,0 +1,3225 @@
+{
+  "@@locale": "en",
+  "navPasswords": "Passwords",
+  "@navPasswords": {
+    "description": "Bottom menu tab and screen title: the list of logins."
+  },
+  "navCards": "Cards",
+  "@navCards": {
+    "description": "Bottom menu tab and screen title: the list of bank cards."
+  },
+  "navNotes": "Notes",
+  "@navNotes": {
+    "description": "Bottom menu tab and screen title: the list of secure notes."
+  },
+  "navAuthenticator": "2FA",
+  "@navAuthenticator": {
+    "description": "Bottom navigation label and title of the two-factor codes screen."
+  },
+  "navSettings": "Settings",
+  "@navSettings": {
+    "description": "Bottom navigation label and title of the settings screen."
+  },
+  "secretShow": "Show",
+  "@secretShow": {
+    "description": "Tooltip: reveal a hidden secret field."
+  },
+  "secretHide": "Hide",
+  "@secretHide": {
+    "description": "Tooltip: hide a revealed secret field."
+  },
+  "setupTitle": "Create vault",
+  "@setupTitle": {
+    "description": "Title of the vault creation flow."
+  },
+  "setupIntro": "Your vault is protected by one master password. It stays only on this phone.",
+  "@setupIntro": {
+    "description": "Intro text on the first step of vault creation."
+  },
+  "setupPasswordWarning": "If you forget this password and lose your recovery key, your data cannot be recovered. There is no back door.",
+  "@setupPasswordWarning": {
+    "description": "Warning that the master password cannot be reset."
+  },
+  "setupCreate": "Create vault",
+  "@setupCreate": {
+    "description": "Button: create the vault."
+  },
+  "setupCreating": "Creating…",
+  "@setupCreating": {
+    "description": "Button label while the vault is being created."
+  },
+  "setupFailed": "Something went wrong. Please try again.",
+  "@setupFailed": {
+    "description": "Generic error while creating a vault or changing a password."
+  },
+  "newPasswordLabel": "Master password",
+  "@newPasswordLabel": {
+    "description": "Label of the new master password field."
+  },
+  "newPasswordHelper": "At least {count} characters. Several unrelated words work well.",
+  "@newPasswordHelper": {
+    "description": "Helper text of the new master password field.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "confirmPasswordLabel": "Repeat master password",
+  "@confirmPasswordLabel": {
+    "description": "Label of the password confirmation field."
+  },
+  "confirmPasswordMismatch": "The passwords do not match.",
+  "@confirmPasswordMismatch": {
+    "description": "Error when the confirmation differs."
+  },
+  "strengthTitle": "Password strength",
+  "@strengthTitle": {
+    "description": "Screen reader label of the strength meter."
+  },
+  "strengthTooShort": "Too short",
+  "@strengthTooShort": {
+    "description": "Strength meter value."
+  },
+  "strengthWeak": "Weak: easy to guess",
+  "@strengthWeak": {
+    "description": "Strength meter value."
+  },
+  "strengthFair": "Fair: longer is better",
+  "@strengthFair": {
+    "description": "Strength meter value."
+  },
+  "strengthStrong": "Strong (rough estimate)",
+  "@strengthStrong": {
+    "description": "Strength meter value. The estimate is only rough."
+  },
+  "recoveryShowIntro": "This is your recovery key. It opens your vault if you forget your master password.",
+  "@recoveryShowIntro": {
+    "description": "Intro on the screen that shows the recovery key."
+  },
+  "recoveryShowWarning": "Write it on paper, or copy it into another password manager. It is shown only now, KeyKey does not store it. Anyone who finds the key can open your vault.",
+  "@recoveryShowWarning": {
+    "description": "Warning that the recovery key is shown once."
+  },
+  "recoveryShowContinue": "I saved it",
+  "@recoveryShowContinue": {
+    "description": "Button: go to the verification step."
+  },
+  "recoveryCopy": "Copy",
+  "@recoveryCopy": {
+    "description": "Button: copy the recovery key to the clipboard (cleared after 30 seconds)."
+  },
+  "recoverySaveFile": "Save to file",
+  "@recoverySaveFile": {
+    "description": "Button: save the recovery key as a text file where the user chooses."
+  },
+  "recoveryFileName": "keykey-recovery-key.txt",
+  "@recoveryFileName": {
+    "description": "Suggested file name for the saved recovery key."
+  },
+  "recoveryFileHeader": "KeyKey recovery key. Anyone who finds this key can open your vault; keep it somewhere safe.",
+  "@recoveryFileHeader": {
+    "description": "First line of the saved recovery key file."
+  },
+  "recoveryFileSaved": "Saved. Do not leave the file on the phone: print it or move it somewhere safe.",
+  "@recoveryFileSaved": {
+    "description": "Shown after the recovery key file was saved."
+  },
+  "recoveryFileFailed": "The file could not be saved.",
+  "@recoveryFileFailed": {
+    "description": "Shown when saving the recovery key file failed."
+  },
+  "recoveryVerifyIntro": "Type or paste the key you saved. This proves it was saved correctly.",
+  "@recoveryVerifyIntro": {
+    "description": "Intro on the recovery key verification step."
+  },
+  "recoveryReadFile": "Read from file",
+  "@recoveryReadFile": {
+    "description": "Button: read the recovery key from a saved text file."
+  },
+  "recoveryFileNoKey": "No recovery key found in the file.",
+  "@recoveryFileNoKey": {
+    "description": "Shown when the chosen file contains no recovery key."
+  },
+  "recoveryKeyProgress": "{count}/{total} characters",
+  "@recoveryKeyProgress": {
+    "description": "Helper under the recovery key field showing how many characters were typed, dashes excluded.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "recoveryKeyLength": "The key has {total} characters, you typed {count}.",
+  "@recoveryKeyLength": {
+    "description": "Error when the typed recovery key is too short or too long.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "recoveryKeyGroupWrong": "Group {group} has a typo. Compare it with the key on screen and on your paper.",
+  "@recoveryKeyGroupWrong": {
+    "description": "Error during setup naming the first group of five characters that differs from the shown recovery key.",
+    "placeholders": {
+      "group": {
+        "type": "int"
+      }
+    }
+  },
+  "recoveryKeyLabel": "Recovery key",
+  "@recoveryKeyLabel": {
+    "description": "Label of the recovery key field."
+  },
+  "recoveryVerifyConfirm": "Confirm and open the vault",
+  "@recoveryVerifyConfirm": {
+    "description": "Button: verify the typed recovery key."
+  },
+  "recoveryVerifyBack": "Show the key again",
+  "@recoveryVerifyBack": {
+    "description": "Button: go back to the recovery key."
+  },
+  "recoveryKeyInvalid": "This key has a typo. Check each character.",
+  "@recoveryKeyInvalid": {
+    "description": "Error: the recovery key checksum or format failed."
+  },
+  "recoveryKeyWrong": "This is not the key of this vault.",
+  "@recoveryKeyWrong": {
+    "description": "Error: a valid key that does not open this vault."
+  },
+  "lockTitle": "KeyKey is locked",
+  "@lockTitle": {
+    "description": "Title of the lock screen."
+  },
+  "lockPasswordLabel": "Master password",
+  "@lockPasswordLabel": {
+    "description": "Label of the password field on the lock screen."
+  },
+  "lockOpen": "Open",
+  "@lockOpen": {
+    "description": "Button: unlock the vault."
+  },
+  "lockOpening": "Opening…",
+  "@lockOpening": {
+    "description": "Button label while the vault is unlocking."
+  },
+  "lockWrongPassword": "Wrong password.",
+  "@lockWrongPassword": {
+    "description": "Error after a wrong password."
+  },
+  "lockWait": "Too many wrong attempts. Try again in {time}.",
+  "@lockWait": {
+    "description": "Countdown after several wrong passwords, time is m:ss.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "lockFailed": "The vault could not be opened. Please try again.",
+  "@lockFailed": {
+    "description": "Unexpected error while unlocking."
+  },
+  "lockForgot": "I forgot my password",
+  "@lockForgot": {
+    "description": "Button: open the recovery key screen."
+  },
+  "recoveryTitle": "Use recovery key",
+  "@recoveryTitle": {
+    "description": "Title of the recovery screen."
+  },
+  "recoveryIntro": "Type the recovery key you wrote down when you created your vault. You will then set a new master password.",
+  "@recoveryIntro": {
+    "description": "Intro on the recovery screen."
+  },
+  "recoverySubmit": "Continue",
+  "@recoverySubmit": {
+    "description": "Button: submit the recovery key."
+  },
+  "newPasswordTitle": "New master password",
+  "@newPasswordTitle": {
+    "description": "Title of the screen shown after recovery."
+  },
+  "newPasswordIntro": "Your recovery key worked. Set a new master password to continue.",
+  "@newPasswordIntro": {
+    "description": "Intro after a successful recovery."
+  },
+  "newPasswordSave": "Save and open the vault",
+  "@newPasswordSave": {
+    "description": "Button: save the new master password after recovery."
+  },
+  "changePasswordTitle": "Change master password",
+  "@changePasswordTitle": {
+    "description": "Title and settings entry for changing the password."
+  },
+  "changePasswordCurrent": "Current master password",
+  "@changePasswordCurrent": {
+    "description": "Label of the current password field."
+  },
+  "changePasswordSave": "Change password",
+  "@changePasswordSave": {
+    "description": "Button: change the master password."
+  },
+  "changePasswordDone": "Master password changed.",
+  "@changePasswordDone": {
+    "description": "Message after the password was changed."
+  },
+  "changePasswordBackupNote": "Backups made before, including those in the automatic backup folder, still open with the old password. Anyone who knows the old password can open them; make a new backup and delete the old ones.",
+  "@changePasswordBackupNote": {
+    "description": "Shown after changing the master password."
+  },
+  "changePasswordBackupNow": "Make a new backup",
+  "@changePasswordBackupNow": {
+    "description": "Starts a backup right after the password change."
+  },
+  "changePasswordBackupLater": "Later",
+  "@changePasswordBackupLater": {
+    "description": "Closes the note without a backup."
+  },
+  "newRecoveryTitle": "New recovery key",
+  "@newRecoveryTitle": {
+    "description": "Settings row and screen title for replacing the recovery key."
+  },
+  "newRecoveryIntro": "If you lost your recovery key or think someone else has seen it, create a new one. Enter your master password first.",
+  "@newRecoveryIntro": {
+    "description": "First step of the new recovery key screen."
+  },
+  "newRecoveryWarning": "Once you save the new key, your old recovery key no longer opens this vault. Backups you made earlier still open with the old key.",
+  "@newRecoveryWarning": {
+    "description": "Warning card on the first step."
+  },
+  "newRecoveryContinue": "Continue",
+  "@newRecoveryContinue": {
+    "description": "Checks the master password and shows the new key."
+  },
+  "newRecoveryChecking": "Checking…",
+  "@newRecoveryChecking": {
+    "description": "Button label while the master password is checked."
+  },
+  "newRecoverySave": "Verify and save",
+  "@newRecoverySave": {
+    "description": "Verifies the typed key and saves it as the new recovery key."
+  },
+  "newRecoveryDone": "New recovery key saved",
+  "@newRecoveryDone": {
+    "description": "Title of the note and snack after the new key is saved."
+  },
+  "newRecoveryShowWarning": "Write it on paper or use \"Save to file\". If you switch to another app or leave the screen idle for long, the vault locks and the renewal is cancelled; your old key stays valid. The new key only takes effect after you verify it.",
+  "@newRecoveryShowWarning": {
+    "description": "Warning on the step that shows the new recovery key."
+  },
+  "newRecoveryInterruptedTitle": "New recovery key not saved",
+  "@newRecoveryInterruptedTitle": {
+    "description": "Shown after unlocking when the vault locked before the new key was verified."
+  },
+  "newRecoveryInterruptedBody": "The vault locked before the new key was verified. Your old recovery key is still valid; the new key you noted does not open this vault, so delete it. You can start the renewal again.",
+  "@newRecoveryInterruptedBody": {
+    "description": "Body of the not-saved note."
+  },
+  "newRecoveryLeaveTitle": "Leave without renewing?",
+  "@newRecoveryLeaveTitle": {
+    "description": "Asks before leaving the new recovery key screen after the key was shown but not verified."
+  },
+  "newRecoveryLeaveBody": "The new key is not verified yet. If you leave, it is not saved: your old recovery key stays valid and the new key you noted does not open this vault.",
+  "@newRecoveryLeaveBody": {
+    "description": "Explains that leaving keeps the old recovery key."
+  },
+  "newRecoveryLeave": "Leave",
+  "@newRecoveryLeave": {
+    "description": "Leaves without saving the new key."
+  },
+  "newRecoveryStay": "Stay",
+  "@newRecoveryStay": {
+    "description": "Stays on the screen to verify the new key."
+  },
+  "newRecoveryRetry": "Try again",
+  "@newRecoveryRetry": {
+    "description": "Opens the new recovery key screen again."
+  },
+  "newRecoveryInterruptedClose": "OK",
+  "@newRecoveryInterruptedClose": {
+    "description": "Closes the not-saved note."
+  },
+  "newRecoveryBackupNote": "Your old recovery key no longer opens this vault, but it still opens backups you made earlier, including those in the automatic backup folder. Make a new backup and delete the old ones.",
+  "@newRecoveryBackupNote": {
+    "description": "Note after saving the new key."
+  },
+  "settingsLockNow": "Lock now",
+  "@settingsLockNow": {
+    "description": "Settings entry: lock the vault immediately."
+  },
+  "unavailableTitle": "The vault could not be read",
+  "@unavailableTitle": {
+    "description": "Title when the vault file cannot be read."
+  },
+  "unavailableMessage": "The file is damaged or belongs to a newer version of KeyKey. Your data was not changed.\n\nIf you came from a newer version, update KeyKey. If the file is damaged and you have a backup: clear KeyKey's storage in Android settings (Apps → KeyKey → Storage), then choose \"Restore from backup\" during setup. Changes made after that backup will not come back. If you have no backup, don't clear it; this file may still be recoverable later.",
+  "@unavailableMessage": {
+    "description": "Message when the vault file cannot be read."
+  },
+  "settingsBiometric": "Unlock with fingerprint",
+  "@settingsBiometric": {
+    "description": "Settings entry for fingerprint unlock."
+  },
+  "settingsBiometricHint": "If a new fingerprint is added to this phone, this turns off and your master password is asked.",
+  "@settingsBiometricHint": {
+    "description": "Explains that enrolling a fingerprint disables the feature."
+  },
+  "settingsBiometricNotEnrolled": "Add a fingerprint in your phone settings first.",
+  "@settingsBiometricNotEnrolled": {
+    "description": "Shown when the phone has no fingerprint enrolled."
+  },
+  "biometricEnableTitle": "Turn on fingerprint unlock",
+  "@biometricEnableTitle": {
+    "description": "Title of the system prompt when enabling fingerprint unlock."
+  },
+  "biometricUnlockTitle": "Open KeyKey",
+  "@biometricUnlockTitle": {
+    "description": "Title of the system prompt when unlocking."
+  },
+  "biometricUseMasterPassword": "Use master password",
+  "@biometricUseMasterPassword": {
+    "description": "Negative button of the unlock prompt."
+  },
+  "biometricCancel": "Cancel",
+  "@biometricCancel": {
+    "description": "Negative button of the enable prompt."
+  },
+  "lockUseBiometric": "Use fingerprint",
+  "@lockUseBiometric": {
+    "description": "Button on the lock screen."
+  },
+  "biometricInvalidated": "The fingerprints on this phone changed. Enter your master password. You can turn fingerprint unlock on again in Settings.",
+  "@biometricInvalidated": {
+    "description": "Shown when the Keystore key was invalidated."
+  },
+  "biometricLockedOut": "Too many attempts. Use your master password.",
+  "@biometricLockedOut": {
+    "description": "Shown when Android locks out biometrics."
+  },
+  "biometricFailed": "Fingerprint unlock failed. Use your master password.",
+  "@biometricFailed": {
+    "description": "Shown when the biometric slot could not be opened."
+  },
+  "biometricEnableLockedOut": "Too many attempts. Please try again later.",
+  "@biometricEnableLockedOut": {
+    "description": "Shown when enabling while Android locks out biometrics."
+  },
+  "biometricEnableFailed": "Fingerprint unlock could not be turned on.",
+  "@biometricEnableFailed": {
+    "description": "Shown when enabling fingerprint unlock failed."
+  },
+  "vaultSearch": "Search",
+  "@vaultSearch": {
+    "description": "Search field on the vault list."
+  },
+  "vaultSortName": "Sort by name",
+  "@vaultSortName": {
+    "description": "Sort option."
+  },
+  "vaultSortRecent": "Sort by last changed",
+  "@vaultSortRecent": {
+    "description": "Sort option."
+  },
+  "vaultAdd": "Add",
+  "@vaultAdd": {
+    "description": "Button to add a password."
+  },
+  "vaultFavorites": "Favorites",
+  "@vaultFavorites": {
+    "description": "Filter chip."
+  },
+  "vaultEmpty": "No passwords yet. Tap + below to add one.",
+  "@vaultEmpty": {
+    "description": "Empty vault message."
+  },
+  "cardsEmpty": "No cards yet. Tap + below to add a bank card.",
+  "@cardsEmpty": {
+    "description": "Empty Cards tab."
+  },
+  "notesEmpty": "No notes yet. Tap + below to add a secure note.",
+  "@notesEmpty": {
+    "description": "Empty Notes tab."
+  },
+  "vaultNoResults": "Nothing matches.",
+  "@vaultNoResults": {
+    "description": "No search results."
+  },
+  "vaultUnreadable": "{count, plural, =1{1 entry could not be read. It was left untouched.} other{{count} entries could not be read. They were left untouched.}}",
+  "@vaultUnreadable": {
+    "description": "Warning about entries that could not be decrypted.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "loginNotFound": "This entry no longer exists.",
+  "@loginNotFound": {
+    "description": "Shown when an entry was deleted."
+  },
+  "loginFavorite": "Add to favorites",
+  "@loginFavorite": {
+    "description": "Tooltip."
+  },
+  "loginUnfavorite": "Remove from favorites",
+  "@loginUnfavorite": {
+    "description": "Tooltip."
+  },
+  "loginEdit": "Edit",
+  "@loginEdit": {
+    "description": "Tooltip."
+  },
+  "loginMoveToTrash": "Move to trash",
+  "@loginMoveToTrash": {
+    "description": "Tooltip."
+  },
+  "loginMovedToTrash": "Moved to trash.",
+  "@loginMovedToTrash": {
+    "description": "Snack bar after moving to trash."
+  },
+  "loginUndo": "Undo",
+  "@loginUndo": {
+    "description": "Snack bar action."
+  },
+  "selectedCount": "{count} selected",
+  "@selectedCount": {"placeholders": {"count": {"type": "int"}}},
+  "selectionClose": "Close selection",
+  "selectAll": "Select all",
+  "selectHint": "Select",
+  "moveToFolder": "Move to folder",
+  "folderRemove": "Remove from folder",
+  "folderNew": "New folder",
+  "folderMove": "Move",
+  "bulkMovedToTrash": "{count, plural, =1{1 item moved to trash} other{{count} items moved to trash}}",
+  "@bulkMovedToTrash": {"placeholders": {"count": {"type": "int"}}},
+  "bulkFailed": "{failed} of {total} items could not be moved.",
+  "@bulkFailed": {"placeholders": {"failed": {"type": "int"}, "total": {"type": "int"}}},
+  "loginName": "Name",
+  "@loginName": {
+    "description": "Field label."
+  },
+  "loginUsername": "Username",
+  "@loginUsername": {
+    "description": "Field label."
+  },
+  "loginPassword": "Password",
+  "@loginPassword": {
+    "description": "Field label."
+  },
+  "loginUrl": "Website",
+  "@loginUrl": {
+    "description": "Field label."
+  },
+  "loginFolder": "Folder",
+  "@loginFolder": {
+    "description": "Field label."
+  },
+  "loginNotes": "Notes",
+  "@loginNotes": {
+    "description": "Field label."
+  },
+  "loginHistory": "{count, plural, =1{Password history (1)} other{Password history ({count})}}",
+  "@loginHistory": {
+    "description": "Expandable section with old passwords.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "loginNewTitle": "New password",
+  "@loginNewTitle": {
+    "description": "Title of the add screen."
+  },
+  "loginEditTitle": "Edit",
+  "@loginEditTitle": {
+    "description": "Title of the edit screen."
+  },
+  "loginSave": "Save",
+  "@loginSave": {
+    "description": "Save button."
+  },
+  "loginSaveFailed": "The entry could not be saved.",
+  "@loginSaveFailed": {
+    "description": "Error message."
+  },
+  "loginDiscardTitle": "Discard your changes?",
+  "@loginDiscardTitle": {
+    "description": "Dialog when leaving with unsaved changes."
+  },
+  "loginKeepEditing": "Keep editing",
+  "@loginKeepEditing": {
+    "description": "Dialog button."
+  },
+  "loginDiscard": "Discard",
+  "@loginDiscard": {
+    "description": "Dialog button."
+  },
+  "loginApp": "App",
+  "@loginApp": {
+    "description": "Label for an Android app linked to a login for autofill."
+  },
+  "loginPasskey": "Passkey",
+  "@loginPasskey": {
+    "description": "Label of a passkey row in a login's details."
+  },
+  "loginPasskeySummary": "{site} · {user}",
+  "@loginPasskeySummary": {
+    "description": "Site (rpId) and account name of a passkey.",
+    "placeholders": {
+      "site": {
+        "type": "String"
+      },
+      "user": {
+        "type": "String"
+      }
+    }
+  },
+  "loginPasskeyCreated": "Created: {date}",
+  "@loginPasskeyCreated": {
+    "description": "When a passkey was created.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "loginPasskeyDelete": "Delete passkey",
+  "@loginPasskeyDelete": {
+    "description": "Tooltip of the button that deletes a passkey."
+  },
+  "loginPasskeyDeleteTitle": "Delete the passkey?",
+  "@loginPasskeyDeleteTitle": {
+    "description": "Title of the passkey delete confirmation."
+  },
+  "loginPasskeyDeleteMessage": "You will no longer be able to sign in to {site} with this passkey. You can also remove it in the site's account settings.",
+  "@loginPasskeyDeleteMessage": {
+    "description": "Body of the passkey delete confirmation.",
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
+  },
+  "loginPasskeyDeleteConfirm": "Delete",
+  "@loginPasskeyDeleteConfirm": {
+    "description": "Confirms deleting a passkey."
+  },
+  "loginPasskeyDeleteCancel": "Cancel",
+  "@loginPasskeyDeleteCancel": {
+    "description": "Keeps the passkey."
+  },
+  "loginPasskeyDeleted": "Passkey deleted.",
+  "@loginPasskeyDeleted": {
+    "description": "Shown after a passkey is deleted."
+  },
+  "loginAppSignature": "Signature {fingerprint}",
+  "@loginAppSignature": {
+    "description": "Shortened signing certificate fingerprint of a linked app.",
+    "placeholders": {
+      "fingerprint": {
+        "type": "String"
+      }
+    }
+  },
+  "loginRemoveApp": "Remove app",
+  "@loginRemoveApp": {
+    "description": "Tooltip for removing a linked app from a login."
+  },
+  "loginRemoveUrl": "Remove website",
+  "@loginRemoveUrl": {
+    "description": "Tooltip."
+  },
+  "loginFieldName": "Field name",
+  "@loginFieldName": {
+    "description": "Custom field label."
+  },
+  "loginFieldValue": "Value",
+  "@loginFieldValue": {
+    "description": "Custom field label."
+  },
+  "loginFieldHidden": "Hide value",
+  "@loginFieldHidden": {
+    "description": "Tooltip."
+  },
+  "loginFieldVisible": "Show value by default",
+  "@loginFieldVisible": {
+    "description": "Tooltip."
+  },
+  "trashTitle": "Trash",
+  "@trashTitle": {
+    "description": "Title of the trash screen."
+  },
+  "trashInfo": "Entries in the trash are deleted permanently after {days} days.",
+  "@trashInfo": {
+    "description": "Explains the retention.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "trashEmpty": "The trash is empty.",
+  "@trashEmpty": {
+    "description": "Empty trash message."
+  },
+  "trashRestore": "Restore",
+  "@trashRestore": {
+    "description": "Tooltip."
+  },
+  "trashDelete": "Delete permanently",
+  "@trashDelete": {
+    "description": "Tooltip and dialog button."
+  },
+  "trashDeleteTitle": "Delete permanently?",
+  "@trashDeleteTitle": {
+    "description": "Dialog title."
+  },
+  "trashDeleteMessage": "\"{name}\" will be deleted and cannot be recovered.",
+  "@trashDeleteMessage": {
+    "description": "Dialog text.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "trashRestoreAll": "Restore all",
+  "@trashRestoreAll": {
+    "description": "Menu item in the trash: restores every item."
+  },
+  "trashEmptyAll": "Empty trash",
+  "@trashEmptyAll": {
+    "description": "Menu item in the trash: deletes every item permanently, after a confirmation."
+  },
+  "trashEmptyTitle": "Empty the trash?",
+  "@trashEmptyTitle": {
+    "description": "Confirmation title before emptying the trash."
+  },
+  "trashEmptyMessage": "{count, plural, =1{1 item will be deleted permanently and cannot be recovered.} other{{count} items will be deleted permanently and cannot be recovered.}}",
+  "@trashEmptyMessage": {
+    "description": "Confirmation text before emptying the trash.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trashFailed": "{failed} of {total} items could not be processed.",
+  "@trashFailed": {
+    "description": "Shown when restoring or emptying the trash fails for some items.",
+    "placeholders": {"failed": {"type": "int"}, "total": {"type": "int"}}
+  },
+  "trashEmptyConfirm": "Empty",
+  "@trashEmptyConfirm": {
+    "description": "Confirms emptying the trash."
+  },
+  "generatorPassword": "Password",
+  "@generatorPassword": {
+    "description": "Generator mode."
+  },
+  "generatorPassphrase": "Passphrase",
+  "@generatorPassphrase": {
+    "description": "Generator mode."
+  },
+  "generatorBits": "About {bits} bits of randomness",
+  "@generatorBits": {
+    "description": "Entropy of the generated value.",
+    "placeholders": {
+      "bits": {
+        "type": "int"
+      }
+    }
+  },
+  "generatorRegenerate": "Generate again",
+  "@generatorRegenerate": {
+    "description": "Tooltip."
+  },
+  "generatorUse": "Use this",
+  "@generatorUse": {
+    "description": "Button that returns the generated value."
+  },
+  "generatorLength": "Length: {length}",
+  "@generatorLength": {
+    "description": "Slider label.",
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "generatorLowercase": "Lowercase letters",
+  "@generatorLowercase": {
+    "description": "Switch."
+  },
+  "generatorUppercase": "Uppercase letters",
+  "@generatorUppercase": {
+    "description": "Switch."
+  },
+  "generatorDigits": "Digits",
+  "@generatorDigits": {
+    "description": "Switch."
+  },
+  "generatorSymbols": "Symbols",
+  "@generatorSymbols": {
+    "description": "Switch."
+  },
+  "generatorNeedClass": "Choose at least one character type.",
+  "@generatorNeedClass": {
+    "description": "Shown when every switch is off."
+  },
+  "generatorWords": "Words: {count}",
+  "@generatorWords": {
+    "description": "Slider label.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "generatorPassphraseNote": "Words come from the EFF English word list.",
+  "@generatorPassphraseNote": {
+    "description": "Explains the word list."
+  },
+  "settingsLicenses": "Licenses",
+  "@settingsLicenses": {
+    "description": "Settings entry that opens the license page."
+  },
+  "licensesKeyKeyBody": "KeyKey is free and open-source software, distributed under the GNU General Public License 3.0 (GPL-3.0): you may study, change and share it under the same license. It comes with absolutely no warranty; it is provided as is.",
+  "@licensesKeyKeyBody": {
+    "description": "Licenses screen: KeyKey's own license, freedoms and no-warranty notice."
+  },
+  "licensesCopyright": "© 2026 The KeyKey authors",
+  "@licensesCopyright": {
+    "description": "Licenses screen: KeyKey's copyright line."
+  },
+  "licensesReadKeyKey": "Read the license",
+  "@licensesReadKeyKey": {
+    "description": "Licenses screen: opens the full GPL-3.0 text."
+  },
+  "licensesUsed": "What KeyKey uses",
+  "@licensesUsed": {
+    "description": "Licenses screen: section of the main third-party parts with their purpose."
+  },
+  "licensesAll": "All licenses",
+  "@licensesAll": {
+    "description": "Licenses screen: section that leads to every package."
+  },
+  "licensesAllPackages": "All packages",
+  "@licensesAllPackages": {
+    "description": "Licenses screen: row that opens the full package list."
+  },
+  "licensesAllCount": "{count} packages and components",
+  "@licensesAllCount": {
+    "description": "Licenses screen: number of packages and components with license texts.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "licensesUnnamed": "Unlabelled texts",
+  "@licensesUnnamed": {
+    "description": "License list: texts whose package name could not be read from the package's license file."
+  },
+  "licenseKindPublicDomain": "Public domain",
+  "@licenseKindPublicDomain": {
+    "description": "License kind: public domain (e.g. SQLite)."
+  },
+  "licenseKindOther": "Other license",
+  "@licenseKindOther": {
+    "description": "License kind: not recognised automatically."
+  },
+  "licensesAndroid": "Android libraries",
+  "@licensesAndroid": {
+    "description": "Licenses screen: AndroidX, Kotlin and other Android libraries."
+  },
+  "licensesPurposeCrypto": "Encryption",
+  "@licensesPurposeCrypto": {
+    "description": "Purpose of libsodium."
+  },
+  "licensesPurposeDatabase": "Vault database",
+  "@licensesPurposeDatabase": {
+    "description": "Purpose of SQLite."
+  },
+  "licensesPurposeUi": "User interface",
+  "@licensesPurposeUi": {
+    "description": "Purpose of Flutter."
+  },
+  "licensesPurposeQr": "QR code reading",
+  "@licensesPurposeQr": {
+    "description": "Purpose of zxing-cpp and zint."
+  },
+  "licensesPurposeCamera": "Camera",
+  "@licensesPurposeCamera": {
+    "description": "Purpose of the camera plugin."
+  },
+  "licensesPurposeFont": "Title typeface",
+  "@licensesPurposeFont": {
+    "description": "Purpose of Barlow Condensed."
+  },
+  "licensesPurposePassphrase": "Passphrase words",
+  "@licensesPurposePassphrase": {
+    "description": "Purpose of the EFF word list."
+  },
+  "licensesPurposeCommon": "Common password warning",
+  "@licensesPurposeCommon": {
+    "description": "Purpose of the SecLists password list."
+  },
+  "licensesPurposeDomains": "Matching sites in autofill",
+  "@licensesPurposeDomains": {
+    "description": "Purpose of the Public Suffix List."
+  },
+  "licensesPurposeKeepass": "Opening KeePass files",
+  "@licensesPurposeKeepass": {
+    "description": "What Argon2 and pointycastle are used for, on the licenses screen."
+  },
+  "licensesPurposeAndroid": "Fingerprint, autofill, camera",
+  "@licensesPurposeAndroid": {
+    "description": "Purpose of the Android libraries."
+  },
+  "licensesLoadFailed": "License texts could not be loaded.",
+  "@licensesLoadFailed": {
+    "description": "Licenses screen: the license texts failed to load."
+  },
+  "termsTitle": "Terms of use",
+  "@termsTitle": {
+    "description": "Title of the terms of use screen and its settings row."
+  },
+  "termsIntro": "Please read this before you start using KeyKey. We kept it short; every point describes how KeyKey actually works.",
+  "@termsIntro": {
+    "description": "Terms: opening paragraph."
+  },
+  "termsDataTitle": "Your data is in your hands",
+  "@termsDataTitle": {
+    "description": "Terms section title: where data lives."
+  },
+  "termsDataBody": "Your passwords, 2FA accounts, cards and notes are kept in the vault on this phone. A backup or export file is only created when you ask for it, and saved where you choose. KeyKey has no account and no server, shows no ads and collects no usage data. It goes online only for features you turn on yourself: the breach check in the password report (your passwords themselves are never sent), sync if you turn it on, and, if you turn it on, verifying an app's website during autofill (nothing from your vault is sent to the site). When you open a link, the page opens in your browser. The developers cannot see, collect or store your data.",
+  "@termsDataBody": {
+    "description": "Terms section body: where data lives."
+  },
+  "termsCryptoTitle": "How the vault is protected",
+  "@termsCryptoTitle": {
+    "description": "Terms section title: encryption."
+  },
+  "termsCryptoBody": "The vault is protected by a key derived from your master password with Argon2id; entries are encrypted with XChaCha20-Poly1305. Your master password is never stored. If you turn on fingerprint unlock, the vault key is protected by a key kept in the phone's secure hardware (Android Keystore).",
+  "@termsCryptoBody": {
+    "description": "Terms section body: encryption."
+  },
+  "termsSecretsTitle": "Only you hold the master password and recovery key",
+  "@termsSecretsTitle": {
+    "description": "Terms section title: master password and recovery key."
+  },
+  "termsSecretsBody": "Only you know your master password and recovery key. If you lose both, your vault cannot be opened; no one, including the developers, can recover your data. Don't share either of them: KeyKey will never ask for your master password by email or message.",
+  "@termsSecretsBody": {
+    "description": "Terms section body: master password and recovery key."
+  },
+  "termsBackupTitle": "Backups are up to you",
+  "@termsBackupTitle": {
+    "description": "Terms section title: backups."
+  },
+  "termsBackupBody": "If the phone is lost or broken, or KeyKey is uninstalled, the vault is gone too. Taking regular encrypted backups and keeping them somewhere safe is your responsibility. An unencrypted export file is not protected; delete it when you are done.",
+  "@termsBackupBody": {
+    "description": "Terms section body: backups."
+  },
+  "termsDeviceTitle": "Your phone's security",
+  "@termsDeviceTitle": {
+    "description": "Terms section title: device security."
+  },
+  "termsDeviceBody": "No app can protect your data on a compromised phone. Keep your phone updated and use a screen lock; don't use KeyKey on a rooted phone or alongside apps you don't trust. A copied password is cleared from the clipboard after 30 seconds; until then, apps that can access the clipboard may read it, and some keyboards' clipboard history may keep it longer.",
+  "@termsDeviceBody": {
+    "description": "Terms section body: device security."
+  },
+  "termsOpenSourceTitle": "Open source, not independently audited",
+  "@termsOpenSourceTitle": {
+    "description": "Terms section title: open source and audit status."
+  },
+  "termsOpenSourceBody": "KeyKey is free and open source (GPL-3.0); anyone can review its code. Most of the code was written with an AI assistant. KeyKey has not yet had an independent security audit.",
+  "@termsOpenSourceBody": {
+    "description": "Terms section body: open source, AI disclosure, audit status."
+  },
+  "termsWarrantyTitle": "No warranty",
+  "@termsWarrantyTitle": {
+    "description": "Terms section title: warranty and liability."
+  },
+  "termsWarrantyBody": "KeyKey is provided as is, without any warranty. To the extent permitted by applicable law, the developers are not liable for data loss, for your data falling into others' hands, or for any damage arising from using KeyKey. See sections 15 and 16 of the GPL-3.0 license (Settings → About → Licenses).",
+  "@termsWarrantyBody": {
+    "description": "Terms section body: no warranty, limitation of liability."
+  },
+  "termsAgree": "I have read and understood this, and I accept it.",
+  "@termsAgree": {
+    "description": "Terms: checkbox the user must tick before continuing."
+  },
+  "termsContinue": "Accept and continue",
+  "@termsContinue": {
+    "description": "Terms: button that records acceptance and continues."
+  },
+  "aboutSource": "Source code",
+  "@aboutSource": {
+    "description": "About row that opens the source code on GitHub."
+  },
+  "aboutIssues": "Report a problem",
+  "@aboutIssues": {
+    "description": "About row that opens the GitHub issue list."
+  },
+  "aboutPrivacy": "Privacy policy",
+  "@aboutPrivacy": {
+    "description": "About row that opens the privacy policy."
+  },
+  "introSkip": "Skip",
+  "@introSkip": {
+    "description": "Intro: skip to vault setup."
+  },
+  "introNext": "Next",
+  "@introNext": {
+    "description": "Intro: go to the next page."
+  },
+  "introStart": "Create my vault",
+  "@introStart": {
+    "description": "Intro: last page main button, opens vault setup."
+  },
+  "introDone": "Done",
+  "@introDone": {
+    "description": "Intro opened from settings: close it."
+  },
+  "introPage": "Page {page} of {total}",
+  "@introPage": {
+    "description": "Intro: screen reader label of the page dots.",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "introWelcomeTitle": "KeyKey",
+  "@introWelcomeTitle": {
+    "description": "Intro page 1 title."
+  },
+  "introWelcomeBody": "Your passwords and 2FA codes, only on this phone.",
+  "@introWelcomeBody": {
+    "description": "Intro page 1 text."
+  },
+  "introOfflineTitle": "Your data stays with you",
+  "@introOfflineTitle": {
+    "description": "Intro page 2 title."
+  },
+  "introOfflineBody": "No account, no server. Your vault stays encrypted on this phone. Only checks you start yourself go online, and your passwords never leave.",
+  "@introOfflineBody": {
+    "description": "Intro page 2 text."
+  },
+  "introTourTitle": "What's where",
+  "@introTourTitle": {
+    "description": "Intro page 3 title: tour of the bottom menu."
+  },
+  "introTourBody": "Everything is one tap away in the menu at the bottom.",
+  "@introTourBody": {
+    "description": "Intro page 3 text."
+  },
+  "introTourVault": "Logins for sites and apps",
+  "@introTourVault": {
+    "description": "Intro page 3: caption next to the vault tab icon."
+  },
+  "introTourCards": "Your bank cards",
+  "@introTourCards": {
+    "description": "Intro tour: what the Cards tab holds."
+  },
+  "introTourNotes": "Your secure notes",
+  "@introTourNotes": {
+    "description": "Intro tour: what the Notes tab holds."
+  },
+  "introTourOtp": "Your verification codes",
+  "@introTourOtp": {
+    "description": "Intro page 3: caption next to the 2FA tab icon."
+  },
+  "introTourSettings": "Backup, autofill and theme",
+  "@introTourSettings": {
+    "description": "Intro page 3: caption next to the settings tab icon."
+  },
+  "introTourAdd": "New password, card, note or 2FA code",
+  "@introTourAdd": {
+    "description": "Intro page 3: caption next to the + button."
+  },
+  "introAutofillTitle": "Autofill",
+  "@introAutofillTitle": {
+    "description": "Intro page 4 title."
+  },
+  "introAutofillBody": "Tap a login field in apps or Chrome and fill it with KeyKey in one tap.",
+  "@introAutofillBody": {
+    "description": "Intro page 4 text."
+  },
+  "introAutofillSuggestion": "Fill with KeyKey",
+  "@introAutofillSuggestion": {
+    "description": "Intro page 4: the autofill suggestion shown in the drawing."
+  },
+  "introImportTitle": "Switch from other apps",
+  "@introImportTitle": {
+    "description": "Intro page 5 title."
+  },
+  "introImportBody": "Bring your passwords and 2FA codes from Bitwarden, Chrome, Firefox, KeePassXC, Google Authenticator, Aegis and 2FAS.",
+  "@introImportBody": {
+    "description": "Intro page 5 text."
+  },
+  "introBackupTitle": "Your backup, your call",
+  "@introBackupTitle": {
+    "description": "Intro page 6 title."
+  },
+  "introBackupBody": "KeyKey has no server, so you make the backups. If you lose your phone, that backup is what saves you.",
+  "@introBackupBody": {
+    "description": "Intro page 6 text."
+  },
+  "settingsShowIntro": "Show the introduction again",
+  "@settingsShowIntro": {
+    "description": "Settings row in About that replays the intro."
+  },
+  "settingsGroupSecurity": "Security",
+  "@settingsGroupSecurity": {
+    "description": "Settings group header for password, fingerprint and locking."
+  },
+  "settingsGroupBackup": "Backup and transfer",
+  "@settingsGroupBackup": {
+    "description": "Settings group header for backup, restore, import and export."
+  },
+  "settingsGroupAutofill": "Autofill",
+  "@settingsGroupAutofill": {
+    "description": "Settings group header for autofill."
+  },
+  "settingsGroupAbout": "About",
+  "@settingsGroupAbout": {
+    "description": "Settings group header for version and licenses."
+  },
+  "settingsGroupAppearance": "Appearance",
+  "@settingsGroupAppearance": {
+    "description": "Settings group header for the theme choice."
+  },
+  "settingsTheme": "Theme",
+  "@settingsTheme": {
+    "description": "Settings row that opens the light/dark theme choice."
+  },
+  "themeSystem": "System",
+  "@themeSystem": {
+    "description": "Theme option: follow the phone's light or dark setting."
+  },
+  "themeLight": "Light",
+  "@themeLight": {
+    "description": "Theme option: always light."
+  },
+  "themeDark": "Dark",
+  "@themeDark": {
+    "description": "Theme option: always dark."
+  },
+  "settingsVersion": "Version",
+  "@settingsVersion": {
+    "description": "Settings row that shows the app version."
+  },
+  "settingsMoreInfo": "More info",
+  "@settingsMoreInfo": {
+    "description": "Tooltip of the (i) button that opens a setting's explanation."
+  },
+  "copy": "Copy",
+  "@copy": {
+    "description": "Tooltip of the copy button."
+  },
+  "copyField": "Copy {field}",
+  "@copyField": {
+    "description": "Tooltip of a copy button next to a field, so screen readers say which value it copies.",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "loginOpenSite": "Open website",
+  "@loginOpenSite": {
+    "description": "Tooltip of the button that opens an entry's web address in the browser."
+  },
+  "webPageNoBrowser": "No browser was found to open this address.",
+  "@webPageNoBrowser": {
+    "description": "Shown when no app can open a web page."
+  },
+  "copiedWillClear": "Copied. The clipboard will be cleared in {seconds} seconds.",
+  "@copiedWillClear": {
+    "description": "Snack bar after copying a value.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "otpEmpty": "No 2FA accounts yet. Tap + below to set up the first one.",
+  "@otpEmpty": {
+    "description": "Empty state of the 2FA list."
+  },
+  "otpDuplicateTitle": "This account is already added",
+  "@otpDuplicateTitle": {
+    "description": "Title when a 2FA account with the same secret already exists."
+  },
+  "otpDuplicateMessage": "A 2FA account with the same secret key already exists, possibly in the trash. If you add it anyway, you will have two copies.",
+  "@otpDuplicateMessage": {
+    "description": "Explains the duplicate 2FA account warning."
+  },
+  "otpDuplicateAdd": "Add anyway",
+  "@otpDuplicateAdd": {
+    "description": "Adds the duplicate 2FA account."
+  },
+  "otpDuplicateCancel": "Cancel",
+  "@otpDuplicateCancel": {
+    "description": "Keeps the form open without adding."
+  },
+  "otpNoResults": "No matching accounts.",
+  "@otpNoResults": {
+    "description": "Search found nothing in the 2FA list."
+  },
+  "otpUnnamed": "Unnamed",
+  "@otpUnnamed": {
+    "description": "Shown when a 2FA account has neither a service nor an account name."
+  },
+  "otpNext": "Next: {code}",
+  "@otpNext": {
+    "description": "The code of the next period, shown when the current one is about to expire.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "otpGenerate": "Generate code",
+  "@otpGenerate": {
+    "description": "Button that produces the next counter-based (HOTP) code."
+  },
+  "otpSecondsLeft": "{seconds, plural, =1{1 second left} other{{seconds} seconds left}}",
+  "@otpSecondsLeft": {
+    "description": "Screen reader text of the countdown.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "otpCopyCode": "Copy code",
+  "@otpCopyCode": {
+    "description": "Screen reader hint of a 2FA list entry."
+  },
+  "otpClockHelp": "Codes not working?",
+  "@otpClockHelp": {
+    "description": "Tooltip of the clock help button."
+  },
+  "otpClockHelpTitle": "Check the device clock",
+  "@otpClockHelpTitle": {
+    "description": "Title of the clock help dialog."
+  },
+  "otpClockHelpBody": "Codes are calculated from this device's clock. KeyKey does not get the time from the internet, so it cannot tell whether the clock is right. If services reject your codes, turn on automatic date and time in the Android settings.",
+  "@otpClockHelpBody": {
+    "description": "Body of the clock help dialog."
+  },
+  "otpClockNow": "Device time: {time}",
+  "@otpClockNow": {
+    "description": "Current device time in the clock help dialog.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "otpClose": "Close",
+  "@otpClose": {
+    "description": "Closes a dialog."
+  },
+  "otpAddManual": "Enter key manually",
+  "@otpAddManual": {
+    "description": "Option that opens the manual entry form."
+  },
+  "otpNewTitle": "New 2FA account",
+  "@otpNewTitle": {
+    "description": "Title of the form for a new account."
+  },
+  "otpIssuer": "Service",
+  "@otpIssuer": {
+    "description": "Field for the service name, such as GitHub."
+  },
+  "otpAccount": "Account",
+  "@otpAccount": {
+    "description": "Field for the account name, such as an email address."
+  },
+  "otpSecret": "Secret key",
+  "@otpSecret": {
+    "description": "Field for the 2FA secret key."
+  },
+  "otpSecretHelper": "The key the service shows, or an otpauth:// link.",
+  "@otpSecretHelper": {
+    "description": "Helper text under the secret key field."
+  },
+  "otpSecretInvalid": "Not a valid key. Keys contain only the letters A to Z and the digits 2 to 7.",
+  "@otpSecretInvalid": {
+    "description": "Error for a secret key that is not Base32."
+  },
+  "otpSecretForeignCharacter": "“{character}” can't appear in a key. Keys contain only the letters A to Z and the digits 2 to 7.",
+  "@otpSecretForeignCharacter": {
+    "description": "Shown while typing a secret key that contains a character outside Base32.",
+    "placeholders": {
+      "character": {
+        "type": "String"
+      }
+    }
+  },
+  "otpSecretLooksLike": "“{character}” can't appear in a key. It may be the capital letter {letter}.",
+  "@otpSecretLooksLike": {
+    "description": "Shown while typing a secret key that contains a digit often confused with a letter, such as 0 for O.",
+    "placeholders": {
+      "character": {
+        "type": "String"
+      },
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "otpSecretPaste": "Paste",
+  "@otpSecretPaste": {
+    "description": "Button next to the secret key field that pastes from the clipboard."
+  },
+  "otpSecretPasteEmpty": "The clipboard has no text.",
+  "@otpSecretPasteEmpty": {
+    "description": "Shown when the paste button finds no text on the clipboard."
+  },
+  "otpSecretOneLooksLike": "“1” can't appear in a key. It may be the capital letter I or L.",
+  "@otpSecretOneLooksLike": {
+    "description": "Shown while typing a secret key that contains the digit 1."
+  },
+  "otpLinkInvalid": "This otpauth link could not be read.",
+  "@otpLinkInvalid": {
+    "description": "Error for a malformed otpauth link."
+  },
+  "otpLinkUnsupported": "This code type is not supported. KeyKey supports TOTP and HOTP.",
+  "@otpLinkUnsupported": {
+    "description": "Error for an otpauth link of another type, such as Yandex."
+  },
+  "otpLinkFilled": "Filled in from the link.",
+  "@otpLinkFilled": {
+    "description": "Shown after an otpauth link was pasted into the secret field."
+  },
+  "otpNameRequired": "Enter a service or account name.",
+  "@otpNameRequired": {
+    "description": "Error when both names are empty."
+  },
+  "otpAdvanced": "Advanced",
+  "@otpAdvanced": {
+    "description": "Section with algorithm, digits and period."
+  },
+  "otpAdvancedHint": "Change these only if the service gives different values.",
+  "@otpAdvancedHint": {
+    "description": "Hint in the advanced section."
+  },
+  "otpType": "Type",
+  "@otpType": {
+    "description": "Label of the code type choice."
+  },
+  "otpTypeTotp": "Time-based (TOTP)",
+  "@otpTypeTotp": {
+    "description": "TOTP choice."
+  },
+  "otpTypeHotp": "Counter-based (HOTP)",
+  "@otpTypeHotp": {
+    "description": "HOTP choice."
+  },
+  "otpTypeSteam": "Steam Guard",
+  "otpSteamHint": "Steam codes have 5 characters; the algorithm, length and period are fixed.",
+  "otpAlgorithm": "Algorithm",
+  "@otpAlgorithm": {
+    "description": "Label of the hash algorithm choice."
+  },
+  "otpDigits": "Digits",
+  "@otpDigits": {
+    "description": "Label of the code length choice."
+  },
+  "otpPeriod": "Period (seconds)",
+  "@otpPeriod": {
+    "description": "Field for the TOTP period."
+  },
+  "otpCounter": "Counter",
+  "@otpCounter": {
+    "description": "Field for the HOTP counter."
+  },
+  "otpPeriodInvalid": "Enter a whole number from 1 to {max}.",
+  "@otpPeriodInvalid": {
+    "description": "Error for an invalid period.",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "otpCounterInvalid": "Enter 0 or a larger whole number.",
+  "@otpCounterInvalid": {
+    "description": "Error for an invalid counter."
+  },
+  "otpTrashDeleteMessage": "\"{name}\" will be deleted and cannot be recovered. Without this key you may not be able to sign in to the service.",
+  "@otpTrashDeleteMessage": {
+    "description": "Dialog text before a 2FA account is deleted permanently.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "otpTrashEmptyMessage": "{count, plural, =1{1 account will be deleted permanently and cannot be recovered. Without its key you may not be able to sign in to that service.} other{{count} accounts will be deleted permanently and cannot be recovered. Without their keys you may not be able to sign in to those services.}}",
+  "@otpTrashEmptyMessage": {
+    "description": "Confirmation text before emptying the 2FA trash.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "otpAddScan": "Scan QR code",
+  "@otpAddScan": {
+    "description": "Option that opens the camera scanner, and its title."
+  },
+  "otpAddImage": "Read QR code from an image",
+  "@otpAddImage": {
+    "description": "Option that picks an image and reads the QR code in it."
+  },
+  "otpScanHint": "Point the camera at the QR code the service shows.",
+  "@otpScanHint": {
+    "description": "Hint under the camera view."
+  },
+  "otpTorchOn": "Turn on flashlight",
+  "@otpTorchOn": {
+    "description": "Tooltip of the scanner's flashlight button while the light is off."
+  },
+  "otpTorchOff": "Turn off flashlight",
+  "@otpTorchOff": {
+    "description": "Tooltip of the scanner's flashlight button while the light is on."
+  },
+  "otpScanNotOtp": "This QR code is not a 2FA account.",
+  "@otpScanNotOtp": {
+    "description": "Shown when a scanned QR code holds something else, such as a web address."
+  },
+  "otpImageNoQr": "No QR code was found in the image.",
+  "@otpImageNoQr": {
+    "description": "Shown when the picked image has no readable QR code."
+  },
+  "otpCameraUnavailable": "The camera cannot be used. If you denied the permission, you can allow it in the Android settings, or read the QR code from an image instead.",
+  "@otpCameraUnavailable": {
+    "description": "Shown when the camera could not be opened."
+  },
+  "otpLinkedLogin": "Password entry",
+  "@otpLinkedLogin": {
+    "description": "Field in the 2FA form that shows the linked password entry."
+  },
+  "otpLinkNone": "Not linked",
+  "@otpLinkNone": {
+    "description": "Shown when a 2FA account is not linked to a password entry."
+  },
+  "otpLinkChoose": "Link to a password entry",
+  "@otpLinkChoose": {
+    "description": "Title of the dialog that picks a password entry."
+  },
+  "otpLinkRemove": "Remove link",
+  "@otpLinkRemove": {
+    "description": "Button that removes the link to a password entry."
+  },
+  "otpLinkHint": "The code is also shown in the password entry's details.",
+  "@otpLinkHint": {
+    "description": "Helper text under the password entry field in the 2FA form."
+  },
+  "loginOtpCode": "2FA code",
+  "@loginOtpCode": {
+    "description": "Label of the linked 2FA code in a password entry's details."
+  },
+  "otpAddImport": "Import from another app",
+  "@otpAddImport": {
+    "description": "Option that picks an Aegis or 2FAS export file."
+  },
+  "otpImportTitle": "Import",
+  "@otpImportTitle": {
+    "description": "Title of the import screen."
+  },
+  "otpImportUnknownFile": "This file is not an Aegis or 2FAS export.",
+  "@otpImportUnknownFile": {
+    "description": "Shown when the picked file has an unknown format."
+  },
+  "otpImportFailed": "The export could not be read. The file may be damaged.",
+  "@otpImportFailed": {
+    "description": "Shown when an export cannot be parsed."
+  },
+  "otpImportPassword": "Export password",
+  "@otpImportPassword": {
+    "description": "Field for the password of an encrypted export."
+  },
+  "otpImportPasswordHint": "The file is encrypted. Enter the password you chose when exporting it.",
+  "@otpImportPasswordHint": {
+    "description": "Explains why a password is needed."
+  },
+  "otpImportOpen": "Open",
+  "@otpImportOpen": {
+    "description": "Button that decrypts an export."
+  },
+  "otpImportWrongPassword": "Wrong password.",
+  "@otpImportWrongPassword": {
+    "description": "Error for a wrong export password."
+  },
+  "otpImportUnsupported": "{count, plural, =1{1 account was skipped because KeyKey does not support it, for example Yandex.} other{{count} accounts were skipped because KeyKey does not support them, for example Yandex.}}",
+  "@otpImportUnsupported": {
+    "description": "Info about skipped accounts.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "otpImportDuplicate": "Already added",
+  "@otpImportDuplicate": {
+    "description": "Marks an account whose key is already in KeyKey."
+  },
+  "otpImportAdd": "{count, plural, =0{Add} =1{Add 1 account} other{Add {count} accounts}}",
+  "@otpImportAdd": {
+    "description": "Button that saves the selected accounts.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "otpImportDone": "{count, plural, =1{1 account added.} other{{count} accounts added.}}",
+  "@otpImportDone": {
+    "description": "Snack bar after importing.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "otpImportEmpty": "There are no accounts to import.",
+  "@otpImportEmpty": {
+    "description": "Shown when the export has no usable accounts."
+  },
+  "otpImportBatch": "Google Authenticator splits large exports into several QR codes. Scan each of them.",
+  "@otpImportBatch": {
+    "description": "Hint shown for Google Authenticator exports that span several QR codes."
+  },
+  "otpHiddenTitle": "Codes are hidden",
+  "@otpHiddenTitle": {
+    "description": "Title shown instead of 2FA codes when extra confirmation is required."
+  },
+  "otpHiddenBody": "Confirm it is you to see your 2FA codes.",
+  "@otpHiddenBody": {
+    "description": "Text shown instead of 2FA codes when extra confirmation is required."
+  },
+  "otpReveal": "Show codes",
+  "@otpReveal": {
+    "description": "Button that asks for fingerprint or master password to show 2FA codes."
+  },
+  "otpConfirmTitle": "Show 2FA codes",
+  "@otpConfirmTitle": {
+    "description": "Title of the fingerprint prompt and the password dialog."
+  },
+  "otpConfirmButton": "Confirm",
+  "@otpConfirmButton": {
+    "description": "Button in the master password dialog."
+  },
+  "settingsOtpRequireAuth": "Confirm before showing 2FA codes",
+  "@settingsOtpRequireAuth": {
+    "description": "Setting that requires fingerprint or master password before codes are shown."
+  },
+  "settingsOtpRequireAuthHelp": "Protects the codes if someone picks up your unlocked phone. It does not protect against malware on the device.",
+  "@settingsOtpRequireAuthHelp": {
+    "description": "Explains what the setting protects against."
+  },
+  "settingsBackgroundLock": "Lock in background",
+  "settingsBackgroundLockHelp": "If you switch to another app and come back before this time runs out, the vault stays open. Anyone who picks up the phone during that time also finds it open. Locking after 5 minutes without a touch still applies.",
+  "backgroundLockImmediately": "Immediately",
+  "backgroundLockSeconds30": "30 seconds",
+  "backgroundLockMinute1": "1 minute",
+  "settingsPlainKeyboard": "Normal keyboard in non-secret fields",
+  "settingsPlainKeyboardHelp": "Item names, websites, folders and search get capital letters, address keys and the keyboard's suggestions. What you type there may enter the keyboard's dictionary and its cloud. Passwords, usernames, notes and card details always open a keyboard without learning.",
+  "autofillFor": "For {target}",
+  "@autofillFor": {
+    "description": "Shows which app or website will be filled.",
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "autofillNoRequest": "There is no form to fill.",
+  "@autofillNoRequest": {
+    "description": "Autofill screen opened without a fill request."
+  },
+  "autofillNoVault": "Create a vault in KeyKey first.",
+  "@autofillNoVault": {
+    "description": "Autofill requested before a vault exists."
+  },
+  "autofillNeedsTerms": "Open KeyKey first and accept the terms of use.",
+  "@autofillNeedsTerms": {
+    "description": "Autofill requested before the user accepted the terms of use in the app."
+  },
+  "autofillVaultUnavailable": "The vault cannot be opened here. Open KeyKey to check it.",
+  "@autofillVaultUnavailable": {
+    "description": "Autofill requested while the vault is unreadable or being recovered."
+  },
+  "autofillEmpty": "There are no passwords in the vault yet.",
+  "@autofillEmpty": {
+    "description": "Autofill screen when the vault has no logins."
+  },
+  "autofillClose": "Close",
+  "@autofillClose": {
+    "description": "Closes the autofill screen without filling."
+  },
+  "autofillSearchOther": "Search another login",
+  "@autofillSearchOther": {
+    "description": "Search field under the matching logins in the autofill sheet; focusing it expands the sheet and searches all logins."
+  },
+  "autofillFilledNotice": "{name} filled",
+  "@autofillFilledNotice": {
+    "description": "Short system toast after autofill. Carries only the login's name, never the username or password.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "GitHub"
+      }
+    }
+  },
+  "autofillFilledNoticeUnnamed": "Login filled",
+  "@autofillFilledNoticeUnnamed": {
+    "description": "Toast after autofill when the login has no name."
+  },
+  "autofillMatching": "Matching logins",
+  "@autofillMatching": {
+    "description": "Header above logins that match the app or website being filled."
+  },
+  "autofillOtherLogins": "Other logins",
+  "@autofillOtherLogins": {
+    "description": "Header above the logins that do not match."
+  },
+  "autofillAllLogins": "All logins",
+  "@autofillAllLogins": {
+    "description": "Header above the list when nothing matches."
+  },
+  "autofillNoMatch": "No saved login for {target}. You can pick one from the list.",
+  "@autofillNoMatch": {
+    "description": "Shown when no login matches the app or website being filled.",
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "autofillWarnTitle": "Before filling",
+  "@autofillWarnTitle": {
+    "description": "Title of the warning shown before filling an unmatched or risky login."
+  },
+  "autofillWarnSignatureTitle": "This app may be fake",
+  "@autofillWarnSignatureTitle": {
+    "description": "Warning title when the app's signing key does not match the linked app."
+  },
+  "autofillWarnSignature": "This login is linked to {package}, but the app on this phone is signed with a different key. Do not fill unless you installed the app from a trusted source.",
+  "@autofillWarnSignature": {
+    "description": "The package name matches but the signature does not.",
+    "placeholders": {
+      "package": {
+        "type": "String"
+      }
+    }
+  },
+  "autofillWarnNoMatchApp": "This login is not linked to {app}. Make sure you picked the right one.",
+  "@autofillWarnNoMatchApp": {
+    "description": "The user picked a login that does not match the app.",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "autofillWarnNoMatchWeb": "This login was not saved for {site}. Fake sites use names that look like the real one; check the address bar.",
+  "@autofillWarnNoMatchWeb": {
+    "description": "The user picked a login that does not match the website.",
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
+  },
+  "autofillWarnWebView": "This app shows a web page inside it and says it is {site}. KeyKey cannot verify that, and the app can read the password that is filled.",
+  "@autofillWarnWebView": {
+    "description": "A non-browser app reports a website domain (WebView).",
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
+  },
+  "autofillWarnInsecure": "The connection is not encrypted (http). The password travels in the clear.",
+  "@autofillWarnInsecure": {
+    "description": "The page was opened over http."
+  },
+  "autofillWarnLogin": "Selected login: {name}",
+  "@autofillWarnLogin": {
+    "description": "Names the login about to be filled.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "autofillAppName": "App: {name}",
+  "@autofillAppName": {
+    "description": "App details in the fill warning.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "autofillAppPackage": "Package: {package}",
+  "@autofillAppPackage": {
+    "description": "App details in the fill warning.",
+    "placeholders": {
+      "package": {
+        "type": "String"
+      }
+    }
+  },
+  "autofillAppSignature": "Signature (SHA-256): {fingerprint}",
+  "@autofillAppSignature": {
+    "description": "App details in the fill warning; the full certificate fingerprint.",
+    "placeholders": {
+      "fingerprint": {
+        "type": "String"
+      }
+    }
+  },
+  "autofillBindApp": "Link this app to the login",
+  "@autofillBindApp": {
+    "description": "Checkbox to remember the app for this login."
+  },
+  "autofillBindAppHint": "It will match automatically next time.",
+  "@autofillBindAppHint": {
+    "description": "Explains linking the app."
+  },
+  "autofillFillAnyway": "Fill anyway",
+  "@autofillFillAnyway": {
+    "description": "Confirms filling despite the warning."
+  },
+  "autofillCancel": "Cancel",
+  "@autofillCancel": {
+    "description": "Closes the fill warning without filling."
+  },
+  "autofillSaveTitle": "Save to KeyKey",
+  "@autofillSaveTitle": {
+    "description": "Title of the screen that saves a login typed into another app."
+  },
+  "autofillSaveFor": "Save for {target}",
+  "@autofillSaveFor": {
+    "description": "Shown on the lock screen when a login is being saved.",
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "autofillSaveSite": "Linked website: {url}",
+  "@autofillSaveSite": {
+    "description": "The address the new login will be linked to.",
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "autofillSaveApp": "Linked app: {name}",
+  "@autofillSaveApp": {
+    "description": "The app the new login will be linked to.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "autofillSaveWebView": "This app shows a web page inside it. KeyKey can't verify the page's address, so the login will be linked to the app.",
+  "@autofillSaveWebView": {
+    "description": "Explains why a login saved from a WebView is linked to the app."
+  },
+  "autofillSaveExisting": "{name} already has this username. You can save the new password there; the old one stays in the password history.",
+  "@autofillSaveExisting": {
+    "description": "Offers updating a matching login instead of adding a new one.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "autofillSaveUpdate": "Update its password",
+  "@autofillSaveUpdate": {
+    "description": "Saves the new password into the matching login."
+  },
+  "autofillSaveAlready": "This login is already saved in {name}.",
+  "@autofillSaveAlready": {
+    "description": "The typed username and password are already in the vault.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "autofillSaveNoApp": "{app} couldn't be verified, so it wasn't linked to the login. You can link it the first time you fill in this app.",
+  "@autofillSaveNoApp": {
+    "description": "The app's signature couldn't be read, so the saved login isn't linked to it.",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAutofillCopyOtp": "Copy 2FA code after filling",
+  "@settingsAutofillCopyOtp": {
+    "description": "Setting that copies the linked 2FA code after autofill."
+  },
+  "settingsAutofillCopyOtpHelp": "If the filled login has a linked 2FA account, its current code is copied and cleared after {seconds} seconds.",
+  "@settingsAutofillCopyOtpHelp": {
+    "description": "Explains the copy 2FA code setting.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsAutofillVerifySites": "Verify the app's website online",
+  "@settingsAutofillVerifySites": {
+    "description": "Setting that lets autofill read a website's assetlinks.json to match an app with its site."
+  },
+  "settingsAutofillVerifySitesHelp": "If nothing matches in an app, KeyKey reads the assetlinks.json file of the site the app claims as its own, but only if your vault has a login for that site. If the file approves the app, the login matches and the app is linked to it. Nothing from your vault is sent to the site.",
+  "@settingsAutofillVerifySitesHelp": {
+    "description": "Explains the online site verification setting."
+  },
+  "autofillVerifyingSite": "Verifying the app's website",
+  "@autofillVerifyingSite": {
+    "description": "Shown under the loading indicator while the autofill screen checks the app's website online."
+  },
+  "autofillSetupTitle": "Autofill service",
+  "@autofillSetupTitle": {
+    "description": "Settings entry for the system autofill service."
+  },
+  "autofillSetupEnabled": "KeyKey is selected.",
+  "@autofillSetupEnabled": {
+    "description": "KeyKey is the active autofill service."
+  },
+  "autofillSetupDisabled": "Off. Tap and choose KeyKey.",
+  "@autofillSetupDisabled": {
+    "description": "KeyKey is not the active autofill service."
+  },
+  "autofillSetupUnsupported": "This device doesn't support autofill.",
+  "@autofillSetupUnsupported": {
+    "description": "The device has no autofill framework."
+  },
+  "autofillSetupChromeTitle": "Autofill in Chrome",
+  "@autofillSetupChromeTitle": {
+    "description": "Settings entry that opens Chrome's autofill setting."
+  },
+  "autofillSetupChrome": "In Chrome's settings, choose autofill using another service, then tap Restart Chrome. Otherwise the choice is lost.",
+  "@autofillSetupChrome": {
+    "description": "How to let Chrome use KeyKey."
+  },
+  "autofillSetupChromeUpdate": "Update Chrome. Chrome can use another autofill service since version 135; this device has version {version}.",
+  "@autofillSetupChromeUpdate": {
+    "description": "Chrome is too old for third-party autofill.",
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "autofillSetupOpenFailed": "Couldn't open the setting.",
+  "@autofillSetupOpenFailed": {
+    "description": "The system or Chrome setting could not be opened."
+  },
+  "passkeySetupTitle": "Passkey provider",
+  "@passkeySetupTitle": {
+    "description": "Settings row that opens the system's credential provider choice."
+  },
+  "passkeySetupHelp": "In the Android settings that open, choose KeyKey as the preferred service. Passkeys you create on sites and in apps are then kept in KeyKey.",
+  "@passkeySetupHelp": {
+    "description": "Explains the passkey provider row."
+  },
+  "autofillCardFor": "Card for {target}",
+  "@autofillCardFor": {
+    "description": "Subtitle of the autofill sheet when a payment form asks for a card. Shows which app or website will receive the card.",
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "autofillCardEmpty": "There are no cards in the vault yet. You can add one in KeyKey's Cards tab.",
+  "@autofillCardEmpty": {
+    "description": "Shown in the autofill card list when the vault has no cards."
+  },
+  "autofillCardSearch": "Search cards",
+  "@autofillCardSearch": {
+    "description": "Label of the search box in the autofill card list."
+  },
+  "autofillWarnInsecureCard": "The connection is not encrypted (http). Card details travel over the network in the clear.",
+  "@autofillWarnInsecureCard": {
+    "description": "Warning before filling a card into a page opened over http."
+  },
+  "autofillWarnCard": "Selected card: {name}",
+  "@autofillWarnCard": {
+    "description": "Names the card the user picked, under a fill warning.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "autofillCardFilledUnnamed": "Card filled",
+  "@autofillCardFilledUnnamed": {
+    "description": "Short system notice after a card without a name or number was filled."
+  },
+  "autofillWarnWebViewUnknown": "This app shows a web page inside it. KeyKey cannot verify who the page belongs to, and the app can read the password that is filled.",
+  "@autofillWarnWebViewUnknown": {
+    "description": "WebView warning when the page did not report its address."
+  },
+  "backupCreate": "Back up now",
+  "@backupCreate": {
+    "description": "Settings tile that saves an encrypted backup file."
+  },
+  "backupFilePrefix": "keykey-backup",
+  "@backupFilePrefix": {
+    "description": "Start of the suggested backup file name, before the date. Lowercase, no spaces."
+  },
+  "autoBackupFilePrefix": "keykey-auto",
+  "@autoBackupFilePrefix": {
+    "description": "Start of automatic backup file names, before the date and time. Lowercase, no spaces. Changing it later is safe: both the Turkish and English prefixes are recognised when old backups are pruned."
+  },
+  "autoBackupTitle": "Automatic backup",
+  "@autoBackupTitle": {
+    "description": "Settings switch that writes backups to a chosen folder by itself."
+  },
+  "autoBackupOff": "Off. Writes an encrypted backup to a folder you choose whenever your vault changes.",
+  "@autoBackupOff": {
+    "description": "Subtitle of the automatic backup switch while it is off."
+  },
+  "autoBackupOn": "Writing to {folder}",
+  "@autoBackupOn": {
+    "description": "Subtitle of the automatic backup switch while it is on. {folder} is the folder's name.",
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "autoBackupIntro": "While your vault is open, KeyKey writes an encrypted backup to the folder you choose whenever an entry changes. It is the same as a backup you make yourself: it opens with the master password or recovery key you had when it was made. The newest 5 backups and the last backup of each of the newest 14 days are kept; older ones are deleted. Backups you make yourself are never touched.\n\nSo that your backups don't disappear with your phone, choose a folder that a sync app such as Syncthing or Nextcloud copies elsewhere. Google Drive may not appear in the folder list. The sync app moves the backup; KeyKey never sends it anywhere.\n\nEvery backup in the folder is another copy on which someone who gets the file could try to guess your master password; use a strong one.",
+  "@autoBackupIntro": {
+    "description": "Explanation shown before choosing the automatic backup folder, and behind the (i) button."
+  },
+  "autoBackupChooseFolder": "Choose folder",
+  "@autoBackupChooseFolder": {
+    "description": "Button that opens Android's folder picker."
+  },
+  "autoBackupCancel": "Cancel",
+  "@autoBackupCancel": {
+    "description": "Closes the automatic backup explanation without choosing a folder."
+  },
+  "autoBackupChangeFolder": "Change folder",
+  "@autoBackupChangeFolder": {
+    "description": "Settings row that picks another folder for automatic backups."
+  },
+  "autoBackupNow": "Back up now",
+  "@autoBackupNow": {
+    "description": "Settings row that writes an automatic backup to the folder right away."
+  },
+  "autoBackupNoAccess": "Can't reach the folder. Choose it again.",
+  "@autoBackupNoAccess": {
+    "description": "Shown when KeyKey has no permission for the automatic backup folder on this phone."
+  },
+  "autoBackupWriteFailed": "The last backup couldn't be written. Choose the folder again or back up manually.",
+  "@autoBackupWriteFailed": {
+    "description": "Shown when writing an automatic backup failed."
+  },
+  "autoBackupEnabled": "Automatic backup is on",
+  "@autoBackupEnabled": {
+    "description": "Snackbar after automatic backup was turned on."
+  },
+  "autoBackupDisabled": "Automatic backup is off. Backups in the folder are kept.",
+  "@autoBackupDisabled": {
+    "description": "Snackbar after automatic backup was turned off."
+  },
+  "autoBackupPickFailed": "That folder can't be used.",
+  "@autoBackupPickFailed": {
+    "description": "Snackbar when the folder picker failed or the permission couldn't be kept."
+  },
+  "autoBackupSaved": "Backup written to the folder",
+  "@autoBackupSaved": {
+    "description": "Snackbar after a backup was written to the automatic backup folder."
+  },
+  "autoBackupFailed": "Couldn't write the backup to the folder",
+  "@autoBackupFailed": {
+    "description": "Snackbar when writing to the automatic backup folder failed."
+  },
+  "backupCardAuto": "Automatic: {folder}",
+  "@backupCardAuto": {
+    "description": "Line on the backup card while automatic backup is on. {folder} is the folder's name.",
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "backupCardAutoFailed": "Automatic backup failed",
+  "@backupCardAutoFailed": {
+    "description": "Line on the backup card when the last automatic backup couldn't be written."
+  },
+  "exportFilePrefix": "keykey-export",
+  "@exportFilePrefix": {
+    "description": "Start of the suggested plaintext export file name, before the date. Lowercase, no spaces."
+  },
+  "backupHelp": "The backup file is encrypted. It opens with your current master password or your recovery key. If you lose this phone, it is the only way to get your data back.",
+  "@backupHelp": {
+    "description": "Explains what a backup is and how it opens."
+  },
+  "backupSaved": "Backup saved.",
+  "@backupSaved": {
+    "description": "Snackbar after a backup is saved."
+  },
+  "backupFailed": "The backup could not be saved. Try another location.",
+  "@backupFailed": {
+    "description": "Snackbar when writing the backup file fails."
+  },
+  "restoreTitle": "Restore from backup",
+  "@restoreTitle": {
+    "description": "Title and button for restoring a .keykey backup."
+  },
+  "restoreHelp": "Open a KeyKey backup file (.keykey).",
+  "@restoreHelp": {
+    "description": "Subtitle of the restore tile in settings."
+  },
+  "restoreNotBackup": "This file is not a KeyKey backup, or it is damaged.",
+  "@restoreNotBackup": {
+    "description": "Error when the picked file is not a valid backup."
+  },
+  "restoreTooLarge": "This file is too large to be a KeyKey backup.",
+  "@restoreTooLarge": {
+    "description": "Error when the picked file exceeds the size limit."
+  },
+  "restoreOpenFailed": "The file could not be read.",
+  "@restoreOpenFailed": {
+    "description": "Error when reading the picked file fails."
+  },
+  "restoreUnlockIntro": "The backup opens with the master password you had when you took it, or with your recovery key.",
+  "@restoreUnlockIntro": {
+    "description": "Explains which secret opens a backup."
+  },
+  "restoreUseRecoveryKey": "Use recovery key instead",
+  "@restoreUseRecoveryKey": {
+    "description": "Switches the restore form to the recovery key."
+  },
+  "restoreUsePassword": "Use master password instead",
+  "@restoreUsePassword": {
+    "description": "Switches the restore form back to the master password."
+  },
+  "restoreOpen": "Open backup",
+  "@restoreOpen": {
+    "description": "Button that opens the backup with the typed secret."
+  },
+  "restoreOpening": "Opening…",
+  "@restoreOpening": {
+    "description": "Button text while the backup is being opened."
+  },
+  "restoreWrongPassword": "This password does not open the backup. Try the master password you had when you took it.",
+  "@restoreWrongPassword": {
+    "description": "Error for a wrong backup password."
+  },
+  "restoreWrongRecoveryKey": "This recovery key does not belong to the vault in this backup.",
+  "@restoreWrongRecoveryKey": {
+    "description": "Error for a recovery key from another vault."
+  },
+  "restoreCorrupted": "The backup is damaged or was changed. Nothing was restored.",
+  "@restoreCorrupted": {
+    "description": "Error when the backup content fails verification."
+  },
+  "restoreSummary": "Backup from {date}: {logins, plural, =1{1 password} other{{logins} passwords}} and {otps, plural, =1{1 2FA account} other{{otps} 2FA accounts}}.",
+  "@restoreSummary": {
+    "description": "Summary of an opened backup.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "logins": {
+        "type": "int"
+      },
+      "otps": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreRestore": "Restore",
+  "@restoreRestore": {
+    "description": "Button that restores the backup on a new phone."
+  },
+  "restoreMerge": "Merge into my vault",
+  "@restoreMerge": {
+    "description": "Button that merges the backup into the open vault."
+  },
+  "restoreMergeHelp": "Adds the entries that are missing. If an entry is in both, the newer version stays. Your settings stay as they are.",
+  "@restoreMergeHelp": {
+    "description": "Explains merging."
+  },
+  "restoreReplace": "Replace my vault",
+  "@restoreReplace": {
+    "description": "Button that replaces the open vault with the backup."
+  },
+  "restoreReplaceHelp": "Deletes everything in your vault and puts the backup in its place. Afterwards the vault opens with the backup's master password.",
+  "@restoreReplaceHelp": {
+    "description": "Explains replacing."
+  },
+  "restoreReplaceConfirmTitle": "Replace your vault?",
+  "@restoreReplaceConfirmTitle": {
+    "description": "Title of the replace confirmation dialog."
+  },
+  "restoreReplaceConfirmBody": "Every password, card, note and 2FA account in this vault will be deleted and replaced with the backup. Fingerprint unlock is turned off. This cannot be undone.",
+  "@restoreReplaceConfirmBody": {
+    "description": "Body of the replace confirmation dialog."
+  },
+  "restoreReplaceConfirm": "Replace",
+  "@restoreReplaceConfirm": {
+    "description": "Confirm button of the replace dialog."
+  },
+  "restoreCancel": "Cancel",
+  "@restoreCancel": {
+    "description": "Cancel button of the replace dialog."
+  },
+  "restoreMerged": "{added} added, {updated} updated.",
+  "@restoreMerged": {
+    "description": "Snackbar after merging a backup.",
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "updated": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreDone": "Backup restored.",
+  "@restoreDone": {
+    "description": "Snackbar after restoring on a new phone."
+  },
+  "restoreFailed": "Restoring failed. Your vault was not changed.",
+  "@restoreFailed": {
+    "description": "Error when writing the restored data fails."
+  },
+  "backupReminderNever": "You have no backup yet. If you lose this phone, everything in your vault is lost with it.",
+  "@backupReminderNever": {
+    "description": "Backup reminder when no backup was ever taken."
+  },
+  "backupReminderStale": "Your vault changed since your last backup, and that backup is more than two weeks old.",
+  "@backupReminderStale": {
+    "description": "Backup reminder when the last backup is old and there are changes."
+  },
+  "backupReminderLater": "Later",
+  "@backupReminderLater": {
+    "description": "Snoozes the backup reminder for a week."
+  },
+  "loginImportTitle": "Import",
+  "@loginImportTitle": {
+    "description": "Settings tile and screen title for importing passwords."
+  },
+  "loginImportHelp": "Bitwarden, Chrome, Firefox or KeePassXC export, or a KeePass file (.kdbx)",
+  "@loginImportHelp": {
+    "description": "Subtitle of the password import tile."
+  },
+  "otpImportSettingsTitle": "Import 2FA accounts",
+  "@otpImportSettingsTitle": {
+    "description": "Settings tile for importing 2FA accounts."
+  },
+  "otpImportSettingsHelp": "Aegis or 2FAS export file",
+  "@otpImportSettingsHelp": {
+    "description": "Subtitle of the 2FA import tile in settings."
+  },
+  "loginImportUnknown": "This file was not recognised. Choose a Bitwarden (JSON or CSV), Chrome (CSV), Firefox (CSV) or KeePassXC (CSV) export, or a KeePass file (.kdbx).",
+  "@loginImportUnknown": {
+    "description": "Error when the import file format is unknown."
+  },
+  "loginImportEncrypted": "This Bitwarden file is encrypted with a password, and KeyKey cannot open it. Export an unencrypted .json or .csv file from Bitwarden.",
+  "@loginImportEncrypted": {
+    "description": "Error for encrypted Bitwarden exports."
+  },
+  "loginImportTooLarge": "The file is too large.",
+  "@loginImportTooLarge": {
+    "description": "Error when the import file is over the size limit."
+  },
+  "loginImportRead": "{count, plural, =1{1 entry read from the {source} file.} other{{count} entries read from the {source} file.}}",
+  "@loginImportRead": {
+    "description": "Summary at the top of the import list.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "loginImportSkipped": "{count, plural, =1{1 row was skipped because it is not supported or is damaged.} other{{count} rows were skipped because they are not supported or are damaged.}}",
+  "@loginImportSkipped": {
+    "description": "How many rows were skipped.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "loginImportSkippedOtps": "{count, plural, =1{1 2FA key could not be read; its entry is still added.} other{{count} 2FA keys could not be read; their entries are still added.}}",
+  "@loginImportSkippedOtps": {
+    "description": "How many 2FA keys could not be read.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "loginImportDuplicatesNote": "Entries that are already in your vault are not selected.",
+  "@loginImportDuplicatesNote": {
+    "description": "Explains why some entries are unchecked."
+  },
+  "loginImportDuplicate": "Already in your vault",
+  "@loginImportDuplicate": {
+    "description": "Marks an entry that already exists."
+  },
+  "loginImportWithOtp": "with 2FA",
+  "@loginImportWithOtp": {
+    "description": "Marks an entry that brings a 2FA key."
+  },
+  "loginImportWithPasskey": "with passkey",
+  "@loginImportWithPasskey": {
+    "description": "Marks an imported entry that brings passkeys."
+  },
+  "loginImportAddsPasskeys": "Passkeys go to the entry in your vault",
+  "@loginImportAddsPasskeys": {
+    "description": "Marks an imported entry that is already in the vault without some of its passkeys; saving adds the passkeys to that entry instead of creating a new one."
+  },
+  "loginImportPasskeys": "{count, plural, =1{1 passkey comes with the entries.} other{{count} passkeys come with the entries.}}",
+  "@loginImportPasskeys": {
+    "description": "How many passkeys an import brings.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "loginImportSkippedPasskeys": "{count, plural, =1{1 passkey couldn't be imported: KeyKey only uses P-256 (ES256) passkeys, at most 20 per entry. The entries themselves are still added.} other{{count} passkeys couldn't be imported: KeyKey only uses P-256 (ES256) passkeys, at most 20 per entry. The entries themselves are still added.}}",
+  "@loginImportSkippedPasskeys": {
+    "description": "How many passkeys an import skips.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "loginImportNothing": "There is nothing to import in this file.",
+  "@loginImportNothing": {
+    "description": "Shown when the file has no importable entries."
+  },
+  "loginImportAdd": "{count, plural, =0{Add} =1{Add 1 entry} other{Add {count} entries}}",
+  "@loginImportAdd": {
+    "description": "Button that saves the selected entries.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "loginImportDone": "{count, plural, =1{1 entry added.} other{{count} entries added.}}",
+  "@loginImportDone": {
+    "description": "Snackbar after importing.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "loginImportDoneWithPasskeys": "{count, plural, =1{1 entry added} other{{count} entries added}}, {updated, plural, =1{passkeys added to 1 entry.} other{passkeys added to {updated} entries.}}",
+  "@loginImportDoneWithPasskeys": {
+    "description": "Snackbar after importing when some passkeys went to entries already in the vault.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "updated": {
+        "type": "int"
+      }
+    }
+  },
+  "loginImportDeleteTitle": "Delete the source file",
+  "@loginImportDeleteTitle": {
+    "description": "Title of the dialog after importing."
+  },
+  "loginImportDeleteBody": "The file you imported is not encrypted: all your passwords are in it as plain text. KeyKey cannot delete it. Delete it yourself in your Files app or in Drive.",
+  "@loginImportDeleteBody": {
+    "description": "Reminds the user to delete the plaintext export."
+  },
+  "loginImportDeleteOk": "OK",
+  "@loginImportDeleteOk": {
+    "description": "Closes the delete reminder."
+  },
+  "keepassOpenTitle": "Open KeePass file",
+  "@keepassOpenTitle": {
+    "description": "Title of the screen that opens a KeePass .kdbx file."
+  },
+  "keepassOpenIntro": "This file is encrypted by KeePass. Enter the master password you use in KeePass and, if you have one, the key file. Neither is saved anywhere.",
+  "@keepassOpenIntro": {
+    "description": "Introduction on the KeePass open screen."
+  },
+  "keepassPassword": "Master password",
+  "@keepassPassword": {
+    "description": "Label of the KeePass master password field."
+  },
+  "keepassKeyFile": "Choose key file",
+  "@keepassKeyFile": {
+    "description": "Button that picks a KeePass key file."
+  },
+  "keepassKeyFileChosen": "Key file chosen",
+  "@keepassKeyFileChosen": {
+    "description": "Shown after a key file was picked; the picker does not give the file name."
+  },
+  "keepassKeyFileRemove": "Remove key file",
+  "@keepassKeyFileRemove": {
+    "description": "Tooltip of the button that forgets the chosen key file."
+  },
+  "keepassOpen": "Open",
+  "@keepassOpen": {
+    "description": "Button that opens the KeePass file."
+  },
+  "keepassOpening": "Opening… KeePass files open slowly on purpose, to slow down password guessing.",
+  "@keepassOpening": {
+    "description": "Progress text while the KeePass key is derived."
+  },
+  "keepassWrongKey": "The password or key file is wrong. If the file is protected with a YubiKey or a Windows account, KeyKey cannot open it.",
+  "@keepassWrongKey": {
+    "description": "Error under the password field."
+  },
+  "keepassUnsupported": "This KeePass file uses a setting KeyKey does not support: {what}",
+  "@keepassUnsupported": {
+    "description": "Error for an unsupported cipher, key derivation or version.",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "keepassOld": "This is an old KeePass format (KeePass 1). Open it in KeePass 2 or KeePassXC, save it again, then choose the new file.",
+  "@keepassOld": {
+    "description": "Shown when a KeePass 1 .kdb file is chosen."
+  },
+  "keepassTooHeavy": "This file is set up too heavily to open on a phone (key derivation memory, rounds or file size).",
+  "@keepassTooHeavy": {
+    "description": "Error when key derivation parameters or size exceed the phone limits."
+  },
+  "keepassOutOfMemory": "The phone does not have enough memory to open this file.",
+  "@keepassOutOfMemory": {
+    "description": "Error when Argon2 cannot allocate memory."
+  },
+  "keepassDeviceFailure": "This file could not be opened on this phone: KeyKey's key derivation code did not run. The file is not damaged; it can be opened in KeePass or KeePassXC on a computer.",
+  "@keepassDeviceFailure": {
+    "description": "Error when the native key derivation code fails (library not loaded, Java memory, thread)."
+  },
+  "keepassInnerStream": "inner stream cipher {id}",
+  "@keepassInnerStream": {
+    "description": "Fills {what} in keepassUnsupported for an unknown inner stream cipher id.",
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "keepassCorrupt": "The file is damaged or has been modified.",
+  "@keepassCorrupt": {
+    "description": "Error for a damaged KeePass file."
+  },
+  "keepassKeyFileCorrupt": "The key file is damaged.",
+  "@keepassKeyFileCorrupt": {
+    "description": "Error for a damaged key file."
+  },
+  "loginImportAttachments": "{count, plural, =1{The attachments of 1 entry were not imported; KeyKey has no file attachments.} other{The attachments of {count} entries were not imported; KeyKey has no file attachments.}}",
+  "@loginImportAttachments": {
+    "description": "Notice in the import list for KeePass entries with attachments.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "loginImportRecycleBin": "{count, plural, =1{1 entry in the recycle bin was not imported.} other{{count} entries in the recycle bin were not imported.}}",
+  "@loginImportRecycleBin": {
+    "description": "Notice in the import list for KeePass entries in the recycle bin.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportTitle": "Export unencrypted",
+  "@exportTitle": {
+    "description": "Settings tile for the plaintext export."
+  },
+  "exportHelp": "CSV or JSON file for moving to another password manager",
+  "@exportHelp": {
+    "description": "Subtitle of the plaintext export tile."
+  },
+  "exportWarningTitle": "This file is not encrypted",
+  "@exportWarningTitle": {
+    "description": "Title of the warning before exporting."
+  },
+  "exportWarningBody": "All your passwords, cards, notes and 2FA keys are written into the file as plain text. Any app or person that can reach the file can read them, including the cloud it syncs to.\n\nUse it only to move to another password manager, and delete it right after importing. To keep a backup, use \"Back up now\" instead; backups are encrypted.",
+  "@exportWarningBody": {
+    "description": "Explains the risk of the plaintext export."
+  },
+  "exportWarningContinue": "Continue",
+  "@exportWarningContinue": {
+    "description": "Continues past the export warning."
+  },
+  "exportWarningCancel": "Cancel",
+  "@exportWarningCancel": {
+    "description": "Cancels the export."
+  },
+  "exportPasskeysNote": "Passkeys are not written to this file. You will need to add passkeys to your sites again in the new password manager.",
+  "@exportPasskeysNote": {
+    "description": "Added to the plaintext export warning when the vault has passkeys."
+  },
+  "exportConfirmTitle": "Export unencrypted",
+  "@exportConfirmTitle": {
+    "description": "Fingerprint prompt title before exporting."
+  },
+  "exportSaved": "Export saved. Delete the file once you have imported it.",
+  "@exportSaved": {
+    "description": "Snackbar after the export is saved."
+  },
+  "exportFailed": "The file could not be saved.",
+  "@exportFailed": {
+    "description": "Snackbar when saving the export fails."
+  },
+  "reportTitle": "Password report",
+  "@reportTitle": {
+    "description": "Screen title and vault menu tooltip."
+  },
+  "reportInfo": "Weak and reused passwords are worked out on this device only. Nothing is saved; the report is gone when you leave this screen or the vault locks. Entries in the trash are not counted. The breach check goes online only when you tap its button.",
+  "@reportInfo": {
+    "description": "Explanation at the top of the report."
+  },
+  "reportClean": "No weak or reused passwords.",
+  "@reportClean": {
+    "description": "Shown when the report finds nothing."
+  },
+  "reportWeakTitle": "{count, plural, =1{Weak password (1)} other{Weak passwords ({count})}}",
+  "@reportWeakTitle": {
+    "description": "Section title.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportWeakShort": "Too short",
+  "@reportWeakShort": {
+    "description": "Reason a password is weak."
+  },
+  "reportWeakGuessable": "Easy to guess",
+  "@reportWeakGuessable": {
+    "description": "Reason a password is weak."
+  },
+  "reportReusedTitle": "{count, plural, =1{Reused password (1)} other{Reused passwords ({count})}}",
+  "@reportReusedTitle": {
+    "description": "Section title; count is the number of distinct passwords used more than once.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportReusedGroup": "{count, plural, other{Same password in {count} entries}}",
+  "@reportReusedGroup": {
+    "description": "Header of one group of entries sharing a password.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportOpenHint": "Tap an entry to change its password.",
+  "@reportOpenHint": {
+    "description": "Hint under the sections."
+  },
+  "breachTitle": "Breach check",
+  "@breachTitle": {
+    "description": "Title of the breach check card in the password report."
+  },
+  "breachIntro": "Asks Have I Been Pwned whether your passwords have appeared in data breaches. Your passwords are never sent: only the first 5 characters of their hash go out, and the comparison happens on this phone. Have I Been Pwned sees your IP address.",
+  "@breachIntro": {
+    "description": "Explains what the breach check sends, shown above its button."
+  },
+  "breachSource": "Data: Have I Been Pwned (CC BY 4.0)",
+  "@breachSource": {
+    "description": "Attribution link to the Pwned Passwords data and its licence."
+  },
+  "breachCheck": "Check online",
+  "@breachCheck": {
+    "description": "Button that starts the breach check over the internet."
+  },
+  "breachProgress": "{done} / {total} prefixes",
+  "@breachProgress": {
+    "description": "Progress of the breach check; one request per hash prefix.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "breachFailed": "Couldn't check. Check your internet connection.",
+  "@breachFailed": {
+    "description": "Shown when the breach check fails; no partial result is shown."
+  },
+  "breachRetry": "Try again",
+  "@breachRetry": {
+    "description": "Button to repeat a failed breach check."
+  },
+  "listLoadFailed": "Your items could not be read. The phone's storage may have a temporary problem.",
+  "@listLoadFailed": {
+    "description": "Shown instead of a list when items cannot be loaded from storage."
+  },
+  "listLoadRetry": "Try again",
+  "@listLoadRetry": {
+    "description": "Button under listLoadFailed."
+  },
+  "recordActionFailed": "The change could not be saved. Try again.",
+  "@recordActionFailed": {
+    "description": "Snack when favourite, move to trash or undo fails on a detail screen."
+  },
+  "breachClean": "No passwords seen in breaches.",
+  "@breachClean": {
+    "description": "Breach check finished and found nothing."
+  },
+  "breachUnchecked": "{count, plural, =1{1 password was added or changed after the check and was not checked.} other{{count} passwords were added or changed after the check and were not checked.}}",
+  "@breachUnchecked": {
+    "description": "Breach check result when some passwords changed after the check.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "breachRecheck": "Check again",
+  "@breachRecheck": {
+    "description": "Button to run the breach check again."
+  },
+  "breachFoundTitle": "{count, plural, =1{Password seen in breaches (1)} other{Passwords seen in breaches ({count})}}",
+  "@breachFoundTitle": {
+    "description": "Section header listing entries whose password appeared in breaches.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "breachSeen": "{count, plural, =1{Seen once in breaches} other{Seen {count} times in breaches}}",
+  "@breachSeen": {
+    "description": "Under an entry: how many times its password appeared in breaches.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "breachFoundHint": "These passwords are on the lists attackers try. Change them all, and anywhere else you used the same password.",
+  "@breachFoundHint": {
+    "description": "Advice under the list of breached passwords."
+  },
+  "otpNoCode": "No code yet",
+  "@otpNoCode": {
+    "description": "Screen reader label when a counter-based code has not been generated."
+  },
+  "secretConcealed": "Hidden",
+  "@secretConcealed": {
+    "description": "Screen reader label for a hidden password or field value."
+  },
+  "favoriteMark": "Favorite",
+  "@favoriteMark": {
+    "description": "Screen reader label of the star on favorite items."
+  },
+  "passkeyMark": "Has a passkey",
+  "@passkeyMark": {
+    "description": "Screen reader label of the key icon on a login that has a passkey."
+  },
+  "addTitle": "What do you want to add?",
+  "addPassword": "Password",
+  "addPasswordHint": "A site or app sign-in",
+  "addOtp": "2FA code",
+  "addOtpHint": "Scan a QR code, type it in or import",
+  "addBack": "Back",
+  "addClose": "Close",
+  "vaultSearchCount": "{count, plural, =1{Search 1 password} other{Search {count} passwords}}",
+  "@vaultSearchCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cardsSearchCount": "{count, plural, =1{Search 1 card} other{Search {count} cards}}",
+  "@cardsSearchCount": {
+    "description": "Search box label on the Cards tab.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notesSearchCount": "{count, plural, =1{Search 1 note} other{Search {count} notes}}",
+  "@notesSearchCount": {
+    "description": "Search box label on the Notes tab.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultCopyPassword": "Copy password",
+  "screenMore": "More actions",
+  "loginLastChanged": "Last changed: {date}",
+  "@loginLastChanged": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "formMoreOptions": "More options",
+  "formFolder": "Folder",
+  "formNote": "Note",
+  "formCustomField": "Custom field",
+  "formAnotherSite": "Another site",
+  "formRemoveField": "Remove field",
+  "loginGenerate": "Generate",
+  "backupStatusNever": "No backup yet",
+  "backupStatusToday": "Last backup today",
+  "backupStatusDays": "{count, plural, =1{Last backup 1 day ago} other{Last backup {count} days ago}}",
+  "@backupStatusDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupStatusAction": "Back up",
+  "autofillMatchCount": "{count, plural, =1{1 match} other{{count} matches}}",
+  "@autofillMatchCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addCard": "Card",
+  "addCardHint": "Bank and credit cards",
+  "cardNewTitle": "New card",
+  "cardholder": "Cardholder",
+  "cardNumber": "Card number",
+  "cardExpiry": "Expiry (MM/YY)",
+  "cardExpiryShort": "Expiry",
+  "cardSecurityCode": "Security code",
+  "cardPin": "PIN",
+  "cardExpired": "Expired",
+  "cardNumberWarning": "This doesn't look like a card number. You can still save it.",
+  "cardExpiryInvalid": "Use a month from 01 to 12 and a two-digit year.",
+  "cardCopyNumber": "Copy card number",
+  "addNote": "Secure note",
+  "addNoteHint": "Wi-Fi, door codes, recovery codes",
+  "noteNewTitle": "New note",
+  "noteText": "Text",
+  "noteTooLong": "A note can be at most 64 KiB. The extra text was not added.",
+  "@noteTooLong": {
+    "description": "Shown when typed or pasted text would make a secure note longer than 64 KiB."
+  },
+  "noteCopy": "Copy text",
+  "restoreSummaryAll": "Backup from {date}: {logins, plural, =1{1 password} other{{logins} passwords}}, {otps, plural, =1{1 2FA account} other{{otps} 2FA accounts}}, {cards, plural, =1{1 card} other{{cards} cards}} and {notes, plural, =1{1 note} other{{notes} notes}}.",
+  "@restoreSummaryAll": {
+    "description": "Summary of an opened backup that has cards or notes.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "logins": {
+        "type": "int"
+      },
+      "otps": {
+        "type": "int"
+      },
+      "cards": {
+        "type": "int"
+      },
+      "notes": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreNewerVersion": "This backup was made with a newer version of KeyKey. Update the app and try again.",
+  "@restoreNewerVersion": {
+    "description": "Shown when a backup comes from a newer app version."
+  },
+  "backupTooLarge": "The vault does not fit in one backup file (64 MB limit). Shorten large notes and try again.",
+  "@backupTooLarge": {
+    "description": "Shown when the backup would exceed the file size limit."
+  },
+  "importLabelCardNumber": "Card number",
+  "@importLabelCardNumber": {
+    "description": "Label put before a card number that was moved into the card's notes during import."
+  },
+  "importLabelExpiry": "Expiry",
+  "@importLabelExpiry": {
+    "description": "Label put before an unreadable expiry moved into the notes during import."
+  },
+  "importLabelSecurityCode": "Security code",
+  "@importLabelSecurityCode": {
+    "description": "Label put before a security code moved into the notes during import."
+  },
+  "importCardAdjusted": "Some values were moved to the card's notes",
+  "@importCardAdjusted": {
+    "description": "Import preview: values that did not fit the card fields were kept in its notes."
+  },
+  "exportFormatTitle": "Choose a format",
+  "@exportFormatTitle": {
+    "description": "Title of the plaintext export format choice."
+  },
+  "exportFormatCsv": "CSV",
+  "@exportFormatCsv": {
+    "description": "CSV export format."
+  },
+  "exportFormatCsvHint": "Read by Bitwarden, KeePassXC and most managers.",
+  "@exportFormatCsvHint": {
+    "description": "Explains which apps read the CSV export."
+  },
+  "exportFormatCsvNoCards": "Cards are not included in this format.",
+  "@exportFormatCsvNoCards": {
+    "description": "Shown under CSV when the vault has cards."
+  },
+  "exportFormatJson": "JSON",
+  "@exportFormatJson": {
+    "description": "JSON export format."
+  },
+  "exportFormatJsonHint": "Everything, cards included. Bitwarden's format.",
+  "@exportFormatJsonHint": {
+    "description": "Explains the JSON export."
+  },
+  "syncTitle": "Sync",
+  "@syncTitle": {
+    "description": "Title of the sync settings row and screen."
+  },
+  "syncRowOff": "Off. Keeps your phones in step through your own WebDAV server.",
+  "@syncRowOff": {
+    "description": "Settings row subtitle while sync is off."
+  },
+  "syncRowNever": "On, not synced yet",
+  "@syncRowNever": {
+    "description": "Settings row subtitle before the first sync."
+  },
+  "syncRowLast": "Last sync {time}",
+  "@syncRowLast": {
+    "description": "Settings row subtitle. {time} is a relative time such as \"2 minutes ago\".",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "syncJustNow": "just now",
+  "@syncJustNow": {
+    "description": "Relative time under a minute."
+  },
+  "syncMinutesAgo": "{count, plural, =1{1 minute ago} other{{count} minutes ago}}",
+  "@syncMinutesAgo": {
+    "description": "Relative time in minutes.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncHoursAgo": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
+  "@syncHoursAgo": {
+    "description": "Relative time in hours.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncDaysAgo": "{count, plural, =1{1 day ago} other{{count} days ago}}",
+  "@syncDaysAgo": {
+    "description": "Relative time in days.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncIntro": "Your vault is end-to-end encrypted with your master password, written to your own WebDAV folder (Nextcloud, ownCloud or another WebDAV server) and kept in step between the phones that use the same folder. The server cannot see your entries.",
+  "@syncIntro": {
+    "description": "Text above the sync setup form."
+  },
+  "syncFolderLabel": "Folder address",
+  "@syncFolderLabel": {
+    "description": "Label of the WebDAV folder address field."
+  },
+  "syncFolderHelp": "Example: https://cloud.example.com/remote.php/dav/files/name/KeyKey",
+  "@syncFolderHelp": {
+    "description": "Helper under the folder address field."
+  },
+  "syncFolderInvalid": "The address must start with https://.",
+  "@syncFolderInvalid": {
+    "description": "Error when the folder address is not https."
+  },
+  "syncUsernameLabel": "User name",
+  "@syncUsernameLabel": {
+    "description": "Label of the WebDAV user name field."
+  },
+  "syncAppPasswordLabel": "App password",
+  "@syncAppPasswordLabel": {
+    "description": "Label of the WebDAV app password field."
+  },
+  "syncAppPasswordHelp": "Nextcloud: Settings → Security → App password. Give each phone its own app password.",
+  "@syncAppPasswordHelp": {
+    "description": "Helper under the app password field."
+  },
+  "syncConnect": "Connect",
+  "@syncConnect": {
+    "description": "Button that checks the folder and turns sync on."
+  },
+  "syncConfirmTitle": "Turn on sync?",
+  "@syncConfirmTitle": {
+    "description": "Title of the sheet shown before sync is turned on."
+  },
+  "syncConfirmBody": "• Files leave encrypted with your master password; the server cannot see your entries.\n• The server sees file names, sizes, times and your IP address.\n• Someone who gets a file can try to guess your master password offline; use a strong one.\n• Sync is not a backup: an entry deleted on one phone is deleted on the others too. Keep making backups.\n• Give each phone its own app password; if a phone is lost you revoke only its password.",
+  "@syncConfirmBody": {
+    "description": "Body of the sheet shown before sync is turned on."
+  },
+  "syncConfirmOn": "Turn on",
+  "@syncConfirmOn": {
+    "description": "Confirms turning sync on."
+  },
+  "syncCancel": "Cancel",
+  "@syncCancel": {
+    "description": "Cancels a sync sheet."
+  },
+  "syncOk": "OK",
+  "@syncOk": {
+    "description": "Closes an information sheet."
+  },
+  "syncEnabled": "Sync is on",
+  "@syncEnabled": {
+    "description": "Snack after sync is turned on."
+  },
+  "syncOtherVaultTitle": "This folder holds another KeyKey vault.",
+  "@syncOtherVaultTitle": {
+    "description": "Title when the folder belongs to another vault."
+  },
+  "syncOtherVaultBody": "You can join this phone to that vault: you need that vault's master password, and this phone's records are added to it. Otherwise choose an empty folder.",
+  "@syncOtherVaultBody": {
+    "description": "Body when the folder belongs to another vault."
+  },
+  "syncMixedTitle": "This folder holds more than one vault.",
+  "@syncMixedTitle": {
+    "description": "Title when the folder holds several vaults."
+  },
+  "syncMixedBody": "Choose an empty folder.",
+  "@syncMixedBody": {
+    "description": "Body when the folder holds several vaults."
+  },
+  "syncStatusOn": "On",
+  "@syncStatusOn": {
+    "description": "Sync status value."
+  },
+  "syncLastSync": "Last sync",
+  "@syncLastSync": {
+    "description": "Label before the time of the last sync."
+  },
+  "syncNever": "Not yet",
+  "@syncNever": {
+    "description": "Shown when there was no sync yet."
+  },
+  "syncNow": "Sync now",
+  "@syncNow": {
+    "description": "Button that syncs right away."
+  },
+  "syncRunning": "Syncing…",
+  "@syncRunning": {
+    "description": "Shown while a sync runs."
+  },
+  "syncDone": "Synced",
+  "@syncDone": {
+    "description": "Snack after a manual sync."
+  },
+  "syncDevices": "Devices",
+  "@syncDevices": {
+    "description": "Title of the device list."
+  },
+  "syncThisPhone": "This phone",
+  "@syncThisPhone": {
+    "description": "Name of this phone in the device list."
+  },
+  "syncUnknownPhone": "Phone",
+  "@syncUnknownPhone": {
+    "description": "Name of a phone whose model is unknown."
+  },
+  "syncRemove": "Remove",
+  "@syncRemove": {
+    "description": "Removes a phone from the sync folder."
+  },
+  "syncRemoveTitle": "Remove {device}?",
+  "@syncRemoveTitle": {
+    "description": "Title of the remove-phone sheet.",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "syncRemoveBody": "That phone's file is deleted from the server. If the phone is still in use it uploads its file again at its next sync. To stop a lost or stolen phone, revoke its app password on the server. KeyKey cannot reach copies in the server's file history or trash.",
+  "@syncRemoveBody": {
+    "description": "Body of the remove-phone sheet."
+  },
+  "syncRemoved": "Phone removed",
+  "@syncRemoved": {
+    "description": "Snack after removing a phone."
+  },
+  "syncTurnOff": "Turn off sync",
+  "@syncTurnOff": {
+    "description": "Button that turns sync off."
+  },
+  "syncTurnOffTitle": "Turn off sync?",
+  "@syncTurnOffTitle": {
+    "description": "Title of the turn-off sheet."
+  },
+  "syncTurnOffBody": "This phone stops syncing. The entries in your vault are not touched.",
+  "@syncTurnOffBody": {
+    "description": "Body of the turn-off sheet."
+  },
+  "syncTurnOffDeleteFile": "Also delete this phone's file on the server",
+  "@syncTurnOffDeleteFile": {
+    "description": "Checkbox in the turn-off sheet."
+  },
+  "syncTurnOffConfirm": "Turn off",
+  "@syncTurnOffConfirm": {
+    "description": "Confirms turning sync off."
+  },
+  "syncDisabled": "Sync is off",
+  "@syncDisabled": {
+    "description": "Snack after sync is turned off."
+  },
+  "syncDeleteFailed": "Sync is off; the file on the server could not be deleted.",
+  "@syncDeleteFailed": {
+    "description": "Snack when turning off worked but deleting the file failed."
+  },
+  "syncErrorOffline": "Could not reach the server. Check your connection.",
+  "@syncErrorOffline": {
+    "description": "Sync error: offline or timeout."
+  },
+  "syncErrorUnauthorized": "Wrong user name or app password.",
+  "@syncErrorUnauthorized": {
+    "description": "Sync error: 401 or 403."
+  },
+  "syncErrorCertificate": "The server's certificate is not valid.",
+  "@syncErrorCertificate": {
+    "description": "Sync error: TLS certificate."
+  },
+  "syncErrorRedirect": "The server redirected to another address; check the address.",
+  "@syncErrorRedirect": {
+    "description": "Sync error: redirect."
+  },
+  "syncErrorNotFound": "Folder not found; check the address.",
+  "@syncErrorNotFound": {
+    "description": "Sync error: 404."
+  },
+  "syncErrorServer": "Server error. Try again later.",
+  "@syncErrorServer": {
+    "description": "Sync error: 5xx."
+  },
+  "syncErrorStorage": "The server is out of space.",
+  "@syncErrorStorage": {
+    "description": "Sync error: 507."
+  },
+  "syncErrorTooLarge": "The vault or the server's response is too large.",
+  "@syncErrorTooLarge": {
+    "description": "Sync error: too large."
+  },
+  "syncErrorBadResponse": "The server's response could not be understood.",
+  "@syncErrorBadResponse": {
+    "description": "Sync error: bad response."
+  },
+  "syncIssueClock": "{device}'s clock is ahead; its file was not taken.",
+  "@syncIssueClock": {
+    "description": "Sync issue. {device} is a phone name.",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "syncIssueUnreadable": "{device}'s file could not be read.",
+  "@syncIssueUnreadable": {
+    "description": "Sync issue. {device} is a phone name.",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "syncIssueNewer": "{device} runs a newer KeyKey; its file was not taken. Update KeyKey.",
+  "@syncIssueNewer": {
+    "description": "Sync issue. {device} is a phone name.",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "syncIssueSlots": "This phone and {device} use different master passwords. Set the master password again on the phone with the right one; the others will follow.",
+  "@syncIssueSlots": {
+    "description": "Sync issue. {device} is a phone name.",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "syncNoticePassword": "The master password was changed on another phone. Use the new password the next time you open your vault.",
+  "@syncNoticePassword": {
+    "description": "One-time notice after sync adopted a new password."
+  },
+  "syncNoticeRecovery": "The recovery key was renewed on another phone. Your old recovery key no longer works.",
+  "@syncNoticeRecovery": {
+    "description": "One-time notice after sync adopted a new recovery key."
+  },
+  "settingsGroupSync": "Across phones",
+  "@settingsGroupSync": {
+    "description": "Settings group that holds the sync row."
+  },
+  "setupFromSync": "Set up from sync",
+  "@setupFromSync": {
+    "description": "Setup screen button that sets the vault up from a sync folder."
+  },
+  "syncSetupIntro": "Enter the address of the sync folder your other phone uses, the username and the app password. The vault is set up from the newest file in the folder and opens with that vault's master password.",
+  "@syncSetupIntro": {
+    "description": "Intro on the set-up-from-sync form."
+  },
+  "syncNoFiles": "There is no KeyKey sync file in this folder.",
+  "@syncNoFiles": {
+    "description": "Shown when the folder has no sync file to set up from."
+  },
+  "syncMixedSetupBody": "It is not clear which vault to set up. Check the folder from your other phone or set the vault up from a backup.",
+  "@syncMixedSetupBody": {
+    "description": "Body when the folder holds files of several vaults on a new phone."
+  },
+  "restoreSyncIntro": "The vault opens with the master password on your other phone, or with your recovery key.",
+  "@restoreSyncIntro": {
+    "description": "Intro on the unlock step when setting up from sync."
+  },
+  "restoreSyncWrongPassword": "This password does not open the vault. Try the master password on your other phone.",
+  "@restoreSyncWrongPassword": {
+    "description": "Wrong password when setting up from sync."
+  },
+  "restoreSyncWrongRecoveryKey": "This recovery key does not belong to the vault in the folder.",
+  "@restoreSyncWrongRecoveryKey": {
+    "description": "Wrong recovery key when setting up from sync."
+  },
+  "restoreSyncDone": "Vault set up, sync is on.",
+  "@restoreSyncDone": {
+    "description": "Snack after the vault was set up from sync."
+  },
+  "restoreSyncOnNote": "Sync is on: the records in the backup return to their backed-up state on every phone; records that are not in the backup are not deleted.",
+  "@restoreSyncOnNote": {
+    "description": "Note on the restore summary while sync is on."
+  },
+  "syncJoinButton": "Join this phone to that vault",
+  "@syncJoinButton": {
+    "description": "Button on the other-vault sheet."
+  },
+  "syncJoinWarnTitle": "Your master password will change",
+  "@syncJoinWarnTitle": {
+    "description": "Title of the warning before joining another vault."
+  },
+  "syncJoinWarnBody": "This phone's master password and recovery key will stop working; the sync vault's will work instead.",
+  "@syncJoinWarnBody": {
+    "description": "Warning before joining another vault."
+  },
+  "syncJoinConfirm": "Join",
+  "@syncJoinConfirm": {
+    "description": "Confirm button of the join warning."
+  },
+  "syncJoinTitle": "Join that vault",
+  "@syncJoinTitle": {
+    "description": "Title of the join screen."
+  },
+  "syncJoinIntro": "Enter the master password or the recovery key of the vault in the folder. This phone's records are added to that vault.",
+  "@syncJoinIntro": {
+    "description": "Intro of the join screen."
+  },
+  "syncJoinSubmit": "Join the vault",
+  "@syncJoinSubmit": {
+    "description": "Submit button of the join screen."
+  },
+  "syncJoinWrongPassword": "This password does not open that vault.",
+  "@syncJoinWrongPassword": {
+    "description": "Wrong password on the join screen."
+  },
+  "syncJoinWrongRecoveryKey": "This recovery key does not belong to that vault.",
+  "@syncJoinWrongRecoveryKey": {
+    "description": "Wrong recovery key on the join screen."
+  },
+  "syncJoinFailed": "Could not join; this phone's vault has not changed.",
+  "@syncJoinFailed": {
+    "description": "Join failed."
+  },
+  "syncJoinDone": "The sync vault's master password now works on this phone. Turn fingerprint unlock on again.",
+  "@syncJoinDone": {
+    "description": "Snack after joining."
+  },
+  "termsSyncTitle": "If you turn on sync",
+  "@termsSyncTitle": {
+    "description": "Title of the terms section about sync."
+  },
+  "termsSyncBody": "If you turn on sync, an encrypted copy of your vault is written to the WebDAV server you choose and synced with your phones that use the same folder. The copy is encrypted with your master password; the server cannot read it. KeyKey and its developers have no access to that server. Keeping the server secure and storing the app password are up to you or the server provider. Sync is not a backup: a record deleted on one phone is deleted on the other phones too, so keep taking backups.",
+  "@termsSyncBody": {
+    "description": "Terms section about sync."
+  },
+  "passkeyCreateFor": "Passkey for {site}",
+  "@passkeyCreateFor": {
+    "description": "Lock screen subtitle when a website or app asks KeyKey to create a passkey.",
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
+  },
+  "passkeySignInFor": "Sign in to {site} with a passkey",
+  "@passkeySignInFor": {
+    "description": "Lock screen subtitle when a website or app asks to sign in with a passkey.",
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
+  },
+  "passkeyCreateTitle": "Create a passkey",
+  "@passkeyCreateTitle": {
+    "description": "Title and button of the passkey creation window."
+  },
+  "passkeySite": "Site: {site}",
+  "@passkeySite": {
+    "description": "The website the passkey is for.",
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
+  },
+  "passkeyAccount": "Account: {name}",
+  "@passkeyAccount": {
+    "description": "The account name the website gave for the passkey.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "passkeyInBrowser": "In {browser}",
+  "@passkeyInBrowser": {
+    "description": "The browser that asked for the passkey.",
+    "placeholders": {
+      "browser": {
+        "type": "String"
+      }
+    }
+  },
+  "passkeyForApp": "For the {app} app",
+  "@passkeyForApp": {
+    "description": "The app that asked for the passkey.",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "passkeyUnverifiedApp": "KeyKey couldn't verify that {app} belongs to {site}. If you don't recognise the app, cancel.",
+  "@passkeyUnverifiedApp": {
+    "description": "Warning when an app asks for a passkey of a website it isn't verified for.",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      },
+      "site": {
+        "type": "String"
+      }
+    }
+  },
+  "passkeyWarnTitle": "Careful",
+  "@passkeyWarnTitle": {
+    "description": "Title of the passkey warning."
+  },
+  "passkeySaveTo": "Save to",
+  "@passkeySaveTo": {
+    "description": "Heading above the choice of login the passkey is saved to."
+  },
+  "passkeyNewLogin": "New login",
+  "@passkeyNewLogin": {
+    "description": "Option to save the passkey to a new login."
+  },
+  "passkeyContinue": "Continue anyway",
+  "@passkeyContinue": {
+    "description": "Button that accepts the passkey warning."
+  },
+  "passkeyNone": "Your vault has no passkey for {site}.",
+  "@passkeyNone": {
+    "description": "Shown after unlocking when the vault has no passkey for the website.",
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
+  },
+  "passkeyAlreadyExists": "This account already has a passkey in your vault.",
+  "@passkeyAlreadyExists": {
+    "description": "The website asked for a passkey that already exists."
+  },
+  "passkeyUnsupported": "This site doesn't accept the passkey type KeyKey supports (ES256).",
+  "@passkeyUnsupported": {
+    "description": "The website asked for an unsupported passkey algorithm."
+  },
+  "passkeyInvalid": "The passkey request couldn't be read.",
+  "@passkeyInvalid": {
+    "description": "The passkey request was malformed."
+  },
+  "passkeyRpMismatch": "This request doesn't match the site it came from and was refused for safety.",
+  "@passkeyRpMismatch": {
+    "description": "The passkey request's site didn't match its origin."
+  },
+  "passkeyTooMany": "This login has too many passkeys.",
+  "@passkeyTooMany": {
+    "description": "A login can hold at most 20 passkeys."
+  },
+  "passkeyNoRequest": "There is no passkey request.",
+  "@passkeyNoRequest": {
+    "description": "The passkey window was opened without a request."
+  }
+}

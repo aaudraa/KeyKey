@@ -1,0 +1,233 @@
+# KeyKey yol haritası
+
+KeyKey, Android için hesapsız, sunucusuz ve açık kaynak bir parola yöneticisi ve 2FA uygulaması. Google Play'de dağıtılır. Bu belge neyi, hangi sırayla ve neden yaptığımızın tek kaynağıdır; her faz bittiğinde güncellenir.
+
+**Son güncelleme:** 2026-11-29 · **Şu anki faz:** 1, Google Play (`1.13.0` Play'e hazırlanıyor)
+
+## Durum
+
+| Faz | Konu | Büyüklük | Branch | Durum |
+|---|---|---|---|---|
+| 1 | Google Play | M | `faz/1-google-play` | Sürüyor |
+| 2 | Google Drive senkronu | L | `faz/2-google-drive` | Planlandı |
+| 3 | Windows sürümü | XL | `faz/3-windows` | Planlandı |
+
+Büyüklük göreli iş miktarını gösterir, takvim sözü değildir. Dal adları faz başlayınca kesinleşir. İlerlemeyi [milestone'lardan](https://github.com/aaudraa/KeyKey/milestones) da izleyebilirsin.
+
+## Bugüne kadar
+
+KeyKey `1.13.0` ile şunları yapıyor (ayrıntılar [kullanım kılavuzunda](docs/kullanim.md), güvenlik kuralları [güvenlik tasarımında](docs/guvenlik-tasarimi.md)):
+
+- **Kasa:** ana parola, kurtarma anahtarı ve parmak iziyle açılan şifreli kasa; arka planda kilitlenme süresi; kurtarma anahtarını yenileme.
+- **Kayıtlar:** parolalar, kartlar, güvenli notlar, klasörler, sık kullanılanlar, parola geçmişi, özel alanlar, çöp kutusu, toplu seçim; parola üretici ve güç ölçer; parola raporu ve isteğe bağlı sızıntı kontrolü (Have I Been Pwned, k-anonimlik).
+- **2FA:** TOTP, HOTP ve Steam Guard kodları; QR ve görselden ekleme; kayda bağlama.
+- **Otomatik doldurma:** uygulamalarda ve güvenilen tarayıcılarda giriş ve kart doldurma, kaydetme önerisi, satır içi öneriler; uygulama ve site eşleştirmesi (Android'in doğruladığı siteler, isteğe bağlı `assetlinks.json` doğrulaması).
+- **Passkey sağlayıcısı** (Android 14 ve üstü).
+- **Yedek ve taşıma:** şifreli yedek, otomatik yedek, kendi WebDAV sunucusu üzerinden uçtan uca şifreli senkron; Bitwarden, KeePass (`.kdbx`), KeePassXC, Firefox, Chrome, Aegis, 2FAS ve Google Authenticator'dan içe aktarma.
+- **Arayüz:** Türkçe ve İngilizce, açık ve koyu tema, erişilebilirlik (TalkBack, büyük yazı).
+
+## Temel kararlar
+
+| Konu | Karar | Neden |
+|---|---|---|
+| Platform | Android; Windows Faz 3'te | Otomatik doldurma en çok telefonda işe yarıyor. iOS için Mac gerekiyor, planda değil. |
+| Dağıtım | Yalnızca Google Play | Kullanıcıların uygulama bulduğu yer. Uygulamanın imza anahtarı Play App Signing'de, bizde yalnızca yükleme anahtarı var ([yayın](docs/yayin.md)). |
+| En düşük sürüm | Android 11 (API 30) | Elimizdeki en eski emülatör bu; test edemediğimiz sürümü desteklemiyoruz. Satır içi doldurma önerileri de bu sürümle geldi. |
+| Veri | Cihazda ve kullanıcının seçtiği yerde; bizim sunucumuz ve hesabımız yok | Saldırı yüzeyi küçülür, başkasının verisini koruma yükü doğmaz. Senkronda veri kullanıcının kendi sunucusuna uçtan uca şifreli gider. |
+| İnternet | Yalnızca kullanıcının açtığı özellikler için | Her biri kullanıcı açınca çalışır, varsayılan kapalıdır; kasadan çıkan veri uçtan uca şifrelidir ya da parolayı göndermeyen bir yöntemle (k-anonimlik) gider. Ağ kodu üç dosyada, bir test başka yerde olmadığını denetliyor. |
+| Lisans | GPL-3.0 | Değiştirip dağıtan herkes kaynak kodunu da açmak zorunda. |
+| Dil | Repo Türkçe, koddaki adlar İngilizce, arayüz Türkçe ve İngilizce | Proje Türkçe yürüyor; kodda İngilizce ad Dart ve Flutter dünyasının standardı. |
+| Paket kimliği | `io.github.aaudraa.keykey` | Play'de kalıcıdır, değiştirilemez. |
+
+## Teknoloji seçimleri
+
+| İhtiyaç | Seçim | Lisans | Neden |
+|---|---|---|---|
+| Uygulama çatısı | Flutter 3.47.9, Dart 3.13.7 | BSD-3 | CI aynı sürüme sabitlenir. |
+| Android'e özgü kod | Kotlin | — | Otomatik doldurma, passkey ve Keystore gibi işler Flutter'dan yapılamıyor. |
+| Durum yönetimi | `flutter_riverpod` | MIT | Yaygın ve test etmesi kolay. |
+| Yönlendirme | `go_router` | BSD-3 | Flutter ekibinin paketi. |
+| Veritabanı | `drift` ve `sqlite3` (SQLite kaynaktan derleniyor) | MIT, kamu malı | Tür güvenli sorgular ve göçler. |
+| Kriptografi | `sodium` (libsodium) | BSD-3, ISC | Argon2id, XChaCha20-Poly1305, HKDF ve korumalı bellek tek pakette. |
+| Passkey imzası | Android'in P-256 sağlayıcısı | — | İncelenmiş, sabit zamanlı uygulama. |
+| 2FA hesaplama | Kendi kodumuz ve `crypto` | BSD-3 | Algoritma kısa ve RFC test vektörleriyle doğrulanıyor. |
+| QR okuma | `flutter_zxing`, `camera` | MIT, Apache-2.0, BSD-3 | Tamamen cihazda çalışıyor. |
+| Dart-Kotlin köprüsü | `pigeon` | BSD-3 | Tür güvenli kanallar. |
+| Parmak izi | `androidx.biometric` | Apache-2.0 | Anahtar Keystore'da, `BIOMETRIC_STRONG` ve `CryptoObject` ile. |
+| Kod kalitesi | `very_good_analysis` | MIT | Sıkı lint kuralları. |
+
+Bütün bağımlılıklar ve lisansları: [bağımlılıklar](docs/bagimliliklar.md).
+
+### Bilerek kullanmadığımız paketler
+
+| Paket | Neden |
+|---|---|
+| `mobile_scanner` | Android'de kapalı kaynak Google ML Kit kullanıyor. |
+| `flutter_autofill_service` | AGPL-3.0; ayrıca projenin en kritik kodunu kendimiz yazmak istiyoruz. |
+| `local_auth` | Şifreleme anahtarını parmak izine bağlamıyor. |
+| `flutter_secure_storage` | Biyometrik modu cihaz PIN'ini de kabul edebiliyor. Bize yalnızca güçlü biyometriye bağlı, yeni parmak izinde geçersiz olan bir anahtar gerekiyor. |
+| `zxcvbn` | Dart 3 ile uyumlu değil. |
+
+### Geliştirme ortamı
+
+| Araç | Neden gerekli |
+|---|---|
+| Flutter ve Android SDK | Derlemek ve çalıştırmak için. |
+| Git Bash (`C:\Program Files\Git\bin` PATH'te) ve GNU Make (`winget install ezwinports.make`) | libsodium'un Android derlemesi için. |
+| Visual Studio, "Desktop development with C++" | `flutter test` libsodium'u Windows için de derliyor. |
+| bundletool, actionlint | AAB'den APK üretmek, iş akışlarını denetlemek. |
+
+Proje klasörünün yolu kısa olmalı (`C:\KeyKey`): yol uzun olduğunda libsodium'un derlemesi ikinci seferde `PathExistsException` veriyor.
+
+## Mimari
+
+```text
+KeyKey/
+├── android/                Android projesi ve Kotlin kodu
+├── lib/
+│   ├── main.dart           Uygulamanın, doldurma ve passkey pencerelerinin giriş noktaları
+│   ├── app/                Uygulama kabuğu: yönlendirme, tema, ortak bileşenler
+│   ├── core/               crypto, storage, vault, backup, network, platform
+│   ├── features/           onboarding, lock, vault, generator, authenticator,
+│   │                       autofill, passkey, backup, sync, settings
+│   └── l10n/               Türkçe ve İngilizce metinler
+├── pigeons/                Dart-Kotlin köprü tanımları
+├── test/                   Birim ve widget testleri
+├── integration_test/       Emülatörde çalışan uçtan uca testler
+├── fastlane/               Google Play mağaza metinleri ve görselleri
+├── resources/              Proje kodu dışındaki her şey
+│   ├── yol-haritasi.md     Bu belge
+│   ├── CHANGELOG.md        Değişiklik günlüğü
+│   ├── docs/               Güvenlik tasarımı, kılavuz, yayın ve denetim belgeleri
+│   ├── google-play/        Play Console'a girilenler ve test adımları
+│   ├── site/               Gizlilik bildirimi ve kullanım koşulları (GitHub Pages)
+│   ├── design/             Logo ve kılavuz görselleri
+│   ├── assets/             Uygulamaya giren veri dosyaları ve kaynakları
+│   ├── test-apps/          Doldurma ve saldırı denemeleri için örnek uygulamalar
+│   └── scripts/            Yardımcı betikler
+└── .github/                Issue ve PR şablonları, iş akışları
+```
+
+**Dosya düzeni kuralı:** Proje kodu dışındaki her şey `resources/` altında durur. Kökte yalnızca orada olması gerekenler kalır: `README.md`, `CLAUDE.md`, `LICENSE`, `.gitignore`, `.gitattributes`, `pubspec.yaml`, `pubspec.lock`, `analysis_options.yaml`, `l10n.yaml`, Flutter'ın `.metadata` dosyası, `fastlane/` (Play araçları orada arar) ve `.github/`.
+
+**Katman kuralları:**
+
+- Her özellik kendi klasöründe `presentation` (ekranlar), `application` (durum ve iş akışı) ve `data` (depolama) olarak ayrılır.
+- Ekranlar veritabanına ve kriptoya doğrudan erişemez; yalnızca `application` katmanıyla konuşur.
+- `core/crypto` Flutter'a bağımlı olamaz. Anahtarlar bu katmandan ham bayt olarak çıkmaz.
+
+## Güvenlik özeti
+
+Ayrıntılı belge: [güvenlik tasarımı](docs/guvenlik-tasarimi.md).
+
+| Senaryo | KeyKey korur mu? | Nasıl |
+|---|---|---|
+| Telefon kilitli hâlde çalındı veya kayboldu | Evet | Kasa diskte şifreli, anahtar ana paroladan türetiliyor ve diskte durmuyor. |
+| Yedek ya da senkron dosyası başkasının eline geçti | Parola güçlüyse evet | Argon2id deneme yanılmayı çok yavaşlatır; zayıf parola yine de kırılabilir. |
+| Başka bir uygulama kasayı okumaya çalışıyor | Evet | Android uygulama yalıtımı ve kasa şifrelemesi. |
+| Sahte uygulama veya site parolayı istiyor | Büyük ölçüde | Uygulama imzası ve alan adı eşleştirmesi, doldurmadan önce kullanıcı onayı. |
+| Ekran görüntüsü ve ekran kaydı | Evet | `FLAG_SECURE`. |
+| Başka bir uygulama panoyu okuyor | Kısmen | Pano 30 saniye sonra temizlenir ve hassas olarak işaretlenir; kopyalama anında aktif bir klavye yine görebilir. |
+| Bindirme izni olan uygulama istenmeyen dokunuş yaptırıyor | Evet | Android 12+ bindirmeler gizlenir; Android 11'de örtülü dokunuş düşürülür. |
+| Erişilebilirlik izni olan zararlı uygulama ekranı okuyor | Android 14+ evet, 11-13 **hayır** | Android 14+ pencere hassas işaretli. |
+| Kötü niyetli klavye | **Hayır** | Yazılan her şeyi görür. |
+| Telefon root'lu ya da zararlı yazılım bulaşmış, kasa açık | **Hayır** | Kasa açıkken anahtar bellekte durur. |
+| Ana parola ve kurtarma anahtarı birlikte kayboldu | **Hayır** | Veri geri getirilemez; arka kapı yok. |
+
+```text
+Ana parola ── Argon2id ──► Parola anahtarı ─┐
+Kurtarma anahtarı (rastgele 256 bit) ───────┼─ sarar ─► Kasa anahtarı (rastgele 256 bit)
+Parmak izi ── Android Keystore anahtarı ────┘                     │
+                                                             HKDF-SHA256
+                                                    ┌─────────────┴─────────────┐
+                                             Kayıt anahtarı               2FA anahtarı
+```
+
+**Bilinen ödünler:** parola ve 2FA aynı uygulamada; Dart bellekten silmeyi garanti edemiyor; bağımsız bir denetim yapılmadı; yedek yoksa telefon kaybı veri kaybıdır.
+
+## Çalışma düzeni
+
+### Akış
+
+1. **Faz başlar.** `main`'den `faz/<numara>-<kısa-ad>` dalı açılır. Fazın milestone'u ve görev issue'ları açılır.
+2. **Geliştirme.** Her iş bir issue'ya bağlıdır. Commit'ler küçük ve tek amaçlıdır.
+3. **Doğrulama.** Kontroller temiz, CI yeşil, emülatörlerde ve gerektiğinde telefonda denendi.
+4. **PR.** Faz tamamen çalışınca `main`'e PR açılır, başlık `Faz <numara>: <konu>`.
+5. **Birleştirme.** PR merge commit ile birleşir, squash kullanılmaz; faz dalı `main` ile bağını korur.
+6. **Dal kalır.** Biten fazın dalı silinmez; `faz/**` dallarının silinmesi kuralla engellidir.
+7. **Faz kapanır.** Bu belge güncellenir, milestone kapanır, faz sonu temizliği yapılır (`CLAUDE.md`).
+
+Kökteki `CLAUDE.md`, Claude Code'un her oturumda okuduğu kısa kural listesidir. Durum bilgisi içermez; plan ve durumun tek kaynağı bu belgedir.
+
+### Commit mesajları
+
+Biçim: `<tür>(<alan>): <kısa açıklama>`. Alan isteğe bağlıdır.
+
+| Tür | Ne zaman | Örnek |
+|---|---|---|
+| `özellik` | Yeni bir yetenek | `özellik(kasa): parola üretici eklendi` |
+| `düzeltme` | Hata düzeltmesi | `düzeltme(2fa): geri sayım sıfırlanması düzeltildi` |
+| `güvenlik` | Güvenliği iyileştiren değişiklik | `güvenlik(android): ekran görüntüsü engellendi` |
+| `test` | Yalnızca test | `test(kripto): bozuk veri testleri eklendi` |
+| `belge` | Yalnızca belge | `belge: yol haritası güncellendi` |
+| `altyapı` | Derleme, CI, araçlar | `altyapı: CI'a biçim kontrolü eklendi` |
+| `düzenleme` | Davranışı değiştirmeyen kod düzenlemesi | `düzenleme(kasa): depo sınıfı ayrıldı` |
+
+### Issue ve etiketler
+
+- Her fazın bir milestone'u vardır; görevler issue olarak açılır.
+- **Tür etiketleri:** `görev`, `özellik`, `hata`, `belge`, `güvenlik`, `faz-takibi`.
+- **Alan etiketleri:** `alan: altyapı`, `alan: android`, `alan: arayüz`, `alan: kripto`, `alan: kasa`, `alan: 2fa`, `alan: otomatik-doldurma`, `alan: yedekleme`.
+- **Öncelik etiketleri:** `öncelik: yüksek`, `öncelik: orta`, `öncelik: düşük`.
+- PR açıklamasında `Closes #12` yazılır; bu anahtar kelime İngilizce kalmalı.
+
+### Test düzeni
+
+| Emülatör | Android | Neden önemli |
+|---|---|---|
+| `KeyKey_API_30` | 11 | Desteklenen en eski sürüm. |
+| `KeyKey_API_34` | 14 | Credential Manager ve passkey'in geldiği sürüm. |
+| `KeyKey_API_36` | 16 | Ana geliştirme cihazı. |
+| `Medium_Phone_API_37.0` | 17 | En yeni sürüm. |
+
+Emülatör testleri `flutter test integration_test -d <emülatör>` ile çalışır. Parmak izi, pano, kamera, otomatik yedek ve dokunma korsanlığı testleri `resources/scripts/` altındaki `*-device-test.sh` betikleriyle; hepsi birden [`all-device-tests.sh`](scripts/all-device-tests.sh) ile. Emülatörlerde gerçek güvenlik donanımı yok; güvenliğe dokunan işler gerçek bir telefonda da denenir.
+
+**Her fazın ortak bitiş koşulları:** `dart format`, `flutter analyze` ve `flutter test` temiz; CI yeşil; emülatörlerde denendi; bu belge güncel; kayıtlarda gizli bilgi yok.
+
+## Fazlar
+
+### Faz 1 — Google Play
+
+**Amaç:** KeyKey'i Google Play'de yayımlamak. Takip: Faz 1 milestone'u.
+
+- [x] Bütün uygulamaları görme izni (`QUERY_ALL_PACKAGES`) kaldırıldı; Play bu izni parola yöneticilerine vermiyor
+- [x] Yayın zinciri: imzasız AAB, yükleme anahtarıyla imza, imza ve APK denetimi, taslak sürüm; tek kullanımlık anahtarla yayın provası ([yayın](docs/yayin.md))
+- [x] Gizlilik bildirimi ve kullanım koşulları GitHub Pages'te
+- [x] Play Console'a girilecek metinler ve form cevapları ([`google-play/`](google-play/))
+- [ ] İngilizce mağaza ekran görüntüleri: `en-US` görüntüleri şimdilik Türkçe arayüzü gösteriyor
+- [ ] Yükleme anahtarı (proje sahibi, [`yukleme-anahtari-olustur.sh`](scripts/yukleme-anahtari-olustur.sh))
+- [ ] `v1.13.0` etiketi, dağıtım onayı, taslakta AAB
+- [ ] Play Console: kişisel geliştirici hesabı, uygulama, Play App Signing, formlar, iç test (proje sahibi)
+- [ ] Kapalı test: 12 test kullanıcısı, kesintisiz 14 gün (proje sahibi)
+- [ ] Üretime erişim başvurusu ve yayın
+
+**Bitti sayılması için:** KeyKey Play'de herkese açık; Play'den kurulan uygulama emülatörde ve proje sahibinin telefonunda kasa kuruyor, dolduruyor ve passkey oluşturuyor.
+
+### Faz 2 — Google Drive senkronu
+
+Kasanın şifreli kopyasının kullanıcının Google Drive'ında, uygulamanın kendi klasöründe tutulması. Kullanıcı yalnızca Google hesabını seçer; sunucu adresi ya da uygulama parolası sorulmaz. Google'ın kendi giriş ekranı kullanılır. Drive yalnızca şifreli dosyayı görür. Proje sahibinin Google Cloud'da bir OAuth istemcisi açması gerekir.
+
+### Faz 3 — Windows sürümü
+
+Telefondaki kasanın bilgisayarda da açılması ve iki yönlü eşitlenmesi (Faz 2'nin senkronuyla). Kasa, kayıtlar ve 2FA; otomatik doldurma yok. Windows Hello ile açma, korumalı pano, ekran görüntüsü engeli, geniş pencere düzeni.
+
+## Riskler
+
+| Risk | Etki | Önlem |
+|---|---|---|
+| Play kapalı testte 12 test kullanıcısının 14 gün kesintisiz kalmaması | Üretime erişim gecikir | Test kullanıcılarına önceden haber; sayı 12'nin üstünde tutulur. |
+| Play bir izin ya da hassas API (otomatik doldurma, passkey) için ek açıklama ister | İnceleme gecikir | Gerekçeler [`izinler.md`](google-play/izinler.md)'de hazır. |
+| Yükleme anahtarının kaybolması | Yeni sürüm yüklenemez | Şifreli arşiv iki yerde; kaybolursa Play Console'dan sıfırlanır. |
+| Zayıf ana parola | Yedek ya da senkron dosyası ele geçerse kırılabilir | Güç ölçer, kurulumda uyarı, Argon2id. |
+| Simgesi olmayan bir uygulamada ilk kaydın uygulamaya bağlanmaması | İlk doldurmada bir dokunuş fazla | Bilinen sınır olarak yazılı; uygulama ilk doldurmada bağlanır. |
+| libsodium'un Windows'ta Android için derlenmesi kırılgan | Derleme bozulur | Gereken araçlar belgeli; CI Linux'ta derler; proje yolu kısa. |

@@ -1,0 +1,122 @@
+<div align="center">
+
+<img src="resources/design/keykey-simge-yuvarlak.svg" width="96" alt="KeyKey simgesi">
+
+# KeyKey
+
+**Android için hesapsız, sunucusuz, açık kaynak parola yöneticisi ve 2FA doğrulayıcı.**
+
+[![CI](https://github.com/aaudraa/KeyKey/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/aaudraa/KeyKey/actions/workflows/ci.yml)
+![Android 11 ve üstü](https://img.shields.io/badge/Android-11%2B-3DDC84?logo=android&logoColor=white)
+[![Lisans: GPL-3.0](https://img.shields.io/badge/lisans-GPL--3.0-blue)](LICENSE)
+
+[Kullanım kılavuzu](resources/docs/kullanim.md) · [Güvenlik tasarımı](resources/docs/guvenlik-tasarimi.md) · [Gizlilik](https://aaudraa.github.io/KeyKey/gizlilik/) · [Değişiklik günlüğü](resources/CHANGELOG.md) · [English](#in-english)
+
+<img src="resources/design/kilavuz/04-kasa-listesi.webp" width="190" alt="Kasa listesi">
+<img src="resources/design/kilavuz/09-2fa-kodlari.webp" width="190" alt="2FA kodları">
+<img src="resources/design/kilavuz/08-parola-uretici.webp" width="190" alt="Parola üretici">
+<img src="resources/design/kilavuz/15-koyu-tema.webp" width="190" alt="Koyu tema">
+
+</div>
+
+> [!IMPORTANT]
+> KeyKey bağımsız bir güvenlik denetiminden geçmedi. Kodun en kritik bölümleri (şifreleme, kilit, senkron, yedek ve otomatik doldurma) çok ajanlı bir yapay zekâ incelemesinden geçirildi ve bulgular düzeltildi. Şifreli yedeğini düzenli al ve telefonun dışında da sakla.
+
+## Neden KeyKey?
+
+- **Verilerin sende kalır.** KeyKey'in sunucusu ve hesabı yok; her şey telefonunda şifreli olarak durur.
+- **Parolaların şifresiz hiçbir yere gitmez.** İnternete yalnızca senin açtığın özellikler çıkar: sızıntı kontrolüne parola özetinin ilk 5 karakteri gider; isteğe bağlı senkron, kasanı kendi WebDAV sunucun (Nextcloud, ownCloud…) üzerinden ana parolanla uçtan uca şifreli eşitler; isteğe bağlı site doğrulaması, otomatik doldurmada uygulamanın sitesinin `assetlinks.json` dosyasını okur. Ağ kodunun bu üç dosyada kaldığı her derlemede otomatik olarak denetlenir.
+- **Yedeğin senin kontrolünde.** Şifreli yedeği istediğin klasöre elle ya da otomatik olarak alırsın.
+- **Kodu açık.** Uygulamanın ne yaptığını herkes inceleyebilir.
+
+## Özellikler
+
+| Alan | Özellikler |
+|---|---|
+| **Parola kasası** | Arama, klasörler, favoriler, toplu seçim, çöp kutusu, parola geçmişi; parola üretici ve güç ölçer; zayıf ve tekrar eden parolaları gösteren parola raporu; isteğe bağlı sızıntı kontrolü (Have I Been Pwned) |
+| **Kartlar ve notlar** | Banka kartları (numara, son kullanma, güvenlik kodu, PIN; marka numaradan anlaşılır) ve güvenli notlar, kendi sekmelerinde |
+| **2FA doğrulama** | TOTP, HOTP ve Steam Guard kodları; QR ile ekleme; Google Authenticator, Aegis ve 2FAS'tan aktarım; kodları göstermek için isteğe bağlı ek onay |
+| **Otomatik doldurma** | Android uygulamalarında ve tarayıcılarda parola doldurma ve kaydetme, ödeme formlarında kart doldurma; uygulamalar imza sertifikasıyla eşleşir, şüpheli durumlarda uyarı verilir |
+| **Passkey** | Android 14 ve üstünde passkey sağlayıcısı: sitelerde ve uygulamalarda passkey oluşturma ve onunla giriş; passkey'ler kasada şifreli, yedek ve senkronla taşınır; Bitwarden ve KeePassXC'den içe aktarma |
+| **Kilit** | Ana parola, parmak iziyle açma, kurtarma anahtarı; otomatik kilitlenme ve arka planda kilitlenme süresi |
+| **Yedekleme** | Şifreli yedek, otomatik yedek ve geri yükleme; Bitwarden, Chrome, Firefox ve KeePassXC'den içe aktarma, KeePass dosyalarını (`.kdbx`) doğrudan açma; başka bir parola yöneticisine geçmek için şifresiz dışa aktarma (CSV ya da JSON) |
+| **Senkron** | Kendi WebDAV sunucun üzerinden telefonlar arasında uçtan uca şifreli eşitleme; yeni telefonu senkrondan kurma, başka kasası olan telefonu katma |
+| **Görünüm** | Açık, koyu ya da sistem teması; Türkçe ve İngilizce |
+
+## Kurulum
+
+KeyKey Android 11 ve üstünde çalışır ve Google Play'den kurulur. Play'deki bağlantı, uygulama yayına girince burada olacak.
+
+İlk kasa, otomatik doldurma, 2FA, yedekleme ve bilinen sınırlar ekran görüntüleriyle [kullanım kılavuzunda](resources/docs/kullanim.md).
+
+## Güvenlik yaklaşımı
+
+- Kasanın şifrelemesi için kendi kriptografimizi yazmıyoruz; denenmiş [libsodium](https://libsodium.org) kütüphanesini kullanıyoruz.
+- Ana parolandan anahtar türetmek için **Argon2id**, verileri şifrelemek için **XChaCha20-Poly1305** kullanılıyor.
+- 2FA kodları (TOTP, HOTP) ve başka uygulamaların şifreli dışa aktarmalarını açmak için gereken birkaç standart algoritmayı biz uyguluyoruz; hepsi RFC test vektörleriyle doğrulanıyor.
+- Ana parola hiçbir yerde saklanmaz. Onu ve kurtarma anahtarını birlikte kaybedersen verilerin geri getirilemez; bunu yapabilecek bir sunucu ya da arka kapı yok. Senkron sunucusu da yalnızca şifreli dosya görür.
+- KeyKey hiçbir veri toplamaz ([gizlilik bildirimi](https://aaudraa.github.io/KeyKey/gizlilik/)).
+
+Neyin korunduğu ve neyin korunmadığı [güvenlik tasarımı belgesinin](resources/docs/guvenlik-tasarimi.md) "Tehdit modeli" ve "Bilinen sınırlar" bölümlerinde. Projenin OWASP MASVS'e göre yaptığı kendi denetimi [denetim belgesinde](resources/docs/guvenlik-denetimi.md).
+
+Bir güvenlik açığı bulursan lütfen [güvenlik politikasındaki](.github/SECURITY.md) adımları izle, herkese açık issue açma.
+
+## Proje hakkında
+
+KeyKey'in kodunun büyük kısmı bir yapay zekâ kodlama asistanıyla yazıldı; yönü ve kararları proje sahibi belirledi, uygulamayı kendi telefonunda kullanarak denedi. Bu yüzden testlere, belgelenmiş kararlara ve dışarıdan incelemeye ayrıca önem veriliyor:
+
+- 2400'ü aşkın Dart birim testi ve Kotlin testleri her değişiklikte CI'da koşuyor; emülatör testleri her fazın sonunda çalıştırılıyor.
+- CI her değişiklikte gizli bilgi taraması ve APK güvenlik denetimi yapıyor; yayın zinciri her hafta ve yayın dosyalarına dokunan her değişiklikte tek kullanımlık bir anahtarla baştan sona deneniyor.
+- Her kararın gerekçesi [yol haritasında](resources/yol-haritasi.md) yazılı. İnceleme ve geri bildirim için [issue'lar](https://github.com/aaudraa/KeyKey/issues) açık.
+
+| Belge | İçerik |
+|---|---|
+| [Kullanım kılavuzu](resources/docs/kullanim.md) | Kurulumdan yedeklemeye adım adım, ekran görüntüleriyle |
+| [Güvenlik tasarımı](resources/docs/guvenlik-tasarimi.md) | Tehdit modeli, anahtar hiyerarşisi, bilinen sınırlar |
+| [Güvenlik denetimi](resources/docs/guvenlik-denetimi.md) | OWASP MASVS'e göre kendi denetimimiz |
+| [Senkron](resources/docs/senkron.md) | Senkronun tasarımı: dosyalar, birleştirme, çakışmalar |
+| [Yayın](resources/docs/yayin.md) | Anahtarlar, sürüm numarası, Google Play'e yükleme |
+| [Bağımlılıklar](resources/docs/bagimliliklar.md) | Kullanılan paketler, lisanslar, derlemede indirilenler |
+| [Değişiklik günlüğü](resources/CHANGELOG.md) | Sürümlerde ne değişti |
+| [Yol haritası](resources/yol-haritasi.md) | Fazlar, kararlar, sıradaki işler |
+
+## Geliştirme
+
+[Flutter](https://flutter.dev) ve Dart, Android'e özgü bölümler için Kotlin. Kasa, kaynaktan derlenen SQLite üstünde kayıt kayıt şifreli tutulur. Proje fazlar hâlinde ilerliyor ve her fazın kendi dalı var; çalışma düzeni [yol haritasında](resources/yol-haritasi.md#çalışma-düzeni), katkı kuralları [katkı rehberinde](.github/CONTRIBUTING.md).
+
+<details>
+<summary><b>Windows'ta kurulum</b></summary>
+
+1. [Flutter](https://docs.flutter.dev/get-started) ve Android Studio'yu kur.
+2. [Git for Windows](https://git-scm.com/install/windows) kurup `C:\Program Files\Git\bin` klasörünü PATH'e ekle.
+3. GNU Make kur: `winget install ezwinports.make`
+4. Visual Studio'yu "Desktop development with C++" iş yüküyle kur.
+5. Düzenleyiciyi yeniden başlat, sonra çalıştır:
+
+```powershell
+flutter pub get
+flutter test
+flutter run
+
+# Emülatör testleri, çalışan bir emülatör gerekir
+flutter test integration_test -d <emülatör>
+
+# Parmak izi, pano ve kamera betikleri dahil bütün cihaz testleri
+bash resources/scripts/all-device-tests.sh <emülatör>
+```
+
+Repoyu `C:\KeyKey` gibi kısa bir yola klonla. Uzun yollarda libsodium derlemesi hata verebiliyor. Ayrıntılar yol haritasının [Geliştirme ortamı](resources/yol-haritasi.md#geliştirme-ortamı) bölümünde.
+
+</details>
+
+## In English
+
+KeyKey is an open-source password manager and 2FA authenticator for Android 11+, with no account and no server. The vault stays encrypted on your phone (libsodium: Argon2id and XChaCha20-Poly1305). Optional end-to-end encrypted sync goes through your own WebDAV server (Nextcloud, ownCloud…). The app is available in English and Turkish; the project's documents are in Turkish. KeyKey is distributed on Google Play.
+
+- Password vault, bank cards and secure notes, TOTP/HOTP/Steam codes, autofill for apps and browsers, a passkey provider (Android 14+), encrypted and automatic backups, imports from Bitwarden, Chrome, Firefox, KeePassXC, KeePass (.kdbx) files, Google Authenticator, Aegis and 2FAS.
+- Most of the code was written with an AI coding assistant; the owner set the direction and tested it on their own phone. It has not had an independent security audit. Its most critical parts (crypto, lock, sync, backup, autofill) went through a multi-agent AI review, and the findings were fixed.
+- English documents: [security design summary](resources/docs/security-summary.md), [privacy policy](https://aaudraa.github.io/KeyKey/privacy/), [terms of use](https://aaudraa.github.io/KeyKey/terms/) and [security policy](.github/SECURITY.md#security-policy).
+
+## Lisans
+
+© 2026 KeyKey geliştiricileri. KeyKey, [GNU GPL v3.0](LICENSE) lisansıyla dağıtılır: kaynak kodunu inceleyebilir, değiştirebilir ve aynı lisansla paylaşabilirsin. KeyKey **hiçbir garanti olmadan**, olduğu gibi sunulur (lisansın 15. ve 16. maddeleri). Uygulamayı ilk açtığında [kullanım koşulları](https://aaudraa.github.io/KeyKey/kosullar/) ([English](https://aaudraa.github.io/KeyKey/terms/)) gösterilir. Kullanılan kütüphanelerin lisansları uygulamada Ayarlar → Hakkında → Lisanslar'da ve [bağımlılıklar belgesinde](resources/docs/bagimliliklar.md).

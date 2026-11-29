@@ -1,0 +1,23 @@
+# Değişiklik günlüğü
+
+KeyKey'deki kullanıcıya görünen değişiklikler. Sürüm numaraları [anlamsal sürümlemeye](https://semver.org/lang/tr/) uyar. Yayımlanmamış değişiklikler "Yayımlanmamış" başlığı altında birikir; yayında başlık sürümün adını alır ([yayın](docs/yayin.md)).
+
+## 1.13.0
+
+KeyKey'in Google Play'deki ilk sürümü.
+
+### Neler var
+
+- **Şifreli kasa:** ana parola, kurtarma anahtarı ve parmak iziyle açılır. Kasa Argon2id ile türetilen anahtarla, her kayıt XChaCha20-Poly1305 ile şifrelenir; kayıt adları, kullanıcı adları ve adresler de şifrelidir. Arka planda kilitlenme süresi seçilebilir, kurtarma anahtarı yenilenebilir.
+- **Parolalar, kartlar ve güvenli notlar:** klasörler, sık kullanılanlar, özel alanlar, parola geçmişi, çöp kutusu ve toplu seçim. Parola üretici (karakter ve sözcük), güç ölçer ve parola raporu; istersen parolaların bilinen sızıntılarda görülüp görülmediği, parolanın kendisi gönderilmeden denetlenir.
+- **2FA kodları:** TOTP, HOTP ve Steam Guard. QR kodu tarayarak, görselden ya da elle eklenir; bir parola kaydına bağlanabilir.
+- **Otomatik doldurma:** uygulamalarda ve güvenilen tarayıcılarda giriş bilgileri ve kartlar; yeni girişleri kaydetme önerisi; klavyenin öneri şeridinde satır içi öneriler. Uygulamanın Android'in doğruladığı sitesi eşleşir; istersen uygulamanın sitesi internetten de doğrulanır.
+- **Passkey sağlayıcısı** (Android 14 ve üstü): sitelerde ve uygulamalarda passkey oluşturma ve onunla giriş.
+- **Yedek ve taşıma:** şifreli yedek dosyası, seçtiğin klasöre otomatik yedek, kendi WebDAV sunucun (Nextcloud, ownCloud) üzerinden uçtan uca şifreli senkron. Bitwarden, KeePass (`.kdbx`), KeePassXC, Firefox, Chrome, Aegis, 2FAS ve Google Authenticator'dan içe aktarma.
+- **Gizlilik:** hesap yok, KeyKey'in sunucusu yok, analitik ve reklam yok. İnternete yalnızca senin açtığın özellikler için çıkılır ([gizlilik bildirimi](https://aaudraa.github.io/KeyKey/gizlilik/)).
+- **Arayüz:** Türkçe ve İngilizce, açık ve koyu tema, TalkBack ve büyük yazı desteği.
+
+### Bilmen gerekenler
+
+- KeyKey telefondaki uygulamalardan yalnızca ana ekranda simgesi olanları görür. Başka bir uygulamanın içinden açılan, kendi simgesi olmayan bir giriş ekranında ilk kayıt uygulamaya kendiliğinden bağlanmaz; ilk doldurmada bir onay ister.
+- Kasa, yedek ve senkron dosyaları önceki sürümlerle aynı biçimde; yedekten geri yükleyerek eski bir kurulumdan geçebilirsin.

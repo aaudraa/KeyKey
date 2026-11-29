@@ -1,0 +1,1 @@
+KeyKey'in Google Play'deki ilk sürümü: parolalar, kartlar, notlar, 2FA kodları, otomatik doldurma, passkey, şifreli yedek ve isteğe bağlı senkron. Hesap yok, KeyKey'in sunucusu yok.

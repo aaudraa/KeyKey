@@ -1,0 +1,46 @@
+name: Yayın provası
+
+# Yayın zincirinin tamamını tek kullanımlık bir anahtarla dener: derleme,
+# imza, imza denetimi, AAB'den üretilen APK'nın güvenlik denetimi. Taslak
+# oluşmaz, gerçek anahtara erişilmez. Yayın dosyaları değişen her PR'da,
+# haftada bir ve elle çalışır. Betik testleri de burada koşar.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/yayin*.yml"
+      - "resources/scripts/**"
+      - "android/**"
+      - "pubspec.yaml"
+      - "pubspec.lock"
+      - "fastlane/**"
+      - "resources/CHANGELOG.md"
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: yayin-provasi-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  betikler:
+    name: Betik testleri
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          bash resources/scripts/yeniden-dene-test.sh
+          bash resources/scripts/surum-notu-test.sh
+          bash resources/scripts/surum-notu.sh "$(sed -n 's/^version: *\([^+ ]*\).*$/\1/p' pubspec.yaml)" resources/CHANGELOG.md >/dev/null
+
+  zincir:
+    uses: ./.github/workflows/yayin-zinciri.yml
+    with:
+      prova: true

@@ -1,0 +1,61 @@
+# Yayın
+
+KeyKey yalnızca Google Play'de dağıtılır. Bu belge anahtarları, sürüm numarasını ve bir sürümün nasıl çıkarıldığını anlatır.
+
+## Anahtarlar
+
+| Anahtar | Nerede | Ne işe yarar |
+|---|---|---|
+| **Uygulama imza anahtarı** | Google'da (Play App Signing). Bizde kopyası yok. | Kullanıcıların telefonuna giden APK'ları imzalar. Play Console bu anahtarın sertifika özetlerini (SHA-1, SHA-256) "Uygulama bütünlüğü" sayfasında gösterir; uygulamanın imzasına bağlı her şey (site doğrulaması, Google girişi) bu özetleri kullanır. |
+| **Yükleme anahtarı** | GitHub'daki `yayin` ortamının gizli değerlerinde; şifreli arşivi D: diskinde ve Google Drive'da. | Play'e gönderilen AAB'yi imzalar. Play yalnızca bu anahtarla imzalı AAB'yi kabul eder. |
+| Hata ayıklama anahtarı | Geliştiricinin bilgisayarında (`~/.android/debug.keystore`). | Yerel derlemeler ve emülatör denemeleri. |
+
+### Yükleme anahtarı
+
+[`yukleme-anahtari-olustur.sh`](../scripts/yukleme-anahtari-olustur.sh) anahtarı bir kez üretir:
+
+- RSA 4096 bit, 30 yıl geçerli, takma adı `keykey-upload`.
+- Anahtarın kendi parolası rastgele üretilir. Anahtar ve parolası, 7z ile AES-256 şifreli bir arşive girer (dosya adları da gizli). Arşivin parolasını proje sahibi seçer ve kâğıda yazar.
+- Arşiv `D:\KeyKey-yukleme-anahtari\` klasörüne (USB bellek E: takılıysa oraya da) yazılır ve kopyaların özeti denetlenir. Proje sahibi arşivi Google Drive'a da yükler.
+- Anahtar, `yayin` ortamına dört gizli değer olarak girer: `KEYKEY_UPLOAD_KEYSTORE_BASE64`, `KEYKEY_UPLOAD_KEYSTORE_PASSWORD`, `KEYKEY_UPLOAD_KEY_PASSWORD`, `KEYKEY_UPLOAD_KEY_ALIAS`. Sertifikanın SHA-256 özeti de depo değişkeni olur: `KEYKEY_UPLOAD_CERT_SHA256`. Şifresiz dosyalar silinir.
+
+Betik Git Bash'te, ayrı bir pencerede çalıştırılır: `cd /c/KeyKey && bash resources/scripts/yukleme-anahtari-olustur.sh`. `--deneme` bayrağıyla geçici bir klasöre yazar ve GitHub'a hiçbir şey göndermez.
+
+**Yükleme anahtarı kaybolursa ya da sızarsa:** eski arşivi (`D:\KeyKey-yukleme-anahtari\keykey-yukleme-anahtari.7z`, E:'deki kopyası da) başka bir klasöre taşı; betik var olan bir arşivin üstüne yazmaz. Betiği yeniden çalıştır, yeni anahtarı üretip `yayin` ortamına yükler. Yeni arşivi açıp sertifikayı dışa aktar: `keytool -export -rfc -keystore keykey-yukleme-anahtari.jks -alias keykey-upload -file yukleme-sertifikasi.pem`. Play Console → Test ve yayın → Uygulama bütünlüğü → "Yükleme anahtarını sıfırla" ile `.pem` dosyasını gönder. Google onaylayınca (birkaç gün sürebilir) yeni anahtar geçerli olur. Uygulamanın imzası değişmez: kullanıcılar bir şey fark etmez.
+
+## Sürüm numarası
+
+`pubspec.yaml`'daki `version: <ad>+<derleme numarası>` satırı iki şey belirler:
+
+- **Ad** (`versionName`) [anlamsal sürümdür](https://semver.org/lang/tr/): `BÜYÜK.KÜÇÜK.YAMA`. Kasa veya yedek biçimini eskisiyle açılamayacak şekilde değiştiren sürüm büyük numarayı artırır, yeni özellik küçük numarayı, yalnızca düzeltme yama numarasını.
+- **Derleme numarası** (`versionCode`) her yayında 1 artar ve hiç azalmaz. **Play'e bir kez yüklenen numara bir daha kullanılamaz**, yükleme silinse bile. Bu yüzden Play'e yalnızca yayın iş akışının imzaladığı AAB yüklenir; deneme derlemeleri Play'e gitmez.
+- Sürüm adında `-` olan etiketler (`v1.14.0-beta.1` gibi) ön sürüm sayılır.
+- Değişiklikler [değişiklik günlüğüne](../CHANGELOG.md) "Yayımlanmamış" başlığı altında yazılır; yayında başlık sürümün adını alır.
+
+## Sürüm çıkarmak
+
+1. `pubspec.yaml`'daki `version` satırını güncelle ve değişiklik günlüğündeki "Yayımlanmamış" başlığını sürümün adıyla değiştir (`## 1.14.0`). Etiket, bu satırdaki sürümün başına `v` eklenmiş hâli olmalı: `version: 1.14.0+21` için `v1.14.0`. Uyuşmazsa iş akışı durur.
+2. Play'in "Bu sürümdeki yenilikler" metnini iki dilde yaz: `fastlane/metadata/android/{en-US,tr-TR}/changelogs/<derleme numarası>.txt` (en çok 500 karakter). Yoksa CI'daki `check-fastlane.py` durur.
+3. Değişikliği `main`'e birleştir.
+4. Etiketi at ve gönder: `git tag v1.14.0 && git push origin v1.14.0`.
+5. İş akışını GitHub'da onayla (Actions → çalışma → "Review deployments").
+6. Taslak sürümden `keykey-<sürüm>.aab` ve `keykey-<sürüm>-mapping.txt`'yi indir. Play Console'da önce iç test kanalına yükle: AAB'yi, ardından "App bundle explorer" içinde `mapping.txt`'yi (çökme raporlarındaki adlar okunabilsin diye). "Yenilikler" metnini changelog dosyasından kopyala. İç testte sorun yoksa sürümü sonraki kanala (kapalı test, üretim) yükselt.
+7. Taslak yalnızca depo sahibine görünür; Play'deki sürüm yayına girdikten sonra taslağı yayımla ya da sil.
+
+### Yayın iş akışı
+
+[`yayin.yml`](../../.github/workflows/yayin.yml), `v*` etiketinde [`yayin-zinciri.yml`](../../.github/workflows/yayin-zinciri.yml)'yi çağırır; zincir yalnızca okuma izniyle çalışır:
+
+1. **Derleme** (anahtara erişmez): etiket `pubspec.yaml` ile uyuşuyor mu, mağaza metinleri Play'in sınırlarında mı; `flutter build appbundle --release`. Maven Central'ın geçici 429 hatasında derleme yeniden denenir ([`yeniden-dene.sh`](../scripts/yeniden-dene.sh)). Çıktı imzasız AAB ve `mapping.txt`.
+2. **İmza ve denetim** (`yayin` ortamı, proje sahibinin onayı): anahtar parolalarla açılıyor mu; [`imzala.sh`](../scripts/imzala.sh) AAB'yi `jarsigner` ile imzalar ve doğrular; [`aab-sertifikasi.sh`](../scripts/aab-sertifikasi.sh) sertifika özetini `KEYKEY_UPLOAD_CERT_SHA256` ile karşılaştırır; bundletool AAB'den evrensel bir APK üretir (tek kullanımlık bir anahtarla imzalanır, yükleme anahtarı bundletool'a verilmez) ve [`check-release-apk.sh`](../scripts/check-release-apk.sh) onu denetler (izinler, şifresiz trafiğin ve derin bağlantının kapalı olması, R8, semboller, yayına girmemesi gereken dosyalar, deneme değerleri). Anahtar dosyası işin sonunda, iş düşse de silinir.
+3. **Taslak sürüm** (`yayin.yml`'deki tek yazma izinli iş): `keykey-<sürüm>.aab` ve `keykey-<sürüm>-mapping.txt`; notlar değişiklik günlüğünün o sürüme ait bölümü ([`surum-notu.sh`](../scripts/surum-notu.sh)). Taslak yalnızca depoya yazma yetkisi olanlara görünür. Ara dosyalar (artifact) en çok 1 gün, imza onayını bekleyen imzasız AAB 30 gün tutulur.
+
+### Yayın provası
+
+[`yayin-provasi.yml`](../../.github/workflows/yayin-provasi.yml) aynı zinciri tek kullanımlık bir anahtarla çalıştırır: yayın dosyalarına dokunan her PR'da, haftada bir ve elle. Gerçek anahtara erişmez, taslak oluşturmaz. Betik testleri ([`yeniden-dene-test.sh`](../scripts/yeniden-dene-test.sh), [`surum-notu-test.sh`](../scripts/surum-notu-test.sh)) ve değişiklik günlüğünde güncel sürümün bölümü olduğu da burada denetlenir. Etiket bu yüzden ilk kez çalışan bir zinciri tetiklemez.
+
+Flutter sürümü `ci.yml` ve `yayin-zinciri.yml`'de aynı olmalı; CI'daki "Sürüm uyumu" adımı denetler.
+
+## Play'e ilk yükleme ve testler
+
+Play Console'daki adımlar, mağaza metinleri ve formların cevapları [`resources/google-play/`](../google-play/) klasöründe.

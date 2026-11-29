@@ -1,0 +1,1821 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:keykey/app/ui/keykey_logo.dart';
+import 'package:keykey/app/ui/kk_motion.dart';
+import 'package:keykey/core/network/asset_links_client.dart';
+import 'package:keykey/core/platform/sensitive_clipboard.dart';
+import 'package:keykey/features/authenticator/application/otp_clock.dart';
+import 'package:keykey/features/authenticator/application/otp_generator.dart';
+import 'package:keykey/features/authenticator/application/otps_controller.dart';
+import 'package:keykey/features/authenticator/data/otp_content.dart';
+import 'package:keykey/features/authenticator/data/otp_parameters.dart';
+import 'package:keykey/features/autofill/application/autofill_bridge.dart';
+import 'package:keykey/features/autofill/application/autofill_matches.dart';
+import 'package:keykey/features/autofill/domain/public_suffix_list.dart';
+import 'package:keykey/features/autofill/presentation/autofill_app.dart';
+import 'package:keykey/features/autofill/presentation/autofill_sheet_frame.dart';
+import 'package:keykey/features/lock/application/vault_controller.dart';
+import 'package:keykey/features/lock/presentation/lock_screen.dart';
+import 'package:keykey/features/onboarding/application/terms_controller.dart';
+import 'package:keykey/features/settings/application/settings_controller.dart';
+import 'package:keykey/features/settings/data/app_settings.dart';
+import 'package:keykey/features/vault/application/logins_controller.dart';
+import 'package:keykey/features/vault/application/records_controller.dart';
+import 'package:keykey/features/vault/data/card_content.dart';
+import 'package:keykey/features/vault/data/card_number.dart';
+import 'package:keykey/features/vault/data/login_content.dart';
+import 'package:keykey/features/vault/data/login_repository.dart';
+import 'package:sodium/sodium_sumo.dart';
+
+import '../../support/fake_vault_service.dart';
+
+/// Android tarafının yerine geçer; doldurulanı ve kapatılmayı kaydeder.
+class FakeAutofillBridge implements AutofillBridge {
+  new(this.target, {this.domains = const []});
+
+  final AutofillTarget? target;
+
+  /// Uygulamanın bildirdiği alan adları ve doğrulama durumu.
+  final List<AppDomain> domains;
+  ({String username, String password})? filled;
+  String? notice;
+  int fillCount = 0;
+  AutofillCard? card;
+  bool cancelled = false;
+
+  @override
+  Future<AutofillTarget?> currentTarget() async => target;
+
+  @override
+  Future<bool> hasSigningCertificates(
+    String packageName,
+    List<String> certs,
+  ) async =>
+      packageName == target?.packageName &&
+      certs.every(target!.certsSha256.contains);
+
+  @override
+  Future<List<AppDomain>> appDomains(String packageName) async =>
+      packageName == target?.packageName ? domains : const [];
+
+  @override
+  Future<void> fill({
+    required String username,
+    required String password,
+    required String notice,
+  }) async {
+    filled = (username: username, password: password);
+    this.notice = notice;
+    fillCount++;
+  }
+
+  @override
+  Future<void> fillCard({
+    required AutofillCard card,
+    required String notice,
+  }) async {
+    this.card = card;
+    this.notice = notice;
+    fillCount++;
+  }
+
+  @override
+  Future<void> cancel() async => cancelled = true;
+}
+
+/// Kopyalamayı [release] çağrılana kadar bekletir.
+class SlowClipboard extends RecordingClipboard {
+  final _gate = Completer<void>();
+
+  void release() => _gate.complete();
+
+  @override
+  Future<void> copy(String text) async {
+    await _gate.future;
+    await super.copy(text);
+  }
+}
+
+/// `assetlinks.json` yerine geçer; sorulan alan adlarını kaydeder.
+class FakeAssetLinks implements AssetLinksSource {
+  new(this.bodies);
+
+  final Map<String, String?> bodies;
+  final asked = <String>[];
+
+  /// Doluysa yanıt bu tamamlanana kadar bekler.
+  Completer<void>? gate;
+
+  @override
+  Future<String?> fetch(String host) async {
+    asked.add(host);
+    await gate?.future;
+    return bodies[host];
+  }
+}
+
+void main() {
+  late SodiumSumo sodium;
+  late FakeVaultService service;
+  late FakeLoginRepository logins;
+  late FakeRecordRepository<CardContent> cards;
+  late FakeOtpRepository otps;
+  late FakeSettingsRepository settings;
+  late RecordingClipboard clipboard;
+  late PublicSuffixList psl;
+  final now = DateTime.utc(2026, 11, 7, 9);
+
+  const cert =
+      'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc';
+  const app = AutofillTarget(
+    packageName: 'io.github.aaudraa.ornekgiris',
+    appLabel: 'Örnek Giriş',
+    certsSha256: [cert],
+  );
+
+  setUpAll(() async {
+    sodium = await SodiumSumoInit.init();
+    // rootBundle büyük dosyayı izolede okuyor, sahte zamanlı testte bitmiyor.
+    psl = PublicSuffixList.parse(File(publicSuffixListPath).readAsStringSync());
+  });
+
+  setUp(() {
+    service = FakeVaultService(sodium);
+    otps = FakeOtpRepository();
+    settings = FakeSettingsRepository();
+    clipboard = RecordingClipboard();
+    cards = FakeRecordRepository<CardContent>(
+      items: [
+        FakeRecordRepository.item(
+          CardContent(
+            name: 'Örnek kart',
+            cardholder: 'DENEME KİŞİ',
+            number: '4111111111111111',
+            expiry: CardExpiry(month: 12, year: 2028),
+            securityCode: '123',
+            pin: '1234',
+          ),
+          id: 11,
+        ),
+        FakeRecordRepository.item(
+          CardContent(name: '', number: '5555555555554444'),
+          id: 12,
+        ),
+        FakeRecordRepository.item(
+          CardContent(
+            name: 'Eski kart',
+            number: '4000056655665556',
+            trashedAt: DateTime.utc(2026, 11),
+          ),
+          id: 13,
+        ),
+      ],
+    );
+    logins = FakeLoginRepository(
+      items: [
+        FakeLoginRepository.item(
+          const LoginContent(
+            name: 'Banka',
+            username: 'ali@example.com',
+            password: 'banka-parolasi',
+            urls: ['https://banka.example.com'],
+          ),
+          id: 1,
+        ),
+        FakeLoginRepository.item(
+          const LoginContent(
+            name: 'Posta',
+            username: 'ali',
+            password: 'posta-parolasi',
+          ),
+          id: 2,
+        ),
+        FakeLoginRepository.item(
+          LoginContent(
+            name: 'Örnek hesap',
+            username: 'veli',
+            password: 'ornek-parolasi',
+            apps: [
+              LoginApp(
+                packageName: 'io.github.aaudraa.ornekgiris',
+                certsSha256: const [cert],
+              ),
+            ],
+          ),
+          id: 3,
+        ),
+        // Aynı uygulamaya bağlı ikinci kayıt: iki eşleşme varken liste
+        // açılır. Tek eşleşmenin doğrudan doldurulması ayrıca sınanır.
+        FakeLoginRepository.item(
+          LoginContent(
+            name: 'Yedek hesap',
+            username: 'zeynep',
+            password: 'yedek-parolasi',
+            apps: [
+              LoginApp(
+                packageName: 'io.github.aaudraa.ornekgiris',
+                certsSha256: const [cert],
+              ),
+            ],
+          ),
+          id: 4,
+        ),
+      ],
+    );
+  });
+
+  /// Uygulamaya bağlı ikinci kaydı çıkarır; geriye tek eşleşme kalır.
+  void keepSingleAppMatch() =>
+      logins.items.removeWhere((item) => item.content.name == 'Yedek hesap');
+
+  /// Pencerede önce yalnızca eşleşenler var; ötekiler aranarak bulunur.
+  Future<void> searchFor(WidgetTester tester, String query) async {
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Başka bir kayıt ara'),
+      query,
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<FakeAutofillBridge> pumpAutofill(
+    WidgetTester tester, {
+    required VaultStatus status,
+    AutofillTarget? target = app,
+    bool settle = true,
+    bool termsAccepted = true,
+    List<AppDomain> domains = const [],
+    AssetLinksSource? assetLinks,
+  }) async {
+    tester.platformDispatcher.localesTestValue = [const Locale('tr')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    final bridge = FakeAutofillBridge(target, domains: domains);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          vaultServiceProvider.overrideWithValue(service),
+          initialVaultStatusProvider.overrideWithValue(status),
+          loginRepositoryFactoryProvider.overrideWithValue((_) => logins),
+          cardRepositoryFactoryProvider.overrideWithValue((_) => cards),
+          settingsRepositoryFactoryProvider.overrideWithValue((_) => settings),
+          otpRepositoryFactoryProvider.overrideWithValue((_) => otps),
+          sensitiveClipboardProvider.overrideWithValue(clipboard),
+          otpClockProvider.overrideWithValue(() => now),
+          autofillBridgeProvider.overrideWithValue(bridge),
+          publicSuffixListProvider.overrideWith((ref) => psl),
+          initialTermsAcceptedProvider.overrideWithValue(termsAccepted),
+          assetLinksSourceProvider.overrideWithValue(
+            assetLinks ?? FakeAssetLinks(const {}),
+          ),
+        ],
+        child: const AutofillApp(),
+      ),
+    );
+    if (settle) await tester.pumpAndSettle();
+    return bridge;
+  }
+
+  testWidgets('istek yoksa kapatılabilir bir mesaj gösteriliyor', (
+    tester,
+  ) async {
+    final bridge = await pumpAutofill(
+      tester,
+      status: VaultLocked(service.header),
+      target: null,
+    );
+
+    expect(find.text('Doldurulacak bir form yok.'), findsOneWidget);
+    await tester.tap(find.text('Kapat'));
+    await tester.pump();
+    expect(bridge.cancelled, isTrue);
+  });
+
+  testWidgets('kasa yoksa önce kurulması söyleniyor', (tester) async {
+    await pumpAutofill(tester, status: const VaultNotSetUp());
+
+    expect(find.text("Önce KeyKey'de bir kasa oluştur."), findsOneWidget);
+  });
+
+  testWidgets('koşullar kabul edilmeden kasa burada açılmıyor', (tester) async {
+    // Güncelleyip KeyKey'i hiç açmamış kullanıcı.
+    await pumpAutofill(
+      tester,
+      status: VaultLocked(service.header),
+      termsAccepted: false,
+    );
+
+    expect(
+      find.text("Önce KeyKey'i aç ve kullanım koşullarını kabul et."),
+      findsOneWidget,
+    );
+    expect(find.byType(LockScreen), findsNothing);
+  });
+
+  testWidgets('kilitliyken kayıt adı görünmüyor, kurtarma yok', (tester) async {
+    await pumpAutofill(tester, status: VaultLocked(service.header));
+
+    expect(find.text('Örnek Giriş için'), findsOneWidget);
+    expect(find.text('Parolamı unuttum'), findsNothing);
+    expect(find.text('Banka'), findsNothing);
+    expect(find.text('ali@example.com'), findsNothing);
+  });
+
+  testWidgets('ana parolayla açılıyor ve kayıtlar listeleniyor', (
+    tester,
+  ) async {
+    await pumpAutofill(tester, status: VaultLocked(service.header));
+
+    await tester.enterText(
+      find.byType(TextField),
+      FakeVaultService.correctPassword,
+    );
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+
+    // Önce yalnızca eşleşenler.
+    expect(find.text('Örnek hesap'), findsOneWidget);
+    expect(find.text('Yedek hesap'), findsOneWidget);
+    expect(find.text('Banka'), findsNothing);
+  });
+
+  testWidgets('eşleşen kayıt sormadan dolduruluyor ve kasa kilitleniyor', (
+    tester,
+  ) async {
+    final bridge = await pumpAutofill(
+      tester,
+      status: VaultOpen(service.newSession()),
+    );
+
+    await tester.tap(find.text('Örnek hesap'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Doldurmadan önce'), findsNothing);
+    expect(bridge.filled, (username: 'veli', password: 'ornek-parolasi'));
+    // Listeden seçilen doldurmada da bildirim çıkar.
+    expect(bridge.notice, 'Örnek hesap dolduruldu');
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(AutofillHome)),
+    );
+    expect(container.read(vaultControllerProvider), isA<VaultLocked>());
+    // Ekran kapanırken kilit ekranı ve parmak izi penceresi yeniden açılmaz.
+    expect(find.text('KeyKey kilitli'), findsNothing);
+    expect(find.text('Örnek hesap'), findsNothing);
+  });
+
+  group('tek kesin eşleşme', () {
+    testWidgets('kilit açılınca liste açılmadan dolduruluyor', (tester) async {
+      keepSingleAppMatch();
+      final bridge = await pumpAutofill(
+        tester,
+        status: VaultLocked(service.header),
+      );
+
+      await tester.enterText(
+        find.byType(TextField),
+        FakeVaultService.correctPassword,
+      );
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+
+      expect(bridge.filled, (username: 'veli', password: 'ornek-parolasi'));
+      expect(bridge.notice, 'Örnek hesap dolduruldu');
+      expect(bridge.fillCount, 1);
+      expect(find.text('Eşleşen kayıtlar'), findsNothing);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(AutofillHome)),
+      );
+      expect(container.read(vaultControllerProvider), isA<VaultLocked>());
+    });
+
+    testWidgets('kasa açıkken de bir kez dolduruluyor', (tester) async {
+      keepSingleAppMatch();
+      final bridge = await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+      );
+
+      expect(bridge.filled?.username, 'veli');
+      expect(bridge.fillCount, 1);
+    });
+
+    testWidgets('adsız kayıtta bildirim genel', (tester) async {
+      keepSingleAppMatch();
+      final index = logins.items.indexWhere(
+        (item) => item.content.name == 'Örnek hesap',
+      );
+      final item = logins.items[index];
+      logins.items[index] = FakeLoginRepository.item(
+        item.content.copyWith(name: ''),
+        id: 3,
+      );
+      final bridge = await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+      );
+
+      expect(bridge.notice, 'Kayıt dolduruldu');
+    });
+
+    testWidgets('tarayıcıda aynı sitenin tek kaydı sorulmadan dolduruluyor', (
+      tester,
+    ) async {
+      final bridge = await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+        target: const AutofillTarget(
+          packageName: 'com.android.chrome',
+          appLabel: 'Chrome',
+          webDomain: 'giris.banka.example.com',
+          webScheme: 'https',
+        ),
+      );
+
+      expect(find.text('Doldurmadan önce'), findsNothing);
+      expect(bridge.filled?.password, 'banka-parolasi');
+      expect(bridge.notice, 'Banka dolduruldu');
+    });
+
+    testWidgets('çöpteki kayıt eşleşmiyor ve sormadan doldurulmuyor', (
+      tester,
+    ) async {
+      final index = logins.items.indexWhere(
+        (item) => item.content.name == 'Banka',
+      );
+      final item = logins.items[index];
+      logins.items[index] = FakeLoginRepository.item(
+        item.content.copyWith(trashedAt: DateTime.utc(2026, 11, 20)),
+        id: item.id.last,
+      );
+      final bridge = await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+        target: const AutofillTarget(
+          packageName: 'com.android.chrome',
+          appLabel: 'Chrome',
+          webDomain: 'giris.banka.example.com',
+          webScheme: 'https',
+        ),
+      );
+
+      expect(bridge.filled, isNull);
+      expect(find.text('Eşleşen kayıtlar'), findsNothing);
+    });
+  });
+
+  testWidgets('arama süzüyor', (tester) async {
+    await pumpAutofill(tester, status: VaultOpen(service.newSession()));
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Başka bir kayıt ara'),
+      'posta',
+    );
+    await tester.pump();
+
+    expect(find.text('Posta'), findsOneWidget);
+    expect(find.text('Banka'), findsNothing);
+  });
+
+  group('2FA kodu', () {
+    // "Örnek hesap" kaydının kimliği.
+    final loginId = FakeLoginRepository.item(
+      const LoginContent(name: ''),
+      id: 3,
+    ).id;
+    final parameters = OtpParameters.totp(secret: utf8.encode('ornek-anahtar'));
+
+    testWidgets('bağlı TOTP kodu doldurmadan önce kopyalanıyor', (
+      tester,
+    ) async {
+      otps.items.add(
+        FakeOtpRepository.item(
+          OtpContent(parameters: parameters, loginId: loginId),
+        ),
+      );
+      final bridge = await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+      );
+
+      await tester.tap(find.text('Örnek hesap'));
+      await tester.pumpAndSettle();
+
+      expect(clipboard.copied, [OtpGenerator.codeFor(parameters, now)]);
+      expect(bridge.filled?.username, 'veli');
+    });
+
+    testWidgets('pano yavaş yanıt verse de doldurma kaybolmuyor', (
+      tester,
+    ) async {
+      // Gerçek panoda kopyalama bir kanal yanıtı bekler; arada kare çizilir
+      // ve doldurma ekranı kapanmış olur.
+      final slow = SlowClipboard();
+      clipboard = slow;
+      otps.items.add(
+        FakeOtpRepository.item(
+          OtpContent(parameters: parameters, loginId: loginId),
+        ),
+      );
+      final bridge = await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+      );
+
+      await tester.tap(find.text('Örnek hesap'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      slow.release();
+      await tester.pumpAndSettle();
+
+      expect(bridge.filled?.username, 'veli');
+    });
+
+    testWidgets('ayar kapalıysa kopyalanmıyor', (tester) async {
+      settings.settings = const AppSettings(
+        otpRequireAuth: false,
+        autofillCopyOtp: false,
+      );
+      otps.items.add(
+        FakeOtpRepository.item(
+          OtpContent(parameters: parameters, loginId: loginId),
+        ),
+      );
+      final bridge = await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+      );
+
+      await tester.tap(find.text('Örnek hesap'));
+      await tester.pumpAndSettle();
+
+      expect(clipboard.copied, isEmpty);
+      expect(bridge.filled?.username, 'veli');
+    });
+
+    testWidgets('bağlı hesap yoksa kopyalanmıyor', (tester) async {
+      final bridge = await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+      );
+
+      await tester.tap(find.text('Örnek hesap'));
+      await tester.pumpAndSettle();
+
+      expect(clipboard.copied, isEmpty);
+      expect(bridge.filled, isNotNull);
+    });
+  });
+
+  testWidgets('kapat düğmesi hiçbir şey doldurmuyor', (tester) async {
+    final bridge = await pumpAutofill(
+      tester,
+      status: VaultOpen(service.newSession()),
+    );
+
+    await tester.tap(find.byTooltip('Kapat'));
+    await tester.pump();
+
+    expect(bridge.cancelled, isTrue);
+    expect(bridge.filled, isNull);
+  });
+
+  testWidgets('uygulamaya bağlı kayıt üstte, diğerleri altta', (tester) async {
+    await pumpAutofill(tester, status: VaultOpen(service.newSession()));
+    await tester.tap(find.widgetWithText(TextField, 'Başka bir kayıt ara'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Eşleşen kayıtlar'), findsOneWidget);
+    expect(find.text('Diğer kayıtlar'), findsOneWidget);
+    final matched = tester.getTopLeft(find.text('Örnek hesap')).dy;
+    final header = tester.getTopLeft(find.text('Diğer kayıtlar')).dy;
+    expect(matched, lessThan(header));
+    expect(tester.getTopLeft(find.text('Banka')).dy, greaterThan(header));
+  });
+
+  testWidgets('imzası tutmayan uygulama eşleşmiyor', (tester) async {
+    await pumpAutofill(
+      tester,
+      status: VaultOpen(service.newSession()),
+      target: const AutofillTarget(
+        packageName: 'io.github.aaudraa.ornekgiris',
+        appLabel: 'Örnek Giriş',
+        certsSha256: [
+          'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd',
+        ],
+      ),
+    );
+
+    expect(find.text('Eşleşen kayıtlar'), findsNothing);
+    expect(
+      find.text(
+        'Örnek Giriş için kayıtlı giriş yok. Listeden kendin seçebilirsin.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Bütün kayıtlar'), findsOneWidget);
+    expect(find.text('Örnek hesap'), findsOneWidget);
+  });
+
+  testWidgets('tarayıcıda aynı sitenin kaydı eşleşiyor', (tester) async {
+    // İki eşleşme: liste açılır.
+    logins.items.add(
+      FakeLoginRepository.item(
+        const LoginContent(
+          name: 'Banka iş',
+          username: 'ali.is',
+          password: 'is-parolasi',
+          urls: ['https://banka.example.com/is'],
+        ),
+        id: 5,
+      ),
+    );
+    final bridge = await pumpAutofill(
+      tester,
+      status: VaultOpen(service.newSession()),
+      target: const AutofillTarget(
+        packageName: 'com.android.chrome',
+        appLabel: 'Chrome',
+        webDomain: 'giris.banka.example.com',
+        webScheme: 'https',
+      ),
+    );
+
+    expect(find.text('giris.banka.example.com için'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextField, 'Başka bir kayıt ara'));
+    await tester.pumpAndSettle();
+    expect(find.text('Eşleşen kayıtlar'), findsOneWidget);
+    final header = tester.getTopLeft(find.text('Diğer kayıtlar')).dy;
+    expect(tester.getTopLeft(find.text('Banka')).dy, lessThan(header));
+    expect(tester.getTopLeft(find.text('Örnek hesap')).dy, greaterThan(header));
+
+    await tester.tap(find.text('Banka'));
+    await tester.pumpAndSettle();
+    // Eşleşen ve https: uyarı yok.
+    expect(find.text('Doldurmadan önce'), findsNothing);
+    expect(bridge.filled?.password, 'banka-parolasi');
+  });
+
+  testWidgets('arama eşleşmeyenleri de buluyor', (tester) async {
+    await pumpAutofill(tester, status: VaultOpen(service.newSession()));
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Başka bir kayıt ara'),
+      'banka',
+    );
+    await tester.pump();
+
+    expect(find.text('Banka'), findsOneWidget);
+    expect(find.text('Örnek hesap'), findsNothing);
+    expect(find.text('Eşleşen kayıtlar'), findsNothing);
+  });
+
+  group('uygulamanın sitesi', () {
+    const githubCert =
+        'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd';
+    const github = AutofillTarget(
+      packageName: 'com.github.android',
+      appLabel: 'GitHub',
+      certsSha256: [githubCert],
+    );
+    final approving = jsonEncode([
+      {
+        'relation': ['delegate_permission/common.get_login_creds'],
+        'target': {
+          'namespace': 'android_app',
+          'package_name': 'com.github.android',
+          'sha256_cert_fingerprints': [List.filled(32, 'DD').join(':')],
+        },
+      },
+    ]);
+
+    void addGithub({String name = 'GitHub', String user = 'ali', int id = 20}) {
+      logins.items.add(
+        FakeLoginRepository.item(
+          LoginContent(
+            name: name,
+            username: user,
+            password: 'github-parolasi-$id',
+            urls: const ['https://github.com/login'],
+          ),
+          id: id,
+        ),
+      );
+    }
+
+    LoginItem githubItem([String name = 'GitHub']) =>
+        logins.items.firstWhere((i) => i.content.name == name);
+
+    AppSettings verifyOnline() =>
+        AppSettings.defaults.copyWith(autofillVerifySites: true);
+
+    testWidgets('Android doğruladıysa liste açılmadan doldurulup bağlanıyor', (
+      tester,
+    ) async {
+      addGithub();
+      final bridge = await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+        target: github,
+        domains: [AppDomain(host: 'github.com', verified: true)],
+      );
+
+      expect(bridge.filled?.password, 'github-parolasi-20');
+      expect(bridge.fillCount, 1);
+      final apps = githubItem().content.apps;
+      expect(apps.single.packageName, 'com.github.android');
+      expect(apps.single.certsSha256, [githubCert]);
+    });
+
+    testWidgets('iki hesapta liste açılıyor, seçilen uyarısız bağlanıyor', (
+      tester,
+    ) async {
+      addGithub();
+      addGithub(name: 'GitHub iş', user: 'is', id: 21);
+      final bridge = await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+        target: github,
+        domains: [AppDomain(host: 'github.com', verified: true)],
+      );
+
+      expect(bridge.filled, isNull);
+      await tester.tap(find.text('GitHub iş'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Doldurmadan önce'), findsNothing);
+      expect(bridge.filled?.password, 'github-parolasi-21');
+      expect(githubItem('GitHub iş').content.apps, hasLength(1));
+      expect(githubItem().content.apps, isEmpty);
+    });
+
+    testWidgets('kullanıcının seçtiği alan adı doğrulanmış sayılmıyor', (
+      tester,
+    ) async {
+      addGithub();
+      final bridge = await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+        target: github,
+        domains: [AppDomain(host: 'github.com', verified: false)],
+      );
+
+      expect(bridge.filled, isNull);
+      expect(find.text('Eşleşen kayıtlar'), findsNothing);
+    });
+
+    testWidgets('ayar kapalıyken internete çıkılmıyor', (tester) async {
+      addGithub();
+      final links = FakeAssetLinks({'github.com': approving});
+      final bridge = await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+        target: github,
+        assetLinks: links,
+      );
+
+      expect(links.asked, isEmpty);
+      expect(bridge.filled, isNull);
+    });
+
+    testWidgets('ayar açıkken site onaylıyorsa doldurulup bağlanıyor', (
+      tester,
+    ) async {
+      settings.settings = verifyOnline();
+      addGithub();
+      final links = FakeAssetLinks({'github.com': approving});
+      final bridge = await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+        target: github,
+        assetLinks: links,
+      );
+
+      expect(links.asked, ['github.com']);
+      expect(bridge.filled?.password, 'github-parolasi-20');
+      expect(githubItem().content.apps.single.certsSha256, [githubCert]);
+    });
+
+    testWidgets('bağlamadan sonra aynı siteye yeniden sorulmuyor', (
+      tester,
+    ) async {
+      settings.settings = verifyOnline();
+      addGithub();
+      addGithub(name: 'GitHub iş', user: 'is', id: 21);
+      final links = FakeAssetLinks({'github.com': approving});
+      final bridge = await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+        target: github,
+        assetLinks: links,
+      );
+
+      await tester.tap(find.text('GitHub'));
+      await tester.pumpAndSettle();
+
+      expect(bridge.filled?.password, 'github-parolasi-20');
+      expect(links.asked, ['github.com']);
+    });
+
+    testWidgets('sitenin bir kaydı uygulamaya bağlıysa internete çıkılmıyor', (
+      tester,
+    ) async {
+      settings.settings = verifyOnline();
+      addGithub();
+      addGithub(name: 'GitHub iş', user: 'is', id: 21);
+      final bound = githubItem();
+      logins.items[logins.items.indexOf(bound)] = FakeLoginRepository.item(
+        bound.content.copyWith(
+          apps: [
+            LoginApp(
+              packageName: 'com.github.android',
+              certsSha256: const [githubCert],
+            ),
+          ],
+        ),
+        id: 20,
+      );
+      final links = FakeAssetLinks({'github.com': approving});
+      final bridge = await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+        target: github,
+        assetLinks: links,
+      );
+
+      expect(links.asked, isEmpty);
+      expect(bridge.filled?.password, 'github-parolasi-20');
+    });
+
+    testWidgets('bağlama beklenmedik hatayla biterse liste geri geliyor', (
+      tester,
+    ) async {
+      addGithub();
+      logins.updateError = StateError('beklenmedik');
+      final bridge = await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+        target: github,
+        domains: [AppDomain(host: 'github.com', verified: true)],
+      );
+
+      expect(tester.takeException(), isStateError);
+      expect(bridge.filled, isNull);
+      expect(find.text('GitHub'), findsOneWidget);
+    });
+
+    testWidgets('site onaylamazsa eşleşme yok uyarısı', (tester) async {
+      settings.settings = verifyOnline();
+      addGithub();
+      final bridge = await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+        target: github,
+        assetLinks: FakeAssetLinks({'github.com': null}),
+      );
+
+      expect(bridge.filled, isNull);
+      await searchFor(tester, 'github');
+      await tester.tap(find.text('GitHub'));
+      await tester.pumpAndSettle();
+      expect(find.text('Doldurmadan önce'), findsOneWidget);
+    });
+
+    testWidgets('sorgu sürerken doğrulandığı yazıyor', (tester) async {
+      settings.settings = verifyOnline();
+      addGithub();
+      final links = FakeAssetLinks({'github.com': approving})
+        ..gate = Completer<void>();
+      final bridge = await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+        target: github,
+        assetLinks: links,
+        settle: false,
+      );
+      for (var i = 0; i < 5; i++) {
+        await tester.pump();
+      }
+
+      expect(find.text('Uygulamanın sitesi doğrulanıyor'), findsOneWidget);
+      links.gate!.complete();
+      await tester.pumpAndSettle();
+      expect(bridge.filled?.password, 'github-parolasi-20');
+    });
+
+    testWidgets('uygulamanın web sayfasında uyarı kalıyor, bağlanmıyor', (
+      tester,
+    ) async {
+      settings.settings = verifyOnline();
+      addGithub();
+      final links = FakeAssetLinks({'github.com': approving});
+      final bridge = await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+        target: const AutofillTarget(
+          packageName: 'com.github.android',
+          appLabel: 'GitHub',
+          certsSha256: [githubCert],
+          inWebView: true,
+        ),
+        domains: [AppDomain(host: 'github.com', verified: true)],
+        assetLinks: links,
+      );
+
+      expect(bridge.filled, isNull);
+      expect(links.asked, isEmpty);
+      await searchFor(tester, 'github');
+      await tester.tap(find.text('GitHub'));
+      await tester.pumpAndSettle();
+      expect(find.text('Doldurmadan önce'), findsOneWidget);
+      await tester.tap(find.text('Yine de doldur'));
+      await tester.pumpAndSettle();
+      expect(bridge.filled?.password, 'github-parolasi-20');
+      expect(githubItem().content.apps, isEmpty);
+    });
+
+    testWidgets('imzası tutmayan bağlı kayıt doğrulanmış sitede de uyarıyor', (
+      tester,
+    ) async {
+      logins.items.add(
+        FakeLoginRepository.item(
+          LoginContent(
+            name: 'GitHub eski',
+            username: 'ali',
+            password: 'eski',
+            urls: const ['https://github.com'],
+            apps: [
+              LoginApp(
+                packageName: 'com.github.android',
+                certsSha256: const [cert],
+              ),
+            ],
+          ),
+          id: 22,
+        ),
+      );
+      final bridge = await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+        target: github,
+        domains: [AppDomain(host: 'github.com', verified: true)],
+      );
+
+      expect(bridge.filled, isNull);
+      await searchFor(tester, 'github');
+      await tester.tap(find.text('GitHub eski'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('sahte'), findsWidgets);
+    });
+  });
+
+  group('uyarılar', () {
+    testWidgets('eşleşmeyen kayıtta uyarı; vazgeçince doldurulmuyor', (
+      tester,
+    ) async {
+      final bridge = await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+      );
+
+      await searchFor(tester, 'banka');
+      await tester.tap(find.text('Banka'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Doldurmadan önce'), findsOneWidget);
+      expect(
+        find.textContaining('Örnek Giriş uygulamasına bağlı değil'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('Paket: io.github.aaudraa.ornekgiris'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('İmza (SHA-256): CC:CC:CC'), findsOneWidget);
+
+      await tester.tap(find.text('Vazgeç'));
+      await tester.pumpAndSettle();
+      expect(bridge.filled, isNull);
+      expect(find.text('Banka'), findsOneWidget);
+    });
+
+    testWidgets('geri tuşu uyarıdan listeye döner, pencereyi kapatmaz', (
+      tester,
+    ) async {
+      final bridge = await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+      );
+
+      await searchFor(tester, 'banka');
+      await tester.tap(find.text('Banka'));
+      await tester.pumpAndSettle();
+      expect(find.text('Doldurmadan önce'), findsOneWidget);
+
+      final handled = await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(handled, isTrue, reason: 'geri tuşu etkinliği kapatmamalı');
+      expect(find.text('Doldurmadan önce'), findsNothing);
+      expect(find.text('Banka'), findsOneWidget);
+      expect(bridge.filled, isNull);
+      expect(bridge.cancelled, isFalse);
+
+      // Listeden yeniden seçilebiliyor.
+      await tester.tap(find.text('Banka'));
+      await tester.pumpAndSettle();
+      expect(find.text('Doldurmadan önce'), findsOneWidget);
+    });
+
+    testWidgets('onaylanınca dolduruluyor, bağlanmadan', (tester) async {
+      final bridge = await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+      );
+
+      await searchFor(tester, 'banka');
+      await tester.tap(find.text('Banka'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Yine de doldur'));
+      await tester.pumpAndSettle();
+
+      expect(bridge.filled?.password, 'banka-parolasi');
+      final banka = logins.items.firstWhere((i) => i.content.name == 'Banka');
+      expect(banka.content.apps, isEmpty);
+    });
+
+    testWidgets('istenirse uygulama kayda bağlanıyor', (tester) async {
+      final bridge = await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+      );
+
+      await searchFor(tester, 'banka');
+      await tester.tap(find.text('Banka'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Uygulamayı bu kayda bağla'));
+      await tester.pump();
+      await tester.tap(find.text('Yine de doldur'));
+      await tester.pumpAndSettle();
+
+      expect(bridge.filled?.password, 'banka-parolasi');
+      final banka = logins.items.firstWhere((i) => i.content.name == 'Banka');
+      expect(banka.content.apps.single.packageName, app.packageName);
+      expect(banka.content.apps.single.certsSha256, [cert]);
+    });
+
+    testWidgets('imzası tutmayan uygulamada sahte uyarısı, bağlama yok', (
+      tester,
+    ) async {
+      final bridge = await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+        target: const AutofillTarget(
+          packageName: 'io.github.aaudraa.ornekgiris',
+          appLabel: 'Örnek Giriş',
+          certsSha256: [
+            'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd',
+          ],
+        ),
+      );
+
+      await tester.tap(find.text('Örnek hesap'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Bu uygulama sahte olabilir'), findsOneWidget);
+      expect(find.text('Uygulamayı bu kayda bağla'), findsNothing);
+      // Tehlikeli seçenek turuncu ana düğme gibi görünmemeli.
+      final fill = find.widgetWithText(FilledButton, 'Yine de doldur');
+      final error = Theme.of(tester.element(fill)).colorScheme.error;
+      final material = tester.widget<Material>(
+        find.descendant(of: fill, matching: find.byType(Material)).first,
+      );
+      expect(material.color, error);
+      await tester.tap(find.text('Vazgeç'));
+      await tester.pumpAndSettle();
+      expect(bridge.filled, isNull);
+    });
+
+    testWidgets('WebView ve şifresiz bağlantı uyarıları', (tester) async {
+      await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+        target: const AutofillTarget(
+          packageName: 'io.github.aaudraa.ornekgiris',
+          appLabel: 'Örnek Giriş',
+          certsSha256: [cert],
+          untrustedWebDomain: 'banka.example.com',
+        ),
+      );
+
+      await searchFor(tester, 'banka');
+      await tester.tap(find.text('Banka'));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('kendini banka.example.com olarak tanıtıyor'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('alan adı bildirmeyen WebView uyarısı', (tester) async {
+      await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+        target: const AutofillTarget(
+          packageName: 'io.github.aaudraa.ornekgiris',
+          appLabel: 'Örnek Giriş',
+          certsSha256: [cert],
+          inWebView: true,
+        ),
+      );
+
+      await searchFor(tester, 'banka');
+      await tester.tap(find.text('Banka'));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('sayfanın kime ait olduğunu doğrulayamaz'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('http sayfasında eşleşen kayıt da uyarılıyor', (tester) async {
+      await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+        target: const AutofillTarget(
+          packageName: 'com.android.chrome',
+          webDomain: 'banka.example.com',
+          webScheme: 'http',
+        ),
+      );
+
+      await tester.tap(find.text('Banka'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Bağlantı şifresiz (http)'), findsOneWidget);
+      expect(find.textContaining('kaydedilmemiş'), findsNothing);
+      expect(find.textContaining('Paket:'), findsNothing);
+    });
+  });
+
+  group('yarım pencere', () {
+    Finder inFrame(Finder finder) =>
+        find.descendant(of: find.byType(AutofillSheetFrame), matching: finder);
+
+    testWidgets('pencere alttan yaylanarak açılır', (tester) async {
+      await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+        settle: false,
+      );
+      double shownFrom() => tester
+          .widget<FractionalTranslation>(
+            find
+                .descendant(
+                  of: find.byType(AutofillSheetFrame),
+                  matching: find.byType(FractionalTranslation),
+                )
+                .first,
+          )
+          .translation
+          .dy;
+      expect(shownFrom(), closeTo(1, 0.01));
+      await tester.pump();
+      await tester.pump(KkMotion.panelOpen ~/ 8);
+      expect(shownFrom(), greaterThan(0));
+      expect(shownFrom(), lessThan(1));
+      await tester.pumpAndSettle();
+      expect(shownFrom(), 0);
+    });
+
+    testWidgets('kilit ekranı pencerenin içinde', (tester) async {
+      await pumpAutofill(tester, status: VaultLocked(service.header));
+
+      expect(inFrame(find.byType(TextField)), findsOneWidget);
+      expect(inFrame(find.text('Aç')), findsOneWidget);
+    });
+
+    testWidgets('seçim penceresi yalnızca eşleşenleri ve arama kutusunu '
+        'gösterir; aramaya dokununca bütün kayıtlarda arar', (tester) async {
+      await pumpAutofill(tester, status: VaultOpen(service.newSession()));
+
+      expect(inFrame(find.text('Örnek hesap')), findsOneWidget);
+      expect(inFrame(find.text('Yedek hesap')), findsOneWidget);
+      expect(find.text('Banka'), findsNothing);
+      expect(find.text('Posta'), findsNothing);
+
+      await tester.tap(find.widgetWithText(TextField, 'Başka bir kayıt ara'));
+      await tester.pumpAndSettle();
+      expect(inFrame(find.text('Banka')), findsOneWidget);
+      expect(inFrame(find.text('Posta')), findsOneWidget);
+    });
+
+    testWidgets('zemine dokunmak iptal eder', (tester) async {
+      final bridge = await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+      );
+
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pump();
+
+      expect(bridge.cancelled, isTrue);
+      expect(bridge.filled, isNull);
+    });
+
+    testWidgets('aşağı kaydırmak iptal eder', (tester) async {
+      final bridge = await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+      );
+
+      await tester.fling(
+        find.byKey(AutofillSheetFrame.handleKey),
+        const Offset(0, 300),
+        1000,
+      );
+      await tester.pump();
+
+      expect(bridge.cancelled, isTrue);
+      expect(bridge.filled, isNull);
+    });
+
+    testWidgets('pencere arkadaki uygulamayı bulanıklaştırmıyor', (
+      tester,
+    ) async {
+      await pumpAutofill(tester, status: VaultOpen(service.newSession()));
+      expect(find.byType(BackdropFilter), findsNothing);
+    });
+
+    testWidgets('başlıkta logo ve eşleşme sayısı var', (tester) async {
+      await pumpAutofill(tester, status: VaultOpen(service.newSession()));
+      expect(inFrame(find.byType(KeyKeyLogo)), findsOneWidget);
+      expect(inFrame(find.text('2 eşleşme')), findsOneWidget);
+    });
+
+    testWidgets('tutamaç biraz çekilip bırakılınca pencere yerine dönüyor', (
+      tester,
+    ) async {
+      final bridge = await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+      );
+      final handle = find.byKey(AutofillSheetFrame.handleKey);
+      final start = tester.getTopLeft(handle).dy;
+
+      final gesture = await tester.startGesture(tester.getCenter(handle));
+      for (var i = 0; i < 4; i++) {
+        await gesture.moveBy(const Offset(0, 10));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      // Pencere parmağı izliyor.
+      expect(tester.getTopLeft(handle).dy, greaterThan(start + 30));
+      await tester.pump(const Duration(milliseconds: 300));
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(tester.getTopLeft(handle).dy, start);
+      expect(bridge.cancelled, isFalse);
+    });
+
+    testWidgets('yarıdan fazla çekince pencere kapanıyor', (tester) async {
+      final bridge = await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+      );
+      final handle = find.byKey(AutofillSheetFrame.handleKey);
+      final sheetHeight =
+          tester.getSize(find.byType(AutofillSheetFrame)).height -
+          tester.getTopLeft(handle).dy;
+
+      final gesture = await tester.startGesture(tester.getCenter(handle));
+      final steps = (sheetHeight * 0.6 / 10).ceil();
+      for (var i = 0; i < steps; i++) {
+        await gesture.moveBy(const Offset(0, 10));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await tester.pump(const Duration(milliseconds: 300));
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(bridge.cancelled, isTrue);
+      expect(bridge.filled, isNull);
+    });
+
+    testWidgets('uyarı ve onay pencerenin içinde', (tester) async {
+      await pumpAutofill(tester, status: VaultOpen(service.newSession()));
+
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Başka bir kayıt ara'),
+        'banka',
+      );
+      await tester.pump();
+      await tester.tap(find.text('Banka'));
+      await tester.pumpAndSettle();
+
+      expect(inFrame(find.text('Doldurmadan önce')), findsOneWidget);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(Dialog), findsNothing);
+    });
+
+    testWidgets('kaydetme ekranı da pencerenin içinde', (tester) async {
+      await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+        target: const AutofillTarget(
+          packageName: 'io.github.aaudraa.ornekgiris',
+          appLabel: 'Örnek Giriş',
+          certsSha256: [cert],
+          save: AutofillSave(username: 'ayse', password: 'yeni-parola-1'),
+        ),
+      );
+
+      expect(inFrame(find.widgetWithText(FilledButton, 'Kaydet')), findsOne);
+    });
+  });
+
+  group('kaydetme', () {
+    const saveApp = AutofillTarget(
+      packageName: 'io.github.aaudraa.ornekgiris',
+      appLabel: 'Örnek Giriş',
+      certsSha256: [cert],
+      save: AutofillSave(username: 'ayse', password: 'yeni-parola-1'),
+    );
+
+    LoginItem? saved(String username) {
+      for (final item in logins.items) {
+        if (item.content.username == username) return item;
+      }
+      return null;
+    }
+
+    testWidgets('kilitliyken yalnızca hedef görünüyor, değer görünmüyor', (
+      tester,
+    ) async {
+      await pumpAutofill(
+        tester,
+        status: VaultLocked(service.header),
+        target: saveApp,
+      );
+
+      expect(find.text('Örnek Giriş için kaydet'), findsOneWidget);
+      expect(find.text('ayse'), findsNothing);
+      expect(find.text('Örnek hesap'), findsNothing);
+    });
+
+    testWidgets('yeni kayıt uygulamaya bağlanıyor ve kasa kilitleniyor', (
+      tester,
+    ) async {
+      final bridge = await pumpAutofill(
+        tester,
+        status: VaultLocked(service.header),
+        target: saveApp,
+      );
+      await tester.enterText(
+        find.byType(TextField),
+        FakeVaultService.correctPassword,
+      );
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+
+      expect(find.text("KeyKey'e kaydet"), findsOneWidget);
+      expect(find.text('Bağlanacak uygulama: Örnek Giriş'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Kaydet'));
+      await tester.pumpAndSettle();
+
+      final item = saved('ayse');
+      expect(item, isNotNull);
+      expect(item!.content.name, 'Örnek Giriş');
+      expect(item.content.password, 'yeni-parola-1');
+      expect(item.content.urls, isEmpty);
+      expect(item.content.apps, [
+        LoginApp(packageName: saveApp.packageName, certsSha256: const [cert]),
+      ]);
+      expect(bridge.cancelled, isTrue);
+      expect(bridge.filled, isNull);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(AutofillHome)),
+      );
+      expect(container.read(vaultControllerProvider), isA<VaultLocked>());
+      expect(find.text('KeyKey kilitli'), findsNothing);
+    });
+
+    testWidgets('düzenlenen değerler kaydediliyor', (tester) async {
+      await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+        target: saveApp,
+      );
+
+      await tester.enterText(find.widgetWithText(TextField, 'Ad'), 'İş');
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Kullanıcı adı'),
+        'ayse.k',
+      );
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, 'Kaydet'));
+      await tester.pumpAndSettle();
+
+      expect(saved('ayse.k')?.content.name, 'İş');
+      expect(saved('ayse'), isNull);
+    });
+
+    testWidgets('tarayıcıda site adresi bağlanıyor', (tester) async {
+      await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+        target: const AutofillTarget(
+          packageName: 'com.android.chrome',
+          certsSha256: [cert],
+          webDomain: 'www.yeni.example.com',
+          webScheme: 'https',
+          save: AutofillSave(username: 'ayse', password: 'yeni-parola-1'),
+        ),
+      );
+
+      expect(
+        find.text('Bağlanacak site: https://www.yeni.example.com'),
+        findsOneWidget,
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Kaydet'));
+      await tester.pumpAndSettle();
+
+      final item = saved('ayse')!;
+      expect(item.content.name, 'yeni.example.com');
+      expect(item.content.urls, ['https://www.yeni.example.com']);
+      expect(item.content.apps, isEmpty);
+    });
+
+    testWidgets('WebView sayfası değil, uygulama bağlanıyor', (tester) async {
+      await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+        target: const AutofillTarget(
+          packageName: 'io.github.aaudraa.ornekgiris',
+          appLabel: 'Örnek Giriş',
+          certsSha256: [cert],
+          untrustedWebDomain: 'banka.example.com',
+          save: AutofillSave(username: 'ayse', password: 'yeni-parola-1'),
+        ),
+      );
+
+      expect(find.textContaining('web sayfası gösteriyor'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Kaydet'));
+      await tester.pumpAndSettle();
+
+      final item = saved('ayse')!;
+      expect(item.content.urls, isEmpty);
+      expect(item.content.apps.single.packageName, saveApp.packageName);
+    });
+
+    testWidgets('imzası okunamayan uygulama bağlanmıyor ve söyleniyor', (
+      tester,
+    ) async {
+      // Android uygulamayı KeyKey'e göstermezse ad ve imza gelmez.
+      await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+        target: const AutofillTarget(
+          packageName: 'com.ornek.yeni',
+          untrustedWebDomain: 'banka.example.com',
+          save: AutofillSave(username: 'ayse', password: 'yeni-parola-1'),
+        ),
+      );
+
+      expect(
+        find.textContaining('com.ornek.yeni uygulaması doğrulanamadığı için'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('web sayfası gösteriyor'), findsNothing);
+      await tester.tap(find.widgetWithText(FilledButton, 'Kaydet'));
+      await tester.pumpAndSettle();
+
+      final item = saved('ayse')!;
+      expect(item.content.name, 'com.ornek.yeni');
+      expect(item.content.apps, isEmpty);
+      expect(item.content.urls, isEmpty);
+    });
+
+    testWidgets('aynı kullanıcı adlı kaydın parolası güncellenebiliyor', (
+      tester,
+    ) async {
+      final bridge = await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+        target: const AutofillTarget(
+          packageName: 'io.github.aaudraa.ornekgiris',
+          appLabel: 'Örnek Giriş',
+          certsSha256: [cert],
+          save: AutofillSave(username: 'veli', password: 'degisen-parola'),
+        ),
+      );
+
+      expect(find.textContaining('Örnek hesap kaydında'), findsOneWidget);
+      await tester.tap(find.text('Parolasını güncelle'));
+      await tester.pumpAndSettle();
+
+      final item = saved('veli')!;
+      expect(item.content.password, 'degisen-parola');
+      expect(item.content.passwordHistory.single.password, 'ornek-parolasi');
+      expect(logins.items, hasLength(4));
+      expect(bridge.cancelled, isTrue);
+    });
+
+    testWidgets('kayıt zaten varsa bunu söylüyor', (tester) async {
+      await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+        target: const AutofillTarget(
+          packageName: 'io.github.aaudraa.ornekgiris',
+          appLabel: 'Örnek Giriş',
+          certsSha256: [cert],
+          save: AutofillSave(username: 'veli', password: 'ornek-parolasi'),
+        ),
+      );
+
+      expect(
+        find.text('Bu giriş Örnek hesap kaydında zaten var.'),
+        findsOneWidget,
+      );
+      expect(find.text('Parolasını güncelle'), findsNothing);
+    });
+
+    testWidgets('eşleşmeyen kaydın parolası önerilmiyor', (tester) async {
+      // "Posta" kaydının kullanıcı adı aynı ama uygulamaya bağlı değil.
+      await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+        target: const AutofillTarget(
+          packageName: 'io.github.aaudraa.ornekgiris',
+          appLabel: 'Örnek Giriş',
+          certsSha256: [cert],
+          save: AutofillSave(username: 'ali', password: 'baska'),
+        ),
+      );
+
+      expect(find.text('Parolasını güncelle'), findsNothing);
+    });
+  });
+
+  group('kart', () {
+    const cardApp = AutofillTarget(
+      packageName: 'io.github.aaudraa.ornekgiris',
+      appLabel: 'Örnek Giriş',
+      certsSha256: [cert],
+      forCard: true,
+    );
+    const cardSite = AutofillTarget(
+      packageName: 'com.android.chrome',
+      appLabel: 'Chrome',
+      webDomain: 'odeme.example.com',
+      webScheme: 'https',
+      forCard: true,
+    );
+    const insecureSite = AutofillTarget(
+      packageName: 'com.android.chrome',
+      appLabel: 'Chrome',
+      webDomain: 'odeme.example.com',
+      webScheme: 'http',
+      forCard: true,
+    );
+
+    Future<FakeAutofillBridge> pumpOpen(
+      WidgetTester tester, {
+      AutofillTarget target = cardApp,
+    }) => pumpAutofill(
+      tester,
+      status: VaultOpen(service.newSession()),
+      target: target,
+    );
+
+    VaultStatus vaultStatus(WidgetTester tester) =>
+        ProviderScope.containerOf(tester.element(find.byType(AutofillHome)))
+            .read(vaultControllerProvider);
+
+    testWidgets('kilitliyken alt başlık kart için, kart adı görünmüyor', (
+      tester,
+    ) async {
+      await pumpAutofill(
+        tester,
+        status: VaultLocked(service.header),
+        target: cardApp,
+      );
+
+      expect(find.text('Örnek Giriş için kart'), findsOneWidget);
+      expect(find.text('Örnek kart'), findsNothing);
+    });
+
+    testWidgets('kartlar listeleniyor, parolalar ve çöpteki kart yok', (
+      tester,
+    ) async {
+      await pumpOpen(tester);
+
+      expect(find.text('Örnek Giriş için kart'), findsOneWidget);
+      expect(find.text('Örnek kart'), findsOneWidget);
+      expect(find.text('Mastercard •••• 4444'), findsWidgets);
+      expect(find.text('Eski kart'), findsNothing);
+      expect(find.text('Banka'), findsNothing);
+      expect(find.text('Örnek hesap'), findsNothing);
+      // Tam numara listede yok.
+      expect(find.textContaining('4111111111111111'), findsNothing);
+    });
+
+    testWidgets('kasada kart yoksa söyleniyor', (tester) async {
+      cards.items.clear();
+      final bridge = await pumpOpen(tester);
+
+      expect(
+        find.text(
+          "Kasada henüz kart yok. Kartı KeyKey'de Kartlar sekmesinden "
+          'ekleyebilirsin.',
+        ),
+        findsOneWidget,
+      );
+      expect(bridge.fillCount, 0);
+    });
+
+    testWidgets('arama kart sahibini buluyor, numarayı bulmuyor', (
+      tester,
+    ) async {
+      await pumpOpen(tester);
+
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Kart ara'),
+        'deneme',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Örnek kart'), findsOneWidget);
+      expect(find.text('Mastercard •••• 4444'), findsNothing);
+
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Kart ara'),
+        '4111',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Örnek kart'), findsNothing);
+    });
+
+    testWidgets('kart seçilince değerler veriliyor ve kasa kilitleniyor', (
+      tester,
+    ) async {
+      final bridge = await pumpOpen(tester);
+
+      await tester.tap(find.text('Örnek kart'));
+      await tester.pumpAndSettle();
+
+      final card = bridge.card!;
+      expect(card.number, '4111111111111111');
+      expect(card.cardholder, 'DENEME KİŞİ');
+      expect(card.expMonth, 12);
+      expect(card.expYear, 2028);
+      expect(card.securityCode, '123');
+      expect(bridge.notice, 'Örnek kart dolduruldu');
+      expect(bridge.filled, isNull);
+      expect(bridge.fillCount, 1);
+      expect(vaultStatus(tester), isA<VaultLocked>());
+      // Kart doldurmada panoya hiçbir şey kopyalanmaz.
+      expect(clipboard.copied, isEmpty);
+    });
+
+    testWidgets('adsız kartın bildiriminde marka ve son dört hane', (
+      tester,
+    ) async {
+      final bridge = await pumpOpen(tester);
+
+      await tester.tap(find.text('Mastercard •••• 4444').first);
+      await tester.pumpAndSettle();
+
+      expect(bridge.notice, 'Mastercard •••• 4444 dolduruldu');
+      expect(bridge.card!.expMonth, isNull);
+    });
+
+    testWidgets('https sitede uyarı yok', (tester) async {
+      final bridge = await pumpOpen(tester, target: cardSite);
+
+      expect(find.text('odeme.example.com için kart'), findsOneWidget);
+      await tester.tap(find.text('Örnek kart'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Doldurmadan önce'), findsNothing);
+      expect(bridge.card, isNotNull);
+    });
+
+    testWidgets('http sitede önce uyarı; vazgeçilirse doldurulmuyor', (
+      tester,
+    ) async {
+      final bridge = await pumpOpen(tester, target: insecureSite);
+
+      await tester.tap(find.text('Örnek kart'));
+      await tester.pumpAndSettle();
+      expect(find.text('Doldurmadan önce'), findsOneWidget);
+      expect(
+        find.text('Bağlantı şifresiz (http). Kart bilgileri ağda açık gider.'),
+        findsOneWidget,
+      );
+      expect(find.text('Seçilen kart: Örnek kart'), findsOneWidget);
+
+      await tester.tap(find.text('Vazgeç'));
+      await tester.pumpAndSettle();
+      expect(bridge.card, isNull);
+      expect(find.text('Örnek kart'), findsOneWidget);
+      expect(vaultStatus(tester), isA<VaultOpen>());
+    });
+
+    testWidgets('http sitede geri tuşu uyarıdan listeye döner', (tester) async {
+      final bridge = await pumpOpen(tester, target: insecureSite);
+
+      await tester.tap(find.text('Örnek kart'));
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Doldurmadan önce'), findsNothing);
+      expect(find.text('Örnek kart'), findsOneWidget);
+      expect(bridge.card, isNull);
+      expect(bridge.cancelled, isFalse);
+    });
+
+    testWidgets('http sitede onaylanırsa dolduruluyor', (tester) async {
+      final bridge = await pumpOpen(tester, target: insecureSite);
+
+      await tester.tap(find.text('Örnek kart'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Yine de doldur'));
+      await tester.pumpAndSettle();
+
+      expect(bridge.card!.number, '4111111111111111');
+      expect(vaultStatus(tester), isA<VaultLocked>());
+    });
+
+    testWidgets('giriş isteğinde kart listesi açılmıyor', (tester) async {
+      await pumpAutofill(tester, status: VaultOpen(service.newSession()));
+
+      expect(find.text('Örnek kart'), findsNothing);
+      expect(find.text('Örnek hesap'), findsOneWidget);
+    });
+  });
+
+  group('erişilebilirlik', () {
+    const saveTarget = AutofillTarget(
+      packageName: 'io.github.aaudraa.ornekgiris',
+      appLabel: 'Örnek Giriş',
+      certsSha256: [cert],
+      save: AutofillSave(username: 'ayse', password: 'yeni-parola-1'),
+    );
+    const cardTarget = AutofillTarget(
+      packageName: 'io.github.aaudraa.ornekgiris',
+      appLabel: 'Örnek Giriş',
+      certsSha256: [cert],
+      forCard: true,
+    );
+
+    Future<void> checkGuidelines(WidgetTester tester) async {
+      final handle = tester.ensureSemantics();
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      handle.dispose();
+    }
+
+    for (final (brightness, scale) in [
+      (Brightness.light, 1.0),
+      (Brightness.dark, 1.0),
+      (Brightness.light, 2.0),
+      (Brightness.dark, 2.0),
+    ]) {
+      for (final (name, target) in [
+        ('doldurma', app),
+        ('kaydetme', saveTarget),
+        ('kart', cardTarget),
+      ]) {
+        testWidgets('$name, ${brightness.name}, yazı x$scale', (tester) async {
+          tester.platformDispatcher
+            ..platformBrightnessTestValue = brightness
+            ..textScaleFactorTestValue = scale;
+          addTearDown(tester.platformDispatcher.clearAllTestValues);
+          tester.view
+            ..physicalSize = const Size(1080, 2400)
+            ..devicePixelRatio = 2.625;
+          addTearDown(tester.view.reset);
+
+          await pumpAutofill(
+            tester,
+            status: VaultLocked(service.header),
+            target: target,
+          );
+          await checkGuidelines(tester);
+
+          await tester.enterText(
+            find.byType(TextField),
+            FakeVaultService.correctPassword,
+          );
+          await tester.testTextInput.receiveAction(TextInputAction.done);
+          await tester.pumpAndSettle();
+          expect(find.byType(TextField), findsWidgets);
+          await checkGuidelines(tester);
+        });
+      }
+    }
+  });
+}

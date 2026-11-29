@@ -1,0 +1,27 @@
+KeyKey parolalarını, passkey'lerini ve iki adımlı doğrulama kodlarını telefonunda, şifreli olarak tutar. Hesap yok, KeyKey'in sunucusu yok, reklam ve analitik yok. İnternete yalnızca senin açtığın özellikler çıkar.
+
+PAROLALAR
+• Kayıt ekleme, düzenleme ve arama; klasörler, sık kullanılanlar, çöp kutusu, özel alanlar
+• Parola üretici ve güç ölçer
+• Zayıf ve tekrar eden parolaları gösteren rapor; isteğe bağlı sızıntı kontrolü (Have I Been Pwned): parolanın kendisi değil, özetinin ilk 5 karakteri gider
+• Banka kartları ve güvenli notlar
+
+2FA KODLARI
+• TOTP, HOTP ve Steam Guard kodları; QR tarayarak ya da resimden ekleme
+• Google Authenticator, Aegis ve 2FAS'tan aktarım
+
+OTOMATİK DOLDURMA VE PASSKEY
+• Android uygulamalarında ve tarayıcılarda parola doldurma ve kaydetme
+• Ödeme formlarında kart doldurma
+• Uygulamalar imza sertifikasıyla eşleşir; şüpheli durumlarda uyarı çıkar
+• Android 14 ve üstünde passkey sağlayıcısı: passkey oluşturma ve onunla giriş
+
+KİLİT, YEDEK VE SENKRON
+• Ana parola, parmak iziyle açma, otomatik kilitlenme, kurtarma anahtarı
+• Seçtiğin klasöre şifreli yedek ve otomatik yedek
+• Kendi WebDAV sunucun (Nextcloud, ownCloud) üzerinden telefonlar arasında isteğe bağlı, uçtan uca şifreli senkron
+• Bitwarden, KeePass (.kdbx), KeePassXC, Chrome ve Firefox'tan içe aktarma; ayrılmak istersen dışa aktarma
+
+Kasadaki veriler XChaCha20-Poly1305 ile şifrelenir, ana parola Argon2id ile güçlendirilir (libsodium). Kaynak kodu açık (GPL-3.0).
+
+KeyKey'in kodunun büyük kısmı bir yapay zekâ kodlama asistanıyla yazıldı. Proje kendi güvenlik denetiminden geçti, ama bağımsız bir denetimden geçmedi. Kasanın şifreli yedeğini düzenli al.

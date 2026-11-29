@@ -1,0 +1,27 @@
+KeyKey keeps your passwords, passkeys and two-factor codes on your phone, encrypted. No account, no KeyKey server, no ads or analytics. It only goes online for features you turn on yourself.
+
+PASSWORDS
+• Add, edit and search entries; folders, favorites, trash, custom fields
+• Password generator and strength meter
+• Report of weak and reused passwords; optional breach check (Have I Been Pwned): only the first 5 characters of the password's hash are sent, never the password
+• Bank cards and secure notes
+
+2FA CODES
+• TOTP, HOTP and Steam Guard codes; add by scanning a QR code or from an image
+• Import from Google Authenticator, Aegis and 2FAS
+
+AUTOFILL AND PASSKEYS
+• Fill and save passwords in Android apps and browsers
+• Fill cards in payment forms
+• Apps are matched by their signing certificate; suspicious cases show a warning
+• Passkey provider on Android 14 and newer: create passkeys and sign in with them
+
+LOCK, BACKUP AND SYNC
+• Master password, fingerprint unlock, auto-lock, recovery key
+• Encrypted backups and automatic backups to a folder you choose
+• Optional end-to-end encrypted sync between your phones through your own WebDAV server (Nextcloud, ownCloud)
+• Import from Bitwarden, KeePass (.kdbx), KeePassXC, Chrome and Firefox; export if you ever want to leave
+
+Vault data is encrypted with XChaCha20-Poly1305 and the master password is strengthened with Argon2id (libsodium). The source code is open (GPL-3.0).
+
+Most of KeyKey's code was written with an AI coding assistant. The project audited itself, but it has not had an independent security audit. Back up your encrypted vault regularly.
