@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/misc.dart';
 import 'package:keykey/core/backup/backup_codec.dart';
 import 'package:keykey/core/crypto/crypto_exceptions.dart';
-import 'package:keykey/core/network/webdav_client.dart';
 import 'package:keykey/core/platform/app_packages.dart';
 import 'package:keykey/core/platform/backup_folders.dart';
 import 'package:keykey/core/platform/document_files.dart';
@@ -37,6 +36,7 @@ import 'package:keykey/features/settings/data/app_settings.dart';
 import 'package:keykey/features/settings/data/theme_preference.dart';
 import 'package:keykey/features/sync/application/sync_controller.dart';
 import 'package:keykey/features/sync/application/sync_service.dart';
+import 'package:keykey/features/sync/application/sync_transports.dart';
 import 'package:keykey/features/vault/application/logins_controller.dart';
 import 'package:keykey/features/vault/application/records_controller.dart';
 import 'package:keykey/features/vault/data/login_repository.dart';
@@ -52,6 +52,7 @@ import 'package:sqlite3/sqlite3.dart' as sqlite;
 Future<List<Override>> bootstrap() async {
   final sodium = await SodiumSumoInit.init();
   final directory = await getApplicationSupportDirectory();
+  final driveAuth = PigeonDriveAuth();
 
   // Tema kasadan bağımsız: kasa dosyası açılamasa da seçilen temayla açılır.
   final themeStore = FileThemePreferenceStore(File('${directory.path}/theme'));
@@ -99,7 +100,7 @@ Future<List<Override>> bootstrap() async {
     exportFilePickerProvider.overrideWithValue(FileSelectorExportPicker()),
     documentFilesProvider.overrideWithValue(PigeonDocumentFiles()),
     backupFoldersProvider.overrideWithValue(PigeonBackupFolders()),
-    driveAuthProvider.overrideWithValue(PigeonDriveAuth()),
+    driveAuthProvider.overrideWithValue(driveAuth),
     autoBackupDeviceProvider.overrideWithValue(autoBackupDevice),
     appPackagesProvider.overrideWithValue(PigeonAppPackages()),
     webLinksProvider.overrideWithValue(PigeonWebLinks()),
@@ -114,15 +115,7 @@ Future<List<Override>> bootstrap() async {
         store: store,
         codec: BackupCodec(sodium),
         sodium: sodium,
-        transport: (settings) => switch (settings) {
-          WebDavSyncSettings() => WebDavClient(
-            folder: settings.folder,
-            username: settings.username,
-            password: settings.appPassword,
-          ),
-          // Drive taşıyıcısı sonraki adımda bağlanır.
-          DriveSyncSettings() => throw UnimplementedError('Drive'),
-        },
+        transport: syncTransports(driveAuth),
         device: autoBackupDevice,
         deviceName: PigeonAppPackages().deviceModel,
         now: () => DateTime.now().toUtc(),
