@@ -205,8 +205,8 @@ Emülatör testleri `flutter test integration_test -d <emülatör>` ile çalış
 - [x] Gizlilik bildirimi ve kullanım koşulları GitHub Pages'te
 - [x] Play Console'a girilecek metinler ve form cevapları ([`google-play/`](google-play/))
 - [ ] İngilizce mağaza ekran görüntüleri: `en-US` görüntüleri şimdilik Türkçe arayüzü gösteriyor
-- [ ] Yükleme anahtarı (proje sahibi, [`yukleme-anahtari-olustur.sh`](scripts/yukleme-anahtari-olustur.sh))
-- [ ] `v1.13.0` etiketi, dağıtım onayı, taslakta AAB
+- [x] Yükleme anahtarı (proje sahibi, [`yukleme-anahtari-olustur.sh`](scripts/yukleme-anahtari-olustur.sh))
+- [x] `v1.13.0` etiketi, dağıtım onayı, taslakta AAB
 - [ ] Play Console: kişisel geliştirici hesabı, uygulama, Play App Signing, formlar, iç test (proje sahibi)
 - [ ] Kapalı test: 12 test kullanıcısı, kesintisiz 14 gün (proje sahibi)
 - [ ] Üretime erişim başvurusu ve yayın
