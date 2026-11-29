@@ -123,7 +123,7 @@ Tasarımın "Doğrulanacaklar" bölümündeki beş soru. Kod depoya girmez; yaln
 - [ ] **Adım 2:** `flutter test test/core/platform/drive_auth_test.dart` → FAIL.
 - [ ] **Adım 3:** Pigeon tanımı, üretim, Kotlin sınıfı, Dart sarmalayıcı, `bootstrap.dart`'ta `driveAuthProvider.overrideWithValue(PigeonDriveAuth())`.
 - [ ] **Adım 4:** `flutter test` → PASS; `flutter build apk --debug` başarılı; `resources/scripts/check-release-apk.sh` yeni izin ya da yerel kütüphane bildirirse gerekçesiyle izin listesine ekle.
-- [ ] **Adım 5:** Emülatörde (Görev 0'daki hesapla) hata ayıklama derlemesinden bir kez: hesap seç → izin → ikinci çağrı ekransız `ok`. Logcat'te izin ya da e-posta yok (`resources/scripts/logcat-scan.sh`).
+- [ ] **Adım 5:** Emülatörde (Görev 0'daki hesapla) hata ayıklama derlemesinden bir kez: hesap seç → izin → ikinci çağrı ekransız `ok`. Logcat'te izin ya da e-posta yok (`resources/scripts/logcat-scan.sh`). (Ertelendi: aynı Kotlin çağrıları Görev 0'da denendi; köprü, arayüz gelince Görev 6'nın emülatör adımında gerçek yoldan denenir.)
 - [ ] **Adım 6:** Commit `özellik(android): Google Drive yetkilendirme köprüsü`.
 
 ### Görev 4: Drive istemcisi
@@ -220,6 +220,7 @@ Tasarımın "Doğrulanacaklar" bölümündeki beş soru. Kod depoya girmez; yaln
 
 **Dosyalar:** `resources/docs/guvenlik-tasarimi.md` (ağ: dört yol, tehdit modeli, otomatik kilit istisnası, yedek sürüm 7, bilinen sınırlar: kaybolan telefon), `resources/docs/senkron.md` (Drive maddesi → `google-drive.md`; "son çare" cümlesi), `resources/docs/kullanim.md` (Senkron bölümü), `resources/site/{gizlilik,privacy,kosullar,terms}.md` (Drive, sınırlı kullanım beyanı; koşulların sürümü artarsa uygulamadaki koşul sürümü de), `resources/google-play/veri-guvenligi.md`, `resources/docs/bagimliliklar.md`, `resources/CHANGELOG.md`, `fastlane/metadata/android/{tr-TR,en-US}/changelogs/<derleme>.txt`, `pubspec.yaml` (`1.14.0+<derleme>`), `resources/yol-haritasi.md` (Faz 2 maddeleri, mimari ağacına `google-cloud/` ve `planlar/`).
 
+- [ ] **Adım 0 (proje sahibi):** `play-services-auth` kapalı kaynak; GPL-3.0'a Google Play hizmetleriyle bağlanmaya izin veren ek izin (madde 7) eklenip eklenmeyeceği proje sahibine sorulur, karar `LICENSE`, README ve bağımlılıklar belgesine işlenir.
 - [ ] **Adım 1:** Belgeleri güncelle; koşul sürümü artırıldıysa ilk açılışta yeniden sorulduğunu sabitleyen mevcut test geçer.
 - [ ] **Adım 2:** `python3 resources/scripts/check-fastlane.py` ve bütün kontroller temiz.
 - [ ] **Adım 3:** Commit `belge: Google Drive senkronu belgelere işlendi` ve `altyapı: sürüm 1.14.0`.

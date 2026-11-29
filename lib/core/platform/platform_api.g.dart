@@ -130,6 +130,24 @@ enum FolderPickStatus {
   failed,
 }
 
+/// Google Drive yetkilendirmesinin sonucu.
+enum DriveAuthStatus {
+  /// Erişim izni alındı; [DriveAuthResult.token] dolu.
+  ok,
+
+  /// Google'ın izin ekranı gerekiyor ama istek etkileşimsizdi.
+  consentRequired,
+
+  /// Kullanıcı hesap seçiciden ya da izin ekranından vazgeçti.
+  cancelled,
+
+  /// Google Play hizmetleri yok ya da kullanılamıyor.
+  unavailable,
+
+  /// Başka bir hata; ayrıntısı Dart'a taşınmaz.
+  failed,
+}
+
 class BiometricPromptTexts {
   BiometricPromptTexts({required this.title, required this.negativeButton});
 
@@ -916,6 +934,52 @@ class PasskeyAssertion {
   }
 }
 
+/// [token] yalnızca [status] `ok` ise doludur.
+class DriveAuthResult {
+  DriveAuthResult({required this.status, this.token});
+
+  DriveAuthStatus status;
+
+  String? token;
+
+  List<Object?> _toList() {
+    return <Object?>[status, token];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static DriveAuthResult decode(Object result) {
+    result as List<Object?>;
+    return DriveAuthResult(
+      status: result[0]! as DriveAuthStatus,
+      token: result[1] as String?,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! DriveAuthResult || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(status, other.status) && _deepEquals(token, other.token);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'DriveAuthResult(status: $status, token: $token)';
+  }
+}
+
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -935,44 +999,50 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is FolderPickStatus) {
       buffer.putUint8(132);
       writeValue(buffer, value.index);
-    } else if (value is BiometricPromptTexts) {
+    } else if (value is DriveAuthStatus) {
       buffer.putUint8(133);
-      writeValue(buffer, value.encode());
-    } else if (value is BiometricWrapResult) {
+      writeValue(buffer, value.index);
+    } else if (value is BiometricPromptTexts) {
       buffer.putUint8(134);
       writeValue(buffer, value.encode());
-    } else if (value is BiometricUnwrapResult) {
+    } else if (value is BiometricWrapResult) {
       buffer.putUint8(135);
       writeValue(buffer, value.encode());
-    } else if (value is AppDomain) {
+    } else if (value is BiometricUnwrapResult) {
       buffer.putUint8(136);
       writeValue(buffer, value.encode());
-    } else if (value is AutofillRequestInfo) {
+    } else if (value is AppDomain) {
       buffer.putUint8(137);
       writeValue(buffer, value.encode());
-    } else if (value is AutofillSaveValues) {
+    } else if (value is AutofillRequestInfo) {
       buffer.putUint8(138);
       writeValue(buffer, value.encode());
-    } else if (value is CardFillValues) {
+    } else if (value is AutofillSaveValues) {
       buffer.putUint8(139);
       writeValue(buffer, value.encode());
-    } else if (value is AutofillSetupStatus) {
+    } else if (value is CardFillValues) {
       buffer.putUint8(140);
       writeValue(buffer, value.encode());
-    } else if (value is DocumentResult) {
+    } else if (value is AutofillSetupStatus) {
       buffer.putUint8(141);
       writeValue(buffer, value.encode());
-    } else if (value is FolderPickResult) {
+    } else if (value is DocumentResult) {
       buffer.putUint8(142);
       writeValue(buffer, value.encode());
-    } else if (value is PasskeyKeyPair) {
+    } else if (value is FolderPickResult) {
       buffer.putUint8(143);
       writeValue(buffer, value.encode());
-    } else if (value is PasskeyRequestInfo) {
+    } else if (value is PasskeyKeyPair) {
       buffer.putUint8(144);
       writeValue(buffer, value.encode());
-    } else if (value is PasskeyAssertion) {
+    } else if (value is PasskeyRequestInfo) {
       buffer.putUint8(145);
+      writeValue(buffer, value.encode());
+    } else if (value is PasskeyAssertion) {
+      buffer.putUint8(146);
+      writeValue(buffer, value.encode());
+    } else if (value is DriveAuthResult) {
+      buffer.putUint8(147);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -995,31 +1065,36 @@ class _PigeonCodec extends StandardMessageCodec {
         final value = readValue(buffer) as int?;
         return value == null ? null : FolderPickStatus.values[value];
       case 133:
-        return BiometricPromptTexts.decode(readValue(buffer)!);
+        final value = readValue(buffer) as int?;
+        return value == null ? null : DriveAuthStatus.values[value];
       case 134:
-        return BiometricWrapResult.decode(readValue(buffer)!);
+        return BiometricPromptTexts.decode(readValue(buffer)!);
       case 135:
-        return BiometricUnwrapResult.decode(readValue(buffer)!);
+        return BiometricWrapResult.decode(readValue(buffer)!);
       case 136:
-        return AppDomain.decode(readValue(buffer)!);
+        return BiometricUnwrapResult.decode(readValue(buffer)!);
       case 137:
-        return AutofillRequestInfo.decode(readValue(buffer)!);
+        return AppDomain.decode(readValue(buffer)!);
       case 138:
-        return AutofillSaveValues.decode(readValue(buffer)!);
+        return AutofillRequestInfo.decode(readValue(buffer)!);
       case 139:
-        return CardFillValues.decode(readValue(buffer)!);
+        return AutofillSaveValues.decode(readValue(buffer)!);
       case 140:
-        return AutofillSetupStatus.decode(readValue(buffer)!);
+        return CardFillValues.decode(readValue(buffer)!);
       case 141:
-        return DocumentResult.decode(readValue(buffer)!);
+        return AutofillSetupStatus.decode(readValue(buffer)!);
       case 142:
-        return FolderPickResult.decode(readValue(buffer)!);
+        return DocumentResult.decode(readValue(buffer)!);
       case 143:
-        return PasskeyKeyPair.decode(readValue(buffer)!);
+        return FolderPickResult.decode(readValue(buffer)!);
       case 144:
-        return PasskeyRequestInfo.decode(readValue(buffer)!);
+        return PasskeyKeyPair.decode(readValue(buffer)!);
       case 145:
+        return PasskeyRequestInfo.decode(readValue(buffer)!);
+      case 146:
         return PasskeyAssertion.decode(readValue(buffer)!);
+      case 147:
+        return DriveAuthResult.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -2084,6 +2159,111 @@ class PasskeyApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+}
+
+/// Google Drive senkronu için Google yetkilendirmesi (`AuthorizationClient`,
+/// tek kapsam `drive.appdata`). Tasarım: `resources/docs/google-drive.md`.
+///
+/// Hesap seçici ve izin ekranı ayrı etkinlik açar; çağıran, kasanın arka
+/// planda kilitlenmemesi için onları `ExternalActivityGate` içinde yürütür.
+/// Erişim izni hiçbir yere yazılmaz.
+class DriveAuthApi {
+  /// Constructor for [DriveAuthApi]. The [binaryMessenger] named argument is
+  /// available for dependency injection. If it is left null, the default
+  /// BinaryMessenger will be used which routes to the host platform.
+  DriveAuthApi({
+    BinaryMessenger? binaryMessenger,
+    String messageChannelSuffix = '',
+  }) : pigeonVar_binaryMessenger = binaryMessenger,
+       pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty
+           ? '.$messageChannelSuffix'
+           : '';
+
+  final BinaryMessenger? pigeonVar_binaryMessenger;
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  final String pigeonVar_messageChannelSuffix;
+
+  /// Google Play hizmetleri var ve kullanılabilir mi.
+  Future<bool> isAvailable() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.keykey.DriveAuthApi.isAvailable$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as bool;
+  }
+
+  /// Android'in hesap seçicisini (yalnızca Google hesapları) açar. Seçilen
+  /// hesabın e-postası; vazgeçilirse ya da açılamazsa `null`.
+  Future<String?> chooseAccount() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.keykey.DriveAuthApi.chooseAccount$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+    return pigeonVar_replyValue as String?;
+  }
+
+  /// [account] için erişim izni ister. İzin ekranı gerekiyorsa yalnızca
+  /// [interactive] iken açılır, değilse `consentRequired` döner.
+  Future<DriveAuthResult> authorize(String account, bool interactive) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.keykey.DriveAuthApi.authorize$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[account, interactive],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as DriveAuthResult;
+  }
+
+  /// Drive'ın reddettiği izni Android'in önbelleğinden atar.
+  Future<void> clearToken(String token) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.keykey.DriveAuthApi.clearToken$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[token],
+    );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
       pigeonVar_replyList,

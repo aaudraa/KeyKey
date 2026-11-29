@@ -9,6 +9,7 @@ import 'package:keykey/core/network/webdav_client.dart';
 import 'package:keykey/core/platform/app_packages.dart';
 import 'package:keykey/core/platform/backup_folders.dart';
 import 'package:keykey/core/platform/document_files.dart';
+import 'package:keykey/core/platform/drive_auth.dart';
 import 'package:keykey/core/platform/export_file_picker.dart';
 import 'package:keykey/core/platform/pigeon_biometric_bridge.dart';
 import 'package:keykey/core/platform/qr_image_reader.dart';
@@ -98,6 +99,7 @@ Future<List<Override>> bootstrap() async {
     exportFilePickerProvider.overrideWithValue(FileSelectorExportPicker()),
     documentFilesProvider.overrideWithValue(PigeonDocumentFiles()),
     backupFoldersProvider.overrideWithValue(PigeonBackupFolders()),
+    driveAuthProvider.overrideWithValue(PigeonDriveAuth()),
     autoBackupDeviceProvider.overrideWithValue(autoBackupDevice),
     appPackagesProvider.overrideWithValue(PigeonAppPackages()),
     webLinksProvider.overrideWithValue(PigeonWebLinks()),

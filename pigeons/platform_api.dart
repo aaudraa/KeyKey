@@ -465,3 +465,55 @@ abstract class PasskeyApi {
 
   void cancel();
 }
+
+/// Google Drive yetkilendirmesinin sonucu.
+enum DriveAuthStatus {
+  /// Erişim izni alındı; [DriveAuthResult.token] dolu.
+  ok,
+
+  /// Google'ın izin ekranı gerekiyor ama istek etkileşimsizdi.
+  consentRequired,
+
+  /// Kullanıcı hesap seçiciden ya da izin ekranından vazgeçti.
+  cancelled,
+
+  /// Google Play hizmetleri yok ya da kullanılamıyor.
+  unavailable,
+
+  /// Başka bir hata; ayrıntısı Dart'a taşınmaz.
+  failed,
+}
+
+/// [token] yalnızca [status] `ok` ise doludur.
+class DriveAuthResult {
+  DriveAuthResult({required this.status, this.token});
+
+  DriveAuthStatus status;
+  String? token;
+}
+
+/// Google Drive senkronu için Google yetkilendirmesi (`AuthorizationClient`,
+/// tek kapsam `drive.appdata`). Tasarım: `resources/docs/google-drive.md`.
+///
+/// Hesap seçici ve izin ekranı ayrı etkinlik açar; çağıran, kasanın arka
+/// planda kilitlenmemesi için onları `ExternalActivityGate` içinde yürütür.
+/// Erişim izni hiçbir yere yazılmaz.
+@HostApi()
+abstract class DriveAuthApi {
+  /// Google Play hizmetleri var ve kullanılabilir mi.
+  bool isAvailable();
+
+  /// Android'in hesap seçicisini (yalnızca Google hesapları) açar. Seçilen
+  /// hesabın e-postası; vazgeçilirse ya da açılamazsa `null`.
+  @async
+  String? chooseAccount();
+
+  /// [account] için erişim izni ister. İzin ekranı gerekiyorsa yalnızca
+  /// [interactive] iken açılır, değilse `consentRequired` döner.
+  @async
+  DriveAuthResult authorize(String account, bool interactive);
+
+  /// Drive'ın reddettiği izni Android'in önbelleğinden atar.
+  @async
+  void clearToken(String token);
+}

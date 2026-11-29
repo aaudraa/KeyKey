@@ -76,6 +76,8 @@ kotlin {
 dependencies {
     // Kararlı son sürüm; daha yenileri henüz beta.
     implementation("androidx.biometric:biometric:1.1.0")
+    // Google Drive senkronu: AuthorizationClient (resources/docs/google-drive.md).
+    implementation("com.google.android.gms:play-services-auth:22.0.0")
     // pigeon'un ürettiği köprü coroutine kullanıyor.
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
     // Otomatik doldurmanın klavye şeridindeki (satır içi) öneri görünümü.

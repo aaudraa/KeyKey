@@ -8,7 +8,7 @@ KeyKey GPL-3.0 ile yayımlanır. Bu yüzden içine giren her şeyin lisansı GPL
 
 | Konu | Sonuç |
 |---|---|
-| Lisans uyumu | Uyumlu. Kodların hepsi izin veren lisanslarla geliyor: BSD-2/3-Clause, MIT, Apache-2.0, ISC; SQLite kamu malı. GPL'li, LGPL'li ya da lisanssız paket yok. Apache-2.0 GPL-3.0 ile uyumlu (GPL-2.0 ile uyumlu olmazdı). |
+| Lisans uyumu | Uyumlu. Kodların hepsi izin veren lisanslarla geliyor: BSD-2/3-Clause, MIT, Apache-2.0, ISC; SQLite kamu malı. GPL'li, LGPL'li ya da lisanssız paket yok. Apache-2.0 GPL-3.0 ile uyumlu (GPL-2.0 ile uyumlu olmazdı). **1.14.0'dan itibaren bir istisna:** Google Drive senkronu için eklenen `play-services-auth` ve getirdikleri kapalı kaynak (Google'ın Android SDK lisansı). GPL-3.0'lı bir uygulamanın kapalı kaynak bir kütüphaneyle dağıtılması, telif sahibinin lisansa ek bir izin (GPL-3.0 madde 7) eklemesini gerektirir; bu karar proje sahibinde, 1.14.0 yayımlanmadan önce verilir. |
 | Veri dosyaları | Public Suffix List MPL-2.0; GPL ile birlikte dağıtılabilir, dosya değiştirilmeden gömülü. EFF sözcük listesi CC BY 3.0, atıf istiyor. SecLists parola listesi MIT. Üçü de kod değil, uygulamanın okuduğu veri. Atıfları Lisanslar ekranında. |
 | Kullanılmayan paket | Yok. Doğrudan bağımlılıkların hepsi kodda kullanılıyor (aşağıdaki tablo). |
 | Güncellik | Doğrudan bağımlılıkların hepsi son kararlı sürümde, biri hariç: `androidx.biometric`'in 1.1.0'dan yeni kararlı sürümü yok. Bekleyen dolaylı paketler ve nedenleri [Güncellik](#güncellik) bölümünde. |
@@ -171,6 +171,7 @@ Sürüm derlemesinin `releaseRuntimeClasspath` yapılandırmasındaki kütüphan
 | Kütüphane | Sürüm | Getiren | Neden |
 |---|---|---|---|
 | `androidx.biometric:biometric` | 1.1.0 | KeyKey | Parmak iziyle açma (`BiometricPrompt`, `CryptoObject`) |
+| `com.google.android.gms:play-services-auth` | 22.0.0 | KeyKey | Google Drive senkronunun yetkilendirmesi (1.14.0): `AuthorizationClient`, tek kapsam `drive.appdata` ([tasarım](google-drive.md)). **Kapalı kaynak**, Google'ın Android SDK lisansıyla; getirdiği `play-services-base`, `-basement`, `-tasks` ve `-auth-*` de öyle. Ağa kendisi çıkar (Google'ın yetkilendirme sunucusu); Drive ile konuşan kod yine KeyKey'in kendi dosyasında. Google Play hizmetleri olmayan telefonda Drive seçeneği kapalı görünür |
 | `androidx.autofill:autofill` | 1.3.0 | KeyKey | Otomatik doldurmanın klavye şeridindeki öneri görünümü |
 | `androidx.credentials:credentials` | 1.6.0 | KeyKey | Passkey sağlayıcısı (1.11.0): Credential Manager'ın sağlayıcı servisi ve istek/yanıt türleri. Google Play hizmetleri gerektirmez; `credentials-play-services-auth` bilerek eklenmez. Lisansları ekranında "AndroidX" satırına girer |
 | `org.jetbrains.kotlinx:kotlinx-coroutines-android` | 1.11.0 | KeyKey | Pigeon köprüsünün eşzamansız çağrıları |
