@@ -24,6 +24,7 @@ Kullanıcının kendi başlattığı aktarım ise "paylaşım" sayılmaz; toplam
 | Özellik | Ne gider, nereye | Neden beyan dışı |
 |---|---|---|
 | Senkron (kullanıcı açarsa) | Kasanın ana parolayla şifrelenmiş kopyası, kullanıcının girdiği WebDAV sunucusuna | Uçtan uca şifreli: anahtar yalnızca kullanıcının telefonlarında. Sunucuyu kullanıcı seçer, bizim sunucumuz yoktur. |
+| Google Drive senkronu (kullanıcı açarsa, 1.14.0) | Aynı şifreli kopya, kullanıcının seçtiği Google hesabının Drive'ındaki gizli uygulama klasörüne (`drive.appdata`); izin her seferinde Google Play hizmetlerinden | Uçtan uca şifreli. Kullanıcının kendi hesabına, kendi başlattığı aktarım; bize hiçbir şey gelmez. Hesabın e-postası Drive'dan yalnızca iznin doğru hesaba ait olduğunu denetlemek için okunur ve telefonda, kasanın içinde şifreli kalır. |
 | Sızıntı kontrolü (kullanıcı dokununca) | Parolanın SHA-1 özetinin ilk 5 onaltılık karakteri, Have I Been Pwned'a | Parola ve tam özet gitmez; aynı önek yüzlerce parolada ortaktır (k-anonimlik), kişiye ya da parolaya bağlanamaz; Play'in veri türlerinden birini taşımaz. Hizmet o önekle başlayan özetlerin listesini döndürür, karşılaştırma telefonda yapılır. |
 | Site doğrulama (kullanıcı açarsa) | Bir alan adına `/.well-known/assetlinks.json` isteği | Kasadan ve kullanıcıdan hiçbir veri gitmez; herkese açık bir dosya okunur. |
 

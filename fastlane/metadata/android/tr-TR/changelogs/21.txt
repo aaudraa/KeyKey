@@ -1,0 +1,1 @@
+Google Drive ile senkron: Ayarlar → Senkron'da yer olarak Google Drive'ı seç, Google hesabını seçmen yeter. Kasa ana parolanla şifreli gider, Drive'da KeyKey'e ayrılmış gizli bir klasörde durur. Yeni telefon Drive'dan da kurulabilir. Kendi sunucunla (WebDAV) eşitleme aynen sürüyor.

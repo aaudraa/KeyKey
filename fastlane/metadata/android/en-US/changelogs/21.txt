@@ -1,0 +1,1 @@
+Sync with Google Drive: in Settings → Sync choose Google Drive and just pick your Google account. Your vault leaves encrypted with your master password and is kept in a hidden folder set aside for KeyKey in Drive. A new phone can be set up from Drive too. Syncing with your own server (WebDAV) works as before.

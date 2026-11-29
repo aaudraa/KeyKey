@@ -52,11 +52,11 @@ Tasarımın "Doğrulanacaklar" bölümündeki beş soru. Kod depoya girmez; yaln
 **Arayüzler:**
 - Üretir: `BackupCodec.backupPayloadVersion = 7`, `BackupCodec.syncPayloadVersion = 6`; okumada kabul edilen en yüksek sürüm `backupPayloadVersion`.
 
-- [ ] **Adım 1: Başarısız testler.** `sync` nesnesiz kodlanan içerik `version: 7`, `sync` nesneli kodlanan içerik `version: 6` taşır; `version: 8` "daha yeni" (`NewerBackupException`); sürüm 6 ve 7 yedek okunur; sürüm 6 senkron dosyası okunur. Kayıt içerik sürümlerini sabitleyen test ayar kaydı `9` ile yedek `7`'yi birlikte sabitler.
-- [ ] **Adım 2:** `flutter test test/core/backup` → yeni testler FAIL.
-- [ ] **Adım 3:** `payloadVersion`'ı iki sabite ayır; yazarken `sync` varsa `syncPayloadVersion`, yoksa `backupPayloadVersion`. Belge yorumuna sürüm 7'nin nedenini ekle (ayar kaydı sürüm 9).
-- [ ] **Adım 4:** `flutter test` → PASS.
-- [ ] **Adım 5:** Commit `özellik(yedek): yedek içerik sürümü 7, senkron dosyası 6'da kalır`.
+- [x] **Adım 1: Başarısız testler.** `sync` nesnesiz kodlanan içerik `version: 7`, `sync` nesneli kodlanan içerik `version: 6` taşır; `version: 8` "daha yeni" (`NewerBackupException`); sürüm 6 ve 7 yedek okunur; sürüm 6 senkron dosyası okunur. Kayıt içerik sürümlerini sabitleyen test ayar kaydı `9` ile yedek `7`'yi birlikte sabitler.
+- [x] **Adım 2:** `flutter test test/core/backup` → yeni testler FAIL.
+- [x] **Adım 3:** `payloadVersion`'ı iki sabite ayır; yazarken `sync` varsa `syncPayloadVersion`, yoksa `backupPayloadVersion`. Belge yorumuna sürüm 7'nin nedenini ekle (ayar kaydı sürüm 9).
+- [x] **Adım 4:** `flutter test` → PASS.
+- [x] **Adım 5:** Commit `özellik(yedek): yedek içerik sürümü 7, senkron dosyası 6'da kalır`.
 
 ### Görev 2: İki türlü senkron bilgisi, ayar kaydı sürüm 9
 
@@ -79,13 +79,15 @@ Tasarımın "Doğrulanacaklar" bölümündeki beş soru. Kod depoya girmez; yaln
 - JSON: WebDAV `{"kind":"webdav","folder","username","appPassword","lastSyncAt","lastDigest"}`; Drive `{"kind":"drive","account","lastSyncAt","lastDigest"}`. `kind` alanı olmayan beş alanlı nesne WebDAV okunur (ayar kaydı 7-8).
 - `toString()`: WebDAV `SyncSettings(webdav, <host>)`, Drive `SyncSettings(drive)`; e-posta yok.
 
-- [ ] **Adım 1: Başarısız testler.** İki türün gidiş-dönüşü; `kind`'sız eski nesne `WebDavSyncSettings`; bilinmeyen `kind`, fazla ya da eksik alan, boş ya da `@` içermeyen ya da 254'ten uzun `account` → `null`; `account` " Furkan@Gmail.com " → "furkan@gmail.com"; `toString` e-posta ve parola içermez; `AppSettings.currentVersion == 9`.
-- [ ] **Adım 2:** `flutter test test/features/settings/app_settings_test.dart` → FAIL.
-- [ ] **Adım 3:** Sınıfları yaz; bugünkü `SyncSettings(...)` çağrılarını `WebDavSyncSettings(...)` yap; `bootstrap.dart`'taki fabrikada `switch` (Drive kolu Görev 5'e kadar `UnimplementedError`). `restore_service.dart`'taki `_sameSync` `toJson` karşılaştırmasıyla olduğu gibi çalışır.
-- [ ] **Adım 4:** `flutter test` → PASS.
-- [ ] **Adım 5:** Commit `özellik(senkron): senkron bilgisi WebDAV ya da Drive, ayar kaydı sürüm 9`.
+- [x] **Adım 1: Başarısız testler.** İki türün gidiş-dönüşü; `kind`'sız eski nesne `WebDavSyncSettings`; bilinmeyen `kind`, fazla ya da eksik alan, boş ya da `@` içermeyen ya da 254'ten uzun `account` → `null`; `account` " Furkan@Gmail.com " → "furkan@gmail.com"; `toString` e-posta ve parola içermez; `AppSettings.currentVersion == 9`.
+- [x] **Adım 2:** `flutter test test/features/settings/app_settings_test.dart` → FAIL.
+- [x] **Adım 3:** Sınıfları yaz; bugünkü `SyncSettings(...)` çağrılarını `WebDavSyncSettings(...)` yap; `bootstrap.dart`'taki fabrikada `switch` (Drive kolu Görev 5'e kadar `UnimplementedError`). `restore_service.dart`'taki `_sameSync` `toJson` karşılaştırmasıyla olduğu gibi çalışır.
+- [x] **Adım 4:** `flutter test` → PASS.
+- [x] **Adım 5:** Commit `özellik(senkron): senkron bilgisi WebDAV ya da Drive, ayar kaydı sürüm 9`.
 
 ### Görev 3: Google yetkilendirme köprüsü
+
+> Yapıldı (16332b2). Emülatör adımı Görev 7'de gerçek arayüz yolundan yapıldı. Sürüm APK denetimi Play hizmetlerinin iki etkinliğine takıldı; denetim KeyKey'in etkinliklerine daraltıldı ve aynı satırdaki eski bir desen hatası düzeltildi (7fdb8b2).
 
 **Dosyalar:**
 - Değiştir: `pigeons/platform_api.dart`, `android/app/build.gradle.kts` (bağımlılık), `android/app/src/main/kotlin/io/github/aaudraa/keykey/MainActivity.kt` (`DriveAuthApi.setUp`), `resources/scripts/check-release-apk.sh` (gerekirse), `resources/docs/bagimliliklar.md`
@@ -119,14 +121,16 @@ Tasarımın "Doğrulanacaklar" bölümündeki beş soru. Kod depoya girmez; yaln
   ```
 - Kotlin: `isAvailable` = `GoogleApiAvailability.isGooglePlayServicesAvailable == SUCCESS`. `chooseAccount` = `AccountManager.newChooseAccountIntent(null, null, arrayOf("com.google"), null, null, null, null)` ile `awaitActivityResult` (`ActivityResults.kt`), sonuç `KEY_ACCOUNT_NAME`. `authorize` = `Identity.getAuthorizationClient(activity).authorize(AuthorizationRequest` kapsam + `setAccount(Account(account, "com.google"))`); çözüm gerekiyorsa ve `interactive` ise `StartIntentSenderForResult` ile `awaitActivityResult`, sonra `getAuthorizationResultFromIntent`. İstisna metni Dart'a geçmez, yalnızca durum. Bağımlılık sürümü yazıldığı gün Maven'daki son kararlı `play-services-auth`.
 
-- [ ] **Adım 1: Başarısız test.** `PigeonDriveAuth`, sahte `DriveAuthApi` ile her `DriveAuthStatus`'u doğru `DriveAuthorization`'a eşler; `ok` ama `token` boşsa `DriveAuthFailed`; `toString`'ler izin içermez.
-- [ ] **Adım 2:** `flutter test test/core/platform/drive_auth_test.dart` → FAIL.
-- [ ] **Adım 3:** Pigeon tanımı, üretim, Kotlin sınıfı, Dart sarmalayıcı, `bootstrap.dart`'ta `driveAuthProvider.overrideWithValue(PigeonDriveAuth())`.
-- [ ] **Adım 4:** `flutter test` → PASS; `flutter build apk --debug` başarılı; `resources/scripts/check-release-apk.sh` yeni izin ya da yerel kütüphane bildirirse gerekçesiyle izin listesine ekle.
-- [ ] **Adım 5:** Emülatörde (Görev 0'daki hesapla) hata ayıklama derlemesinden bir kez: hesap seç → izin → ikinci çağrı ekransız `ok`. Logcat'te izin ya da e-posta yok (`resources/scripts/logcat-scan.sh`). (Ertelendi: aynı Kotlin çağrıları Görev 0'da denendi; köprü, arayüz gelince Görev 6'nın emülatör adımında gerçek yoldan denenir.)
-- [ ] **Adım 6:** Commit `özellik(android): Google Drive yetkilendirme köprüsü`.
+- [x] **Adım 1: Başarısız test.** `PigeonDriveAuth`, sahte `DriveAuthApi` ile her `DriveAuthStatus`'u doğru `DriveAuthorization`'a eşler; `ok` ama `token` boşsa `DriveAuthFailed`; `toString`'ler izin içermez.
+- [x] **Adım 2:** `flutter test test/core/platform/drive_auth_test.dart` → FAIL.
+- [x] **Adım 3:** Pigeon tanımı, üretim, Kotlin sınıfı, Dart sarmalayıcı, `bootstrap.dart`'ta `driveAuthProvider.overrideWithValue(PigeonDriveAuth())`.
+- [x] **Adım 4:** `flutter test` → PASS; `flutter build apk --debug` başarılı; `resources/scripts/check-release-apk.sh` yeni izin ya da yerel kütüphane bildirirse gerekçesiyle izin listesine ekle.
+- [x] **Adım 5:** Emülatörde (Görev 0'daki hesapla) hata ayıklama derlemesinden bir kez: hesap seç → izin → ikinci çağrı ekransız `ok`. Logcat'te izin ya da e-posta yok (`resources/scripts/logcat-scan.sh`). (Ertelendi: aynı Kotlin çağrıları Görev 0'da denendi; köprü, arayüz gelince Görev 6'nın emülatör adımında gerçek yoldan denenir.)
+- [x] **Adım 6:** Commit `özellik(android): Google Drive yetkilendirme köprüsü`.
 
 ### Görev 4: Drive istemcisi
+
+> Yapıldı (7164517). Üç yeni hata türünün metinleri derleme kırılmasın diye burada eklendi.
 
 **Dosyalar:**
 - Oluştur: `lib/core/network/drive_client.dart`, `test/core/network/drive_client_test.dart`, `test/core/network/fake_drive_server.dart` (yerel `HttpServer`, Drive'ın JSON yanıtlarıyla; `integration_test` da kullanır)
@@ -148,7 +152,7 @@ Tasarımın "Doğrulanacaklar" bölümündeki beş soru. Kod depoya girmez; yaln
   ```
 - Token kaynağı `SyncTransportException(consentRequired | googleUnavailable | unauthorized)` atabilir; istemci onu olduğu gibi geçirir.
 
-- [ ] **Adım 1: Başarısız testler** (`drive_client_test.dart`, sahte sunucuyla):
+- [x] **Adım 1: Başarısız testler** (`drive_client_test.dart`, sahte sunucuyla):
   - ilk işlemden önce tek `about` isteği; e-posta büyük-küçük harf farkıyla eşleşir; farklıysa `accountMismatch` ve sunucu hiçbir `files` isteği görmez (Odak 1);
   - `list`: `spaces=appDataFolder`, `trashed=false`, `keykey-sync-` süzgeci, `nextPageToken` ile iki sayfa; `etag` = `md5Checksum`;
   - aynı adda iki dosya: `read` en son değişeni okur; `write` kendi adındaki fazlayı siler; başka adın kopyalarına dokunmaz (Odak 4);
@@ -159,12 +163,14 @@ Tasarımın "Doğrulanacaklar" bölümündeki beş soru. Kod depoya girmez; yaln
   - 401 → `token(renew: true)` bir kez, sonra başarı; ikinci 401 → `unauthorized`; 403 `storageQuotaExceeded` → `insufficientStorage`; 403 `rateLimitExceeded`, 429, 503 → bir yeniden deneme, sonra `server`; 404 `read` → `notFound`, `delete` → sorun yok; 302 → `redirect`; liste > `maxListBytes`, dosya > `maxFileBytes` → `tooLarge`; zaman aşımı → `offline`; bozuk JSON → `badResponse`;
   - yerel olmayan `http://` `apiBase` → `ArgumentError`;
   - hiçbir `SyncTransportException.toString()` ve hata yolu izin, e-posta ya da dosya kimliği içermez; istekler `User-Agent: KeyKey` taşır, çerez yok.
-- [ ] **Adım 2:** `flutter test test/core/network/drive_client_test.dart` → FAIL.
-- [ ] **Adım 3:** `DriveClient`'ı yaz (WebDAV istemcisinin oturum, sınır ve okuma yardımcılarının kalıbıyla; yönlendirme izlenmez, `followRedirects = false`). `network_audit_test.dart`'a dosyayı ekle.
-- [ ] **Adım 4:** `flutter test` → PASS.
-- [ ] **Adım 5:** Commit `özellik(senkron): Google Drive istemcisi`.
+- [x] **Adım 2:** `flutter test test/core/network/drive_client_test.dart` → FAIL.
+- [x] **Adım 3:** `DriveClient`'ı yaz (WebDAV istemcisinin oturum, sınır ve okuma yardımcılarının kalıbıyla; yönlendirme izlenmez, `followRedirects = false`). `network_audit_test.dart`'a dosyayı ekle.
+- [x] **Adım 4:** `flutter test` → PASS.
+- [x] **Adım 5:** Commit `özellik(senkron): Google Drive istemcisi`.
 
 ### Görev 5: Taşıyıcı bağlantısı ve izin kaynağı
+
+> Yapıldı (db04adf). İzin kaynağı ve fabrika `lib/features/sync/application/sync_transports.dart`'ta (`syncTransports`, `driveTokenSource`); Odak 2 testi orada (otomatik eşitleme ekran açmadan `consentRequired`).
 
 **Dosyalar:**
 - Oluştur: `lib/features/sync/application/drive_token.dart`, `test/features/sync/drive_token_test.dart`
@@ -175,13 +181,15 @@ Tasarımın "Doğrulanacaklar" bölümündeki beş soru. Kod depoya girmez; yaln
 - Üretir: `DriveTokenSource driveTokenSource(DriveAuth auth, String account)`: etkileşimsiz `authorize`; `renew: true` önce son izni `clearToken` ile atar. `DriveConsentRequired` → `SyncTransportException(consentRequired)`, `DriveAuthUnavailable` → `googleUnavailable`, `DriveAuthCancelled`/`DriveAuthFailed` → `unauthorized`.
 - Metinler: `syncErrorConsent` "Google Drive erişimi gerekiyor.", `syncErrorAccountMismatch` "KeyKey başka bir Google hesabına bağlanmaya çalıştı. Yeniden bağlan.", `syncErrorGoogleUnavailable` "Bu telefonda Google Play hizmetleri yok."
 
-- [ ] **Adım 1: Başarısız testler.** `drive_token_test`: dört eşleme; `renew` önce `clearToken`; `authorize` her zaman `interactive: false` ile çağrılır. `sync_controller_test`: Drive ayarıyla otomatik tetik `consentRequired` alınca durum `failure == consentRequired` ve sahte köprü hiç `interactive: true` görmez (Odak 2).
-- [ ] **Adım 2:** İlgili testler → FAIL.
-- [ ] **Adım 3:** Kaynak işlevi, fabrika kolu (`DriveClient(account: s.account, token: driveTokenSource(auth, s.account))`), metinler.
-- [ ] **Adım 4:** `flutter test` → PASS.
-- [ ] **Adım 5:** Commit `özellik(senkron): Drive taşıyıcısı senkrona bağlandı`.
+- [x] **Adım 1: Başarısız testler.** `drive_token_test`: dört eşleme; `renew` önce `clearToken`; `authorize` her zaman `interactive: false` ile çağrılır. `sync_controller_test`: Drive ayarıyla otomatik tetik `consentRequired` alınca durum `failure == consentRequired` ve sahte köprü hiç `interactive: true` görmez (Odak 2).
+- [x] **Adım 2:** İlgili testler → FAIL.
+- [x] **Adım 3:** Kaynak işlevi, fabrika kolu (`DriveClient(account: s.account, token: driveTokenSource(auth, s.account))`), metinler.
+- [x] **Adım 4:** `flutter test` → PASS.
+- [x] **Adım 5:** Commit `özellik(senkron): Drive taşıyıcısı senkrona bağlandı`.
 
 ### Görev 6: Ekranlar
+
+> Yapıldı (409d862). Drive'da `unauthorized`, `offline`, `server` ve `insufficientStorage` metinleri Google Drive'a göre yazılıyor.
 
 **Dosyalar:**
 - Değiştir: `lib/features/sync/presentation/sync_setup_form.dart` (önce yer seçimi; WebDAV alanları ikinci adımda), `lib/features/sync/presentation/sync_screen.dart` (Yer satırı, Yeniden bağlan, kapatma metni), `lib/l10n/*.arb`
@@ -193,7 +201,7 @@ Tasarımın "Doğrulanacaklar" bölümündeki beş soru. Kod depoya girmez; yaln
 - Üretir: `Future<DriveSyncSettings?> connectDrive(WidgetRef ref)`: `chooseAccount` ve `authorize(interactive: true)` `ExternalActivityGate.run` içinde (Görev 0: izin ekranı etkinliği `onStop`'a götürüyor, kapı gerekli); vazgeçilirse `null`.
 - Metinler (Türkçe; İngilizcesi aynı anlamda): yer seçimi başlığı "Nereyle eşitlensin?", `Google Drive` / "Google hesabını seçmen yeter", `Kendi sunucum (WebDAV)` / "Nextcloud ya da başka bir WebDAV sunucusu"; Drive açıklama penceresi tasarımdaki maddeler; durum satırı "Yer: Google Drive · <e-posta>" ya da "Yer: <sunucu adı>"; "Yeniden bağlan"; kapatma penceresine "Google erişimi bu telefondan kaldırılmaz; öteki telefonların da erişimini kaldırmak için Google hesabı → Güvenlik → Üçüncü taraf bağlantıları."; Play hizmetleri yokken Drive satırı kapalı ve "Bu telefonda Google Play hizmetleri yok. Kendi sunucunla (WebDAV) eşitleyebilirsin."; birden çok kasa: "Bu Google hesabında birden çok KeyKey kasası var." ve Drive → Ayarlar → Uygulamaları yönet'ten gizli verileri silme açıklaması.
 
-- [ ] **Adım 1: Başarısız ekran testleri** (sahte köprü ve sahte servisle):
+- [x] **Adım 1: Başarısız ekran testleri** (sahte köprü ve sahte servisle):
   - yer seçimi iki seçenek gösterir, Drive üstte; WebDAV mevcut formu açar ve bugünkü testler geçer;
   - Drive: hesap seçimi vazgeçilince hiçbir şey yazılmaz; izin vazgeçilince aynı; başarıda dört klasör durumu bugünkü akışa gider ve kaydedilen ayar `DriveSyncSettings(account: …)`;
   - `chooseAccount` ve etkileşimli `authorize` sürerken `externalActivityGateProvider` `true`; uygulama `paused` olup 3 dakika geçince kasa kilitlenir ve ekran hata göstermeden kapanır (Odak 5);
@@ -201,10 +209,10 @@ Tasarımın "Doğrulanacaklar" bölümündeki beş soru. Kod depoya girmez; yaln
   - açık senkronda Yer satırı; `failure == consentRequired` iken "Yeniden bağlan" görünür, basınca `interactive: true` ve ardından `syncNow` (Odak 2);
   - kurulumdaki **Senkrondan kur** Drive ile en son dosyadan kurar;
   - 320 dp ve %200 yazıyla taşma yok, düğmelerin etiketleri var.
-- [ ] **Adım 2:** Testler → FAIL.
-- [ ] **Adım 3:** Ekranlar ve metinler.
-- [ ] **Adım 4:** `flutter test` → PASS.
-- [ ] **Adım 5:** Commit `özellik(senkron): Google Drive ile senkron ekranları`.
+- [x] **Adım 2:** Testler → FAIL.
+- [x] **Adım 3:** Ekranlar ve metinler.
+- [x] **Adım 4:** `flutter test` → PASS.
+- [x] **Adım 5:** Commit `özellik(senkron): Google Drive ile senkron ekranları`.
 
 ### Görev 7: Cihazda doğrulama
 

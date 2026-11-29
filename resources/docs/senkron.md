@@ -4,7 +4,7 @@
 
 Senkron olmadan iki telefon arasında kayıt taşımanın tek yolu yedek dosyası: birinde yedek alınır, ötekinde birleştirerek geri yüklenir. Bu elle yapılan, tek yönlü ve unutulan bir iş. İki telefonda (ya da telefon ve tablette) aynı kasayı kullanan biri, birinde eklediği parolanın ötekinde de kendiliğinden görünmesini bekler.
 
-İlk taşıyıcı WebDAV: Nextcloud gibi kendi sunucusunu ya da WebDAV sunan bir bulut hesabını kullanan biri hesap açmadan bağlanabilir. Google Drive ayrı bir taşıyıcı olarak yol haritasında (Faz 2).
+İlk taşıyıcı WebDAV: Nextcloud gibi kendi sunucusunu ya da WebDAV sunan bir bulut hesabını kullanan biri hesap açmadan bağlanabilir. 1.14.0'dan itibaren ikinci taşıyıcı Google Drive'ın gizli uygulama klasörü ([tasarım](google-drive.md)); dosya biçimi, birleştirme ve bu belgedeki bütün kurallar aynı.
 
 ## Hedefler
 
@@ -16,7 +16,7 @@ Senkron olmadan iki telefon arasında kayıt taşımanın tek yolu yedek dosyas�
 
 ## Hedef olmayanlar
 
-- **Google Drive** (yol haritasında Faz 2; aynı dosya biçimini kullanır).
+- **Google Drive** bu belgede değil, [kendi tasarımında](google-drive.md) (1.14.0; aynı dosya biçimini kullanır).
 - **Kasa kilitliyken ya da arka planda eşitleme.** Kasa anahtarı gerekir; otomatik yedekteki gibi kasa dışında saklanan bir anahtar yoktur.
 - **Ayarların eşitlenmesi.** Ayar kaydı cihaza aittir (tema, kilit süresi, otomatik yedek klasörü, senkron bilgileri); senkron dosyasına girmez.
 - **Otomatik doldurma ekranının eşitlemesi.** Doldurmanın kaydettiği parola, ana uygulama açılınca ya da öne gelince eşitlenir.

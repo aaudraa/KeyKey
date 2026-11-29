@@ -6,9 +6,9 @@ permalink: /gizlilik/
 
 # Gizlilik bildirimi
 
-**Son güncelleme:** 2026-11-29 · English: [Privacy policy](privacy.md)
+**Son güncelleme:** 2026-11-30 · English: [Privacy policy](privacy.md)
 
-KeyKey hiçbir veri toplamaz. Hesap ve KeyKey'in bir sunucusu yoktur; kasan bu telefonda, şifreli durur. KeyKey internete yalnızca senin açtığın özellikler için çıkar: parola raporundaki [sızıntı kontrolü](#sızıntı-kontrolü), açarsan [senkron](#senkron) ve açarsan otomatik doldurmada [uygulamanın sitesinin doğrulanması](#uygulamanın-sitesini-doğrulama). Sızıntı kontrolünde ve site doğrulamasında parolaların ve kasan cihazdan çıkmaz; senkronda kasanın yalnızca ana parolanla şifrelenmiş bir kopyası senin seçtiğin sunucuya gider. Ağ kodu üç dosyadadır ve başka bir yerde ağ kodu olmadığını her derlemede bir test denetler; [kaynak koddan](https://github.com/aaudraa/KeyKey) herkes doğrulayabilir.
+KeyKey hiçbir veri toplamaz. Hesap ve KeyKey'in bir sunucusu yoktur; kasan bu telefonda, şifreli durur. KeyKey internete yalnızca senin açtığın özellikler için çıkar: parola raporundaki [sızıntı kontrolü](#sızıntı-kontrolü), açarsan [senkron](#senkron) ve açarsan otomatik doldurmada [uygulamanın sitesinin doğrulanması](#uygulamanın-sitesini-doğrulama). Sızıntı kontrolünde ve site doğrulamasında parolaların ve kasan cihazdan çıkmaz; senkronda kasanın yalnızca ana parolanla şifrelenmiş bir kopyası senin seçtiğin yere (Google Drive ya da kendi sunucun) gider. Ağ kodu dört dosyadadır ve başka bir yerde ağ kodu olmadığını her derlemede bir test denetler; [kaynak koddan](https://github.com/aaudraa/KeyKey) herkes doğrulayabilir.
 
 ## Toplanmayanlar
 
@@ -21,7 +21,7 @@ KeyKey hiçbir veri toplamaz. Hesap ve KeyKey'in bir sunucusu yoktur; kasan bu t
 
 - Girdiğin parolalar, passkey'ler, kartlar, güvenli notlar, 2FA hesapları ve ayarlar yalnızca senin cihazında, ana parolandan türetilen anahtarla şifrelenmiş bir veritabanında durur. Şifreleme ayrıntıları [güvenlik tasarımında](https://github.com/aaudraa/KeyKey/blob/main/resources/docs/guvenlik-tasarimi.md).
 - Android'in bulut yedeği kapalıdır; kasa Google hesabına yedeklenmez.
-- Senkronu açarsan klasör adresi, kullanıcı adı ve uygulama parolası kasanın içinde, ayar kaydında şifreli durur. Kasanın yedeğine de girer (yedek şifreli).
+- Senkronu açarsan klasör adresi, kullanıcı adı ve uygulama parolası (WebDAV) ya da seçtiğin Google hesabının e-postası (Google Drive) kasanın içinde, ayar kaydında şifreli durur. Kasanın yedeğine de girer (yedek şifreli). Google'ın verdiği erişim izni hiçbir yere yazılmaz.
 - İki istisna var, ikisi de uygulamanın kendi klasöründe ayrı, şifresiz küçük birer dosya ve başka hiçbir bilgi içermez:
   - Tema seçimin (sistem, açık ya da koyu): kilit ekranı da seçtiğin temayla açılsın diye.
   - [Kullanım koşullarını](kosullar.md) kabul ettiğin: yalnızca kabul edilen koşulların sürüm numarası. Koşullar kasa açılmadan önce sorulduğu için kasanın içinde tutulamaz.
@@ -34,7 +34,7 @@ KeyKey hiçbir veri toplamaz. Hesap ve KeyKey'in bir sunucusu yoktur; kasan bu t
 | Kamera | Yalnızca 2FA QR kodu tararken istenir. Görüntü kaydedilmez, cihazdan çıkmaz. |
 | Biyometri (parmak izi) | Kasayı parmak iziyle açmak için. Parmak izinin kendisi KeyKey'e hiç ulaşmaz; Android yalnızca "doğrulandı" bilgisini verir. |
 | Bindirme pencerelerini gizleme | KeyKey ekrandayken başka uygulamaların üstüne pencere çizip dokunuşları kandırmasını önlemek için. |
-| İnternet | Parola raporundaki sızıntı kontrolü için, sen dokununca; açarsan senkron için, yalnızca senin girdiğin sunucuyla; açarsan otomatik doldurmada uygulamanın sitesini doğrulamak için. Ne gittiği aşağıda: [sızıntı kontrolü](#sızıntı-kontrolü), [senkron](#senkron), [site doğrulama](#uygulamanın-sitesini-doğrulama). |
+| İnternet | Parola raporundaki sızıntı kontrolü için, sen dokununca; açarsan senkron için, yalnızca Google Drive'la ya da senin girdiğin sunucuyla; açarsan otomatik doldurmada uygulamanın sitesini doğrulamak için. Ne gittiği aşağıda: [sızıntı kontrolü](#sızıntı-kontrolü), [senkron](#senkron), [site doğrulama](#uygulamanın-sitesini-doğrulama). |
 
 Konum, rehber ve depolama izinleri istenmez.
 
@@ -76,6 +76,16 @@ Ayarlar → **Senkron**'u açarsan KeyKey, kasanın şifreli bir kopyasını sen
 - **Kime gider:** Yalnızca senin girdiğin sunucuya, yalnızca HTTPS ile (yönlendirme izlenmez). KeyKey'in ya da geliştiricilerinin bir sunucusu yoktur; geliştiriciler dosyalara erişmez.
 - **Karşı taraf ne görür:** IP adresin, dosya adları, boyutları ve değişme zamanları. İçeriği ana parolan olmadan okuyamaz ve değiştiremez; ana parolanı çevrimdışı deneyebilir, bu yüzden ana parolanın güçlü olması önemlidir.
 - **Ne saklanır:** Sunucuda her telefonun bir dosyası. Senkronu kapatırken bu telefonun dosyasını da silebilirsin; sunucunun dosya geçmişi ve çöp kutusu KeyKey'in erişiminde değildir.
+
+### Google Drive ile
+
+Yer olarak Google Drive'ı seçersen KeyKey, Android'in hesap seçicisinde seçtiğin Google hesabı için Google'dan yalnızca bir izin ister: Drive'da KeyKey'e ayrılmış gizli uygulama klasörünü (`drive.appdata`) okuyup yazmak. KeyKey Drive'ındaki öteki dosyaları, e-postalarını, kişilerini ya da başka hiçbir Google verisini göremez.
+
+- **Ne gider:** Yukarıdaki şifreli senkron dosyası, Google Drive'a, HTTPS ile. İznin seçtiğin hesaba ait olduğunu doğrulamak için Drive'dan hesabın e-postası okunur.
+- **Google ne görür:** Google hesabın, IP adresin, dosya adları, boyutları ve değişme zamanları. İçeriği ana parolan olmadan okuyamaz. Drive'ı Google'ın kendi gizlilik politikası altında kullanırsın.
+- **Ne saklanır:** Drive'ın gizli uygulama klasöründe her telefonun bir dosyası; KeyKey dosyanın eski sürümlerini her yazmadan sonra siler. Telefonda yalnızca hesabın e-postası, kasanın içinde şifreli. Google'ın verdiği kısa ömürlü erişim izni yalnızca bellekte durur.
+- **Silmek:** Senkronu kapatırken bu telefonun dosyasını silebilirsin. Hepsini silmek için Google Drive'ın web sitesinde Ayarlar → Uygulamaları yönet → KeyKey → Seçenekler → Gizli uygulama verilerini sil. KeyKey'in iznini Google hesabı → Güvenlik → Üçüncü taraf bağlantıları'ndan kaldırabilirsin.
+- **Sınırlı kullanım:** KeyKey'in Google API'lerinden aldığı bilgileri kullanması ve başka bir uygulamaya aktarması, Sınırlı Kullanım şartları dahil [Google API Hizmetleri Kullanıcı Verileri Politikası](https://developers.google.com/terms/api-services-user-data-policy)'na uyar. Google verileri yalnızca kasanı senin telefonların arasında eşitlemek için kullanılır; KeyKey'in ya da geliştiricilerinin bir sunucusuna gitmez, kimseye aktarılmaz, satılmaz, reklam için ya da yapay zekâ modeli eğitmek için kullanılmaz ve hiçbir insan tarafından okunmaz.
 
 ## Uygulamanın sitesini doğrulama
 

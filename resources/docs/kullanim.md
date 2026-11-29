@@ -197,13 +197,23 @@ KeyKey verilerini kendiliğinden hiçbir yere göndermediği için **telefon kay
 
 ## Senkron
 
-Senkron, kasanı aynı kasayı kullanan telefonların (ya da telefon ve tabletin) arasında eşitler: birinde eklediğin parola ötekinde de görünür. KeyKey'in sunucusu yoktur; eşitleme senin seçtiğin bir **WebDAV** klasörü üzerinden olur (Nextcloud, ownCloud ya da başka bir WebDAV sunucusu). Kasanın klasöre giden kopyası ana parolanla şifrelidir; sunucu içeriğini okuyamaz.
+Senkron, kasanı aynı kasayı kullanan telefonların (ya da telefon ve tabletin) arasında eşitler: birinde eklediğin parola ötekinde de görünür. KeyKey'in sunucusu yoktur; eşitleme senin seçtiğin yer üzerinden olur: **Google Drive** ya da kendi **WebDAV** sunucun (Nextcloud, ownCloud ya da başka bir WebDAV sunucusu). Kasanın oraya giden kopyası ana parolanla şifrelidir; ne Google ne de sunucu içeriğini okuyabilir.
 
-**Açmak için:** Ayarlar → Telefonlar arası → **Senkron**.
+**Açmak için:** Ayarlar → Telefonlar arası → **Senkron**, sonra yeri seç.
+
+**Google Drive ile (1.14.0):**
+
+1. **Google Drive**'a dokun, açıklamayı oku, **Google hesabını seç**'e dokun.
+2. Hesabını seç ve Google'ın penceresinde KeyKey'e izin ver. KeyKey yalnızca Drive'ında kendine ayrılmış gizli bir klasörü görür; öteki dosyalarını göremez. Bu klasör Drive'ın dosya listesinde görünmez.
+3. Drive boşsa ya da bu kasanınsa senkron hemen açılır.
+
+Google Play hizmetleri olmayan telefonlarda Google Drive seçilemez; kendi sunucunu kullanabilirsin. İzni Google hesabından kaldırırsan eşitleme durur ve senkron ekranında **Yeniden bağlan** çıkar.
+
+**Kendi sunucunla (WebDAV):**
 
 1. Sunucunda KeyKey için boş bir klasör aç. Nextcloud'da klasörün WebDAV adresi Dosyalar → sol alttaki **Dosya ayarları** → **WebDAV** altında yazar; sonuna klasörün adını ekle (örneğin `https://bulut.ornek.com/remote.php/dav/files/furkan/KeyKey/`).
 2. Sunucuda KeyKey için ayrı bir **uygulama parolası** oluştur (Nextcloud: Ayarlar → Güvenlik → **Yeni uygulama parolası oluştur**). Hesabının asıl parolasını kullanma: uygulama parolası tek başına iptal edilebilir.
-3. KeyKey'de adresi, kullanıcı adını ve uygulama parolasını yaz, **Bağlan**'a dokun. Klasör boşsa ya da bu kasanınsa açıklamayı okuyup **Aç**'a dokun.
+3. KeyKey'de **Kendi sunucum (WebDAV)**'a dokun, adresi, kullanıcı adını ve uygulama parolasını yaz, **Bağlan**'a dokun. Klasör boşsa ya da bu kasanınsa açıklamayı okuyup **Aç**'a dokun.
 
 - Kasa açılınca, bir kayıt değişince (birkaç saniye sonra), uygulamaya döndüğünde (son eşitlemeden bir dakika geçtiyse) ve **Şimdi eşitle**'ye dokununca eşitlenir. Kasa kilitliyken eşitlenmez.
 - Aynı kayıt iki telefonda değişirse **en son değişen** kalır. Kaybeden parola kaydın parola geçmişine eklenir.
@@ -211,18 +221,18 @@ Senkron, kasanı aynı kasayı kullanan telefonların (ya da telefon ve tabletin
 - Ana parolayı ya da kurtarma anahtarını bir telefonda değiştirirsen öteki telefonlar eşitlenince yenisini alır ve bunu bir kez söyler. Parmak izi her telefonda ayrıca açılır.
 - Telefonun saati çok ilerideyse (24 saatten fazla) o telefonun dosyası alınmaz ve senkron ekranında söylenir.
 - **Cihazlar** listesinde klasörü kullanan telefonları görürsün. Kullanmadığın bir telefonu **Kaldır**'la listeden çıkarabilirsin; o telefon hâlâ kullanılıyorsa bir sonraki eşitlemesinde dosyasını yeniden yükler.
-- **Senkronu kapat** bu telefonda senkronu kapatır; istersen bu telefonun sunucudaki dosyasını da siler. Kasan telefonda kalır.
+- **Senkronu kapat** bu telefonda senkronu kapatır; istersen bu telefonun sunucudaki ya da Drive'daki dosyasını da siler. Kasan telefonda kalır. Google Drive'da KeyKey'in izni kaldırılmaz, çünkü aynı hesabı kullanan öteki telefonlar da dururdu; kaldırmak istersen: Google hesabı → Güvenlik → Üçüncü taraf bağlantıları.
 
-**Yeni telefonda:** KeyKey'i kur, ilk ekranda **Senkrondan kur**'a dokun, aynı adresi, kullanıcı adını ve uygulama parolasını yaz (yeni telefon için ayrı bir uygulama parolası da açabilirsin), sonra öteki telefondaki ana parolanı gir. Kasa klasördeki en yeni dosyadan kurulur ve senkron açık gelir.
+**Yeni telefonda:** KeyKey'i kur, ilk ekranda **Senkrondan kur**'a dokun ve öteki telefonun kullandığı yeri seç: Google Drive'da aynı Google hesabını seç; WebDAV'da aynı adresi, kullanıcı adını ve uygulama parolasını yaz (yeni telefon için ayrı bir uygulama parolası da açabilirsin). Sonra öteki telefondaki ana parolanı gir. Kasa en yeni dosyadan kurulur ve senkron açık gelir.
 
 **İki telefonda ayrı kasalar varsa:** İkincisinde senkronu açarken klasörde başka bir kasa olduğu söylenir. **Bu telefonu o kasaya kat** dersen klasördeki kasanın ana parolasını ya da kurtarma anahtarını girersin; bu telefonun kayıtları o kasaya eklenir. Bundan sonra bu telefonda o kasanın ana parolası geçerlidir; eskisi ve eski kurtarma anahtarı geçmez.
 
 **Senkron açıkken yedekten geri yükleme:** Birleştirince yedekteki kayıtlar bütün telefonlarda geri gelir. Değiştirince yedekteki kayıtlar bütün telefonlarda yedekteki haline döner; yedekte olmayan kayıtlar öteki telefonlardan geri gelir, yani senkron açıkken geri yükleme hiçbir kaydı silmez. Başka bir kasanın yedeğiyle değiştirirsen bu telefonda senkron kapanır.
 
 > [!IMPORTANT]
-> **Telefonun kaybolur ya da çalınırsa:** Sunucuda o telefonun uygulama parolasını hemen iptal et (Nextcloud: Ayarlar → Güvenlik → oturumlar ve uygulama parolaları). Kasası açık bir telefon, uygulama parolası geçerli oldukça eşitlemeye devam eder. Sonra kalan telefonda Cihazlar listesinden o telefonu kaldır.
+> **Telefonun kaybolur ya da çalınırsa:** WebDAV'da sunucuda o telefonun uygulama parolasını hemen iptal et (Nextcloud: Ayarlar → Güvenlik → oturumlar ve uygulama parolaları). Google Drive'da Google hesabında o telefonun oturumunu kapat (Google hesabı → Güvenlik → Cihazların); ya da KeyKey'in iznini kaldır (Üçüncü taraf bağlantıları), bu öteki telefonları da durdurur, onlarda **Yeniden bağlan**'a dokunursun. Kasası açık bir telefon, durdurulana kadar eşitlemeye devam eder. Sonra kalan telefonda Cihazlar listesinden o telefonu kaldır.
 >
-> **Ana parolanın başkasının eline geçtiğinden şüphelenirsen:** Ana parolayı değiştirmek yetmez. Bu bir iptal değildir: sunucunun dosya geçmişindeki, çöp kutusundaki ya da kullanılmayan bir telefonun dosyasındaki eski kopyalar eski parolayla açılır ve kasanın anahtarını verir; o anahtar sonraki bütün senkron dosyalarını da açar. Güvenli yol kasayı **yeni bir kasaya taşımaktır:** önce bir yedek al, sonra KeyKey'in verilerini sil (telefonun ayarlarında KeyKey → Depolama → Verileri temizle) ve ilk ekranda **Kasa oluştur** ile yeni bir ana parolayla yeni kasa kur. İlk ekrandaki **Yedekten geri yükle** eski kasayı aynı anahtarla geri kurar, bu iş için değil. Kasa açılınca Ayarlar → **Yedekten geri yükle** ile yedeği seç ve **Birleştir**: kayıtlar yeni kasanın anahtarıyla yeniden şifrelenir. Yeni kasa için sunucuda **yeni ya da boş bir klasör** kullan; eski klasörde eski kasanın dosyaları durduğu için senkron "başka bir kasa" der. Eski klasörü, sunucunun dosya geçmişini ve çöp kutusunu sil, öteki telefonları da yeni kasayla senkrondan kur.
+> **Ana parolanın başkasının eline geçtiğinden şüphelenirsen:** Ana parolayı değiştirmek yetmez. Bu bir iptal değildir: sunucunun dosya geçmişindeki, çöp kutusundaki ya da kullanılmayan bir telefonun dosyasındaki eski kopyalar eski parolayla açılır ve kasanın anahtarını verir; o anahtar sonraki bütün senkron dosyalarını da açar. Güvenli yol kasayı **yeni bir kasaya taşımaktır:** önce bir yedek al, sonra KeyKey'in verilerini sil (telefonun ayarlarında KeyKey → Depolama → Verileri temizle) ve ilk ekranda **Kasa oluştur** ile yeni bir ana parolayla yeni kasa kur. İlk ekrandaki **Yedekten geri yükle** eski kasayı aynı anahtarla geri kurar, bu iş için değil. Kasa açılınca Ayarlar → **Yedekten geri yükle** ile yedeği seç ve **Birleştir**: kayıtlar yeni kasanın anahtarıyla yeniden şifrelenir. Yeni kasa için sunucuda **yeni ya da boş bir klasör** kullan; eski klasörde eski kasanın dosyaları durduğu için senkron "başka bir kasa" der. Eski klasörü, sunucunun dosya geçmişini ve çöp kutusunu sil, öteki telefonları da yeni kasayla senkrondan kur. Google Drive'da önce eski kasanın dosyalarını sil: Drive'ın web sitesinde Ayarlar → Uygulamaları yönet → KeyKey → Seçenekler → **Gizli uygulama verilerini sil**.
 
 Senkron bir yedek değildir: yanlışlıkla sildiğin kayıt bütün telefonlardan silinir. Yedek almayı sürdür.
 

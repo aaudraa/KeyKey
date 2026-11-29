@@ -2,7 +2,7 @@
 
 KeyKey, Android için hesapsız, sunucusuz ve açık kaynak bir parola yöneticisi ve 2FA uygulaması. Google Play'de dağıtılır. Bu belge neyi, hangi sırayla ve neden yaptığımızın tek kaynağıdır; her faz bittiğinde güncellenir.
 
-**Son güncelleme:** 2026-11-29 · **Şu anki faz:** 1, Google Play (`1.13.0` Play'e hazırlanıyor); Faz 2 paralel yürüyor
+**Son güncelleme:** 2026-11-30 · **Şu anki faz:** 1, Google Play (`1.13.0` Play'e hazırlanıyor); Faz 2 paralel yürüyor
 
 ## Durum
 
@@ -100,6 +100,8 @@ KeyKey/
 │   ├── CHANGELOG.md        Değişiklik günlüğü
 │   ├── docs/               Güvenlik tasarımı, kılavuz, yayın ve denetim belgeleri
 │   ├── google-play/        Play Console'a girilenler ve test adımları
+│   ├── google-cloud/       Google Cloud kurulumu (Drive senkronunun OAuth istemcileri)
+│   ├── planlar/            Fazların uygulama planları
 │   ├── site/               Gizlilik bildirimi ve kullanım koşulları (GitHub Pages)
 │   ├── design/             Logo ve kılavuz görselleri
 │   ├── assets/             Uygulamaya giren veri dosyaları ve kaynakları
@@ -219,9 +221,10 @@ Kasanın şifreli kopyasının kullanıcının Google Drive'ında, uygulamanın 
 
 - [x] Tasarım ve plan
 - [x] Google Cloud: proje, izin ekranı, geliştirme, yükleme anahtarı ve masaüstü deneme istemcileri (proje sahibi)
-- [ ] Doğrulama denemesi (emülatörde Google hesabı, proje sahibi)
-- [ ] Yetkilendirme köprüsü, Drive istemcisi, ekranlar
-- [ ] Cihazda ve gerçek Drive ile deneme
+- [x] Doğrulama denemesi (emülatörde Google hesabı, proje sahibi)
+- [x] Yetkilendirme köprüsü, Drive istemcisi, ekranlar
+- [ ] Cihazda ve gerçek Drive ile deneme (emülatörde açma ve eşitleme yapıldı; iki cihaz, izni kaldırıp yeniden bağlanma ve Android 11 kaldı)
+- [ ] `play-services-auth` kapalı kaynak: GPL-3.0'a ek izin kararı (proje sahibi)
 - [ ] Play imza anahtarının istemcisi (proje sahibi, Play Console açılınca) ve Play'den kurulan sürümle telefonda deneme
 
 **Bitti sayılması için:** Play'den kurulan 1.14.0 iki cihazda Google Drive üzerinden eşitleniyor.
