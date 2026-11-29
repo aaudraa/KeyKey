@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:keykey/core/backup/backup_codec.dart';
+import 'package:keykey/core/platform/drive_auth.dart';
 import 'package:keykey/core/vault/vault_session.dart';
 import 'package:keykey/features/settings/data/app_settings.dart';
 import 'package:keykey/features/sync/application/sync_join.dart';
@@ -100,4 +101,46 @@ final class FakeSyncJoin implements SyncJoin {
     onJoin?.call();
     return next!();
   }
+}
+
+/// Kotlin köprüsünün yerine Google yetkilendirmesi. Varsayılan: Play
+/// hizmetleri var, hesap seçici `furkan@gmail.com` döner, izin verilir.
+final class FakeDriveAuth implements DriveAuth {
+  bool available = true;
+  String? account = 'furkan@gmail.com';
+
+  /// Verilirse hesap seçici bu tamamlanana kadar açık kalır.
+  Completer<String?>? pendingChoice;
+
+  /// Sırayla dönülecek sonuçlar; boşsa izin verilir.
+  final results = <DriveAuthorization>[];
+
+  /// `authorize` çağrılarındaki `interactive` değerleri.
+  final interactive = <bool>[];
+  int choices = 0;
+
+  @override
+  Future<bool> isAvailable() async => available;
+
+  @override
+  Future<String?> chooseAccount() async {
+    choices++;
+    final pending = pendingChoice;
+    if (pending != null) return await pending.future;
+    return account;
+  }
+
+  @override
+  Future<DriveAuthorization> authorize(
+    String account, {
+    required bool interactive,
+  }) async {
+    this.interactive.add(interactive);
+    return results.isEmpty
+        ? const DriveAuthorized('ya29.deneme')
+        : results.removeAt(0);
+  }
+
+  @override
+  Future<void> clearToken(String token) async {}
 }

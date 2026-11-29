@@ -10,11 +10,13 @@ import 'package:keykey/app/ui/kk_backdrop.dart';
 import 'package:keykey/app/ui/kk_bars.dart';
 import 'package:keykey/app/ui/kk_form.dart';
 import 'package:keykey/app/ui/kk_glass.dart';
+import 'package:keykey/app/ui/kk_section.dart';
 import 'package:keykey/app/ui/kk_sheet.dart';
 import 'package:keykey/app/ui/kk_snack.dart';
 import 'package:keykey/core/backup/backup_codec.dart';
 import 'package:keykey/core/network/secure_url.dart';
 import 'package:keykey/core/network/sync_transport.dart';
+import 'package:keykey/core/platform/drive_auth.dart';
 import 'package:keykey/core/vault/vault_session.dart';
 import 'package:keykey/features/backup/presentation/restore_screen.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
@@ -22,15 +24,22 @@ import 'package:keykey/features/settings/application/settings_controller.dart';
 import 'package:keykey/features/settings/data/app_settings.dart';
 import 'package:keykey/features/sync/application/sync_controller.dart';
 import 'package:keykey/features/sync/application/sync_service.dart';
+import 'package:keykey/features/sync/presentation/drive_connect.dart';
 import 'package:keykey/features/sync/presentation/sync_screen.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
 
-/// Senkron kapalıyken: klasör adresi, kullanıcı adı ve uygulama parolası.
-/// **Bağlan** klasörü denetler; ancak boşsa ya da bu kasanınsa, açıklama
-/// penceresinden sonra senkron açılır. Tasarım: `resources/docs/senkron.md`,
-/// "Senkronu açmak".
+/// Senkron kapalıyken: önce yer seçilir (Google Drive ya da kendi WebDAV
+/// sunucusu).
 ///
-/// [newPhone] ise kasası olmayan telefondadır ("Yeni telefon"): klasörde tek
+/// - **Google Drive:** açıklama penceresi, Google hesabı seçimi ve izin,
+///   sonra uygulama klasörü denetlenir. Tasarım: `resources/docs/
+///   google-drive.md`, "Ekranlar".
+/// - **WebDAV:** klasör adresi, kullanıcı adı ve uygulama parolası;
+///   **Bağlan** klasörü denetler, ancak boşsa ya da bu kasanınsa açıklama
+///   penceresinden sonra senkron açılır. Tasarım: `resources/docs/senkron.md`,
+///   "Senkronu açmak".
+///
+/// [newPhone] ise kasası olmayan telefondadır ("Yeni telefon"): yerde tek
 /// kasa varsa en yeni dosyası geri yükleme ekranında açılır.
 class SyncSetupForm extends ConsumerStatefulWidget {
   const new({this.newPhone = false, super.key});
@@ -48,6 +57,35 @@ class _SyncSetupFormState extends ConsumerState<SyncSetupForm> {
   bool _busy = false;
   String? _folderError;
   String? _error;
+
+  /// Yer seçildi: WebDAV formu gösteriliyor.
+  bool _webDav = false;
+
+  /// Google Play hizmetleri var mı; öğrenilene kadar `null`.
+  bool? _driveAvailable;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_checkDrive());
+  }
+
+  Future<void> _checkDrive() async {
+    final available = await ref.read(driveAuthProvider).isAvailable();
+    if (mounted) setState(() => _driveAvailable = available);
+  }
+
+  /// Bu ekranın kasası: açık kasanın kimliği, yeni telefonda `null`. Ekran
+  /// durumu tutmuyorsa (kasa kilitlendi) işlem yapılmaz.
+  ({Uint8List? id})? _vaultId() {
+    return switch (ref.read(vaultControllerProvider)) {
+      VaultOpen(:final session) when !widget.newPhone => (
+        id: session.header.vaultId,
+      ),
+      VaultNotSetUp() when widget.newPhone => (id: null),
+      _ => null,
+    };
+  }
 
   @override
   void dispose() {
@@ -74,16 +112,9 @@ class _SyncSetupFormState extends ConsumerState<SyncSetupForm> {
       });
       return;
     }
-    final vault = ref.read(vaultControllerProvider);
-    final Uint8List? vaultId;
-    switch (vault) {
-      case VaultOpen(:final session) when !widget.newPhone:
-        vaultId = session.header.vaultId;
-      case VaultNotSetUp() when widget.newPhone:
-        vaultId = null;
-      default:
-        return;
-    }
+    final vault = _vaultId();
+    if (vault == null) return;
+    final vaultId = vault.id;
     final settings = WebDavSyncSettings(
       folder: uri,
       username: _username.text,
@@ -108,17 +139,73 @@ class _SyncSetupFormState extends ConsumerState<SyncSetupForm> {
     }
     if (!mounted) return;
     setState(() => _busy = false);
+    await _proceed(folder, settings, confirmed: false);
+  }
+
+  /// Google Drive: açıklama penceresi (yeni telefonda yok), hesap seçimi ve
+  /// izin, sonra uygulama klasörü denetlenir. Vazgeçilirse bir şey yazılmaz.
+  Future<void> _connectDrive() async {
+    if (_busy) return;
+    final l10n = AppLocalizations.of(context);
+    final vault = _vaultId();
+    if (vault == null) return;
+    if (!widget.newPhone) {
+      final go = await showKkConfirm(
+        context,
+        title: l10n.syncDriveConfirmTitle,
+        message: l10n.syncDriveConfirmBody,
+        confirmLabel: l10n.syncDriveChooseAccount,
+        cancelLabel: l10n.syncCancel,
+      );
+      if (!go || !mounted) return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final settings = await connectDrive(ref);
+      // Kasa bu arada kilitlendiyse ekran gitmiştir; klasöre bakılmaz.
+      if (settings == null || !mounted) return;
+      final folder = await ref
+          .read(syncServiceProvider)
+          .inspect(settings, vault.id);
+      if (!mounted) return;
+      setState(() => _busy = false);
+      await _proceed(folder, settings, confirmed: true);
+    } on SyncTransportException catch (error) {
+      if (mounted) {
+        setState(() => _error = syncFailureText(l10n, error.kind, drive: true));
+      }
+    } finally {
+      if (mounted && _busy) setState(() => _busy = false);
+    }
+  }
+
+  /// Klasörün durumuna göre: aç, katıl, ya da neden açılmadığını söyle.
+  /// [confirmed] ise açıklama penceresi zaten gösterildi.
+  Future<void> _proceed(
+    FolderState folder,
+    SyncSettings settings, {
+    required bool confirmed,
+  }) async {
+    final l10n = AppLocalizations.of(context);
+    final drive = settings is DriveSyncSettings;
     if (widget.newPhone) return await _setUpFrom(folder, settings);
     switch (folder) {
       case FolderEmpty() || FolderSameVault():
-        await _confirmAndEnable(settings);
+        if (confirmed) {
+          await _enable(settings);
+        } else {
+          await _confirmAndEnable(settings);
+        }
       case FolderOtherVault(:final newest):
         await _offerJoin(newest, settings);
       case FolderMixedVaults():
         await showSyncInfo(
           context,
-          title: l10n.syncMixedTitle,
-          message: l10n.syncMixedBody,
+          title: drive ? l10n.syncMixedDriveTitle : l10n.syncMixedTitle,
+          message: drive ? l10n.syncMixedDriveBody : l10n.syncMixedBody,
         );
     }
   }
@@ -153,9 +240,12 @@ class _SyncSetupFormState extends ConsumerState<SyncSetupForm> {
 
   Future<void> _setUpFrom(FolderState folder, SyncSettings settings) async {
     final l10n = AppLocalizations.of(context);
+    final drive = settings is DriveSyncSettings;
     switch (folder) {
       case FolderEmpty() || FolderSameVault():
-        setState(() => _error = l10n.syncNoFiles);
+        setState(
+          () => _error = drive ? l10n.syncNoDriveFiles : l10n.syncNoFiles,
+        );
       case FolderOtherVault(:final newest):
         await context.push(
           AppRoutes.restore,
@@ -164,15 +254,14 @@ class _SyncSetupFormState extends ConsumerState<SyncSetupForm> {
       case FolderMixedVaults():
         await showSyncInfo(
           context,
-          title: l10n.syncMixedTitle,
-          message: l10n.syncMixedSetupBody,
+          title: drive ? l10n.syncMixedDriveTitle : l10n.syncMixedTitle,
+          message: drive ? l10n.syncMixedDriveBody : l10n.syncMixedSetupBody,
         );
     }
   }
 
   Future<void> _confirmAndEnable(SyncSettings settings) async {
     final l10n = AppLocalizations.of(context);
-    final snack = kkSnackFor(context);
     final confirmed = await showKkConfirm(
       context,
       title: l10n.syncConfirmTitle,
@@ -181,6 +270,12 @@ class _SyncSetupFormState extends ConsumerState<SyncSetupForm> {
       cancelLabel: l10n.syncCancel,
     );
     if (!confirmed || !mounted) return;
+    await _enable(settings);
+  }
+
+  Future<void> _enable(SyncSettings settings) async {
+    final l10n = AppLocalizations.of(context);
+    final snack = kkSnackFor(context);
     // Ekrandan çıkılsa da kullanılabilsin diye önceden alınır.
     final controller = ref.read(syncControllerProvider.notifier);
     try {
@@ -190,12 +285,112 @@ class _SyncSetupFormState extends ConsumerState<SyncSetupForm> {
     }
     snack(l10n.syncEnabled);
     final status = await controller.syncNow();
-    final error = syncStatusError(l10n, status);
+    final error = syncStatusError(
+      l10n,
+      status,
+      drive: settings is DriveSyncSettings,
+    );
     if (error != null) snack(error);
   }
 
   @override
   Widget build(BuildContext context) {
+    if (!_webDav) return _buildChoice(context);
+    // Geri, yer seçimine döner.
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !_busy) {
+          setState(() {
+            _webDav = false;
+            _error = null;
+            _folderError = null;
+          });
+        }
+      },
+      child: _buildWebDav(context),
+    );
+  }
+
+  Widget _buildChoice(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final available = _driveAvailable;
+    final error = _error;
+    return KkScaffold(
+      appBar: kkAppBar(
+        context,
+        title: widget.newPhone ? l10n.setupFromSync : l10n.syncTitle,
+      ),
+      body: ListView(
+        padding: EdgeInsets.fromLTRB(
+          0,
+          8,
+          0,
+          16 + MediaQuery.paddingOf(context).bottom,
+        ),
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: GlassSurface(
+              padding: const EdgeInsets.all(16),
+              child: Text(
+                widget.newPhone
+                    ? l10n.syncChooseSetupIntro
+                    : l10n.syncChooseIntro,
+                style: theme.textTheme.bodyMedium,
+              ),
+            ),
+          ),
+          if (_busy) const LinearProgressIndicator(),
+          KkSection(
+            title: l10n.syncWhereTitle,
+            children: [
+              ListTile(
+                leading: const KkIconBox(icon: Icons.add_to_drive_rounded),
+                title: Text(l10n.syncDriveOption),
+                subtitle: KkRowSubtitle(
+                  available == false
+                      ? l10n.syncDriveUnavailable
+                      : l10n.syncDriveOptionHelp,
+                ),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                enabled: available ?? false,
+                onTap: _busy ? null : () => unawaited(_connectDrive()),
+              ),
+              ListTile(
+                leading: const KkIconBox(icon: Icons.dns_rounded),
+                title: Text(l10n.syncWebDavOption),
+                subtitle: KkRowSubtitle(l10n.syncWebDavOptionHelp),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: _busy
+                    ? null
+                    : () => setState(() {
+                        _webDav = true;
+                        _error = null;
+                      }),
+              ),
+            ],
+          ),
+          if (error != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: Semantics(
+                liveRegion: true,
+                child: Text(
+                  error,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.error,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildWebDav(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return KkScaffold(

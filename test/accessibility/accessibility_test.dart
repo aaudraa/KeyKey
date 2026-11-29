@@ -457,7 +457,7 @@ void main() {
         GoRouter.of(tester.element(find.byType(Scaffold).first))
             .go(AppRoutes.syncSetup);
         await tester.pumpAndSettle();
-        expect(find.text('Bağlan'), findsOneWidget);
+        expect(find.text('Nereyle eşitlensin?'), findsOneWidget);
         await checkGuidelines(
           tester,
           location: AppRoutes.syncSetup,

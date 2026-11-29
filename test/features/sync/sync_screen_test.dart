@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:keykey/app/router.dart';
@@ -6,6 +9,8 @@ import 'package:keykey/app/ui/kk_snack.dart';
 import 'package:keykey/core/backup/backup_codec.dart';
 import 'package:keykey/core/crypto/crypto_exceptions.dart';
 import 'package:keykey/core/network/sync_transport.dart';
+import 'package:keykey/core/platform/drive_auth.dart';
+import 'package:keykey/features/lock/application/external_activity_gate.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/settings/data/app_settings.dart';
 import 'package:keykey/features/sync/application/sync_controller.dart';
@@ -22,6 +27,7 @@ void main() {
   late FakeSyncService sync;
   late FakeSettingsRepository settings;
   late FakeSyncJoin join;
+  late FakeDriveAuth drive;
 
   final enabled = WebDavSyncSettings(
     folder: Uri.parse('https://bulut.example.com/dav/KeyKey/'),
@@ -37,6 +43,7 @@ void main() {
     sync = FakeSyncService();
     settings = FakeSettingsRepository();
     join = FakeSyncJoin();
+    drive = FakeDriveAuth();
   });
 
   Future<FakeVaultService> openSync(
@@ -49,6 +56,7 @@ void main() {
       status: VaultOpen(service.newSession()),
       service: service,
       settings: settings,
+      driveAuth: drive,
       extraOverrides: [
         syncServiceProvider.overrideWithValue(sync),
         syncJoinProvider.overrideWithValue(join),
@@ -67,6 +75,8 @@ void main() {
     WidgetTester tester, {
     String folder = 'https://bulut.example.com/dav/KeyKey/',
   }) async {
+    await tester.tap(find.text('Kendi sunucum (WebDAV)'));
+    await tester.pumpAndSettle();
     await tester.enterText(
       find.widgetWithText(TextField, 'Klasörün adresi'),
       folder,
@@ -95,14 +105,14 @@ void main() {
       await tester.scrollUntilVisible(find.text('Senkron'), 200);
       expect(
         find.text(
-          'Kapalı. Kasayı kendi WebDAV sunucun üzerinden telefonların '
-          'arasında eşitler.',
+          'Kapalı. Kasayı Google Drive ya da kendi WebDAV sunucun '
+          'üzerinden telefonların arasında eşitler.',
         ),
         findsOneWidget,
       );
       await tester.tap(find.text('Senkron'));
       await tester.pumpAndSettle();
-      expect(find.text('Bağlan'), findsOneWidget);
+      expect(find.text('Nereyle eşitlensin?'), findsOneWidget);
     });
 
     testWidgets('boş klasör: pencere, açılır ve eşitlenir', (tester) async {
@@ -361,7 +371,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(sync.removed, ['a1b2c3']);
       expect(settings.settings.sync, isNull);
-      expect(find.text('Bağlan'), findsOneWidget);
+      expect(find.text('Nereyle eşitlensin?'), findsOneWidget);
     });
 
     testWidgets('kutu kaldırılınca dosya kalıyor', (tester) async {
@@ -422,8 +432,223 @@ void main() {
         addTearDown(tester.platformDispatcher.clearAllTestValues);
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
+        if (!on) {
+          // Büyük yazıda açıklama uzun; seçenekler kaydırınca görünür.
+          await tester.scrollUntilVisible(
+            find.text('Kendi sunucum (WebDAV)'),
+            200,
+          );
+          await tester.ensureVisible(find.text('Kendi sunucum (WebDAV)'));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          // WebDAV formu da sığıyor.
+          await tester.tap(find.text('Kendi sunucum (WebDAV)'));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+        }
         expect(find.text(on ? 'Şimdi eşitle' : 'Bağlan'), findsOneWidget);
       },
     );
   }
+
+  group('Google Drive', () {
+    final driveSync = DriveSyncSettings(account: 'furkan@gmail.com');
+
+    Future<void> chooseDrive(WidgetTester tester) async {
+      await tester.tap(find.text('Google Drive'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> chooseAccount(WidgetTester tester) async {
+      await tester.tap(find.text('Google hesabını seç'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('iki yer var, Drive üstte', (tester) async {
+      await openSync(tester);
+      final driveTop = tester.getTopLeft(find.text('Google Drive')).dy;
+      final webDavTop = tester
+          .getTopLeft(find.text('Kendi sunucum (WebDAV)'))
+          .dy;
+      expect(driveTop, lessThan(webDavTop));
+      expect(find.text('Google hesabını seçmen yeter.'), findsOneWidget);
+    });
+
+    testWidgets('Play hizmetleri yoksa Drive kapalı, WebDAV açık', (
+      tester,
+    ) async {
+      drive.available = false;
+      await openSync(tester);
+      expect(
+        find.text(
+          'Bu telefonda Google Play hizmetleri yok. Kendi sunucunla (WebDAV) '
+          'eşitleyebilirsin.',
+        ),
+        findsOneWidget,
+      );
+      await chooseDrive(tester);
+      expect(find.text('Google hesabını seç'), findsNothing);
+      expect(drive.choices, 0);
+      await tester.tap(find.text('Kendi sunucum (WebDAV)'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bağlan'), findsOneWidget);
+    });
+
+    testWidgets('boş klasör: açıklama, hesap, izin, açılır ve eşitlenir', (
+      tester,
+    ) async {
+      await openSync(tester);
+      await chooseDrive(tester);
+      expect(find.text('Google Drive ile senkron'), findsOneWidget);
+      await chooseAccount(tester);
+
+      expect(drive.interactive, [true]);
+      final inspected = sync.inspected.single as DriveSyncSettings;
+      expect(inspected.account, 'furkan@gmail.com');
+      // Açıklama zaten gösterildi; ikinci pencere yok.
+      expect(find.text('Senkron açılsın mı?'), findsNothing);
+      final saved = settings.settings.sync! as DriveSyncSettings;
+      expect(saved.account, 'furkan@gmail.com');
+      expect(sync.calls, 1);
+      expect(find.text('Google Drive · furkan@gmail.com'), findsOneWidget);
+    });
+
+    testWidgets('açıklamada vazgeçilince hesap sorulmuyor', (tester) async {
+      await openSync(tester);
+      await chooseDrive(tester);
+      await tester.tap(find.text('Vazgeç'));
+      await tester.pumpAndSettle();
+      expect(drive.choices, 0);
+      expect(settings.settings.sync, isNull);
+    });
+
+    testWidgets(
+      'hesap seçiminde ya da izinde vazgeçilince bir şey yazılmıyor',
+      (tester) async {
+        await openSync(tester);
+        drive.account = null;
+        await chooseDrive(tester);
+        await chooseAccount(tester);
+        expect(drive.interactive, isEmpty);
+
+        drive
+          ..account = 'furkan@gmail.com'
+          ..results.add(const DriveAuthCancelled());
+        await chooseDrive(tester);
+        await chooseAccount(tester);
+        expect(drive.interactive, [true]);
+        expect(sync.inspected, isEmpty);
+        expect(settings.settings.sync, isNull);
+        expect(find.text('Nereyle eşitlensin?'), findsOneWidget);
+      },
+    );
+
+    testWidgets('Play hizmetleri izinde yoksa söyleniyor', (tester) async {
+      drive.results.add(const DriveAuthUnavailable());
+      await openSync(tester);
+      await chooseDrive(tester);
+      await chooseAccount(tester);
+      expect(
+        find.text(
+          'Bu telefonda Google Play hizmetleri yok ya da kullanılamıyor.',
+        ),
+        findsOneWidget,
+      );
+      expect(settings.settings.sync, isNull);
+    });
+
+    testWidgets('başka kasa: katılma önerisi; karışık: açılmıyor', (
+      tester,
+    ) async {
+      sync.folder = const FolderMixedVaults();
+      await openSync(tester);
+      await chooseDrive(tester);
+      await chooseAccount(tester);
+      expect(
+        find.text('Bu Google hesabında birden çok KeyKey kasası var.'),
+        findsOneWidget,
+      );
+      expect(settings.settings.sync, isNull);
+    });
+
+    testWidgets(
+      'Google ekranı açıkken kilit erteleniyor, 3 dakikada kilitleniyor',
+      (tester) async {
+        final choice = Completer<String?>();
+        drive.pendingChoice = choice;
+        await openSync(tester);
+        await chooseDrive(tester);
+        await tester.tap(find.text('Google hesabını seç'));
+        await tester.pump();
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(Scaffold).first),
+        );
+        expect(container.read(externalActivityGateProvider), isTrue);
+
+        await tester.pump(const Duration(minutes: 3));
+        await tester.pump();
+        expect(container.read(vaultControllerProvider), isA<VaultLocked>());
+
+        choice.complete('furkan@gmail.com');
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(sync.inspected, isEmpty);
+        expect(settings.settings.sync, isNull);
+      },
+    );
+
+    testWidgets('açıkken yer satırı, kapatma penceresinde Google notu', (
+      tester,
+    ) async {
+      settings = FakeSettingsRepository(
+        AppSettings.defaults.withSync(driveSync),
+      );
+      await openSync(tester);
+      expect(find.text('Yer'), findsOneWidget);
+      expect(find.text('Google Drive · furkan@gmail.com'), findsOneWidget);
+      expect(find.text('Yeniden bağlan'), findsNothing);
+      await tester.scrollUntilVisible(find.text('Senkronu kapat'), 200);
+      await tester.tap(find.text('Senkronu kapat'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Üçüncü taraf bağlantıları'), findsOneWidget);
+    });
+
+    testWidgets('izin gerekince Yeniden bağlan: ekranlı izin, sonra eşitleme', (
+      tester,
+    ) async {
+      settings = FakeSettingsRepository(
+        AppSettings.defaults.withSync(driveSync),
+      );
+      sync.error = const SyncTransportException(
+        SyncFailureKind.consentRequired,
+      );
+      await openSync(tester);
+      expect(
+        find.text('Google Drive izni yenilenmeli. Yeniden bağlan.'),
+        findsOneWidget,
+      );
+      // Otomatik eşitleme ekran açmadı.
+      expect(drive.interactive, isEmpty);
+      final before = sync.calls;
+
+      sync.error = null;
+      await tester.tap(find.text('Yeniden bağlan'));
+      await tester.pumpAndSettle();
+      expect(drive.interactive, [true]);
+      expect(sync.calls, before + 1);
+      expect(find.text('Yeniden bağlan'), findsNothing);
+    });
+
+    testWidgets('Drive hataları Google Drive diye yazıyor', (tester) async {
+      settings = FakeSettingsRepository(
+        AppSettings.defaults.withSync(driveSync),
+      );
+      sync.error = const SyncTransportException(SyncFailureKind.offline);
+      await openSync(tester);
+      expect(
+        find.text("Google Drive'a ulaşılamadı. Bağlantını denetle."),
+        findsOneWidget,
+      );
+    });
+  });
 }

@@ -13,9 +13,11 @@ import 'package:keykey/core/network/sync_transport.dart';
 import 'package:keykey/core/vault/vault_session.dart';
 import 'package:keykey/features/backup/application/auto_backup_controller.dart';
 import 'package:keykey/features/settings/application/settings_controller.dart';
+import 'package:keykey/features/settings/data/app_settings.dart';
 import 'package:keykey/features/sync/application/sync_controller.dart';
 import 'package:keykey/features/sync/application/sync_merger.dart';
 import 'package:keykey/features/sync/application/sync_service.dart';
+import 'package:keykey/features/sync/presentation/drive_connect.dart';
 import 'package:keykey/features/sync/presentation/sync_devices.dart';
 import 'package:keykey/features/sync/presentation/sync_setup_form.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
@@ -29,29 +31,48 @@ String syncAgo(AppLocalizations l10n, DateTime at, DateTime now) {
   return l10n.syncDaysAgo(passed.inDays);
 }
 
-/// Taşıyıcı hatasının kullanıcıya söylenişi.
-String syncFailureText(AppLocalizations l10n, SyncFailureKind kind) =>
-    switch (kind) {
-      SyncFailureKind.offline => l10n.syncErrorOffline,
-      SyncFailureKind.unauthorized => l10n.syncErrorUnauthorized,
-      SyncFailureKind.certificate => l10n.syncErrorCertificate,
-      SyncFailureKind.redirect => l10n.syncErrorRedirect,
-      SyncFailureKind.notFound => l10n.syncErrorNotFound,
-      SyncFailureKind.server => l10n.syncErrorServer,
-      SyncFailureKind.insufficientStorage => l10n.syncErrorStorage,
-      SyncFailureKind.tooLarge => l10n.syncErrorTooLarge,
-      SyncFailureKind.badResponse => l10n.syncErrorBadResponse,
-      SyncFailureKind.consentRequired => l10n.syncErrorConsentRequired,
-      SyncFailureKind.accountMismatch => l10n.syncErrorAccountMismatch,
-      SyncFailureKind.googleUnavailable => l10n.syncErrorGoogleUnavailable,
-    };
+/// Taşıyıcı hatasının kullanıcıya söylenişi. [drive] ise Google Drive'a
+/// göre söylenir (kullanıcı adı ya da sunucu yok).
+String syncFailureText(
+  AppLocalizations l10n,
+  SyncFailureKind kind, {
+  bool drive = false,
+}) => switch (kind) {
+  SyncFailureKind.offline when drive => l10n.syncErrorDriveOffline,
+  SyncFailureKind.unauthorized when drive => l10n.syncErrorDriveUnauthorized,
+  SyncFailureKind.server when drive => l10n.syncErrorDriveServer,
+  SyncFailureKind.insufficientStorage when drive => l10n.syncErrorDriveStorage,
+  SyncFailureKind.offline => l10n.syncErrorOffline,
+  SyncFailureKind.unauthorized => l10n.syncErrorUnauthorized,
+  SyncFailureKind.certificate => l10n.syncErrorCertificate,
+  SyncFailureKind.redirect => l10n.syncErrorRedirect,
+  SyncFailureKind.notFound => l10n.syncErrorNotFound,
+  SyncFailureKind.server => l10n.syncErrorServer,
+  SyncFailureKind.insufficientStorage => l10n.syncErrorStorage,
+  SyncFailureKind.tooLarge => l10n.syncErrorTooLarge,
+  SyncFailureKind.badResponse => l10n.syncErrorBadResponse,
+  SyncFailureKind.consentRequired => l10n.syncErrorConsentRequired,
+  SyncFailureKind.accountMismatch => l10n.syncErrorAccountMismatch,
+  SyncFailureKind.googleUnavailable => l10n.syncErrorGoogleUnavailable,
+};
 
 /// Durumun hata metni; hata yoksa `null`.
-String? syncStatusError(AppLocalizations l10n, SyncStatus status) {
+String? syncStatusError(
+  AppLocalizations l10n,
+  SyncStatus status, {
+  bool drive = false,
+}) {
   if (status.otherVault) return l10n.syncOtherVaultTitle;
   final failure = status.failure;
-  return failure == null ? null : syncFailureText(l10n, failure);
+  return failure == null ? null : syncFailureText(l10n, failure, drive: drive);
 }
+
+/// Bu hatalarda Drive izni yeniden istenince eşitleme sürebilir.
+const Set<SyncFailureKind> _reconnectFailures = {
+  SyncFailureKind.consentRequired,
+  SyncFailureKind.accountMismatch,
+  SyncFailureKind.unauthorized,
+};
 
 /// Bir eşitleme sorununun metni. Telefon, modeli biliniyorsa modeliyle
 /// anılır. Bir kez gösterilen bildirimler (parola, kurtarma) burada yok.
@@ -91,7 +112,11 @@ class SyncSection extends ConsumerWidget {
     final settings = ref.watch(settingsControllerProvider);
     final status = ref.watch(syncControllerProvider);
     final sync = settings?.sync;
-    final error = syncStatusError(l10n, status);
+    final error = syncStatusError(
+      l10n,
+      status,
+      drive: sync is DriveSyncSettings,
+    );
     final Widget subtitle;
     if (sync == null) {
       subtitle = KkRowSubtitle(l10n.syncRowOff);
@@ -158,10 +183,14 @@ class _StatusSection extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final status = ref.watch(syncControllerProvider);
-    final last =
-        status.lastSyncAt ??
-        ref.watch(settingsControllerProvider)?.sync?.lastSyncAt;
-    final error = syncStatusError(l10n, status);
+    final sync = ref.watch(settingsControllerProvider)?.sync;
+    final last = status.lastSyncAt ?? sync?.lastSyncAt;
+    final drive = sync is DriveSyncSettings ? sync : null;
+    final error = syncStatusError(l10n, status, drive: drive != null);
+    final reconnect =
+        drive != null &&
+        !status.running &&
+        _reconnectFailures.contains(status.failure);
     final issues = [
       for (final issue in status.issues)
         ?syncIssueText(l10n, issue, status.devices),
@@ -169,6 +198,15 @@ class _StatusSection extends ConsumerWidget {
     return KkSection(
       title: l10n.syncTitle,
       children: [
+        ListTile(
+          leading: const KkIconBox(icon: Icons.cloud_rounded),
+          title: Text(l10n.syncPlaceLabel),
+          subtitle: KkRowSubtitle(switch (sync) {
+            DriveSyncSettings(:final account) => l10n.syncPlaceDrive(account),
+            WebDavSyncSettings(:final folder) => folder.host,
+            null => '',
+          }),
+        ),
         ListTile(
           leading: const KkIconBox(icon: Icons.cloud_done_rounded),
           title: Text(l10n.syncLastSync),
@@ -189,6 +227,12 @@ class _StatusSection extends ConsumerWidget {
             ),
             title: Text(text, style: TextStyle(color: theme.colorScheme.error)),
           ),
+        if (reconnect)
+          ListTile(
+            leading: const KkIconBox(icon: Icons.link_rounded),
+            title: Text(l10n.syncReconnect),
+            onTap: () => unawaited(_reconnect(context, ref, drive.account)),
+          ),
         ListTile(
           leading: const KkIconBox(icon: Icons.sync_rounded),
           title: Text(l10n.syncNow),
@@ -202,9 +246,23 @@ class _StatusSection extends ConsumerWidget {
   Future<void> _syncNow(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
     final snack = kkSnackFor(context);
+    final drive =
+        ref.read(settingsControllerProvider)?.sync is DriveSyncSettings;
     final status = await ref.read(syncControllerProvider.notifier).syncNow();
     if (!status.enabled) return;
-    snack(syncStatusError(l10n, status) ?? l10n.syncDone);
+    snack(syncStatusError(l10n, status, drive: drive) ?? l10n.syncDone);
+  }
+
+  /// Google'ın izni yeniden istenir (izin ekranı açılabilir), alınırsa
+  /// hemen eşitlenir.
+  Future<void> _reconnect(
+    BuildContext context,
+    WidgetRef ref,
+    String account,
+  ) async {
+    if (!await reconnectDrive(ref, account)) return;
+    if (!context.mounted) return;
+    await _syncNow(context, ref);
   }
 }
 
@@ -229,10 +287,13 @@ class _TurnOffSection extends ConsumerWidget {
   Future<void> _turnOff(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
     final snack = kkSnackFor(context);
-    final deleteFile = await _confirmTurnOff(context);
-    if (deleteFile == null) return;
     final sync = ref.read(settingsControllerProvider)?.sync;
     if (sync == null) return;
+    final deleteFile = await _confirmTurnOff(
+      context,
+      drive: sync is DriveSyncSettings,
+    );
+    if (deleteFile == null) return;
     var deleted = true;
     if (deleteFile) {
       try {
@@ -253,8 +314,9 @@ class _TurnOffSection extends ConsumerWidget {
 }
 
 /// Kapatma penceresi: onaylanırsa dosyanın da silinip silinmeyeceği,
-/// vazgeçilirse `null`.
-Future<bool?> _confirmTurnOff(BuildContext context) {
+/// vazgeçilirse `null`. [drive] ise Google erişiminin neden kaldırılmadığı da
+/// söylenir.
+Future<bool?> _confirmTurnOff(BuildContext context, {required bool drive}) {
   final l10n = AppLocalizations.of(context);
   var deleteFile = true;
   return showKkSheet<bool>(
@@ -279,6 +341,13 @@ Future<bool?> _confirmTurnOff(BuildContext context) {
               ),
               const SizedBox(height: 12),
               Text(l10n.syncTurnOffBody, style: theme.textTheme.bodyMedium),
+              if (drive) ...[
+                const SizedBox(height: 8),
+                Text(
+                  l10n.syncTurnOffDriveNote,
+                  style: theme.textTheme.bodyMedium,
+                ),
+              ],
               const SizedBox(height: 8),
               CheckboxListTile(
                 contentPadding: EdgeInsets.zero,

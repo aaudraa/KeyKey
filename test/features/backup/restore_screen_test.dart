@@ -82,6 +82,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Senkrondan kur'));
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Kendi sunucum (WebDAV)'));
+      await tester.pumpAndSettle();
       await tester.enterText(
         find.widgetWithText(TextField, 'Klasörün adresi'),
         folder.toString(),
@@ -142,6 +144,48 @@ void main() {
       expect(find.byIcon(Icons.settings_outlined), findsOneWidget);
       // Kasa açılınca ilk eşitleme.
       expect(sync.calls, 1);
+    });
+
+    testWidgets('Google Drive ile en yeni dosyadan kuruluyor', (tester) async {
+      sync.folder = FolderOtherVault(restores.parse(backup));
+      restores.onReplace = () => settings.settings = AppSettings.defaults
+          .withSync(restores.replacedSync);
+      await pump(tester, const VaultNotSetUp(), settings: settings, sync: sync);
+      await tester.ensureVisible(find.text('Senkrondan kur'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Senkrondan kur'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Google Drive'));
+      await tester.pumpAndSettle();
+      // Yeni telefonda açıklama penceresi yok; doğrudan hesap seçimi.
+      expect(
+        (sync.inspected.single as DriveSyncSettings).account,
+        'furkan@gmail.com',
+      );
+      expect(sync.inspectedVaults.single, isNull);
+
+      await typeSecret(tester, FakeRestoreService.password);
+      await tester.tap(find.widgetWithText(FilledButton, 'Geri yükle'));
+      await tester.pumpAndSettle();
+      expect(
+        (restores.replacedSync! as DriveSyncSettings).account,
+        'furkan@gmail.com',
+      );
+      expect(sync.calls, 1);
+    });
+
+    testWidgets('Google Drive boşsa söyleniyor', (tester) async {
+      await pump(tester, const VaultNotSetUp(), settings: settings, sync: sync);
+      await tester.ensureVisible(find.text('Senkrondan kur'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Senkrondan kur'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Google Drive'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Bu Google hesabında KeyKey senkron dosyası yok.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('yanlış parolada bir şey yazılmıyor', (tester) async {
