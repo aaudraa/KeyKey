@@ -257,6 +257,8 @@ Bekleyenler:
 | `cross_file` | 0.3.5+5 | 0.4.0 | `file_selector` ve `image_picker` henüz 0.4'e izin vermiyor |
 | `material_color_utilities`, `test_api` | 0.13.0, 0.7.12 | 0.13.1, 0.7.15 | Flutter SDK'sı bu sürümlere sabitliyor; Flutter güncellenince gelir |
 | `built_collection` | 5.1.2 | 6.0.0 | Yalnızca kod üretim araçlarında; uygulamaya girmez |
+| Flutter | 3.47.9 | 3.50.1 | 3.50'de Material bileşenleri `material_ui` paketine ayrıldı, `flutter/material.dart` eskidi. KeyKey'in kullandığı paketler (`go_router`, `flutter_zxing`, `camera`) henüz eski yolu kullanıyor; yalnızca KeyKey geçerse uygulamada iki ayrı Material kopyası çalışır. Paketler geçince Flutter yükseltilir |
+| `sodium` | 4.1.2+1 | 4.1.5+1 | Dart 3.14 (Flutter 3.50) istiyor. İçindeki libsodium aynı sürüm (1.0.22); değişen derleme betiğindeki küçük düzeltmeler |
 
 ## Bilinen açıklar
 
