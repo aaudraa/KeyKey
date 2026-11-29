@@ -747,7 +747,7 @@
   "syncJoinFailed": "Katılamadı; bu telefonun kasası değişmedi.",
   "syncJoinDone": "Bu telefonda artık senkron kasasının ana parolası geçerli. Parmak iziyle açmayı yeniden aç.",
   "termsSyncTitle": "Senkronu açarsan",
-  "termsSyncBody": "Senkronu açarsan kasanın şifreli bir kopyası senin seçtiğin WebDAV sunucusuna yazılır ve aynı klasörü kullanan telefonlarınla eşitlenir. Kopya ana parolanla şifrelidir; sunucu içeriğini okuyamaz. KeyKey ve geliştiricileri o sunucuya erişmez. Sunucunun güvenliği ve uygulama parolasının saklanması senin ya da sunucu sağlayıcının sorumluluğundadır. Senkron yedek yerine geçmez: bir telefonda silinen kayıt öteki telefonlardan da silinir, bu yüzden yedek almayı sürdür.",
+  "termsSyncBody": "Senkronu açarsan kasanın şifreli bir kopyası senin seçtiğin yere, Google Drive'ına ya da kendi WebDAV sunucuna yazılır ve aynı yeri kullanan telefonlarınla eşitlenir. Kopya ana parolanla şifrelidir; ne Google ne de sunucu içeriğini okuyabilir. KeyKey ve geliştiricileri o yere erişmez. Google Drive'ı Google'ın kendi koşullarıyla kullanırsın; Google hesabının ve kendi sunucunun güvenliği, uygulama parolasının saklanması senin ya da sağlayıcının sorumluluğundadır. Senkron yedek yerine geçmez: bir telefonda silinen kayıt öteki telefonlardan da silinir, bu yüzden yedek almayı sürdür.",
   "passkeyCreateFor": "{site} için passkey",
   "passkeySignInFor": "{site} sitesine passkey ile giriş",
   "passkeyCreateTitle": "Passkey oluştur",

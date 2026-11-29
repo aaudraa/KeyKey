@@ -6,7 +6,7 @@ permalink: /kosullar/
 
 # Kullanım koşulları
 
-**Sürüm:** 4 · **Tarih:** 2026-11-22 · English: [Terms of use](terms.md)
+**Sürüm:** 5 · **Tarih:** 2026-11-30 · English: [Terms of use](terms.md)
 
 KeyKey bu koşulları kasa kurulmadan ya da açılmadan önce bir kez gösterir; "Okudum, anladım ve kabul ediyorum." işaretlenmeden devam edilmez. Ayarlar → Hakkında → **Kullanım koşulları**'ndan yeniden okunabilir. Uygulamadaki metinle bu sayfa aynıdır; koşullar değişirse sürüm numarası artar ve uygulama yeni metni bir kez daha sorar. Verilerle ilgili ayrıntılar [gizlilik bildiriminde](gizlilik.md), lisansın tamamı [GPL-3.0 metninde](https://www.gnu.org/licenses/gpl-3.0.html).
 
@@ -30,7 +30,7 @@ Telefon kaybolur, bozulur ya da KeyKey silinirse kasa da gider. Düzenli olarak 
 
 ## Senkronu açarsan
 
-Senkronu açarsan kasanın şifreli bir kopyası senin seçtiğin WebDAV sunucusuna yazılır ve aynı klasörü kullanan telefonlarınla eşitlenir. Kopya ana parolanla şifrelidir; sunucu içeriğini okuyamaz. KeyKey ve geliştiricileri o sunucuya erişmez. Sunucunun güvenliği ve uygulama parolasının saklanması senin ya da sunucu sağlayıcının sorumluluğundadır. Senkron yedek yerine geçmez: bir telefonda silinen kayıt öteki telefonlardan da silinir, bu yüzden yedek almayı sürdür.
+Senkronu açarsan kasanın şifreli bir kopyası senin seçtiğin yere, Google Drive'ına ya da kendi WebDAV sunucuna yazılır ve aynı yeri kullanan telefonlarınla eşitlenir. Kopya ana parolanla şifrelidir; ne Google ne de sunucu içeriğini okuyabilir. KeyKey ve geliştiricileri o yere erişmez. Google Drive'ı Google'ın kendi koşullarıyla kullanırsın; Google hesabının ve kendi sunucunun güvenliği, uygulama parolasının saklanması senin ya da sağlayıcının sorumluluğundadır. Senkron yedek yerine geçmez: bir telefonda silinen kayıt öteki telefonlardan da silinir, bu yüzden yedek almayı sürdür.
 
 ## Telefonunun güvenliği
 
