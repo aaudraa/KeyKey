@@ -204,7 +204,7 @@ Emülatör testleri `flutter test integration_test -d <emülatör>` ile çalış
 - [x] Yayın zinciri: imzasız AAB, yükleme anahtarıyla imza, imza ve APK denetimi, taslak sürüm; tek kullanımlık anahtarla yayın provası ([yayın](docs/yayin.md))
 - [x] Gizlilik bildirimi ve kullanım koşulları GitHub Pages'te
 - [x] Play Console'a girilecek metinler ve form cevapları ([`google-play/`](google-play/))
-- [ ] İngilizce mağaza ekran görüntüleri: `en-US` görüntüleri şimdilik Türkçe arayüzü gösteriyor
+- [x] İngilizce mağaza ekran görüntüleri; iki dilin görüntüleri de güncel arayüzden
 - [x] Yükleme anahtarı (proje sahibi, [`yukleme-anahtari-olustur.sh`](scripts/yukleme-anahtari-olustur.sh))
 - [x] `v1.13.0` etiketi, dağıtım onayı, taslakta AAB
 - [ ] Play Console: kişisel geliştirici hesabı, uygulama, Play App Signing, formlar, iç test (proje sahibi)
