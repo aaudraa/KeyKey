@@ -185,7 +185,7 @@ void main() {
         utf8.decode([for (final m in plain) ...m.message]),
       ) as Map<String, dynamic>;
       expect(json.keys, unorderedEquals(['version', 'createdAt', 'records']));
-      expect(json['version'], 6);
+      expect(json['version'], 7);
       expect(json['createdAt'], createdAt.millisecondsSinceEpoch);
       final first = (json['records'] as List).first as Map<String, dynamic>;
       expect(
@@ -207,12 +207,12 @@ void main() {
       });
     });
 
-    test('yalnızca eski türler olsa da içerik sürümü 6', () async {
-      // Sürüm 3 parola kaydını (passkey) 1.10 okuyamaz; içerik sürümü 6 ona
-      // "daha yeni yedek" dedirtir. Şifreli kayıtların içi burada görünmediği
-      // için her yedek bu sürümle yazılır.
+    test('yalnızca eski türler olsa da yedeğin içerik sürümü 7', () async {
+      // Ayar kaydının sürüm 9'unu (Drive senkronu) 1.13 okuyamaz; içerik
+      // sürümü 7 ona "daha yeni yedek" dedirtir. Şifreli kayıtların içi burada
+      // görünmediği için her yedek bu sürümle yazılır.
       final contents = await decode(await encode(sampleRecords()));
-      expect(contents.version, 6);
+      expect(contents.version, 7);
       expect(contents.sync, isNull);
     });
 
@@ -228,7 +228,8 @@ void main() {
           'settings': AppSettings.currentVersion,
           'card': CardContent.currentVersion,
           'note': NoteContent.currentVersion,
-          'payload': BackupCodec.payloadVersion,
+          'backup': BackupCodec.backupPayloadVersion,
+          'sync': BackupCodec.syncPayloadVersion,
         },
         {
           'login': 3,
@@ -236,16 +237,17 @@ void main() {
           'settings': 8,
           'card': 1,
           'note': 1,
-          'payload': 6,
+          'backup': 7,
+          'sync': 6,
         },
       );
     });
 
-    test('kart ve not içerik sürümü 6 ile gidip geliyor', () async {
+    test('kart ve not içerik sürümü 7 ile gidip geliyor', () async {
       for (final type in ['card', 'note']) {
         final records = [...sampleRecords(), record(9, type: type)];
         final contents = await decode(await encode(records));
-        expect(contents.version, 6, reason: type);
+        expect(contents.version, 7, reason: type);
         expectSame(contents.records, records);
       }
     });
@@ -555,7 +557,7 @@ void main() {
 
     test('daha yeni içerik sürümü ayrı hatayla reddediliyor', () async {
       await expectLater(
-        decode(await withPayload({...payload([]), 'version': 7})),
+        decode(await withPayload({...payload([]), 'version': 8})),
         throwsA(isA<NewerBackupException>()),
       );
     });
@@ -567,19 +569,19 @@ void main() {
         // "bozuk" sanmamalı.
         await expectLater(
           decode(
-            await withPayload({...payload([]), 'version': 7, 'app': '1.5.0'}),
+            await withPayload({...payload([]), 'version': 8, 'app': '1.5.0'}),
           ),
           throwsA(isA<NewerBackupException>()),
         );
         await expectLater(
-          decode(await withPayload({'version': 7, 'items': <Object>[]})),
+          decode(await withPayload({'version': 8, 'items': <Object>[]})),
           throwsA(isA<NewerBackupException>()),
         );
       },
     );
 
-    test('sürüm 2-6 içerikte kart ve not açılıyor', () async {
-      for (final version in [2, 3, 4, 5, 6]) {
+    test('sürüm 2-7 içerikte kart ve not açılıyor', () async {
+      for (final version in [2, 3, 4, 5, 6, 7]) {
         final contents = await decode(
           await withPayload({
             ...payload([
@@ -674,7 +676,7 @@ void main() {
       });
 
       test('sürüm 4 ve sonrası senkron bilgisi taşıyabilir', () async {
-        for (final version in [5, 6]) {
+        for (final version in [5, 6, 7]) {
           final contents = await decode(
             await withPayload({
               ...v4([entry()], sync()),
@@ -767,6 +769,8 @@ void main() {
           sync: info,
         );
         final contents = await decode(bytes);
+        // Senkron dosyası ayar kaydı taşımaz; 6'da kalır ki 1.13 telefonları
+        // 1.14'ün dosyasını okumaya devam etsin.
         expect(contents.version, 6);
         expect(contents.records, hasLength(2));
         expect(contents.sync?.device, 'a1b2c3');

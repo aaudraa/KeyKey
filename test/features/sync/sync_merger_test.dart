@@ -92,7 +92,7 @@ void main() {
     contents: BackupContents(
       createdAt: now,
       records: records,
-      version: BackupCodec.payloadVersion,
+      version: BackupCodec.syncPayloadVersion,
       sync: SyncInfo(
         device: device,
         passwordChangedAt: passwordAt,
