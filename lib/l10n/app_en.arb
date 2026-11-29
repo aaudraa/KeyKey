@@ -792,7 +792,7 @@
   "@settingsLicenses": {
     "description": "Settings entry that opens the license page."
   },
-  "licensesKeyKeyBody": "KeyKey is free and open-source software, distributed under the GNU General Public License 3.0 (GPL-3.0): you may study, change and share it under the same license. It comes with absolutely no warranty; it is provided as is.",
+  "licensesKeyKeyBody": "KeyKey is free and open-source software, distributed under the GNU General Public License 3.0 (GPL-3.0): you may study, change and share it under the same license. An additional permission (GPL-3.0 section 7) allows it to be conveyed with the Google Play services libraries used for Google Drive sync. It comes with absolutely no warranty; it is provided as is.",
   "@licensesKeyKeyBody": {
     "description": "Licenses screen: KeyKey's own license, freedoms and no-warranty notice."
   },

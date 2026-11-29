@@ -224,7 +224,7 @@ Kasanın şifreli kopyasının kullanıcının Google Drive'ında, uygulamanın 
 - [x] Doğrulama denemesi (emülatörde Google hesabı, proje sahibi)
 - [x] Yetkilendirme köprüsü, Drive istemcisi, ekranlar
 - [ ] Cihazda ve gerçek Drive ile deneme (emülatörde açma ve eşitleme yapıldı; iki cihaz, izni kaldırıp yeniden bağlanma ve Android 11 kaldı)
-- [ ] `play-services-auth` kapalı kaynak: GPL-3.0'a ek izin kararı (proje sahibi)
+- [x] `play-services-auth` kapalı kaynak: GPL-3.0'a [ek izin](LISANS-EK-IZNI.md) (proje sahibinin kararı)
 - [ ] Play imza anahtarının istemcisi (proje sahibi, Play Console açılınca) ve Play'den kurulan sürümle telefonda deneme
 
 **Bitti sayılması için:** Play'den kurulan 1.14.0 iki cihazda Google Drive üzerinden eşitleniyor.

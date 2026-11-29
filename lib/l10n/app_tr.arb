@@ -185,7 +185,7 @@
   "generatorWords": "Sözcük sayısı: {count}",
   "generatorPassphraseNote": "Sözcükler EFF'nin İngilizce listesinden seçilir.",
   "settingsLicenses": "Lisanslar",
-  "licensesKeyKeyBody": "KeyKey özgür ve açık kaynaklı bir yazılımdır, GNU Genel Kamu Lisansı 3.0 (GPL-3.0) ile dağıtılır: kaynak kodunu inceleyebilir, değiştirebilir ve aynı lisansla paylaşabilirsin. Hiçbir garanti olmadan, olduğu gibi sunulur.",
+  "licensesKeyKeyBody": "KeyKey özgür ve açık kaynaklı bir yazılımdır, GNU Genel Kamu Lisansı 3.0 (GPL-3.0) ile dağıtılır: kaynak kodunu inceleyebilir, değiştirebilir ve aynı lisansla paylaşabilirsin. Google Drive senkronu için Google Play hizmetleri kütüphaneleriyle birlikte dağıtılabilmesine ek izin verilmiştir (GPL-3.0 madde 7). Hiçbir garanti olmadan, olduğu gibi sunulur.",
   "licensesCopyright": "© 2026 KeyKey geliştiricileri",
   "licensesReadKeyKey": "Lisans metnini oku",
   "licensesUsed": "KeyKey'in kullandıkları",

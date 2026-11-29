@@ -75,7 +75,16 @@ JetBrains Java annotations, JetBrains
 JSpecify annotations, The JSpecify Authors
 javax.inject, The JSR-330 Expert Group
 Jakarta Dependency Injection, Eclipse Foundation
-ReLinker, KeepSafe Software''';
+ReLinker, KeepSafe Software
+
+Google Drive sync uses the Google Play services client libraries
+(play-services-auth and the libraries it brings), Google. They are not open
+source; they are licensed under the Android Software Development Kit License
+Agreement (https://developer.android.com/studio/terms). KeyKey's GPL-3.0
+license grants an additional permission under section 7 to convey KeyKey
+combined with them.
+
+The Apache License, Version 2.0 follows.''';
 
 /// QR okuyucunun derlenen C++ kitaplıkları ve lisans metinleri.
 const _embeddedNative = [
