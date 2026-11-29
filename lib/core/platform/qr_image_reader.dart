@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_zxing/flutter_zxing.dart';
+import 'package:flutter_zxing/core.dart';
 import 'package:image_picker/image_picker.dart';
 
 /// Görselden QR okumanın sonucu.
@@ -39,9 +39,9 @@ final class ZxingQrImageReader implements QrImageReader {
 
   final ImagePicker _picker;
 
-  /// Görsel bu boyuta küçültülerek okunur. Varsayılan 768, çok hesaplı
-  /// Google Authenticator QR'larında yetmeyebiliyor.
-  static const _maxSize = 2048;
+  /// Görsel küçültülmeden, ters renkliler de denenerek okunur: çok hesaplı
+  /// Google Authenticator QR'ları küçültülünce okunamayabiliyor.
+  static const _reader = BarcodeReader(formats: {BarcodeFormat.qrCode});
 
   @override
   Future<QrImageResult> pickAndRead() async {
@@ -56,19 +56,11 @@ final class ZxingQrImageReader implements QrImageReader {
   /// [file]'daki QR'ı okur ve dosyayı siler.
   Future<QrImageResult> readFile(XFile file) async {
     try {
-      final code = await zx.readBarcodeImagePath(
-        file,
-        DecodeParams(
-          format: Format.qrCode,
-          tryHarder: true,
-          tryInverted: true,
-          maxSize: _maxSize,
-        ),
-      );
-      final text = code.text;
-      return code.isValid && text != null
-          ? QrImageRead(text)
-          : const QrImageNotFound();
+      final code = await _reader.read(await file.readAsBytes());
+      return code == null ? const QrImageNotFound() : QrImageRead(code.text);
+    } on ZxingException {
+      // Bozuk ya da desteklenmeyen görsel.
+      return const QrImageNotFound();
     } finally {
       await _delete(file.path);
     }
