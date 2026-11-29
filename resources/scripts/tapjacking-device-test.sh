@@ -4,11 +4,13 @@
 #
 # Kullanım: resources/scripts/tapjacking-device-test.sh [seri]
 #
-# Önce: KeyKey kurulu ve kullanım koşulları bir kez elle kabul edilmiş olmalı
-# (yeni kurulumda ve güncellemeden sonra ilk ekran koşullardır; kabulden
-# sonra kilit ya da kurulum ekranı gelir, ikisinde de parola kutusunun
-# "Göster" düğmesi var) ve saldırgan uygulama derlenmiş olmalı:
+# Önce: KeyKey kurulu ve içinde bir kasa olmalı. Kasa yokken her soğuk
+# açılış tanıtım ekranıyla başlar ve "Göster" düğmesi bulunmaz; kasa varken
+# açılışta kilit ekranı gelir, parola kutusunda "Göster" düğmesi var.
+# Saldırgan uygulama derlenmiş olmalı:
 #   android/gradlew -p resources/test-apps/saldirgan assembleDebug
+# Betik süresince animasyonları kapatır (kilit ekranının animasyonu
+# uiautomator'ı bekletir), sonunda eski değerlere döndürür.
 #
 # Denenenler:
 # 1. Yarı saydam, dokunuşları geçiren bindirme penceresi açıkken KeyKey öne
@@ -78,10 +80,24 @@ command -v cygpath >/dev/null && apk_arg=$(cygpath -w "$attacker_apk")
 device install -r "$apk_arg" >/dev/null || { echo "Saldırgan APK kurulamadı."; exit 2; }
 device shell appops set "$attacker" SYSTEM_ALERT_WINDOW allow
 
+anim_keys=(window_animation_scale transition_animation_scale animator_duration_scale)
+declare -A anim_old
+for k in "${anim_keys[@]}"; do
+  anim_old[$k]=$(device shell settings get global "$k" | tr -d '\r')
+  device shell settings put global "$k" 0
+done
+
 cleanup() {
   device shell am start -n "$attacker/.MainActivity" --es mod kapat >/dev/null 2>&1
   device shell settings delete secure enabled_accessibility_services >/dev/null 2>&1
   device shell settings put secure accessibility_enabled 0 >/dev/null 2>&1
+  for k in "${anim_keys[@]}"; do
+    if [[ "${anim_old[$k]}" == null ]]; then
+      device shell settings delete global "$k" >/dev/null 2>&1
+    else
+      device shell settings put global "$k" "${anim_old[$k]}" >/dev/null 2>&1
+    fi
+  done
 }
 trap cleanup EXIT
 
@@ -135,10 +151,17 @@ sleep 1
 device shell input keyevent 61
 sleep 3
 log=$(device logcat -d -s KKOKUYUCU | grep 'olay=')
-alive=$(grep -c 'olay=' <<<"$log")
 read_lines=$(grep -cE 'pencere=[1-9]|olay_kaynagi_keykey=true' <<<"$log")
 max_texts=$(grep -oE 'metin=[0-9]+' <<<"$log" | cut -d= -f2 | sort -n | tail -1)
-echo "  okuyucu $alive olay aldı; KeyKey'e ait $read_lines olayda en fazla ${max_texts:-0} metin okudu"
+echo "  KeyKey öndeyken okuyucu $(grep -c 'olay=' <<<"$log") olay aldı; $read_lines olayda en fazla ${max_texts:-0} metin okudu"
+# Canlılık: Android 14+ KeyKey'in olaylarını okuyucuya hiç göndermez, bu yüzden
+# servisin çalıştığı başka bir uygulamayla (Ayarlar) gösterilir.
+device logcat -c
+device shell am start -a android.settings.SETTINGS >/dev/null
+sleep 3
+alive=$(device logcat -d -s KKOKUYUCU | grep -c 'olay=')
+device shell input keyevent 3
+echo "  Ayarlar öndeyken okuyucu $alive olay aldı"
 [[ $alive -gt 0 ]] && check ok "okuyucu servis çalışıyor" || check no "okuyucu servis çalışıyor"
 if [[ $sdk -ge 34 ]]; then
   [[ $read_lines -eq 0 ]] && check ok "KeyKey'in ekranı okunamıyor" \
