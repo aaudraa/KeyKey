@@ -2967,6 +2967,18 @@
   "@syncErrorBadResponse": {
     "description": "Sync error: bad response."
   },
+  "syncErrorConsentRequired": "Google Drive permission needs to be renewed. Reconnect.",
+  "@syncErrorConsentRequired": {
+    "description": "Sync error: Google consent must be given again (Drive)."
+  },
+  "syncErrorAccountMismatch": "KeyKey tried to connect to a different Google account. Reconnect.",
+  "@syncErrorAccountMismatch": {
+    "description": "Sync error: the Google token belongs to another account than the one sync was set up with."
+  },
+  "syncErrorGoogleUnavailable": "Google Play services are missing or unavailable on this phone.",
+  "@syncErrorGoogleUnavailable": {
+    "description": "Sync error: Google Play services unavailable (Drive)."
+  },
   "syncIssueClock": "{device}'s clock is ahead; its file was not taken.",
   "@syncIssueClock": {
     "description": "Sync issue. {device} is a phone name.",

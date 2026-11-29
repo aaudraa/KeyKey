@@ -41,6 +41,9 @@ String syncFailureText(AppLocalizations l10n, SyncFailureKind kind) =>
       SyncFailureKind.insufficientStorage => l10n.syncErrorStorage,
       SyncFailureKind.tooLarge => l10n.syncErrorTooLarge,
       SyncFailureKind.badResponse => l10n.syncErrorBadResponse,
+      SyncFailureKind.consentRequired => l10n.syncErrorConsentRequired,
+      SyncFailureKind.accountMismatch => l10n.syncErrorAccountMismatch,
+      SyncFailureKind.googleUnavailable => l10n.syncErrorGoogleUnavailable,
     };
 
 /// Durumun hata metni; hata yoksa `null`.
