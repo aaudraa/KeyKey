@@ -2,14 +2,14 @@
 
 KeyKey, Android için hesapsız, sunucusuz ve açık kaynak bir parola yöneticisi ve 2FA uygulaması. Google Play'de dağıtılır. Bu belge neyi, hangi sırayla ve neden yaptığımızın tek kaynağıdır; her faz bittiğinde güncellenir.
 
-**Son güncelleme:** 2026-11-29 · **Şu anki faz:** 1, Google Play (`1.13.0` Play'e hazırlanıyor)
+**Son güncelleme:** 2026-11-29 · **Şu anki faz:** 1, Google Play (`1.13.0` Play'e hazırlanıyor); Faz 2 paralel yürüyor
 
 ## Durum
 
 | Faz | Konu | Büyüklük | Branch | Durum |
 |---|---|---|---|---|
 | 1 | Google Play | M | `faz/1-google-play` | Sürüyor |
-| 2 | Google Drive senkronu | L | `faz/2-google-drive` | Planlandı |
+| 2 | Google Drive senkronu | L | `faz/2-google-drive` | Sürüyor (Faz 1'in Play adımlarını beklerken, proje sahibinin onayıyla) |
 | 3 | Windows sürümü | XL | `faz/3-windows` | Planlandı |
 
 Büyüklük göreli iş miktarını gösterir, takvim sözü değildir. Dal adları faz başlayınca kesinleşir. İlerlemeyi [milestone'lardan](https://github.com/aaudraa/KeyKey/milestones) da izleyebilirsin.
@@ -215,7 +215,16 @@ Emülatör testleri `flutter test integration_test -d <emülatör>` ile çalış
 
 ### Faz 2 — Google Drive senkronu
 
-Kasanın şifreli kopyasının kullanıcının Google Drive'ında, uygulamanın kendi klasöründe tutulması. Kullanıcı yalnızca Google hesabını seçer; sunucu adresi ya da uygulama parolası sorulmaz. Google'ın kendi giriş ekranı kullanılır. Drive yalnızca şifreli dosyayı görür. Proje sahibinin Google Cloud'da bir OAuth istemcisi açması gerekir.
+Kasanın şifreli kopyasının kullanıcının Google Drive'ında, uygulamanın kendi klasöründe tutulması. Kullanıcı yalnızca Google hesabını seçer; sunucu adresi ya da uygulama parolası sorulmaz. Google'ın kendi giriş ekranı kullanılır. Drive yalnızca şifreli dosyayı görür. Takip: #8. Tasarım: [Google Drive senkronu](docs/google-drive.md); plan: [`planlar/`](planlar/2026-11-29-faz-2-google-drive.md); Google Cloud kurulumu: [`google-cloud/oauth.md`](google-cloud/oauth.md).
+
+- [x] Tasarım ve plan
+- [x] Google Cloud: proje, izin ekranı, geliştirme, yükleme anahtarı ve masaüstü deneme istemcileri (proje sahibi)
+- [ ] Doğrulama denemesi (emülatörde Google hesabı, proje sahibi)
+- [ ] Yetkilendirme köprüsü, Drive istemcisi, ekranlar
+- [ ] Cihazda ve gerçek Drive ile deneme
+- [ ] Play imza anahtarının istemcisi (proje sahibi, Play Console açılınca) ve Play'den kurulan sürümle telefonda deneme
+
+**Bitti sayılması için:** Play'den kurulan 1.14.0 iki cihazda Google Drive üzerinden eşitleniyor.
 
 ### Faz 3 — Windows sürümü
 
