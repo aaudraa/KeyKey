@@ -70,7 +70,7 @@ Bugünkü senkron, kullanıcının bir WebDAV sunucusu (Nextcloud gibi), adresi 
   - Sonuç izin ekranı gerektirmiyorsa (`hasResolution() == false`) erişim izni döner.
   - Gerektiriyorsa ve `interactive` ise `PendingIntent` ana aktiviteden başlatılır, dönen sonuçtan erişim izni okunur. Kullanıcı vazgeçerse "vazgeçildi" döner.
   - Gerektiriyorsa ve `interactive` değilse "izin gerekiyor" döner; ekran açılmaz.
-  - Dönen değer: erişim izni ve (öğrenilebiliyorsa) hesabın e-postası. İkisi de yalnızca bellekte tutulur, izin hiçbir yere yazılmaz.
+  - Dönen değer: yalnızca erişim izni. Yetkilendirme sonucu hesabın e-postasını taşımaz (deneme: `toGoogleSignInAccount()` boş); hesap denetimi Drive'dan yapılır (aşağıda). İzin yalnızca bellekte tutulur, hiçbir yere yazılmaz.
 - `clearToken(token)`: Drive 401 dönünce eski izin Android'in önbelleğinden atılır, bir kez yeniden `authorize` denenir.
 - Etkileşimli `authorize` yalnızca kullanıcının dokunduğu bir düğmeden çağrılır: **Google hesabını seç**, **Yeniden bağlan**, **Şimdi eşitle**. Otomatik tetikler (açılış, değişiklik, öne gelme) her zaman etkileşimsizdir.
 - Köprü hata ayrıntısını (istisna metni, hesap adı) Dart'a taşımaz; yalnızca tür döner: `ok`, `consentRequired`, `cancelled`, `unavailable`, `failed`.
@@ -83,7 +83,7 @@ Bugünkü senkron, kullanıcının bir WebDAV sunucusu (Nextcloud gibi), adresi 
 - Sonraki her `authorize` o hesapla istenir.
 - Her eşitlemenin başında, erişim izninin gerçekten o hesaba ait olduğu Drive'dan doğrulanır (`about?fields=user(emailAddress)`, küçük harfe çevrilip karşılaştırılır). Farklıysa eşitleme hiçbir şey okumadan ve yazmadan durur: "KeyKey başka bir Google hesabına bağlanmaya çalıştı. Yeniden bağlan." Bu denetim, köprünün hesabı sabitleyemediği durumda da korur.
 
-Uygulama başlamadan önce kısa bir deneme bu üç noktayı doğrulamalı (bkz. [Doğrulanacaklar](#doğrulanacaklar)); biri tutmazsa bu bölüm deneyin sonucuna göre güncellenir, ama "başka hesaba sessizce yazmama" kuralı değişmez.
+Kısa bir deneme bu noktaları doğruladı (bkz. [Doğrulanacaklar](#doğrulanacaklar)); "başka hesaba sessizce yazmama" kuralı değişmez.
 
 ### Drive istemcisi
 
@@ -206,13 +206,15 @@ Cihazda:
 
 ## Doğrulanacaklar
 
-Yazılmadan önce küçük bir Kotlin denemesiyle (atılacak kod) emülatörde doğrulanır; sonuç bu belgeye işlenir:
+Yazılmadan önce küçük bir Kotlin denemesiyle (atılan kod, ayrı bir etkinlik) Medium_Phone_API_37.0 emülatöründe, tek Google hesabıyla, 2026-11-29'da doğrulandı:
 
-1. `AuthorizationRequest` bir hesaba bağlanabiliyor mu (`setAccount`), ve izin verilmiş bir hesapta etkileşimsiz çağrı ekran açmadan izin döndürüyor mu?
-2. Drive `about?fields=user(emailAddress)` `drive.appdata` izniyle e-postayı her zaman dolduruyor mu (Google'ın başvurusu `about.get` için bu izni kabul ediyor)?
-3. `drive.appdata` izniyle dosya sürümleri listelenip silinebiliyor mu?
-4. **Faz 3 için:** aynı Cloud projesindeki bir masaüstü istemcisi (bilgisayarda küçük bir betik, tarayıcıyla giriş) Android'in yazdığı uygulama klasörü dosyalarını görüyor mu? Görmüyorsa Faz 3 başlamadan bu belge ve yol haritası yeniden ele alınır.
-5. Google'ın hesap seçicisi ve izin ekranı ana etkinliği `paused`/`hidden` durumuna geçiriyor mu, yoksa yalnızca `inactive` mi? Yalnızca `inactive` ise kilit istisnası gerekmez ve eklenmez.
+1. **Hesaba bağlama: tutuyor.** `setAccount` ile kurulan istek seçilen hesabın izin ekranını açtı ve `drive.appdata` izni döndü. Hemen ardından aynı istek ekran açmadan (`hasResolution() == false`) izin döndürdü. Emülatörde tek hesap olduğu için başka hesaba düşme durumu denenemedi; bunu Drive'daki e-posta denetimi yakalar.
+2. **`about` e-postası: tutuyor.** `about?fields=user(emailAddress)` `drive.appdata` izniyle 200 döndü ve e-posta seçilen hesapla eşleşti. Yetkilendirme sonucunda e-posta yok (yukarıda), bu yüzden hesap denetiminin tek kaynağı bu çağrı.
+3. **Sürümler: tutuyor.** Bir dosya oluşturulup iki kez güncellenince 3 sürüm listelendi; en yenisi dışındakiler silindi (204), 1 sürüm kaldı. Yükleme yanıtında `fields=id,md5Checksum` ile `md5Checksum` geldi. `clearToken` başarılı.
+4. **Faz 3: tutuyor.** Aynı Cloud projesindeki masaüstü istemcisi (tarayıcıyla giriş, aynı hesap) Android'in yazdığı dosyayı uygulama klasöründe gördü. Faz 3'ün planı değişmez.
+5. **Yaşam döngüsü: istisna gerekiyor.** Hesap seçici yalnızca `onPause` getirdi (Flutter'da `inactive`), ama Google'ın izin ekranı `onStop` getirdi (`hidden`/`paused`). İzin ekranı açıkken kilitlenmemek için kilit istisnası (`ExternalActivityGate`) gerekir ve eklenir.
+
+Denemeden kalan `keykey-sync-deneme.keykey` dosyası deneme hesabının uygulama klasöründe durur. Adı senkron dosyası kalıbına uyduğu için gerçek Drive denemesinden önce silinir; okunamayan bir dosyanın eşitlemeyi bozmadığı da o sırada görülür.
 
 ## Belgeler
 

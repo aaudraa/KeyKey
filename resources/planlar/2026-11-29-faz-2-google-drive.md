@@ -36,12 +36,12 @@ Tasarımın ima ettiği, en çok can yakacak beş durum; her birinin testi sahib
 
 Tasarımın "Doğrulanacaklar" bölümündeki beş soru. Kod depoya girmez; yalnızca sonuçlar tasarım belgesine işlenir.
 
-**Önkoşul (proje sahibi):** Medium_Phone_API_37.0 emülatörü pencereli açılır, proje sahibi Ayarlar → Google'dan bir Google hesabıyla giriş yapar (deneme hesabı önerilir). Emülatör testleri o sırada çalışmıyor olmalı (makinede tek emülatör kuralı).
+**Önkoşul (proje sahibi):** Medium_Phone_API_37.0 emülatörü pencereli açılır, proje sahibi Ayarlar → Google'dan bir Google hesabıyla giriş yapar (deneme hesabı önerilir). Emülatör testleri o sırada çalışmıyor olmalı (makinede tek emülatör kuralı). Emülatör `-no-snapshot` ile açılır; anlık görüntüden açılan emülatör kapanınca hesap girişi silinir.
 
-- [ ] **Adım 1:** Geçici bir dalda (`deneme/drive`, push edilmez) `MainActivity`'ye hata ayıklama düğmesiyle tetiklenen bir Kotlin denemesi: hesap seçici → `AuthorizationRequest` (`setAccount`) → izin; ikinci çağrının etkileşimsiz izin döndürdüğü; Drive'a bir dosya yazma, `about?fields=user(emailAddress)`, dosyanın sürümlerini listeleme ve silme. Ana etkinliğin yaşam döngüsü durumları logcat'e yazılır.
-- [ ] **Adım 2:** Masaüstü istemcisiyle (`D:\KeyKey-Desktop-Json\*.json`, depoya girmez) scratchpad'de küçük bir Python betiği: tarayıcıyla geri dönüş adresli (loopback) giriş, `drive.appdata`, uygulama klasörünü listeleme. Android'in yazdığı dosya görünüyor mu?
-- [ ] **Adım 3:** Sonuçları `resources/docs/google-drive.md`'ye işle: "Doğrulanacaklar" bölümü "Doğrulandı" olur, tutmayan noktada tasarım düzeltilir (özellikle kilit istisnası ve Faz 3). Faz 3 sorusu olumsuzsa dur, proje sahibine bildir.
-- [ ] **Adım 4:** Deneme dalını sil, `git status` temiz. Commit: `belge(drive): doğrulama denemesinin sonuçları`.
+- [x] **Adım 1:** (Yapıldı 2026-11-29; düğme yerine `am start` ile açılan ayrı bir deneme etkinliği.) Geçici bir dalda (`deneme/drive`, push edilmez) `MainActivity`'ye hata ayıklama düğmesiyle tetiklenen bir Kotlin denemesi: hesap seçici → `AuthorizationRequest` (`setAccount`) → izin; ikinci çağrının etkileşimsiz izin döndürdüğü; Drive'a bir dosya yazma, `about?fields=user(emailAddress)`, dosyanın sürümlerini listeleme ve silme. Ana etkinliğin yaşam döngüsü durumları logcat'e yazılır.
+- [x] **Adım 2:** Masaüstü istemcisiyle (`D:\KeyKey-Desktop-Json\*.json`, depoya girmez) scratchpad'de küçük bir Python betiği: tarayıcıyla geri dönüş adresli (loopback) giriş, `drive.appdata`, uygulama klasörünü listeleme. Android'in yazdığı dosya görünüyor mu?
+- [x] **Adım 3:** Sonuçları `resources/docs/google-drive.md`'ye işle: "Doğrulanacaklar" bölümü "Doğrulandı" olur, tutmayan noktada tasarım düzeltilir (özellikle kilit istisnası ve Faz 3). Faz 3 sorusu olumsuzsa dur, proje sahibine bildir.
+- [x] **Adım 4:** Deneme dalını sil, `git status` temiz. Commit: `belge(drive): doğrulama denemesinin sonuçları`.
 
 ### Görev 1: Yedek ve senkron dosyası için ayrı içerik sürümü
 
@@ -190,7 +190,7 @@ Tasarımın "Doğrulanacaklar" bölümündeki beş soru. Kod depoya girmez; yaln
 
 **Arayüzler:**
 - Tüketir: `driveAuthProvider`, `externalActivityGateProvider`, `syncServiceProvider.inspect`, mevcut `_offerJoin` / `_setUpFrom` / `_confirmAndEnable` akışı (iki taşıyıcı ortak kullanır).
-- Üretir: `Future<DriveSyncSettings?> connectDrive(WidgetRef ref)`: `chooseAccount` ve `authorize(interactive: true)` `ExternalActivityGate.run` içinde (Görev 0 kilit istisnasını gereksiz bulduysa kapı yalnızca yaşam döngüsü gerektirdiği kadar); vazgeçilirse `null`.
+- Üretir: `Future<DriveSyncSettings?> connectDrive(WidgetRef ref)`: `chooseAccount` ve `authorize(interactive: true)` `ExternalActivityGate.run` içinde (Görev 0: izin ekranı etkinliği `onStop`'a götürüyor, kapı gerekli); vazgeçilirse `null`.
 - Metinler (Türkçe; İngilizcesi aynı anlamda): yer seçimi başlığı "Nereyle eşitlensin?", `Google Drive` / "Google hesabını seçmen yeter", `Kendi sunucum (WebDAV)` / "Nextcloud ya da başka bir WebDAV sunucusu"; Drive açıklama penceresi tasarımdaki maddeler; durum satırı "Yer: Google Drive · <e-posta>" ya da "Yer: <sunucu adı>"; "Yeniden bağlan"; kapatma penceresine "Google erişimi bu telefondan kaldırılmaz; öteki telefonların da erişimini kaldırmak için Google hesabı → Güvenlik → Üçüncü taraf bağlantıları."; Play hizmetleri yokken Drive satırı kapalı ve "Bu telefonda Google Play hizmetleri yok. Kendi sunucunla (WebDAV) eşitleyebilirsin."; birden çok kasa: "Bu Google hesabında birden çok KeyKey kasası var." ve Drive → Ayarlar → Uygulamaları yönet'ten gizli verileri silme açıklaması.
 
 - [ ] **Adım 1: Başarısız ekran testleri** (sahte köprü ve sahte servisle):
@@ -212,7 +212,7 @@ Tasarımın "Doğrulanacaklar" bölümündeki beş soru. Kod depoya girmez; yaln
 - Oluştur: `integration_test/drive_sync_test.dart` (`fake_drive_server.dart`'ı telefonda `127.0.0.1`'de çalıştırır; sahte `DriveAuth` sabit izin döner)
 
 - [ ] **Adım 1:** Entegrasyon testi: iki kasa durumunu Drive taşıyıcısıyla birleştirme, gerçek SQLite ve libsodium; `flutter test integration_test/drive_sync_test.dart -d <emülatör>` Android 17 ve 11'de PASS (önce `flutter test integration_test` hepsi, makine kurallarıyla, tek emülatör).
-- [ ] **Adım 2:** Gerçek kullanıcı yolu, gerçek Drive, Android 17 emülatörü ve Görev 0'daki hesap: senkronu Drive ile aç → kayıt ekle → uygulamayı sil, **Senkrondan kur** → kayıt orada; sil → geri gelmez; parola değiştir → öteki "telefon" yeni parolaya geçer; Google hesabından izni kaldır → "Yeniden bağlan" → eşitleme sürer. Android 11'de bağlanma ve bir eşitleme. Adb yalnızca gözlem ve dokunma için.
+- [ ] **Adım 2:** Gerçek kullanıcı yolu, gerçek Drive, Android 17 emülatörü ve Görev 0'daki hesap. Önce Görev 0'dan kalan `keykey-sync-deneme.keykey` ile eşitlemenin bozulmadığına bak, sonra o dosyayı sil. Senkronu Drive ile aç → kayıt ekle → uygulamayı sil, **Senkrondan kur** → kayıt orada; sil → geri gelmez; parola değiştir → öteki "telefon" yeni parolaya geçer; Google hesabından izni kaldır → "Yeniden bağlan" → eşitleme sürer. Android 11'de bağlanma ve bir eşitleme. Adb yalnızca gözlem ve dokunma için.
 - [ ] **Adım 3:** `logcat-scan.sh` ve `memory-scan.sh` ile izin ve e-posta sızıntısı yok.
 - [ ] **Adım 4:** Commit `test(senkron): Drive senkronunun cihaz testi`.
 
