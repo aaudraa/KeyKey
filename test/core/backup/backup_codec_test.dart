@@ -234,7 +234,7 @@ void main() {
         {
           'login': 3,
           'otp': 1,
-          'settings': 8,
+          'settings': 9,
           'card': 1,
           'note': 1,
           'backup': 7,

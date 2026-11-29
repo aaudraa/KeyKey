@@ -37,10 +37,56 @@ final class AutoBackupFolder {
   }
 }
 
-/// Senkronun bu telefondaki bilgileri: WebDAV klasörü, kimlik bilgileri ve
-/// son eşitlemenin izi. Ayar kaydıyla kasanın içinde şifreli durur; senkron
-/// dosyasına girmez. Tasarım: `resources/docs/senkron.md`.
-final class SyncSettings {
+/// Senkronun bu telefondaki bilgileri: nereyle eşitlendiği ve son eşitlemenin
+/// izi. Ayar kaydıyla kasanın içinde şifreli durur; senkron dosyasına girmez.
+/// Tasarım: `resources/docs/senkron.md` ve `resources/docs/google-drive.md`.
+sealed class SyncSettings {
+  const new();
+
+  /// Son başarılı eşitlemenin zamanı.
+  DateTime? get lastSyncAt;
+
+  /// Son yüklenen senkron dosyasının içerik özeti (64 küçük onaltılık
+  /// karakter); değişmeyen durum yeniden yüklenmez.
+  String? get lastDigest;
+
+  /// Son eşitlemenin izini değiştirir; bağlantı bilgileri aynı kalır.
+  SyncSettings withLastSync(DateTime at, String digest);
+
+  Map<String, Object?> toJson();
+
+  static final _digest = RegExp(r'^[0-9a-f]{64}$');
+
+  /// `kind` alanına göre WebDAV ya da Drive. `kind` alanı olmayan beş alanlı
+  /// nesne ayar kaydının sürüm 7 ve 8'inden kalan WebDAV bilgisidir. Alan
+  /// kümesi tam olmalı, her alan kurala uymalı; uymazsa `null`.
+  static SyncSettings? tryParse(Object? value) {
+    if (value is! Map<String, Object?>) return null;
+    if (!value.containsKey('kind')) return WebDavSyncSettings._parse(value);
+    final rest = {...value}..remove('kind');
+    return switch (value['kind']) {
+      'webdav' => WebDavSyncSettings._parse(rest),
+      'drive' => DriveSyncSettings._parse(rest),
+      _ => null,
+    };
+  }
+
+  static bool _hasKeys(Map<String, Object?> value, Set<String> keys) =>
+      value.length == keys.length && keys.containsAll(value.keys);
+
+  /// Son eşitlemenin izi kurala uyuyor mu.
+  static bool _validTrace(Object? lastSyncAt, Object? lastDigest) =>
+      (lastSyncAt == null || (lastSyncAt is int && lastSyncAt >= 0)) &&
+      (lastDigest == null ||
+          (lastDigest is String && _digest.hasMatch(lastDigest)));
+
+  static DateTime? _time(Object? value) => value is int
+      ? DateTime.fromMillisecondsSinceEpoch(value, isUtc: true)
+      : null;
+}
+
+/// Kendi sunucusuyla (WebDAV) eşitleme.
+final class WebDavSyncSettings extends SyncSettings {
   const new({
     required this.folder,
     required this.username,
@@ -57,23 +103,25 @@ final class SyncSettings {
   /// Sunucunun uygulama parolası (ya da hesap parolası).
   final String appPassword;
 
-  /// Son başarılı eşitlemenin zamanı.
+  @override
   final DateTime? lastSyncAt;
 
-  /// Son yüklenen senkron dosyasının içerik özeti (64 küçük onaltılık
-  /// karakter); değişmeyen durum yeniden yüklenmez.
+  @override
   final String? lastDigest;
 
-  /// Son eşitlemenin izini değiştirir; bağlantı bilgileri aynı kalır.
-  SyncSettings withLastSync(DateTime at, String digest) => SyncSettings(
-    folder: folder,
-    username: username,
-    appPassword: appPassword,
-    lastSyncAt: at,
-    lastDigest: digest,
-  );
+  @override
+  WebDavSyncSettings withLastSync(DateTime at, String digest) =>
+      WebDavSyncSettings(
+        folder: folder,
+        username: username,
+        appPassword: appPassword,
+        lastSyncAt: at,
+        lastDigest: digest,
+      );
 
+  @override
   Map<String, Object?> toJson() => {
+    'kind': 'webdav',
     'folder': folder.toString(),
     'username': username,
     'appPassword': appPassword,
@@ -81,11 +129,8 @@ final class SyncSettings {
     'lastDigest': lastDigest,
   };
 
-  static final _digest = RegExp(r'^[0-9a-f]{64}$');
-
   /// Tam beş alan; adres kurala uyar, kullanıcı adı ve parola boş değil.
-  /// Uymazsa `null`.
-  static SyncSettings? tryParse(Object? value) {
+  static WebDavSyncSettings? _parse(Map<String, Object?> value) {
     const keys = {
       'folder',
       'username',
@@ -93,11 +138,7 @@ final class SyncSettings {
       'lastSyncAt',
       'lastDigest',
     };
-    if (value is! Map<String, Object?> ||
-        value.length != keys.length ||
-        !keys.containsAll(value.keys)) {
-      return null;
-    }
+    if (!SyncSettings._hasKeys(value, keys)) return null;
     final folder = value['folder'];
     final username = value['username'];
     final appPassword = value['appPassword'];
@@ -108,27 +149,80 @@ final class SyncSettings {
     if (uri == null || !isSecureServiceUrl(uri)) return null;
     if (username is! String || username.isEmpty) return null;
     if (appPassword is! String || appPassword.isEmpty) return null;
-    if (lastSyncAt != null && (lastSyncAt is! int || lastSyncAt < 0)) {
-      return null;
-    }
-    if (lastDigest != null &&
-        (lastDigest is! String || !_digest.hasMatch(lastDigest))) {
-      return null;
-    }
-    return SyncSettings(
+    if (!SyncSettings._validTrace(lastSyncAt, lastDigest)) return null;
+    return WebDavSyncSettings(
       folder: uri,
       username: username,
       appPassword: appPassword,
-      lastSyncAt: lastSyncAt is int
-          ? DateTime.fromMillisecondsSinceEpoch(lastSyncAt, isUtc: true)
-          : null,
+      lastSyncAt: SyncSettings._time(lastSyncAt),
       lastDigest: lastDigest as String?,
     );
   }
 
   /// Kimlik bilgisi günlüğe ya da hata mesajına düşmesin.
   @override
-  String toString() => 'SyncSettings(${folder.host})';
+  String toString() => 'SyncSettings(webdav, ${folder.host})';
+}
+
+/// Google Drive'ın uygulama klasörüyle eşitleme.
+final class DriveSyncSettings extends SyncSettings {
+  /// [account] kırpılıp küçük harfe çevrilir.
+  new({required String account, this.lastSyncAt, this.lastDigest})
+    : account = normalizeAccount(account);
+
+  /// En uzun e-posta adresi.
+  static const maxAccountLength = 254;
+
+  /// Bağlanırken seçilen Google hesabının e-postası, küçük harf. Her
+  /// eşitlemede Drive'ın bildirdiği hesapla karşılaştırılır.
+  final String account;
+
+  @override
+  final DateTime? lastSyncAt;
+
+  @override
+  final String? lastDigest;
+
+  static String normalizeAccount(String account) =>
+      account.trim().toLowerCase();
+
+  @override
+  DriveSyncSettings withLastSync(DateTime at, String digest) =>
+      DriveSyncSettings(account: account, lastSyncAt: at, lastDigest: digest);
+
+  @override
+  Map<String, Object?> toJson() => {
+    'kind': 'drive',
+    'account': account,
+    'lastSyncAt': lastSyncAt?.millisecondsSinceEpoch,
+    'lastDigest': lastDigest,
+  };
+
+  /// Tam üç alan; hesap boş değil, `@` içerir ve 254 karakteri aşmaz.
+  static DriveSyncSettings? _parse(Map<String, Object?> value) {
+    const keys = {'account', 'lastSyncAt', 'lastDigest'};
+    if (!SyncSettings._hasKeys(value, keys)) return null;
+    final account = value['account'];
+    final lastSyncAt = value['lastSyncAt'];
+    final lastDigest = value['lastDigest'];
+    if (account is! String) return null;
+    final normalized = normalizeAccount(account);
+    if (normalized.isEmpty ||
+        !normalized.contains('@') ||
+        normalized.length > maxAccountLength) {
+      return null;
+    }
+    if (!SyncSettings._validTrace(lastSyncAt, lastDigest)) return null;
+    return DriveSyncSettings(
+      account: normalized,
+      lastSyncAt: SyncSettings._time(lastSyncAt),
+      lastDigest: lastDigest as String?,
+    );
+  }
+
+  /// Hesap günlüğe ya da hata mesajına düşmesin.
+  @override
+  String toString() => 'SyncSettings(drive)';
 }
 
 /// Uygulama arka plana geçince kasanın kilitlenmeden önce bekleyeceği süre.
@@ -190,9 +284,10 @@ final class AppSettings {
   /// [backupReminderSnoozedUntil]), sürüm 4 [vaultSort] ve [generator]
   /// alanlarını, sürüm 5 [autoBackupFolder] alanını, sürüm 6
   /// [backgroundLock] ve [plainKeyboard] alanlarını, sürüm 7 [sync] alanını,
-  /// sürüm 8 [autofillVerifySites] alanını ekledi. Eski sürümler okunmaya
-  /// devam eder.
-  static const currentVersion = 8;
+  /// sürüm 8 [autofillVerifySites] alanını ekledi, sürüm 9 [sync]'e Google
+  /// Drive türünü ve `kind` alanını getirdi. Eski sürümler okunmaya devam
+  /// eder.
+  static const currentVersion = 9;
 
   /// 2FA kodlarını göstermeden önce parmak izi veya ana parola istenir.
   final bool otpRequireAuth;
@@ -366,7 +461,7 @@ final class AppSettings {
       5 => const {...v3, 'vaultSort', 'generator', 'autoBackupFolder'},
       6 => v6,
       7 => const {...v6, 'sync'},
-      currentVersion => const {...v6, 'sync', 'autofillVerifySites'},
+      8 || currentVersion => const {...v6, 'sync', 'autofillVerifySites'},
       _ => null,
     };
     if (keys == null ||
@@ -383,7 +478,7 @@ final class AppSettings {
     if (!_isTime(lastBackupAt) || !_isTime(snoozedUntil)) return null;
     var vaultSort = LoginSort.name;
     var generator = GeneratorPreferences.defaults;
-    if (version case 4 || 5 || 6 || 7 || currentVersion) {
+    if (version case 4 || 5 || 6 || 7 || 8 || currentVersion) {
       final sortName = decoded['vaultSort'];
       final sort = LoginSort.values
           .where((s) => _sortName(s) == sortName)
@@ -394,7 +489,7 @@ final class AppSettings {
       generator = parsed;
     }
     AutoBackupFolder? autoBackupFolder;
-    if (version case 5 || 6 || 7 || currentVersion) {
+    if (version case 5 || 6 || 7 || 8 || currentVersion) {
       final folder = decoded['autoBackupFolder'];
       if (folder != null) {
         autoBackupFolder = AutoBackupFolder.tryParse(folder);
@@ -403,7 +498,7 @@ final class AppSettings {
     }
     var backgroundLock = BackgroundLock.immediately;
     var plainKeyboard = false;
-    if (version case 6 || 7 || currentVersion) {
+    if (version case 6 || 7 || 8 || currentVersion) {
       final lock = BackgroundLock.bySeconds(decoded['backgroundLockSeconds']);
       final plain = decoded['plainKeyboard'];
       if (lock == null || plain is! bool) return null;
@@ -411,12 +506,18 @@ final class AppSettings {
       plainKeyboard = plain;
     }
     SyncSettings? sync;
-    if (version case 7 || currentVersion when decoded['sync'] != null) {
-      sync = SyncSettings.tryParse(decoded['sync']);
+    final rawSync = decoded['sync'];
+    if (version case 7 || 8 || currentVersion when rawSync != null) {
+      // Sürüm 9'dan önce yalnızca WebDAV vardı ve `kind` alanı yazılmazdı;
+      // sürüm 9 her zaman yazar.
+      final hasKind =
+          rawSync is Map<String, Object?> && rawSync.containsKey('kind');
+      if (hasKind != (version == currentVersion)) return null;
+      sync = SyncSettings.tryParse(rawSync);
       if (sync == null) return null;
     }
     var autofillVerifySites = false;
-    if (version == currentVersion) {
+    if (version case 8 || currentVersion) {
       final verify = decoded['autofillVerifySites'];
       if (verify is! bool) return null;
       autofillVerifySites = verify;

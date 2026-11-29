@@ -27,7 +27,7 @@ final class _Vault {
 void main() {
   const passwordA = 'Ana-Parola-2026';
   const passwordB = 'Telefon-B-Parola-2026';
-  final sync = SyncSettings(
+  final sync = WebDavSyncSettings(
     folder: Uri.parse('https://bulut.example.com/dav/KeyKey/'),
     username: 'ayse',
     appPassword: 'uygulama-parolasi',
@@ -196,7 +196,7 @@ void main() {
         blob: settingsRecord.blob,
       ),
     )!;
-    expect(settings.sync!.folder, sync.folder);
+    expect((settings.sync! as WebDavSyncSettings).folder, sync.folder);
     // N3: bu telefonun yedekleri eski kasanın; katılınan kasa hiç
     // yedeklenmemiş sayılır, otomatik yedek ilk fırsatta yazar.
     expect(settings.lastBackupAt, isNull);

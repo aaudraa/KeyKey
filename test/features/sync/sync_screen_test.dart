@@ -23,7 +23,7 @@ void main() {
   late FakeSettingsRepository settings;
   late FakeSyncJoin join;
 
-  final enabled = SyncSettings(
+  final enabled = WebDavSyncSettings(
     folder: Uri.parse('https://bulut.example.com/dav/KeyKey/'),
     username: 'ayse',
     appPassword: 'uygulama-parolasi',
@@ -110,13 +110,16 @@ void main() {
       await fill(tester);
       await connect(tester);
 
-      expect(sync.inspected.single.folder, enabled.folder);
+      expect(
+        (sync.inspected.single as WebDavSyncSettings).folder,
+        enabled.folder,
+      );
       expect(find.text('Senkron açılsın mı?'), findsOneWidget);
       expect(settings.settings.sync, isNull);
       await tester.tap(find.text('Aç'));
       await tester.pumpAndSettle();
 
-      final saved = settings.settings.sync!;
+      final saved = settings.settings.sync! as WebDavSyncSettings;
       expect(saved.folder, enabled.folder);
       expect(saved.username, 'ayse');
       expect(saved.appPassword, 'uygulama-parolasi');
@@ -249,7 +252,7 @@ void main() {
       expect(join.joins, 1);
       expect(join.secret, 'O-Kasanin-Parolasi-1');
       expect(join.isRecoveryKey, isFalse);
-      expect(join.settings!.folder, enabled.folder);
+      expect((join.settings! as WebDavSyncSettings).folder, enabled.folder);
       expect(
         find.text(
           'Bu telefonda artık senkron kasasının ana parolası geçerli. '

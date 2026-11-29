@@ -284,7 +284,7 @@ void main() {
     }
 
     group('senkron dosyasından kurulum', () {
-      final sync = SyncSettings(
+      final sync = WebDavSyncSettings(
         folder: Uri.parse('https://bulut.example.com/dav/KeyKey/'),
         username: 'ayse',
         appPassword: 'uygulama-parolasi',
@@ -346,8 +346,9 @@ void main() {
             blob: settingsRecord.blob,
           ),
         )!;
-        expect(settings.sync!.folder, sync.folder);
-        expect(settings.sync!.username, 'ayse');
+        final read = settings.sync! as WebDavSyncSettings;
+        expect(read.folder, sync.folder);
+        expect(read.username, 'ayse');
         // Senkron dosyası yedek değildir: son yedek zamanı yazılmaz.
         expect(settings.lastBackupAt, isNull);
         expect(settings.otpRequireAuth, AppSettings.defaults.otpRequireAuth);

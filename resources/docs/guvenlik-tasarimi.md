@@ -573,7 +573,7 @@ Biçim [Google Authenticator'ın Key Uri Format'ıdır](https://github.com/googl
 
 ```json
 {
-  "version": 7,
+  "version": 9,
   "otpRequireAuth": false,
   "autofillCopyOtp": true,
   "lastBackupAt": 1730000000000,
@@ -595,12 +595,14 @@ Biçim [Google Authenticator'ın Key Uri Format'ıdır](https://github.com/googl
   "backgroundLockSeconds": 0,
   "plainKeyboard": false,
   "sync": {
+    "kind": "webdav",
     "folder": "https://bulut.example.com/remote.php/dav/files/furkan/KeyKey",
     "username": "furkan",
     "appPassword": "<uygulama parolası>",
     "lastSyncAt": 1730000000000,
     "lastDigest": "<64 onaltılık karakter>"
-  }
+  },
+  "autofillVerifySites": false
 }
 ```
 
@@ -611,6 +613,7 @@ Biçim [Google Authenticator'ın Key Uri Format'ıdır](https://github.com/googl
 - `backgroundLockSeconds` (0, 30 ya da 60) ve `plainKeyboard` sürüm 6 (1.7.0) ile geldi: [arka planda kilitlenmeden önceki bekleme](#otomatik-kilit) ve gizli olmayan kutularda normal klavye. Başka bir saniye değeri ya da yanlış tür kaydın tamamını okunamaz yapar. Daha eski kayıtlarda "Hemen" ve öğrenmesiz klavye kullanılır. 1.7.0 yedekleri [içerik sürümü 3](#yedek-biçimi) ile yazılır, eski sürümler onları "daha yeni yedek" diye reddeder.
 - `sync` sürüm 7 (1.8.0) ile geldi: [senkronun](senkron.md) bu telefondaki bilgileri ya da `null`. Tam beş alan taşır: WebDAV klasörünün adresi (`https`, ya da bu telefonun kendi adresinde `http`; adreste kullanıcı bilgisi, sorgu ve parça olamaz), kullanıcı adı ve uygulama parolası (boş olamaz), son eşitlemenin zamanı ve son yüklenen dosyanın özeti (64 küçük onaltılık karakter ya da `null`). Uymayan alan kaydın tamamını okunamaz yapar. Uygulama parolası yalnızca burada, kasanın içinde şifreli durur; ayar kaydı senkron dosyasına girmez, elle ve otomatik yedeğe girer. Daha eski kayıtlarda senkron kapalı sayılır. 1.8.0 yedekleri içerik sürümü 4 ile yazılır.
 - `autofillVerifySites` sürüm 8 (1.10.0) ile geldi: otomatik doldurmada [uygulamanın sitesinin internetten doğrulanması](uygulama-site-eslestirme.md#ayar), varsayılan kapalı. Bool olmayan değer kaydın tamamını okunamaz yapar; daha eski kayıtlarda kapalı sayılır. 1.10.0 yedekleri içerik sürümü 5 ile yazılır.
+- `sync`'in `kind` alanı sürüm 9 (1.14.0) ile geldi: `webdav` ya da `drive`. `webdav` nesnesi sürüm 7'deki beş alanı taşır. `drive` nesnesi tam üç alan taşır: bağlanırken seçilen [Google hesabının](google-drive.md#hesabın-sabitlenmesi) e-postası (`account`; kırpılmış, küçük harf, `@` içerir, en çok 254 karakter), `lastSyncAt` ve `lastDigest`. Erişim izni hiçbir yere yazılmaz. Sürüm 9'da `kind` zorunludur; sürüm 7 ve 8'in `kind` alanı olmayan nesnesi WebDAV olarak okunur. Bilinmeyen `kind` ya da uymayan alan kaydın tamamını okunamaz yapar. 1.14.0 yedekleri içerik sürümü 7 ile yazılır.
 - Kayıt yoksa ek onay kapalıdır. Kayıt var ama okunamıyorsa, biçime uymuyorsa veya türü farklıysa ek onay **açık** sayılır: dosyayı değiştiren biri ayarı böyle kapatamasın. Kod kopyalama ise kapalı sayılır. Kullanıcı doğrulayıp ek onayı kapatabilir. Kaydın tamamen silinmesi ise [kayıt silme sınırına](#bilinen-sınırlar) girer.
 
 **Sınır:** Bu, kasa anahtarını değiştirmez. 2FA anahtarı yine kasa anahtarından türetilir, çünkü ana parola ve kurtarma anahtarı da 2FA kayıtlarını açabilmelidir. Ayar, kilidi açık telefonu eline alan birine karşı koruma sağlar, cihazdaki zararlı yazılıma karşı korumaz.

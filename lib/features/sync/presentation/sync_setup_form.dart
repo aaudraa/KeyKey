@@ -84,7 +84,7 @@ class _SyncSetupFormState extends ConsumerState<SyncSetupForm> {
       default:
         return;
     }
-    final settings = SyncSettings(
+    final settings = WebDavSyncSettings(
       folder: uri,
       username: _username.text,
       appPassword: _password.text,

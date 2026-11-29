@@ -112,11 +112,15 @@ Future<List<Override>> bootstrap() async {
         store: store,
         codec: BackupCodec(sodium),
         sodium: sodium,
-        transport: (settings) => WebDavClient(
-          folder: settings.folder,
-          username: settings.username,
-          password: settings.appPassword,
-        ),
+        transport: (settings) => switch (settings) {
+          WebDavSyncSettings() => WebDavClient(
+            folder: settings.folder,
+            username: settings.username,
+            password: settings.appPassword,
+          ),
+          // Drive taşıyıcısı sonraki adımda bağlanır.
+          DriveSyncSettings() => throw UnimplementedError('Drive'),
+        },
         device: autoBackupDevice,
         deviceName: PigeonAppPackages().deviceModel,
         now: () => DateTime.now().toUtc(),
