@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:keykey/app/desktop_shortcuts.dart';
 import 'package:keykey/app/router.dart';
 import 'package:keykey/app/ui/glass_nav_bar.dart';
 import 'package:keykey/app/ui/kk_backdrop.dart';
@@ -35,6 +36,23 @@ class LoginDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final content = findLogin(
+      ref.watch(loginsControllerProvider),
+      idHex,
+    )?.content;
+    VoidCallback? copy(String? value) => value == null || value.isEmpty
+        ? null
+        : () => unawaited(copySensitive(context, ref, value));
+    return DesktopCommandScope(
+      commands: DesktopCommands(
+        copyPassword: copy(content?.password),
+        copyUsername: copy(content?.username),
+      ),
+      child: _buildScreen(context, ref),
+    );
+  }
+
+  Widget _buildScreen(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final state = ref.watch(loginsControllerProvider);

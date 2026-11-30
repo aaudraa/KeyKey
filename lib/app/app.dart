@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:keykey/app/desktop_shortcuts.dart';
 import 'package:keykey/app/router.dart';
 import 'package:keykey/app/theme.dart';
 import 'package:keykey/app/ui/kk_ambient.dart';
 import 'package:keykey/app/ui/kk_motion.dart';
 import 'package:keykey/app/ui/kk_snack.dart';
+import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/features/backup/application/auto_backup_controller.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/lock/presentation/auto_lock_scope.dart';
@@ -34,10 +36,16 @@ class KeyKeyApp extends ConsumerWidget {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: ref.watch(routerProvider),
-      builder: (context, child) => KkAmbient(
-        enabled: ref.watch(ambientMotionProvider),
-        child: AutoLockScope(child: child ?? const SizedBox.shrink()),
-      ),
+      builder: (context, child) {
+        final app = KkAmbient(
+          enabled: ref.watch(ambientMotionProvider),
+          child: AutoLockScope(child: child ?? const SizedBox.shrink()),
+        );
+        // Klavye kısayolları yalnızca masaüstünde.
+        return ref.watch(platformCapabilitiesProvider).wideLayout
+            ? DesktopShortcuts(child: app)
+            : app;
+      },
     );
   }
 }

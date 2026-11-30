@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:keykey/app/desktop_shortcuts.dart';
 import 'package:keykey/app/last_saved.dart';
 import 'package:keykey/app/router.dart';
 import 'package:keykey/app/secret_field.dart';
@@ -127,8 +128,19 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen> {
     }
   }
 
+  /// Ctrl+F: liste başa döner, arama kutusu odaklanır.
+  void _focusSearch() {
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+    _searchFocus.requestFocus();
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => DesktopCommandScope(
+    commands: DesktopCommands(search: _focusSearch),
+    child: _buildScreen(context),
+  );
+
+  Widget _buildScreen(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(otpsControllerProvider);
     if (state is! OtpsLoaded) _hotpCodes.clear();

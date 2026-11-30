@@ -10,6 +10,7 @@
 #include "biometric_api.h"
 #include "clipboard_api.h"
 #include "web_link_api.h"
+#include "window_geometry.h"
 #include "window_protection.h"
 
 #include "win32_window.h"
@@ -37,6 +38,7 @@ class FlutterWindow : public Win32Window {
   std::unique_ptr<keykey::WindowsWebLinks> web_links_;
   std::unique_ptr<keykey::WindowsAppPackages> app_packages_;
   std::unique_ptr<keykey::WindowProtection> window_protection_;
+  std::unique_ptr<keykey::WindowGeometry> geometry_;
 
   // The project to run.
   flutter::DartProject project_;

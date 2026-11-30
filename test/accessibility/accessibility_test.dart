@@ -304,6 +304,37 @@ void main() {
         await checkGuidelines(tester, location: AppRoutes.sync, scale: scale);
       });
 
+      // Geniş pencere: gezinme rayı, liste ve ayrıntı yan yana.
+      for (final (name, route) in [
+        ('geniş pencere, kayıt seçilmemiş', AppRoutes.vault),
+        (
+          'geniş pencere, kayıt ayrıntısı',
+          AppRoutes.vaultItem(loginIdHex(login.id)),
+        ),
+      ]) {
+        testWidgets(name, (tester) async {
+          final service = await prepare(tester);
+          tester.view
+            ..physicalSize = const Size(1280, 800)
+            ..devicePixelRatio = 1;
+          await pumpKeyKey(
+            tester,
+            status: VaultOpen(service.newSession()),
+            service: service,
+            logins: FakeLoginRepository(items: [login]),
+            extraOverrides: [
+              platformCapabilitiesProvider.overrideWithValue(
+                PlatformCapabilities.windows,
+              ),
+            ],
+          );
+          GoRouter.of(tester.element(find.byType(Scaffold).first)).go(route);
+          await settle(tester);
+          expect(find.byType(NavigationRail), findsOneWidget);
+          await checkGuidelines(tester, location: route, scale: scale);
+        });
+      }
+
       testWidgets('başka kasaya katılma', (tester) async {
         final service = await prepare(tester);
         final restores = FakeRestoreService(sodium);

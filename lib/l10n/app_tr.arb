@@ -331,6 +331,7 @@
   "otpTorchOff": "Feneri kapat",
   "otpScanNotOtp": "Bu QR kodu bir 2FA hesabı değil.",
   "otpImageNoQr": "Görselde QR kodu bulunamadı.",
+  "wideSelectItem": "Soldaki listeden bir kayıt seç.",
   "otpPasteQrImage": "Panodaki görseli kullan",
   "otpPasteQrHint": "Win+Shift+S ile ekrandaki QR kodunu seç, sonra buraya yapıştır.",
   "otpClipboardNoImage": "Panoda görsel yok.",

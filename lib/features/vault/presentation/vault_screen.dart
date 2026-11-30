@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:keykey/app/desktop_shortcuts.dart';
 import 'package:keykey/app/router.dart';
 import 'package:keykey/app/secret_field.dart';
 import 'package:keykey/app/ui/glass_nav_bar.dart';
@@ -220,8 +221,19 @@ class _VaultScreenState extends ConsumerState<VaultScreen> {
     );
   }
 
+  /// Ctrl+F: liste başa döner, arama kutusu odaklanır.
+  void _focusSearch() {
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+    _searchFocus.requestFocus();
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => DesktopCommandScope(
+    commands: DesktopCommands(search: _focusSearch),
+    child: _buildScreen(context),
+  );
+
+  Widget _buildScreen(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final kind = widget.kind;
     final state = ref.watch(vaultEntriesProvider);

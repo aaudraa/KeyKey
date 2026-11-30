@@ -167,6 +167,14 @@ Dosya seçme, kaydetme ve klasör seçme `file_selector`'ın Windows uygulaması
 - **Klavye:** Ctrl+F arama, Ctrl+N yeni kayıt, Ctrl+L kilitle, Esc geri ya da kapat; seçili kayıtta Ctrl+C parolayı, Ctrl+B kullanıcı adını korunan panoyla kopyalar. Bütün ekranlar Tab ile gezilebilir.
 - En küçük pencere boyutu 360 × 600. Pencere boyutu ve konumu kasanın dışında küçük bir dosyada (tema dosyası gibi, yalnızca sayılar) hatırlanır.
 
+Uygulamada verilen kararlar (Görev 10):
+
+- **Liste ve ayrıntı:** parola, kart ve not sekmelerinde. Listeden kayda tıklamak sağdaki ayrıntının yerini alır, geri yığını büyümez. Kayıt seçilmemişken sağda "Soldaki listeden bir kayıt seç." yazar.
+- **Düzenleme ve yeni kayıt formları bütün pencereyi kaplar** (Android'deki gibi), sağ bölmeye açılmaz. Sağ bölmede açılsalardı listeden başka bir kayda tıklamak kaydedilmemiş değişiklikleri sormadan atardı. Form açıkken pencere daralıp genişlese de yazılanlar kalır.
+- **2FA sekmesi tek bölme:** 2FA'da ayrıntı sayfası yok, kodlar zaten listede görünüyor.
+- **Pencere geometrisi:** `%APPDATA%\aaudraa\KeyKey\window_geometry` (MSIX'te paketin klasörüne yönlendirilir) dosyasında dört tamsayı: pencerenin büyütülmemiş hâlinin sol, üst, sağ ve alt kenarı (ekran pikseli). Dosya bozuksa ya da başlık çubuğu artık hiçbir ekranda görünmüyorsa (ekran çıkarıldıysa) varsayılan boyut ve konum kullanılır. Bu bilgisayarda denendi: konum yeniden açılışta korunuyor, ekran dışı ve bozuk kayıt varsayılana dönüyor, pencere 360 × 600'ün altına küçülmüyor.
+- **Klavye:** Tab sırası ray, liste, sonra ayrıntı. Ekran Okuyucusu ile gezinti Görev 13'teki elle denetimde.
+
 ### QR ile 2FA ekleme
 
 - **Görselden:** `file_selector` ile PNG/JPG seçilir, mevcut görselden QR okuma yolu (`flutter_zxing`) kullanılır.

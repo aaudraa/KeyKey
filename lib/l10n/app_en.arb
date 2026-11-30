@@ -1416,6 +1416,10 @@
   "@otpAddImage": {
     "description": "Option that picks an image and reads the QR code in it."
   },
+  "wideSelectItem": "Choose an item from the list on the left.",
+  "@wideSelectItem": {
+    "description": "Windows wide window: empty detail pane before an item is chosen."
+  },
   "otpPasteQrImage": "Use image from clipboard",
   "@otpPasteQrImage": {
     "description": "Windows: option that reads the QR code in the image on the clipboard."

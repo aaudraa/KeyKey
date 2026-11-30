@@ -13,6 +13,7 @@ add_executable(${BINARY_NAME} WIN32
   "clipboard_api.cpp"
   "platform_api.g.cpp"
   "web_link_api.cpp"
+  "window_geometry.cpp"
   "window_protection.cpp"
   "main.cpp"
   "utils.cpp"

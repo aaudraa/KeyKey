@@ -18,6 +18,11 @@ bool FlutterWindow::OnCreate() {
     return false;
   }
 
+  // Kayıtlı boyut ve konum, Flutter görünümü kurulmadan önce: yüzey ilk
+  // boyutla açılır.
+  geometry_ = std::make_unique<keykey::WindowGeometry>(GetHandle());
+  geometry_->Restore();
+
   RECT frame = GetClientArea();
 
   // The size here must match the window dimensions to avoid unnecessary surface
@@ -75,6 +80,12 @@ LRESULT
 FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
                               WPARAM const wparam,
                               LPARAM const lparam) noexcept {
+  // Pencere boyutu ve konumu: en küçük boyut yanıtlanır, kapanışta yazılır.
+  if (geometry_) {
+    if (auto result = geometry_->OnMessage(message, wparam, lparam)) {
+      return *result;
+    }
+  }
   // Kilit olayları (oturum kilidi, ekran, uyku) yalnızca izlenir.
   if (window_protection_) window_protection_->OnMessage(message, wparam, lparam);
   // Windows Hello işinin sonucu Flutter'ın iş parçacığına döner.
