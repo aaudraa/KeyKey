@@ -222,16 +222,16 @@ Tasarımın "Doğrulanacaklar" bölümündeki beş soru. Kod depoya girmez; yaln
 - [x] **Adım 1:** (Yapıldı 2026-11-30: Android 17'de 20 dosyanın hepsi, Android 11'de Drive ve senkron dosyaları geçti.) Entegrasyon testi: iki kasa durumunu Drive taşıyıcısıyla birleştirme, gerçek SQLite ve libsodium; `flutter test integration_test/drive_sync_test.dart -d <emülatör>` Android 17 ve 11'de PASS (önce `flutter test integration_test` hepsi, makine kurallarıyla, tek emülatör).
 - [x] **Adım 2:** (2026-11-30: Android 17 ve Android 16 emülatörleri arasında, gerçek Drive ve gerçek ekranlarla yapıldı: Senkrondan kur iki cihazda, iki yönde kayıt ekleme, kalıcı silme yayılıyor ve geri gelmiyor, parola değişikliği geçiyor (eski parola açmıyor, yeni açıyor). İzin Google hesabından kaldırılınca eşitleme "Yeniden bağlan" ile durdu; Yeniden bağlan Google'ın izin ekranını açtı (tek kapsam: kendi yapılandırma verileri) ve eşitleme sürdü. Deneme dosyası proje sahibi Drive'ın gizli uygulama verilerini silince gitti. Android 11'de Google hesabıyla Drive'dan Senkrondan kur ve eşitleme de geçti.) Gerçek kullanıcı yolu, gerçek Drive, Android 17 emülatörü ve Görev 0'daki hesap. Önce Görev 0'dan kalan `keykey-sync-deneme.keykey` ile eşitlemenin bozulmadığına bak, sonra o dosyayı sil. Senkronu Drive ile aç → kayıt ekle → uygulamayı sil, **Senkrondan kur** → kayıt orada; sil → geri gelmez; parola değiştir → öteki "telefon" yeni parolaya geçer; Google hesabından izni kaldır → "Yeniden bağlan" → eşitleme sürer. Android 11'de bağlanma ve bir eşitleme. Adb yalnızca gözlem ve dokunma için.
 - [x] **Adım 3:** `logcat-scan.sh` ve `memory-scan.sh` ile izin ve e-posta sızıntısı yok. (Logcat yapıldı 2026-11-30: KeyKey'in kaydında ve cihazın tamamında izin yok, KeyKey'in kaydında e-posta yok. Bellek 2026-11-30: kilitten sonra e-posta ve ana parola yok; izin artıkları kalıyor, bilinen sınır 7'ye ve denetimin Bellek bölümüne yazıldı.)
-- [ ] **Adım 4:** Commit `test(senkron): Drive senkronunun cihaz testi`.
+- [x] **Adım 4:** Commit `test(senkron): Drive senkronunun cihaz testi`.
 
 ### Görev 8: Belgeler ve sürüm
 
 **Dosyalar:** `resources/docs/guvenlik-tasarimi.md` (ağ: dört yol, tehdit modeli, otomatik kilit istisnası, yedek sürüm 7, bilinen sınırlar: kaybolan telefon), `resources/docs/senkron.md` (Drive maddesi → `google-drive.md`; "son çare" cümlesi), `resources/docs/kullanim.md` (Senkron bölümü), `resources/site/{gizlilik,privacy,kosullar,terms}.md` (Drive, sınırlı kullanım beyanı; koşulların sürümü artarsa uygulamadaki koşul sürümü de), `resources/google-play/veri-guvenligi.md`, `resources/docs/bagimliliklar.md`, `resources/CHANGELOG.md`, `fastlane/metadata/android/{tr-TR,en-US}/changelogs/<derleme>.txt`, `pubspec.yaml` (`1.14.0+<derleme>`), `resources/yol-haritasi.md` (Faz 2 maddeleri, mimari ağacına `google-cloud/` ve `planlar/`).
 
 - [x] **Adım 0 (proje sahibi):** (Kabul edildi 2026-11-30; `resources/LISANS-EK-IZNI.md`.) `play-services-auth` kapalı kaynak; GPL-3.0'a Google Play hizmetleriyle bağlanmaya izin veren ek izin (madde 7) eklenip eklenmeyeceği proje sahibine sorulur, karar `LICENSE`, README ve bağımlılıklar belgesine işlenir.
-- [ ] **Adım 1:** Belgeleri güncelle; koşul sürümü artırıldıysa ilk açılışta yeniden sorulduğunu sabitleyen mevcut test geçer.
-- [ ] **Adım 2:** `python3 resources/scripts/check-fastlane.py` ve bütün kontroller temiz.
-- [ ] **Adım 3:** Commit `belge: Google Drive senkronu belgelere işlendi` ve `altyapı: sürüm 1.14.0`.
+- [x] **Adım 1:** Belgeleri güncelle; koşul sürümü artırıldıysa ilk açılışta yeniden sorulduğunu sabitleyen mevcut test geçer.
+- [x] **Adım 2:** `python3 resources/scripts/check-fastlane.py` ve bütün kontroller temiz.
+- [x] **Adım 3:** Commit `belge: Google Drive senkronu belgelere işlendi` ve `altyapı: sürüm 1.14.0`.
 
 ### Görev 9: Son inceleme ve faz kapanışı
 
