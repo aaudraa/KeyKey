@@ -109,7 +109,7 @@ void main() {
       expect(
         find.text(
           'Kapalı. Kasayı Google Drive ya da kendi WebDAV sunucun '
-          'üzerinden telefonların arasında eşitler.',
+          'üzerinden cihazların arasında eşitler.',
         ),
         findsOneWidget,
       );
@@ -139,7 +139,7 @@ void main() {
       expect(saved.lastDigest, FakeSyncService.digest);
       expect(sync.calls, 1);
       expect(find.text('Şimdi eşitle'), findsOneWidget);
-      expect(find.text('Bu telefon'), findsOneWidget);
+      expect(find.text('Bu cihaz'), findsOneWidget);
     });
 
     testWidgets('vazgeçilince bir şey yazılmıyor', (tester) async {
@@ -219,10 +219,13 @@ void main() {
 
   group('başka kasaya katılma', () {
     const warning =
-        'Bu telefonun ana parolası ve kurtarma anahtarı artık geçmez; '
+        'Bu cihazın ana parolası ve kurtarma anahtarı artık geçmez; '
         'senkron kasasınınkiler geçer.';
 
-    Future<void> toJoin(WidgetTester tester) async {
+    Future<void> toJoin(
+      WidgetTester tester, {
+      PlatformCapabilities capabilities = PlatformCapabilities.android,
+    }) async {
       final codec = BackupCodec(sodium);
       final key = sodium.secureRandom(32);
       final bytes = await tester.runAsync(
@@ -236,10 +239,10 @@ void main() {
       );
       key.dispose();
       sync.folder = FolderOtherVault(codec.parse(bytes!));
-      await openSync(tester);
+      await openSync(tester, capabilities: capabilities);
       await fill(tester);
       await connect(tester);
-      await tester.tap(find.text('Bu telefonu o kasaya kat'));
+      await tester.tap(find.text('Bu cihazı o kasaya kat'));
       await tester.pumpAndSettle();
     }
 
@@ -249,6 +252,26 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Kasaya katıl'));
       await tester.pumpAndSettle();
     }
+
+    testWidgets("Windows'ta katılınca Windows Hello yeniden açtırılıyor", (
+      tester,
+    ) async {
+      join.onJoin = () =>
+          settings.settings = AppSettings.defaults.withSync(enabled);
+      await toJoin(tester, capabilities: PlatformCapabilities.windows);
+      await tester.tap(find.text('Kat'));
+      await tester.pumpAndSettle();
+      await submit(tester, 'O-Kasanin-Parolasi-1');
+
+      expect(join.joins, 1);
+      expect(
+        find.text(
+          'Bu cihazda artık senkron kasasının ana parolası geçerli. '
+          'Windows Hello ile açmayı yeniden aç.',
+        ),
+        findsOneWidget,
+      );
+    });
 
     testWidgets('uyarıdan sonra o kasanın parolasıyla katılıyor', (
       tester,
@@ -268,7 +291,7 @@ void main() {
       expect((join.settings! as WebDavSyncSettings).folder, enabled.folder);
       expect(
         find.text(
-          'Bu telefonda artık senkron kasasının ana parolası geçerli. '
+          'Bu cihazda artık senkron kasasının ana parolası geçerli. '
           'Parmak iziyle açmayı yeniden aç.',
         ),
         findsOneWidget,
@@ -316,7 +339,7 @@ void main() {
       await openSync(tester);
       expect(sync.calls, 1);
       expect(find.text('Şimdi eşitle'), findsOneWidget);
-      expect(find.text('Bu telefon · SM-G780G'), findsOneWidget);
+      expect(find.text('Bu cihaz · SM-G780G'), findsOneWidget);
       expect(find.text('Pixel 8 · d4e5f6'), findsOneWidget);
       expect(find.text('3 gün önce'), findsOneWidget);
       // Kendi satırında kaldırma yok.
@@ -338,13 +361,10 @@ void main() {
       sync.issues = const [ClockAhead('d4e5f6'), UnreadableDevice('0f0f0f')];
       await openSync(tester);
       expect(
-        find.text('Pixel 8 telefonunun saati ileride; dosyası alınmadı.'),
+        find.text('Pixel 8 cihazının saati ileride; dosyası alınmadı.'),
         findsOneWidget,
       );
-      expect(
-        find.text('0f0f0f telefonunun dosyası okunamadı.'),
-        findsOneWidget,
-      );
+      expect(find.text('0f0f0f cihazının dosyası okunamadı.'), findsOneWidget);
     });
 
     testWidgets('Kaldır o telefonun dosyasını siliyor', (tester) async {
@@ -355,7 +375,7 @@ void main() {
       await tester.tap(find.text('Kaldır').last);
       await tester.pumpAndSettle();
       expect(sync.removed, ['d4e5f6']);
-      expect(find.text('Telefon kaldırıldı'), findsOneWidget);
+      expect(find.text('Cihaz kaldırıldı'), findsOneWidget);
     });
 
     testWidgets('kapatınca kendi dosyası da siliniyor', (tester) async {
@@ -366,7 +386,7 @@ void main() {
       final box = tester.widget<CheckboxListTile>(
         find.widgetWithText(
           CheckboxListTile,
-          'Bu telefonun sunucudaki dosyasını da sil',
+          'Bu cihazın sunucudaki dosyasını da sil',
         ),
       );
       expect(box.value, isTrue);
@@ -382,7 +402,7 @@ void main() {
       await tester.scrollUntilVisible(find.text('Senkronu kapat'), 200);
       await tester.tap(find.text('Senkronu kapat'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Bu telefonun sunucudaki dosyasını da sil'));
+      await tester.tap(find.text('Bu cihazın sunucudaki dosyasını da sil'));
       await tester.pump();
       await tester.tap(find.text('Kapat'));
       await tester.pumpAndSettle();
@@ -394,7 +414,7 @@ void main() {
       sync.issues = const [PasswordAdopted()];
       await openSync(tester, route: AppRoutes.vault);
       const notice =
-          'Ana parola başka bir telefonda değiştirildi. Kasayı bir sonraki '
+          'Ana parola başka bir cihazda değiştirildi. Kasayı bir sonraki '
           'açışında yeni parolayı kullan.';
       expect(find.text(notice), findsOneWidget);
       hideKkSnack();

@@ -196,7 +196,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final snack = kkSnackFor(context);
     final chosen = await _choose<BackgroundLock>(
       title: l10n.settingsBackgroundLock,
-      note: l10n.settingsBackgroundLockHelp,
+      note: ref.read(platformCapabilitiesProvider).desktopLockRules
+          ? l10n.settingsBackgroundLockHelpWindows
+          : l10n.settingsBackgroundLockHelp,
       options: BackgroundLock.values,
       current: current,
       label: (lock) => _backgroundLockName(l10n, lock),

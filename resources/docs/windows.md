@@ -206,6 +206,12 @@ Uygulamada verilen kararlar (Görev 11):
 - **MSIX denemesi için sertifika:** kendinden imzalı sertifika kullanıcının deposundayken Windows paketi reddetti (0x800B0109, kök güvenilmiyor); imzasız paket yolu (`-AllowUnsigned`) çalıştırılabilir dosyası olan pakete izin vermiyor (0x80073D2B). Kalan tek yol sertifikayı makinenin güvenilen kişiler deposuna koymak; `windows-msix-deneme-imza.ps1` bunu bir UAC onayıyla yapar, `-Kaldir` geri alır. Deneme Görev 13'te proje sahibi başındayken yapıldı (sonucu Doğrulanacaklar 5'te).
 - **Kurucu denemesi (bu bilgisayarda, 2026-11-30):** sessiz kurulum yönetici izni istemeden `%LOCALAPPDATA%\Programs\KeyKey`'e kurdu, Başlat menüsüne ekledi, uygulama açıldı; kaldırınca kurulum klasörü ve kısayol gitti, `%APPDATA%\aaudraa\KeyKey` (kasa) kaldı.
 
+Görev 13'te verilen kararlar:
+
+- **Metinler cihaza göre:** Uygulamada "bu telefon" diyen metinlerden iki platformda da görünenler "bu cihaz" oldu (EN "this device"): kurulum ve tanıtım, yedek, içe aktarma, sızıntı kontrolü ve senkron ekranlarının hepsi; ayarlardaki grup "Cihazlar arası". Bilgisayar da eşitlemeye katıldığından "telefonların arasında" Android'de de artık yanlıştı. Yalnızca Android'de görünen metinler (parmak izi, root, Google Play hizmetleri, otomatik doldurmada uygulama imzası) telefon demeye devam eder; kullanım koşulları zaten "telefon ya da bilgisayar" diyor, sürümü değişmedi.
+- **Arka plan kilidinin açıklaması** Windows'ta ayrı (`desktopLockRules` yeteneği): süre yalnızca pencere simge durumuna küçültülünce işler, başka pencereye geçmek kilitlemez; Android metni "başka uygulamaya geçip" diyordu. Senkrona katıldıktan sonraki ileti Windows'ta parmak izi yerine Windows Hello'yu yeniden açtırır.
+- **Store ekran görüntüleri** ekrandan değil, uygulamanın kendi katmanından (`OffsetLayer.toImage`) bir entegrasyon testiyle çekildi: ekran korumasını kapatan ayrı bir derleme gerekmedi, görüntüler örnek verilerle 1920 × 1080.
+
 ## Proje sahibinin adımları
 
 Her biri zamanı gelince komutları ve ekran adlarıyla ayrıca anlatılır.

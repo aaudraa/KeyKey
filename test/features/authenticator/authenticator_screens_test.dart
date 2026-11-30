@@ -139,7 +139,7 @@ void main() {
 
       expect(
         find.text(
-          'Kayıtlar okunamadı. Telefonun depolamasında geçici bir sorun '
+          'Kayıtlar okunamadı. Cihazın depolamasında geçici bir sorun '
           'olabilir.',
         ),
         findsOneWidget,

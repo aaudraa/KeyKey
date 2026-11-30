@@ -70,7 +70,7 @@ The data belongs to Have I Been Pwned and is used under CC BY 4.0.
 
 ## Sync
 
-If you turn on Settings → **Sync**, KeyKey writes an encrypted copy of your vault to the WebDAV folder you entered (Nextcloud, ownCloud or another WebDAV server) and reads the files of your phones that use the same folder. Nothing is sent while sync is off.
+If you turn on Settings → **Sync**, KeyKey writes an encrypted copy of your vault to the WebDAV folder you entered (Nextcloud, ownCloud or another WebDAV server) and reads the files of your devices that use the same folder. Nothing is sent while sync is off.
 
 - **What is sent:** A copy of your vault, encrypted with your master password in the same format as a backup: records, the IDs and times of deleted records, and the phone's model (for example SM-G780G). The file name holds this installation's random 6-character ID (`keykey-sync-a1b2c3.keykey`). The username and app password are sent inside HTTPS with every request to sign in to the server; they are not written to the file.
 - **Who receives it:** Only the server you entered, only over HTTPS (redirects are not followed). KeyKey and its developers have no server; the developers have no access to the files.
@@ -86,7 +86,7 @@ If you choose Google Drive, KeyKey asks Google for a single permission for the G
 - **What is stored:** One file per device in Drive's hidden app folder; KeyKey deletes a file's older revisions after every write. On the phone only the account's email, encrypted inside the vault. The short-lived access permission from Google stays in memory only.
 - **On Windows:** You sign in to Google in your browser; Google returns the permission only to this computer (`127.0.0.1`). So that you are not asked to sign in at every start, KeyKey keeps the refresh token Google issues on this computer, inside the vault, encrypted with a separate key. The token is not part of backups or the sync file, and it is deleted when you turn sync off.
 - **Deleting:** When you turn sync off you can delete this phone's file. To delete everything, on the Google Drive website go to Settings → Manage apps → KeyKey → Options → Delete hidden app data. You can remove KeyKey's permission under Google Account → Security → Third-party connections.
-- **Limited Use:** KeyKey's use and transfer to any other app of information received from Google APIs will adhere to the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements. Google data is used only to keep your vault in step between your own phones; it never goes to a server of KeyKey or its developers, is not transferred to anyone, is not sold, is not used for advertising or to train AI models, and is not read by any human.
+- **Limited Use:** KeyKey's use and transfer to any other app of information received from Google APIs will adhere to the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements. Google data is used only to keep your vault in step between your own devices; it never goes to a server of KeyKey or its developers, is not transferred to anyone, is not sold, is not used for advertising or to train AI models, and is not read by any human.
 
 ## Verifying an app's website
 

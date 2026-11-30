@@ -157,7 +157,7 @@ Yalnızca ana uygulamada ve kasa açıkken; aynı anda tek eşitleme. Biri süre
 2. Klasördeki `keykey-sync-*.keykey` dosyalarının şifresiz üst bilgisi okunur (`vaultId`).
    - **Senkron dosyası yok:** senkron açılır, bu telefonun dosyası yüklenir.
    - **Hepsi bu kasanın:** senkron açılır, eşitlenir.
-   - **Başka bir kasa:** "Bu klasörde başka bir KeyKey kasası var." Seçenekler: **Bu telefonu o kasaya kat** (aşağıda) ya da **Vazgeç**.
+   - **Başka bir kasa:** "Bu klasörde başka bir KeyKey kasası var." Seçenekler: **Bu cihazı o kasaya kat** (aşağıda) ya da **Vazgeç**.
    - **Birden çok kasa:** "Bu klasörde birden çok kasa var. Boş bir klasör seç." Senkron açılmaz.
 3. Açmadan önce kısa bir açıklama penceresi: dosyaların ana parolayla şifreli gittiği; sunucunun dosya adlarını, boyutlarını, zamanlarını ve IP adresini gördüğü; dosyayı ele geçirenin ana parolayı çevrimdışı deneyebileceği; senkronun yedek olmadığı (bir telefonda silinen öteki telefonlardan da silinir, yedek almaya devam et); her telefona ayrı bir uygulama parolası vermenin, telefon kaybolunca yalnızca onunkini iptal etmeyi sağladığı.
 
@@ -169,7 +169,7 @@ Kurulum ekranında yedekten geri yüklemenin yanında **Senkrondan kur**: aynı 
 
 ### Başka kasası olan telefonu katmak
 
-"Bu telefonu o kasaya kat" seçilince:
+"Bu cihazı o kasaya kat" seçilince:
 
 1. Klasördeki en son değişen dosya indirilir; kullanıcı **o kasanın** ana parolasını ya da kurtarma anahtarını girer.
 2. Bu telefonun kayıtları açık kasanın anahtarıyla çözülür, senkron kasasının anahtarıyla yeniden şifrelenir ve birleştirilir (geri yüklemedeki "birleştirme" ile aynı kural: aynı kimlikte yeni olan kalır; kimlikler korunur).

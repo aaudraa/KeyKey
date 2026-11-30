@@ -88,7 +88,7 @@ void main() {
     final now = DateTime(2026, 11, 20, 12);
 
     const neverText =
-        'Henüz yedek almadın. Bu telefon kaybolursa kasandaki her şey de '
+        'Henüz yedek almadın. Bu cihaz kaybolursa kasandaki her şey de '
         'kaybolur.';
     const staleText =
         'Son yedeğinden sonra kasanda değişiklik var ve o yedek iki haftadan '

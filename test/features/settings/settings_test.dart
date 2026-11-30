@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:keykey/app/ui/glass_nav_bar.dart';
 import 'package:keykey/app/ui/kk_section.dart';
 import 'package:keykey/app/ui/kk_switch.dart';
+import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/core/platform/web_links.dart';
 import 'package:keykey/core/vault/biometric_bridge.dart';
 import 'package:keykey/features/autofill/application/autofill_setup.dart';
@@ -505,6 +506,41 @@ void main() {
         find.descendant(of: row, matching: find.text('30 saniye')),
         findsOneWidget,
       );
+    });
+
+    testWidgets('açıklama platformun arka plan kuralını anlatıyor', (
+      tester,
+    ) async {
+      for (final (capabilities, shown, hidden) in [
+        (
+          PlatformCapabilities.android,
+          'Başka bir uygulamaya geçip',
+          'simge durumuna',
+        ),
+        (
+          PlatformCapabilities.windows,
+          "KeyKey'i simge durumuna küçültüp",
+          'Başka bir uygulamaya geçip',
+        ),
+      ]) {
+        await pumpKeyKey(
+          tester,
+          status: VaultOpen(service.newSession()),
+          service: service,
+          extraOverrides: [
+            platformCapabilitiesProvider.overrideWithValue(capabilities),
+          ],
+        );
+        await tester.tap(find.byIcon(Icons.settings_outlined));
+        await tester.pumpAndSettle();
+        final row = find.widgetWithText(ListTile, 'Arka planda kilitlenme');
+        await tester.scrollUntilVisible(row, 100);
+        await tester.tap(row);
+        await tester.pumpAndSettle();
+        expect(find.textContaining(shown), findsOneWidget);
+        expect(find.textContaining(hidden), findsNothing);
+        await tester.pumpWidget(const SizedBox());
+      }
     });
 
     testWidgets('pencere seçilmeden kapanırsa süre değişmiyor', (tester) async {

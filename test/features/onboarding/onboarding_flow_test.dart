@@ -344,7 +344,7 @@ void main() {
         utf8.decode(documents.savedBytes!),
         contains(FakeVaultService.recoveryKey),
       );
-      expect(find.textContaining('telefonda bırakma'), findsOneWidget);
+      expect(find.textContaining('cihazda bırakma'), findsOneWidget);
       await tester.pumpAndSettle();
     });
 

@@ -14,6 +14,7 @@ KeyKey'deki kullanıcıya görünen değişiklikler. Sürüm numaraları [anlams
 ### Değişenler
 
 - Kullanım koşulları sürüm 6: kasanın bilgisayarda da durabildiği, Windows Hello ve aynı Windows kullanıcısıyla çalışan programlar yazıldı; uygulama yeni koşulları bir kez gösterir. Gizlilik bildirimine Windows bölümü eklendi.
+- Uygulamadaki metinler telefona özgü değil: senkron, yedek ve içe aktarma ekranları "bu cihaz" diyor (Ayarlar'daki grup artık "Cihazlar arası"), çünkü eşitleme artık bilgisayarı da kapsıyor.
 - Kasa veritabanı şema 3'e geçiyor (bilgisayarda Google Drive iznini saklayan, yalnızca o cihazda duran şifreli tablo). Yedek ve senkron dosyası değişmedi: 1.14.0 ile 1.15.0 cihazlar eşitlenmeye devam eder.
 
 ## 1.14.0

@@ -12,6 +12,7 @@ final class BiometricWords {
           invalidated: l10n.biometricInvalidatedHello,
           failed: l10n.biometricFailedHello,
           enableFailed: l10n.biometricEnableFailedHello,
+          reenable: l10n.biometricReenableHello,
         )
       : BiometricWords._(
           setting: l10n.settingsBiometric,
@@ -21,6 +22,7 @@ final class BiometricWords {
           invalidated: l10n.biometricInvalidated,
           failed: l10n.biometricFailed,
           enableFailed: l10n.biometricEnableFailed,
+          reenable: l10n.biometricReenable,
         );
 
   const new _({
@@ -31,6 +33,7 @@ final class BiometricWords {
     required this.invalidated,
     required this.failed,
     required this.enableFailed,
+    required this.reenable,
   });
 
   final String setting;
@@ -40,4 +43,7 @@ final class BiometricWords {
   final String invalidated;
   final String failed;
   final String enableFailed;
+
+  /// Biyometrik açma kapandığında iletinin sonuna eklenir.
+  final String reenable;
 }

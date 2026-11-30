@@ -70,7 +70,7 @@ Veri Have I Been Pwned'ındır ve CC BY 4.0 lisansıyla kullanılır.
 
 ## Senkron
 
-Ayarlar → **Senkron**'u açarsan KeyKey, kasanın şifreli bir kopyasını senin girdiğin WebDAV klasörüne (Nextcloud, ownCloud ya da başka bir WebDAV sunucusu) yazar ve aynı klasörü kullanan telefonlarının dosyalarını okur. Senkron kapalıyken hiçbir şey gönderilmez.
+Ayarlar → **Senkron**'u açarsan KeyKey, kasanın şifreli bir kopyasını senin girdiğin WebDAV klasörüne (Nextcloud, ownCloud ya da başka bir WebDAV sunucusu) yazar ve aynı klasörü kullanan cihazlarının dosyalarını okur. Senkron kapalıyken hiçbir şey gönderilmez.
 
 - **Ne gider:** Kasanın, yedekle aynı biçimde ana parolanla şifrelenmiş kopyası: kayıtlar, silinen kayıtların kimlikleri ve zamanları, telefonun modeli (örneğin SM-G780G). Dosya adında bu kurulumun rastgele 6 karakterlik kimliği vardır (`keykey-sync-a1b2c3.keykey`). Kullanıcı adı ve uygulama parolası sunucuya giriş için her istekte HTTPS içinde gider; dosyaya yazılmaz.
 - **Kime gider:** Yalnızca senin girdiğin sunucuya, yalnızca HTTPS ile (yönlendirme izlenmez). KeyKey'in ya da geliştiricilerinin bir sunucusu yoktur; geliştiriciler dosyalara erişmez.
@@ -86,7 +86,7 @@ Yer olarak Google Drive'ı seçersen KeyKey, Android'in hesap seçicisinde seçt
 - **Ne saklanır:** Drive'ın gizli uygulama klasöründe her cihazın bir dosyası; KeyKey dosyanın eski sürümlerini her yazmadan sonra siler. Telefonda yalnızca hesabın e-postası, kasanın içinde şifreli. Google'ın verdiği kısa ömürlü erişim izni yalnızca bellekte durur.
 - **Windows'ta:** Google'a giriş tarayıcında yapılır; Google izni yalnızca bu bilgisayara (`127.0.0.1`) geri verir. KeyKey her açılışta yeniden giriş istememek için Google'ın verdiği yenileme jetonunu bu bilgisayarda, kasanın içinde ayrı bir anahtarla şifreli saklar. Bu jeton yedeğe ve senkron dosyasına girmez; senkronu kapatınca silinir.
 - **Silmek:** Senkronu kapatırken bu telefonun dosyasını silebilirsin. Hepsini silmek için Google Drive'ın web sitesinde Ayarlar → Uygulamaları yönet → KeyKey → Seçenekler → Gizli uygulama verilerini sil. KeyKey'in iznini Google hesabı → Güvenlik → Üçüncü taraf bağlantıları'ndan kaldırabilirsin.
-- **Sınırlı kullanım:** KeyKey'in Google API'lerinden aldığı bilgileri kullanması ve başka bir uygulamaya aktarması, Sınırlı Kullanım şartları dahil [Google API Hizmetleri Kullanıcı Verileri Politikası](https://developers.google.com/terms/api-services-user-data-policy)'na uyar. Google verileri yalnızca kasanı senin telefonların arasında eşitlemek için kullanılır; KeyKey'in ya da geliştiricilerinin bir sunucusuna gitmez, kimseye aktarılmaz, satılmaz, reklam için ya da yapay zekâ modeli eğitmek için kullanılmaz ve hiçbir insan tarafından okunmaz.
+- **Sınırlı kullanım:** KeyKey'in Google API'lerinden aldığı bilgileri kullanması ve başka bir uygulamaya aktarması, Sınırlı Kullanım şartları dahil [Google API Hizmetleri Kullanıcı Verileri Politikası](https://developers.google.com/terms/api-services-user-data-policy)'na uyar. Google verileri yalnızca kasanı senin cihazların arasında eşitlemek için kullanılır; KeyKey'in ya da geliştiricilerinin bir sunucusuna gitmez, kimseye aktarılmaz, satılmaz, reklam için ya da yapay zekâ modeli eğitmek için kullanılmaz ve hiçbir insan tarafından okunmaz.
 
 ## Uygulamanın sitesini doğrulama
 

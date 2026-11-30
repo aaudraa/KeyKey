@@ -126,7 +126,7 @@ void main() {
       await connect(tester);
       expect(
         find.text(
-          'Kasa, öteki telefonundaki ana parolanla ya da kurtarma '
+          'Kasa, öteki cihazındaki ana parolanla ya da kurtarma '
           'anahtarınla açılır.',
         ),
         findsOneWidget,
@@ -194,7 +194,7 @@ void main() {
       await typeSecret(tester, 'yanlis-Parola-99');
       expect(
         find.text(
-          'Bu parola kasayı açmadı. Öteki telefonundaki ana parolayı dene.',
+          'Bu parola kasayı açmadı. Öteki cihazındaki ana parolayı dene.',
         ),
         findsOneWidget,
       );
@@ -425,7 +425,7 @@ void main() {
 
     group('senkron açıkken', () {
       const note =
-          'Senkron açık: yedekteki kayıtlar bütün telefonlarda yedekteki '
+          'Senkron açık: yedekteki kayıtlar bütün cihazlarda yedekteki '
           'haline döner; yedekte olmayan kayıtlar silinmez.';
       final sync = WebDavSyncSettings(
         folder: Uri.parse('https://bulut.example.com/dav/KeyKey/'),

@@ -39,7 +39,7 @@ import '../../support/add_flow.dart';
 import '../../support/fake_vault_service.dart';
 
 const listLoadFailed =
-    'Kayıtlar okunamadı. Telefonun depolamasında geçici bir sorun olabilir.';
+    'Kayıtlar okunamadı. Cihazın depolamasında geçici bir sorun olabilir.';
 
 void main() {
   late SodiumSumo sodium;

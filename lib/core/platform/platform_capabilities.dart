@@ -16,6 +16,7 @@ final class PlatformCapabilities {
     required this.windowsHello,
     required this.wideLayout,
     required this.clipboardImage,
+    required this.desktopLockRules,
   });
 
   static const android = PlatformCapabilities(
@@ -28,6 +29,7 @@ final class PlatformCapabilities {
     windowsHello: false,
     wideLayout: false,
     clipboardImage: false,
+    desktopLockRules: false,
   );
 
   static const windows = PlatformCapabilities(
@@ -40,6 +42,7 @@ final class PlatformCapabilities {
     windowsHello: true,
     wideLayout: true,
     clipboardImage: true,
+    desktopLockRules: true,
   );
 
   /// Android'in otomatik doldurma servisi.
@@ -68,6 +71,10 @@ final class PlatformCapabilities {
 
   /// Panodaki görselden QR okuma.
   final bool clipboardImage;
+
+  /// Pencere kuralları: arka plan süresi yalnızca simge durumunda işler,
+  /// başka pencereye geçmek kilitlemez (resources/docs/windows.md, "Kilit").
+  final bool desktopLockRules;
 }
 
 /// `bootstrap` platforma göre doldurur; varsayılan Android'dir.
