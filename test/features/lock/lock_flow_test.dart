@@ -12,6 +12,7 @@ import 'package:keykey/app/router.dart';
 import 'package:keykey/app/ui/keykey_logo.dart';
 import 'package:keykey/app/ui/kk_motion.dart';
 import 'package:keykey/core/platform/document_files.dart';
+import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/core/vault/biometric_bridge.dart';
 import 'package:keykey/features/lock/application/external_activity_gate.dart';
 import 'package:keykey/features/lock/application/lock_clock.dart';
@@ -757,6 +758,32 @@ void main() {
         setLifecycle(tester, AppLifecycleState.resumed);
         await tester.pumpAndSettle();
         expect(find.text(lockedTitle), findsOneWidget);
+      });
+
+      testWidgets("Windows'ta süre sınırı yok: Google girişi 3 dakikayı "
+          'geçse de kasa açık', (tester) async {
+        // Tarayıcıya geçmek Windows'ta pencereyi küçültmez ve kilitlemez;
+        // 3 dakikalık sınır girişi yarıda keserdi.
+        await pumpKeyKey(
+          tester,
+          status: VaultOpen(service.newSession()),
+          service: service,
+          extraOverrides: [
+            platformCapabilitiesProvider.overrideWithValue(
+              PlatformCapabilities.windows,
+            ),
+          ],
+        );
+        final browser = Completer<String>();
+        final result = gate(tester).run(() => browser.future);
+
+        setLifecycle(tester, AppLifecycleState.inactive);
+        await tester.pump(const Duration(minutes: 4));
+        browser.complete('furkan@gmail.com');
+        expect(await result, 'furkan@gmail.com');
+        setLifecycle(tester, AppLifecycleState.resumed);
+        await tester.pump();
+        expect(find.text(lockedTitle), findsNothing);
       });
 
       testWidgets('işlem hata verse de erteleme bitiyor', (tester) async {

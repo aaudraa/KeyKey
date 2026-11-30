@@ -50,6 +50,8 @@ final class DesktopDriveAuth implements DriveAuth {
     _pending = null;
     final grant = await _signIn(google);
     if (grant == null) return null;
+    // Tarayıcıda geçen sürede kasa kilitlendiyse izin bellekte bekletilmez.
+    if (!_open()) return null;
     final account = await _accountOf(grant.accessToken);
     _pending = (account: account, grant: grant);
     return account;
@@ -63,7 +65,10 @@ final class DesktopDriveAuth implements DriveAuth {
     final google = _google;
     if (google == null) return const DriveAuthUnavailable();
     final session = _session();
-    if (session == null || session.isDisposed) return const DriveAuthFailed();
+    if (session == null || session.isDisposed) {
+      _pending = null;
+      return const DriveAuthFailed();
+    }
     final wanted = account.trim().toLowerCase();
 
     final pending = _pending;
@@ -100,6 +105,9 @@ final class DesktopDriveAuth implements DriveAuth {
     if (!interactive) return const DriveConsentRequired();
     final grant = await _signIn(google, loginHint: wanted);
     if (grant == null) return const DriveAuthCancelled();
+    // Tarayıcıda geçen sürede kasa kilitlendiyse oturumun anahtarı gitti;
+    // izin saklanamaz.
+    if (session.isDisposed) return const DriveAuthFailed();
     if (await _accountOf(grant.accessToken) != wanted) {
       return const DriveAuthFailed();
     }
@@ -127,7 +135,15 @@ final class DesktopDriveAuth implements DriveAuth {
       return await google.signIn(loginHint: loginHint);
     } on DesktopAuthFailed {
       throw const SyncTransportException(SyncFailureKind.unauthorized);
+    } on DesktopAuthRevoked {
+      // Süresi geçmiş ya da kullanılmış kod (`invalid_grant`).
+      throw const SyncTransportException(SyncFailureKind.unauthorized);
     }
+  }
+
+  bool _open() {
+    final session = _session();
+    return session != null && !session.isDisposed;
   }
 
   Future<String> _accountOf(String accessToken) async =>
@@ -138,6 +154,7 @@ final class DesktopDriveAuth implements DriveAuth {
     String account,
     DesktopGrant grant,
   ) async {
+    if (session.isDisposed) return const DriveAuthFailed();
     final plain = Uint8List.fromList(
       utf8.encode(
         jsonEncode({'account': account, 'refreshToken': grant.refreshToken}),

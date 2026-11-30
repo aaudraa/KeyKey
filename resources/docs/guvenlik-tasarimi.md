@@ -427,7 +427,7 @@ Parmak izi üçüncü kapıdır ve isteğe bağlıdır. Yuvası üst bilgide de�
 Windows'ta parmak izinin yerini Windows Hello alır. Yuva aynı tabloda, aynı AD ile ve aynı biçimde (iv 12 bayt, şifreli metin 48 bayt) durur. Tasarım: [`windows.md`](windows.md), "Windows Hello".
 
 - **Anahtar:** Hello'nun TPM'deki RSA-2048 anahtarı (`KeyCredentialManager`, ad `KeyKey-kasa`). Sabit `c = SHA-256("keykey/v1/windows-hello" ‖ vaultId)` bu anahtarla imzalanır (PKCS#1 v1.5, SHA-256). Bu imza belirlenimcidir; 2026-11-30'da bu bilgisayarda denendi: iki doğrulamada ve anahtar yeniden açıldıktan sonra üç imza bayt bayt aynıydı. `k = HKDF-SHA256(imza, salt = c, info = "keykey/v1/windows-hello-wrap")`, 32 bayt.
-- **Sarmalama:** `AES-256-GCM(k, rastgele iv, kasa anahtarı, AD)`, `BCrypt` ile, C++'ta. İmza, `k` ve düz metnin C++ kopyaları kullanıldıktan sonra `SecureZeroMemory` ile silinir. Anahtar adı sabittir, çünkü kapatırken kasa kimliği bilinmez; kasa kimliği imzalanan veriye girer.
+- **Sarmalama:** `AES-256-GCM(k, rastgele iv, kasa anahtarı, AD)`, `BCrypt` ile, C++'ta. İmza (Windows'un verdiği tampon dahil), `k` ve düz metnin C++ kopyaları kullanıldıktan sonra `SecureZeroMemory` ile silinir; kasa anahtarını Dart'a taşıyan yanıt kopyalanmadan taşınır. Pigeon'un kodlama sırasında yaptığı ara kopyalar silinemez (Android'deki katman istisnasının aynısı). Anahtar adı sabittir, çünkü kapatırken kasa kimliği bilinmez; kasa kimliği imzalanan veriye girer.
 
 | Durum | Davranış |
 |---|---|
@@ -442,6 +442,8 @@ Windows'ta parmak izinin yerini Windows Hello alır. Yuva aynı tabloda, aynı A
 2. Yeni parmak izi ya da yüz eklenince anahtar geçersiz olmaz; Windows'ta böyle bir ayar yok. Hello'ya yüz ekleyebilen biri zaten PIN'i biliyordur.
 3. Sarmalama anahtarı belleğe çıkar. İmza ve `k` her açılışta süreç belleğinde kısa süre durur ve Hello kapatılıp açılana kadar değişmez. Açılış sırasında belleği okuyan biri (aynı kullanıcıyla çalışan zararlı yazılım) `k`'yi alırsa sonra Hello olmadan yuvayı açabilir. Ele geçirilmiş bilgisayar tehdit modelinin dışındadır; Hello'yu kapatıp açmak `k`'yi yeniler.
 4. Hello penceresi KeyKey'in metinlerini göstermez, Windows kendi metnini kullanır.
+5. GitHub'daki (paketlenmemiş) sürümde Hello anahtarının adı (`KeyKey-kasa`) aynı Windows kullanıcısıyla çalışan başka bir programca da açılabiliyor olabilir; o program bir Hello onayı isteyip kullanıcı onaylarsa `k`'yi alabilir. Doğrulanmadı. Aynı kullanıcıyla çalışan programlar zaten tehdit modelinin dışında ([bilinen sınır 16](#bilinen-sınırlar)).
+6. Uzak Masaüstü oturumunda Hello kullanılamaz; KeyKey bunu "kurulu değil" saymaz, yuvayı silmez, ana parolayı ister.
 
 ## Arayüz koruması
 

@@ -55,6 +55,12 @@ try {
   Set-Content "$extra\fazladan.dll" 'x'
   Test-Case 'fazladan DLL' $extra 1
 
+  $hidden = Join-Path $work 'gizli'
+  New-FakeRelease $hidden
+  Set-Content "$hidden\gizli.dll" 'x'
+  (Get-Item "$hidden\gizli.dll").Attributes = 'Hidden'
+  Test-Case 'gizli öznitelikli fazladan DLL' $hidden 1
+
   $missing = Join-Path $work 'eksik'
   New-FakeRelease $missing
   Remove-Item "$missing\sqlite3.dll"

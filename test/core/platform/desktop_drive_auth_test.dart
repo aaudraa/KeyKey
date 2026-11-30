@@ -20,11 +20,18 @@ final class _FakeGoogle implements DesktopGoogleAuth {
   final signIns = <String?>[];
   final refreshed = <String>[];
   Exception? refreshError;
+  Exception? signInError;
   int cancels = 0;
+
+  /// Tarayıcıda giriş sürerken olanlar (örneğin kasanın kilitlenmesi).
+  void Function()? duringSignIn;
 
   @override
   Future<DesktopGrant?> signIn({String? loginHint}) async {
     signIns.add(loginHint);
+    duringSignIn?.call();
+    final error = signInError;
+    if (error != null) throw error;
     return grants.isEmpty ? null : grants.removeAt(0);
   }
 
@@ -241,6 +248,65 @@ void main() {
       throwsA(isA<SyncTransportException>()),
     );
     expect(await storedToken(), contains('yenileme-a'));
+  });
+
+  group('tarayıcıdayken kasa kilitlenirse', () {
+    late VaultSession? current;
+
+    DesktopDriveAuth buildLocking() {
+      current = FakeVaultService(sodium).newSession();
+      google.duringSignIn = () {
+        current!.dispose();
+        current = null;
+      };
+      return DesktopDriveAuth(
+        store: store,
+        sodium: sodium,
+        session: () => current,
+        google: google,
+        accountEmail: (token) async => emails[token]!,
+      );
+    }
+
+    test('yeniden bağlanmada izin yazılmıyor, hata fırlamıyor', () async {
+      google.grants.add(_grant('a'));
+      final result = await buildLocking().authorize(
+        'furkan@gmail.com',
+        interactive: true,
+      );
+      expect(result, isA<DriveAuthFailed>());
+      expect(
+        await store.readDeviceSecret(VaultStore.driveRefreshToken),
+        isNull,
+      );
+    });
+
+    test('hesap seçiminde alınan izin bellekte bekletilmiyor', () async {
+      google.grants.addAll([_grant('a'), _grant('a')]);
+      final auth = buildLocking();
+      expect(await auth.chooseAccount(), isNull);
+
+      // Kasa yeniden açılınca eski izin kullanılmaz, giriş yeniden istenir.
+      google.duringSignIn = null;
+      current = FakeVaultService(sodium).newSession();
+      addTearDown(() => current?.dispose());
+      await auth.authorize('furkan@gmail.com', interactive: true);
+      expect(google.signIns, hasLength(2));
+    });
+  });
+
+  test('Google kodu reddederse (invalid_grant) izin alınamadı', () async {
+    google.signInError = const DesktopAuthRevoked();
+    await expectLater(
+      build().chooseAccount(),
+      throwsA(
+        isA<SyncTransportException>().having(
+          (e) => e.kind,
+          'kind',
+          SyncFailureKind.unauthorized,
+        ),
+      ),
+    );
   });
 
   test('kasa kilitliyken izin verilmiyor', () async {

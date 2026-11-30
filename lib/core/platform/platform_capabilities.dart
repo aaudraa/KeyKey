@@ -10,7 +10,6 @@ final class PlatformCapabilities {
     required this.autofill,
     required this.passkeys,
     required this.cameraQr,
-    required this.appMatching,
     required this.plainKeyboardSetting,
     required this.playServices,
     required this.windowsHello,
@@ -23,7 +22,6 @@ final class PlatformCapabilities {
     autofill: true,
     passkeys: true,
     cameraQr: true,
-    appMatching: true,
     plainKeyboardSetting: true,
     playServices: true,
     windowsHello: false,
@@ -36,7 +34,6 @@ final class PlatformCapabilities {
     autofill: false,
     passkeys: false,
     cameraQr: false,
-    appMatching: false,
     plainKeyboardSetting: false,
     playServices: false,
     windowsHello: true,
@@ -53,9 +50,6 @@ final class PlatformCapabilities {
 
   /// Kameradan QR okuma.
   final bool cameraQr;
-
-  /// Uygulama ve site eşleştirmesi (Android paket adları).
-  final bool appMatching;
 
   /// "Gizli olmayan kutularda normal klavye" ayarı (Android klavyeleri).
   final bool plainKeyboardSetting;

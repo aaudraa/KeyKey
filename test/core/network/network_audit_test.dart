@@ -59,13 +59,14 @@ Iterable<File> _sources(String root, String extension) =>
         .where((file) => file.path.endsWith(extension));
 
 /// Taranan kaynaklar: uygulamanın Dart kodu, Android'in Kotlin ve Java
-/// kodu ve Windows çalıştırıcısının C++ kodu, `/` ayraçlı yollarla.
+/// kodu ve Windows çalıştırıcısının C ve C++ kodu, `/` ayraçlı yollarla.
 List<String> auditedSources() => [
   for (final file in [
     ..._sources('lib', '.dart'),
     ..._sources('android/app/src/main', '.kt'),
     ..._sources('android/app/src/main', '.java'),
     ..._sources('windows/runner', '.cpp'),
+    ..._sources('windows/runner', '.c'),
     ..._sources('windows/runner', '.h'),
   ])
     file.path.replaceAll(r'\', '/'),

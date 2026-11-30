@@ -55,7 +55,7 @@ if ($isMsix) {
 
 try {
   # Kök dosyaları.
-  $files = Get-ChildItem -LiteralPath $root -File | ForEach-Object { $_.Name }
+  $files = Get-ChildItem -LiteralPath $root -File -Force | ForEach-Object { $_.Name }
   if ($isMsix) {
     $files = $files | Where-Object { $msixMeta -notcontains $_ }
   } else {
@@ -71,7 +71,7 @@ try {
   # Klasörler: yalnızca data (MSIX'te ayrıca Assets).
   $allowedDirs = @('data')
   if ($isMsix) { $allowedDirs += 'Assets' }
-  foreach ($d in (Get-ChildItem -LiteralPath $root -Directory)) {
+  foreach ($d in (Get-ChildItem -LiteralPath $root -Directory -Force)) {
     if ($allowedDirs -notcontains $d.Name) { Add-Error "beklenmeyen klasör: $($d.Name)" }
   }
   foreach ($f in @('app.so', 'icudtl.dat')) {
@@ -81,7 +81,7 @@ try {
     Add-Error 'eksik klasör: data\flutter_assets'
   }
   # Alt klasörlerde çalıştırılabilir kod olmamalı.
-  $nested = Get-ChildItem -LiteralPath $root -Recurse -File |
+  $nested = Get-ChildItem -LiteralPath $root -Recurse -File -Force |
     Where-Object { @('.dll', '.exe') -contains $_.Extension.ToLowerInvariant() -and $_.DirectoryName -ne $root }
   foreach ($n in $nested) { Add-Error "alt klasörde çalıştırılabilir dosya: $($n.FullName.Substring($root.Length + 1))" }
 

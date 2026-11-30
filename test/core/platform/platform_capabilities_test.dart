@@ -7,7 +7,6 @@ void main() {
     expect(windows.autofill, isFalse);
     expect(windows.passkeys, isFalse);
     expect(windows.cameraQr, isFalse);
-    expect(windows.appMatching, isFalse);
     expect(windows.plainKeyboardSetting, isFalse);
     expect(windows.playServices, isFalse);
     expect(windows.windowsHello, isTrue);
@@ -20,7 +19,6 @@ void main() {
     expect(android.autofill, isTrue);
     expect(android.passkeys, isTrue);
     expect(android.cameraQr, isTrue);
-    expect(android.appMatching, isTrue);
     expect(android.plainKeyboardSetting, isTrue);
     expect(android.playServices, isTrue);
     expect(android.windowsHello, isFalse);

@@ -269,6 +269,9 @@ class _StatusSection extends ConsumerWidget {
     } on SyncTransportException catch (error) {
       snack(syncFailureText(l10n, error.kind, drive: true));
       return;
+    } on VaultLockedException {
+      // Giriş sürerken kasa kilitlendi; kilit ekranı zaten önde.
+      return;
     }
     if (!context.mounted) return;
     await _syncNow(context, ref);

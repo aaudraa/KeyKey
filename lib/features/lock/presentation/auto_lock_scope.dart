@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/core/platform/window_events.dart';
 import 'package:keykey/features/lock/application/external_activity_gate.dart';
 import 'package:keykey/features/lock/application/lock_clock.dart';
@@ -146,11 +147,14 @@ class _AutoLockScopeState extends ConsumerState<AutoLockScope>
 
   void _restart() => _syncTimer(ref.read(vaultControllerProvider));
 
-  /// Donanım klavyesinden her tuş kullanım sayılır; tuş başkasına da gider.
+  /// Bilgisayarda donanım klavyesinden her tuş kullanım sayılır; tuş
+  /// başkasına da gider. Android'de yalnızca dokunma ve yazma sayılır.
   bool _onKey(KeyEvent event) {
-    _restart();
+    if (_desktop) _restart();
     return false;
   }
+
+  bool get _desktop => ref.read(platformCapabilitiesProvider).desktopLockRules;
 
   void _syncTimer(VaultStatus status) {
     _idleTimer?.cancel();
@@ -174,8 +178,12 @@ class _AutoLockScopeState extends ConsumerState<AutoLockScope>
       behavior: HitTestBehavior.translucent,
       onPointerDown: (_) => _restart(),
       // Bilgisayarda fare hareketi ve tekerlek de kullanımdır.
-      onPointerHover: (_) => _restart(),
-      onPointerSignal: (_) => _restart(),
+      onPointerHover: (_) {
+        if (_desktop) _restart();
+      },
+      onPointerSignal: (_) {
+        if (_desktop) _restart();
+      },
       child: widget.child,
     );
   }

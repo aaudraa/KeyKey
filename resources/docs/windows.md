@@ -85,8 +85,8 @@ Proje sahibinin kararı (2026-11-30): **ikisi birden.** Store'daki sürüm kayna
 
 ### Platform ayrımı
 
-- Dart tarafında tek bir yerden okunan bir **platform yetenekleri** nesnesi (ör. `PlatformCapabilities`: `autofill`, `passkeys`, `cameraQr`, `appMatching`, `playServices`, `windowsHello`…) ekranların neyi göstereceğine karar verir. Ekranlar `Platform.isWindows` diye kendisi bakmaz.
-- Windows'ta görünmeyenler: otomatik doldurma kurulumu ve ayarları, passkey, kameradan QR, uygulama ve site eşleştirmesi, "normal klavye" ayarı, Android sistem ayarlarına giden bağlantılar, Google Play hizmetleri açıklaması.
+- Dart tarafında tek bir yerden okunan bir **platform yetenekleri** nesnesi (ör. `PlatformCapabilities`: `autofill`, `passkeys`, `cameraQr`, `playServices`, `windowsHello`, `desktopLockRules`…) ekranların neyi göstereceğine karar verir. Ekranlar `Platform.isWindows` diye kendisi bakmaz.
+- Windows'ta görünmeyenler: otomatik doldurma kurulumu ve ayarları, passkey, kameradan QR, "normal klavye" ayarı, Android sistem ayarlarına giden bağlantılar, Google Play hizmetleri açıklaması. Android'de doldurmayla bir kayda bağlanan uygulamalar (paket adı ve imza) eşitlenen kayıtta Windows'ta da görünür ve formda kaldırılabilir; Windows'ta yeni uygulama bağlanmaz.
 - Android'e özgü Pigeon arayüzleri (`AutofillApi`, `AutofillSetupApi`, `AppPackagesApi`, `PasskeyApi`, `PasskeyCryptoApi`, `DocumentApi`, `BackupFolderApi`, `DriveAuthApi`) Windows'ta hiç çağrılmaz; bunların yerine Dart'ta Windows karşılıkları ya da yetenek kapalıdır.
 
 ### Windows'a özgü kod (C++)
@@ -211,6 +211,17 @@ Görev 13'te verilen kararlar:
 - **Metinler cihaza göre:** Uygulamada "bu telefon" diyen metinlerden iki platformda da görünenler "bu cihaz" oldu (EN "this device"): kurulum ve tanıtım, yedek, içe aktarma, sızıntı kontrolü ve senkron ekranlarının hepsi; ayarlardaki grup "Cihazlar arası". Bilgisayar da eşitlemeye katıldığından "telefonların arasında" Android'de de artık yanlıştı. Yalnızca Android'de görünen metinler (parmak izi, root, Google Play hizmetleri, otomatik doldurmada uygulama imzası) telefon demeye devam eder; kullanım koşulları zaten "telefon ya da bilgisayar" diyor, sürümü değişmedi.
 - **Arka plan kilidinin açıklaması** Windows'ta ayrı (`desktopLockRules` yeteneği): süre yalnızca pencere simge durumuna küçültülünce işler, başka pencereye geçmek kilitlemez; Android metni "başka uygulamaya geçip" diyordu. Senkrona katıldıktan sonraki ileti Windows'ta parmak izi yerine Windows Hello'yu yeniden açtırır.
 - **Geniş düzenin zemini:** Kabuk `Scaffold`'u saydam olduğundan ray ve ayırıcıların arkası boyanmıyordu; Windows'ta orada pencerenin temizleme rengi (siyah) görünür, açık temada ray yazıları okunmazdı. Ekran görüntüsü PNG'lerinde saydam piksel olarak yakalandı. Geniş düzen artık zemin rengiyle (`KkGlass.ground`) sarılı.
+- **Son incelemeden (taze alt ajan, yüksek çaba) gelen düzeltmeler:**
+  - Otomatik yedek için ağ klasörü (`\\sunucu\paylaşım`) seçilemez; ayar kaydı yalnızca sürücü harfli klasörü okur. Okunamayacak bir adres ayara hiç yazılmaz, yoksa kaydın tamamı (senkron ayarı dahil) okunamaz olurdu.
+  - Ctrl+N açık bir formda çalışmaz; `go` formun "değişiklikler atılsın mı" sorusunu atlıyordu.
+  - Panodan QR okununca pano, o arada değişmediyse temizlenir; DIB'in piksel uzunluğu denetlenir.
+  - `ExternalActivityGate` Windows'ta erteleme yapmaz (tarayıcı ve seçici pencereyi küçültmez); 3 dakikalık sınır Google girişini kesiyordu. Giriş sürerken kasa kilitlenirse alınan izin bekletilmez ve yazılmaz; `invalid_grant` kullanıcıya hata olarak döner.
+  - Klavye tuşu ve fare hareketinin dokunmama süresini yenilemesi yalnızca Windows'ta; Android'in davranışı değişmedi.
+  - Senkron dosyasındaki cihaz adı Windows'ta bilgisayarın adıdır; gizlilik bildirimi bunu söyler.
+  - Uzak Masaüstü oturumunda Hello "kullanılamıyor" sayılır, yuva silinmez.
+  - Yayın denetimi gizli öznitelikli dosyaları da görür; ağ denetimi testi C kaynağını da tarar; yayın zinciri Inno Setup'ı imajdan alır, yoksa durur.
+  - Kullanılmayan `appMatching` yeteneği kaldırıldı: Android'den gelen bağlı uygulamalar Windows'ta da görünür.
+- **Kilit ekranında odak:** Masaüstünde "Aç"a fareyle tıklamak odağı parola kutusundan alıyordu; yanlış paroladan sonra yazılanlar kutuya girmiyordu. Odak geri verilir. Windows'ta ilk kez koşan `vault_flow_test` yakaladı.
 - **Store ekran görüntüleri** ekrandan değil, uygulamanın kendi katmanından (`OffsetLayer.toImage`) bir entegrasyon testiyle çekildi: ekran korumasını kapatan ayrı bir derleme gerekmedi, görüntüler örnek verilerle 1920 × 1080.
 
 ## Proje sahibinin adımları

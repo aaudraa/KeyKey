@@ -323,12 +323,18 @@ WindowsBiometric::WindowsBiometric(HWND window) : window_(window) {}
 ErrorOr<BiometricAvailability> WindowsBiometric::Availability() {
   // Flutter'ın iş parçacığı STA; WinRT'nin get() çağrısı orada beklenemez.
   BiometricAvailability availability = BiometricAvailability::kUnavailable;
-  std::thread([&availability] {
+  // Uzak Masaüstü oturumunda Hello geçici olarak yok; "kurulu değil"
+  // denirse kasa Hello yuvasını kalıcı olarak siler (isBiometricUsable).
+  const bool remote = GetSystemMetrics(SM_REMOTESESSION) != 0;
+  std::thread([&availability, remote] {
     try {
       winrt::init_apartment(winrt::apartment_type::multi_threaded);
-      availability = KeyCredentialManager::IsSupportedAsync().get()
-                         ? BiometricAvailability::kAvailable
-                         : BiometricAvailability::kNotEnrolled;
+      if (KeyCredentialManager::IsSupportedAsync().get()) {
+        availability = BiometricAvailability::kAvailable;
+      } else {
+        availability = remote ? BiometricAvailability::kUnavailable
+                              : BiometricAvailability::kNotEnrolled;
+      }
     } catch (...) {
       availability = BiometricAvailability::kUnavailable;
     }

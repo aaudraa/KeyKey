@@ -4,6 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/core/platform/window_events.dart';
 import 'package:keykey/features/lock/application/lock_clock.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
@@ -60,7 +61,10 @@ void main() {
     }
   }
 
-  Future<void> pumpOpen(WidgetTester tester) => pumpKeyKey(
+  Future<void> pumpOpen(
+    WidgetTester tester, {
+    PlatformCapabilities capabilities = PlatformCapabilities.windows,
+  }) => pumpKeyKey(
     tester,
     status: VaultOpen(service.newSession()),
     service: service,
@@ -68,6 +72,7 @@ void main() {
       AppSettings.defaults.copyWith(backgroundLock: BackgroundLock.minute1),
     ),
     extraOverrides: [
+      platformCapabilitiesProvider.overrideWithValue(capabilities),
       windowEventsProvider.overrideWithValue(events),
       lockClockProvider.overrideWithValue(clock),
     ],
@@ -129,6 +134,22 @@ void main() {
     await tester.pump(const Duration(minutes: 4));
     expect(find.text(lockedTitle), findsNothing);
     await tester.pump(const Duration(minutes: 2));
+    await tester.pumpAndSettle();
+    expect(find.text(lockedTitle), findsOneWidget);
+  });
+
+  testWidgets("Android'de klavye tuşu ve fare süreyi yenilemiyor", (
+    tester,
+  ) async {
+    // Android'in davranışı Windows'la değişmedi: yalnızca dokunma ve yazma.
+    await pumpOpen(tester, capabilities: PlatformCapabilities.android);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: const Offset(100, 100));
+    addTearDown(mouse.removePointer);
+    await tester.pump(const Duration(minutes: 4));
+    await tester.sendKeyEvent(LogicalKeyboardKey.shiftLeft);
+    await mouse.moveTo(const Offset(100, 140));
+    await tester.pump(const Duration(minutes: 1, seconds: 1));
     await tester.pumpAndSettle();
     expect(find.text(lockedTitle), findsOneWidget);
   });
