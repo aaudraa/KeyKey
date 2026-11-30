@@ -15,6 +15,7 @@ import 'package:keykey/app/ui/kk_snack.dart';
 import 'package:keykey/app/ui/kk_switch.dart';
 import 'package:keykey/app/web_page.dart';
 import 'package:keykey/core/platform/app_packages.dart';
+import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/core/platform/sensitive_clipboard.dart';
 import 'package:keykey/core/vault/biometric_bridge.dart';
 import 'package:keykey/core/vault/vault_session.dart';
@@ -289,6 +290,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       if (previous is! VaultOpen && next is VaultOpen) _scheduleRenewalNotice();
     });
     final settings = ref.watch(settingsControllerProvider);
+    final capabilities = ref.watch(platformCapabilitiesProvider);
     final version = ref.watch(appVersionProvider).value;
     final themeMode = ref.watch(themeModeProvider);
     return KkScaffold(
@@ -370,16 +372,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             _chooseBackgroundLock(settings.backgroundLock),
                           ),
                   ),
-                  KkSwitchTile(
-                    infoTitle: l10n.settingsPlainKeyboard,
-                    info: l10n.settingsPlainKeyboardHelp,
-                    secondary: const KkIconBox(icon: Icons.keyboard_rounded),
-                    title: Text(l10n.settingsPlainKeyboard),
-                    value: settings?.plainKeyboard ?? false,
-                    onChanged: settings == null
-                        ? null
-                        : (value) => unawaited(_setPlainKeyboard(value: value)),
-                  ),
+                  if (capabilities.plainKeyboardSetting)
+                    KkSwitchTile(
+                      infoTitle: l10n.settingsPlainKeyboard,
+                      info: l10n.settingsPlainKeyboardHelp,
+                      secondary: const KkIconBox(icon: Icons.keyboard_rounded),
+                      title: Text(l10n.settingsPlainKeyboard),
+                      value: settings?.plainKeyboard ?? false,
+                      onChanged: settings == null
+                          ? null
+                          : (value) =>
+                                unawaited(_setPlainKeyboard(value: value)),
+                    ),
                   ListTile(
                     leading: const KkIconBox(icon: Icons.lock_rounded),
                     title: Text(l10n.settingsLockNow),
@@ -390,38 +394,40 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
               const BackupSection(),
               const SyncSection(),
-              AutofillSetupSection(
-                children: [
-                  KkSwitchTile(
-                    infoTitle: l10n.settingsAutofillCopyOtp,
-                    info: l10n.settingsAutofillCopyOtpHelp(
-                      SensitiveClipboard.clearAfter.inSeconds,
+              if (capabilities.autofill)
+                AutofillSetupSection(
+                  children: [
+                    KkSwitchTile(
+                      infoTitle: l10n.settingsAutofillCopyOtp,
+                      info: l10n.settingsAutofillCopyOtpHelp(
+                        SensitiveClipboard.clearAfter.inSeconds,
+                      ),
+                      secondary: const KkIconBox(
+                        icon: Icons.content_paste_go_rounded,
+                      ),
+                      title: Text(l10n.settingsAutofillCopyOtp),
+                      value: settings?.autofillCopyOtp ?? false,
+                      onChanged: settings == null
+                          ? null
+                          : (value) =>
+                                unawaited(_setAutofillCopyOtp(value: value)),
                     ),
-                    secondary: const KkIconBox(
-                      icon: Icons.content_paste_go_rounded,
+                    KkSwitchTile(
+                      infoTitle: l10n.settingsAutofillVerifySites,
+                      info: l10n.settingsAutofillVerifySitesHelp,
+                      secondary: const KkIconBox(
+                        icon: Icons.travel_explore_rounded,
+                      ),
+                      title: Text(l10n.settingsAutofillVerifySites),
+                      value: settings?.autofillVerifySites ?? false,
+                      onChanged: settings == null
+                          ? null
+                          : (value) => unawaited(
+                              _setAutofillVerifySites(value: value),
+                            ),
                     ),
-                    title: Text(l10n.settingsAutofillCopyOtp),
-                    value: settings?.autofillCopyOtp ?? false,
-                    onChanged: settings == null
-                        ? null
-                        : (value) =>
-                              unawaited(_setAutofillCopyOtp(value: value)),
-                  ),
-                  KkSwitchTile(
-                    infoTitle: l10n.settingsAutofillVerifySites,
-                    info: l10n.settingsAutofillVerifySitesHelp,
-                    secondary: const KkIconBox(
-                      icon: Icons.travel_explore_rounded,
-                    ),
-                    title: Text(l10n.settingsAutofillVerifySites),
-                    value: settings?.autofillVerifySites ?? false,
-                    onChanged: settings == null
-                        ? null
-                        : (value) =>
-                              unawaited(_setAutofillVerifySites(value: value)),
-                  ),
-                ],
-              ),
+                  ],
+                ),
               KkSection(
                 title: l10n.settingsGroupAppearance,
                 children: [

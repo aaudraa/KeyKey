@@ -23,6 +23,7 @@ class AddPanel extends StatefulWidget {
     required this.onChosen,
     required this.onDismiss,
     this.animation = kAlwaysCompleteAnimation,
+    this.cameraEnabled = true,
     super.key,
   });
 
@@ -39,6 +40,9 @@ class AddPanel extends StatefulWidget {
 
   /// Açılış (0 → 1) ve kapanış (1 → 0) ilerlemesi.
   final Animation<double> animation;
+
+  /// Kameradan QR okuma var mı; yoksa "QR kodu tara" gösterilmez.
+  final bool cameraEnabled;
 
   @override
   State<AddPanel> createState() => _AddPanelState();
@@ -68,11 +72,12 @@ class _AddPanelState extends State<AddPanel> {
 
     final rows = _otpPage
         ? [
-            _PanelRow(
-              icon: Icons.qr_code_scanner_rounded,
-              title: l10n.otpAddScan,
-              onTap: () => widget.onChosen(AddChoice.otpScan),
-            ),
+            if (widget.cameraEnabled)
+              _PanelRow(
+                icon: Icons.qr_code_scanner_rounded,
+                title: l10n.otpAddScan,
+                onTap: () => widget.onChosen(AddChoice.otpScan),
+              ),
             _PanelRow(
               icon: Icons.image_outlined,
               title: l10n.otpAddImage,

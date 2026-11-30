@@ -9,6 +9,7 @@ import 'package:keykey/app/ui/glass_nav_bar.dart';
 import 'package:keykey/app/ui/kk_motion.dart';
 import 'package:keykey/app/ui/kk_snack.dart';
 import 'package:keykey/app/ui/kk_unlock_reveal.dart';
+import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/features/authenticator/application/otps_controller.dart';
 import 'package:keykey/features/authenticator/presentation/scanned_code_handler.dart';
 import 'package:keykey/features/sync/application/sync_controller.dart';
@@ -187,6 +188,9 @@ class _AppShellState extends ConsumerState<AppShell>
                   otpEnabled: otpEnabled,
                   onChosen: (choice) => unawaited(_choose(choice)),
                   onDismiss: _closePanel,
+                  cameraEnabled: ref
+                      .watch(platformCapabilitiesProvider)
+                      .cameraQr,
                 ),
               ),
             // Kilit açılışı: logo kasanın üstünde solar (madde 4.3).
