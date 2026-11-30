@@ -68,9 +68,10 @@ String? syncStatusError(
 }
 
 /// Bu hatalarda Drive izni yeniden istenince eşitleme sürebilir.
+/// Hesap uyuşmazlığı burada yok: aynı hesabı yeniden istemek onu düzeltmez,
+/// metin senkronu kapatıp yeniden bağlanmayı söyler.
 const Set<SyncFailureKind> _reconnectFailures = {
   SyncFailureKind.consentRequired,
-  SyncFailureKind.accountMismatch,
   SyncFailureKind.unauthorized,
 };
 
@@ -260,7 +261,14 @@ class _StatusSection extends ConsumerWidget {
     WidgetRef ref,
     String account,
   ) async {
-    if (!await reconnectDrive(ref, account)) return;
+    final l10n = AppLocalizations.of(context);
+    final snack = kkSnackFor(context);
+    try {
+      if (!await reconnectDrive(ref, account)) return;
+    } on SyncTransportException catch (error) {
+      snack(syncFailureText(l10n, error.kind, drive: true));
+      return;
+    }
     if (!context.mounted) return;
     await _syncNow(context, ref);
   }

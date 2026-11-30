@@ -513,6 +513,20 @@ void main() {
       expect(find.text('Google Drive · furkan@gmail.com'), findsOneWidget);
     });
 
+    testWidgets('hesap ilk izinde de sonraki eşitlemelerdeki gibi küçük harf', (
+      tester,
+    ) async {
+      // Android'de hesap eşitliği harf duyarlı; ilk izin ile sonraki
+      // eşitlemeler aynı hesabı istemeli.
+      drive.account = 'Furkan@Gmail.com';
+      await openSync(tester);
+      await chooseDrive(tester);
+      await chooseAccount(tester);
+      expect(drive.authorized, ['furkan@gmail.com']);
+      final saved = settings.settings.sync! as DriveSyncSettings;
+      expect(saved.account, 'furkan@gmail.com');
+    });
+
     testWidgets('açıklamada vazgeçilince hesap sorulmuyor', (tester) async {
       await openSync(tester);
       await chooseDrive(tester);
@@ -636,6 +650,50 @@ void main() {
       await tester.pumpAndSettle();
       expect(drive.interactive, [true]);
       expect(sync.calls, before + 1);
+      expect(find.text('Yeniden bağlan'), findsNothing);
+    });
+
+    testWidgets('Yeniden bağlan başarısızsa söylüyor, vazgeçince susuyor', (
+      tester,
+    ) async {
+      settings = FakeSettingsRepository(
+        AppSettings.defaults.withSync(driveSync),
+      );
+      sync.error = const SyncTransportException(
+        SyncFailureKind.consentRequired,
+      );
+      await openSync(tester);
+      final before = sync.calls;
+
+      drive.results.add(const DriveAuthCancelled());
+      await tester.tap(find.text('Yeniden bağlan'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Google Drive erişimi reddedildi. Yeniden bağlan.'),
+        findsNothing,
+      );
+
+      drive.results.add(const DriveAuthFailed());
+      await tester.tap(find.text('Yeniden bağlan'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Google Drive erişimi reddedildi. Yeniden bağlan.'),
+        findsOneWidget,
+      );
+      expect(sync.calls, before);
+    });
+
+    testWidgets('hesap uyuşmazlığında Yeniden bağlan yok', (tester) async {
+      // Aynı hesabı yeniden istemek bunu düzeltmez; senkron kapatılıp
+      // yeniden bağlanılır.
+      settings = FakeSettingsRepository(
+        AppSettings.defaults.withSync(driveSync),
+      );
+      sync.error = const SyncTransportException(
+        SyncFailureKind.accountMismatch,
+      );
+      await openSync(tester);
+      expect(find.textContaining('Senkronu kapatıp'), findsOneWidget);
       expect(find.text('Yeniden bağlan'), findsNothing);
     });
 

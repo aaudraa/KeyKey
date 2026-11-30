@@ -72,7 +72,7 @@ Bugünkü senkron, kullanıcının bir WebDAV sunucusu (Nextcloud gibi), adresi 
   - Gerektiriyorsa ve `interactive` değilse "izin gerekiyor" döner; ekran açılmaz.
   - Dönen değer: yalnızca erişim izni. Yetkilendirme sonucu hesabın e-postasını taşımaz (deneme: `toGoogleSignInAccount()` boş); hesap denetimi Drive'dan yapılır (aşağıda). İzin yalnızca bellekte tutulur, hiçbir yere yazılmaz.
 - `clearToken(token)`: Drive 401 dönünce eski izin Android'in önbelleğinden atılır, bir kez yeniden `authorize` denenir.
-- Etkileşimli `authorize` yalnızca kullanıcının dokunduğu bir düğmeden çağrılır: **Google hesabını seç**, **Yeniden bağlan**, **Şimdi eşitle**. Otomatik tetikler (açılış, değişiklik, öne gelme) her zaman etkileşimsizdir.
+- Etkileşimli `authorize` yalnızca kullanıcının dokunduğu bir düğmeden çağrılır: **Google hesabını seç**, **Yeniden bağlan**, **Şimdi eşitle**. Otomatik tetikler (açılış, değişiklik, öne gelme) her zaman etkileşimsizdir. Ekran açmayan Play hizmetleri işleri 30 saniyede biter; Play hizmetleri yanıt vermezse eşitleme beklemede kalmaz, `unauthorized` ile durur. **Yeniden bağlan** başarısız olursa kısa bir bildirim söyler, vazgeçilirse sessiz kalır.
 - Köprü hata ayrıntısını (istisna metni, hesap adı) Dart'a taşımaz; yalnızca tür döner: `ok`, `consentRequired`, `cancelled`, `unavailable`, `failed`.
 
 ### Hesabın sabitlenmesi
@@ -81,7 +81,7 @@ Bugünkü senkron, kullanıcının bir WebDAV sunucusu (Nextcloud gibi), adresi 
 
 - İlk bağlanmada hesap seçicide seçilen e-posta senkron bilgilerine (kasanın içinde, şifreli) yazılır.
 - Sonraki her `authorize` o hesapla istenir.
-- Her eşitlemenin başında, erişim izninin gerçekten o hesaba ait olduğu Drive'dan doğrulanır (`about?fields=user(emailAddress)`, küçük harfe çevrilip karşılaştırılır). Farklıysa eşitleme hiçbir şey okumadan ve yazmadan durur: "KeyKey başka bir Google hesabına bağlanmaya çalıştı. Yeniden bağlan." Bu denetim, köprünün hesabı sabitleyemediği durumda da korur.
+- Her eşitlemenin başında, erişim izninin gerçekten o hesaba ait olduğu Drive'dan doğrulanır (`about?fields=user(emailAddress)`, küçük harfe çevrilip karşılaştırılır). Farklıysa eşitleme hiçbir şey okumadan ve yazmadan durur ve durum satırı senkronu kapatıp Google Drive'a yeniden bağlanmayı söyler; **Yeniden bağlan** burada gösterilmez, çünkü aynı hesabı yeniden istemek bunu düzeltmez. Bu denetim, köprünün hesabı sabitleyemediği durumda da korur. Hesap adı ilk izinden önce de küçük harfe çevrilir; Android'de hesap eşitliği harf duyarlıdır ve sonraki eşitlemeler ayardaki küçük harfli adla izin ister.
 
 Kısa bir deneme bu noktaları doğruladı (bkz. [Doğrulanacaklar](#doğrulanacaklar)); "başka hesaba sessizce yazmama" kuralı değişmez.
 

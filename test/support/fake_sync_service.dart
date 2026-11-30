@@ -117,6 +117,9 @@ final class FakeDriveAuth implements DriveAuth {
 
   /// `authorize` çağrılarındaki `interactive` değerleri.
   final interactive = <bool>[];
+
+  /// `authorize` çağrılarındaki hesaplar.
+  final authorized = <String>[];
   int choices = 0;
 
   @override
@@ -136,6 +139,7 @@ final class FakeDriveAuth implements DriveAuth {
     required bool interactive,
   }) async {
     this.interactive.add(interactive);
+    authorized.add(account);
     return results.isEmpty
         ? const DriveAuthorized('ya29.deneme')
         : results.removeAt(0);

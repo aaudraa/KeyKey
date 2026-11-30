@@ -2971,7 +2971,7 @@
   "@syncErrorConsentRequired": {
     "description": "Sync error: Google consent must be given again (Drive)."
   },
-  "syncErrorAccountMismatch": "KeyKey tried to connect to a different Google account. Reconnect.",
+  "syncErrorAccountMismatch": "Drive reported a different Google account than the one sync is connected to; nothing was read or written. Turn off sync and connect to Google Drive again.",
   "@syncErrorAccountMismatch": {
     "description": "Sync error: the Google token belongs to another account than the one sync was set up with."
   },

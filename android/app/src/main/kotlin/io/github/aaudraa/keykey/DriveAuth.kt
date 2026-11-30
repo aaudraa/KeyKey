@@ -15,6 +15,7 @@ import com.google.android.gms.common.GoogleApiAvailability
 import com.google.android.gms.common.api.Scope
 import com.google.android.gms.tasks.Task
 import com.google.android.gms.tasks.Tasks
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -101,11 +102,17 @@ class DriveAuth(private val activity: ComponentActivity) : DriveAuthApi {
         }
     }
 
+    /**
+     * Ekran açmayan Play hizmetleri işleri (izin isteği, izni atma). Play hizmetleri işi hiç
+     * bitirmezse (örneğin kendini güncellerken) eşitleme sonsuza dek beklemesin diye süre
+     * sınırlıdır; süre dolunca `TimeoutException` çağıranın yakaladığı bir hatadır.
+     */
     private suspend fun <T> await(task: Task<T>): T =
-        withContext(Dispatchers.IO) { Tasks.await(task) }
+        withContext(Dispatchers.IO) { Tasks.await(task, TASK_TIMEOUT_SECONDS, TimeUnit.SECONDS) }
 
     private companion object {
         const val GOOGLE_ACCOUNT_TYPE = "com.google"
         const val DRIVE_APPDATA = "https://www.googleapis.com/auth/drive.appdata"
+        const val TASK_TIMEOUT_SECONDS = 30L
     }
 }

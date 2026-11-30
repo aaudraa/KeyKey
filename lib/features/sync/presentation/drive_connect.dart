@@ -14,28 +14,37 @@ import 'package:keykey/features/settings/data/app_settings.dart';
 Future<DriveSyncSettings?> connectDrive(WidgetRef ref) async {
   final auth = ref.read(driveAuthProvider);
   final gate = ref.read(externalActivityGateProvider.notifier);
-  final account = await gate.run(auth.chooseAccount);
-  if (account == null) return null;
+  final chosen = await gate.run(auth.chooseAccount);
+  if (chosen == null) return null;
+  // Sonraki eşitlemeler ayardaki küçük harfli adla izin ister; Android'de
+  // hesap eşitliği harf duyarlı olduğundan ilk izin de aynı adla istenir.
+  final settings = DriveSyncSettings(account: chosen);
   final result = await gate.run(
-    () => auth.authorize(account, interactive: true),
+    () => auth.authorize(settings.account, interactive: true),
   );
-  return switch (result) {
-    DriveAuthorized() => DriveSyncSettings(account: account),
-    DriveAuthCancelled() => null,
-    DriveAuthUnavailable() => throw const SyncTransportException(
-      SyncFailureKind.googleUnavailable,
-    ),
-    DriveConsentRequired() || DriveAuthFailed() =>
-      throw const SyncTransportException(SyncFailureKind.unauthorized),
-  };
+  return _granted(result) ? settings : null;
 }
 
+/// İzin alındıysa `true`, vazgeçildiyse `false`; öteki sonuçlar
+/// [SyncTransportException].
+bool _granted(DriveAuthorization result) => switch (result) {
+  DriveAuthorized() => true,
+  DriveAuthCancelled() => false,
+  DriveAuthUnavailable() => throw const SyncTransportException(
+    SyncFailureKind.googleUnavailable,
+  ),
+  DriveConsentRequired() || DriveAuthFailed() =>
+    throw const SyncTransportException(SyncFailureKind.unauthorized),
+};
+
 /// Senkronun bağlı olduğu hesap için izni yeniden ister (izin ekranı
-/// açılabilir). İzin alınırsa `true`; çağıran ardından eşitler.
+/// açılabilir). İzin alınırsa `true`, vazgeçilirse `false`; çağıran izin
+/// alınınca eşitler. İzin alınamazsa [SyncTransportException], tıpkı
+/// [connectDrive] gibi.
 Future<bool> reconnectDrive(WidgetRef ref, String account) async {
   final auth = ref.read(driveAuthProvider);
   final result = await ref
       .read(externalActivityGateProvider.notifier)
       .run(() => auth.authorize(account, interactive: true));
-  return result is DriveAuthorized;
+  return _granted(result);
 }

@@ -695,7 +695,7 @@
   "syncErrorTooLarge": "Kasa ya da sunucunun yanıtı çok büyük.",
   "syncErrorBadResponse": "Sunucunun yanıtı anlaşılamadı.",
   "syncErrorConsentRequired": "Google Drive izni yenilenmeli. Yeniden bağlan.",
-  "syncErrorAccountMismatch": "KeyKey başka bir Google hesabına bağlanmaya çalıştı. Yeniden bağlan.",
+  "syncErrorAccountMismatch": "Drive, senkronun bağlı olduğu Google hesabını başka bir hesap olarak gösterdi; hiçbir şey okunmadı ve yazılmadı. Senkronu kapatıp Google Drive'a yeniden bağlan.",
   "syncErrorGoogleUnavailable": "Bu telefonda Google Play hizmetleri yok ya da kullanılamıyor.",
   "syncChooseIntro": "Kasan ana parolanla uçtan uca şifrelenir ve seçtiğin yer üzerinden telefonların arasında eşitlenir. Ne Google ne de sunucu kayıtlarını görebilir.",
   "syncChooseSetupIntro": "Öteki telefonun nereyle eşitleniyorsa onu seç. Kasa oradaki en yeni dosyadan kurulur ve o kasanın ana parolasıyla açılır.",
