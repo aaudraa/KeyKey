@@ -2,8 +2,11 @@
 # Yalnızca yerel deneme: windows-paketle.ps1'in imzasız MSIX'ini tek
 # kullanımlık, kendinden imzalı bir sertifikayla imzalar ve kurar. Store'a
 # giden paket imzasızdır (Store imzalar); bu sertifika hiçbir yere gitmez.
-# Sertifika kullanıcının güvenilen kişiler deposuna girer; proje sahibinin
-# onayıyla çalıştırılır, iş bitince -Kaldir ile silinir.
+# Sertifika makinenin güvenilen kişiler deposuna girer: Windows kullanıcı
+# deposunu yetmez sayıyor (0x800B0109), imzasız MSIX'te de çalıştırılabilir
+# dosyaya izin vermiyor (0x80073D2B). Bu yüzden bir kez UAC onayı ister;
+# proje sahibi bilgisayarın başındayken çalıştırılır, iş bitince -Kaldir
+# ile silinir (o da UAC ister).
 #
 #   powershell -ExecutionPolicy Bypass -File resources/scripts/windows-msix-deneme-imza.ps1 <msix>
 #   powershell -ExecutionPolicy Bypass -File resources/scripts/windows-msix-deneme-imza.ps1 -Kaldir
@@ -18,11 +21,20 @@ param(
 $ErrorActionPreference = 'Stop'
 $friendly = 'KeyKey MSIX deneme'
 
+function Invoke-Elevated([string]$command) {
+  $p = Start-Process powershell -Verb RunAs -Wait -PassThru -ArgumentList '-NoProfile', '-Command', $command
+  if ($p.ExitCode -ne 0) { throw "Yönetici komutu başarısız ($($p.ExitCode))." }
+}
+
 function Remove-TrialCerts {
-  foreach ($store in @('Cert:\CurrentUser\My', 'Cert:\CurrentUser\TrustedPeople')) {
-    Get-ChildItem $store -ErrorAction SilentlyContinue |
-      Where-Object { $_.FriendlyName -eq $friendly } |
-      ForEach-Object { Remove-Item $_.PSPath; Write-Output "silindi: $store\$($_.Thumbprint)" }
+  $mine = @(Get-ChildItem 'Cert:\CurrentUser\My' | Where-Object { $_.FriendlyName -eq $friendly })
+  foreach ($c in $mine) {
+    if (Test-Path "Cert:\LocalMachine\TrustedPeople\$($c.Thumbprint)") {
+      Invoke-Elevated "Remove-Item 'Cert:\LocalMachine\TrustedPeople\$($c.Thumbprint)'"
+      Write-Output "silindi: LocalMachine\TrustedPeople\$($c.Thumbprint)"
+    }
+    Remove-Item $c.PSPath
+    Write-Output "silindi: CurrentUser\My\$($c.Thumbprint)"
   }
 }
 
@@ -47,11 +59,8 @@ $cert = New-SelfSignedCertificate -Type Custom -Subject $Publisher -FriendlyName
   -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}')
 $cer = Join-Path ([System.IO.Path]::GetTempPath()) 'keykey-msix-deneme.cer'
 Export-Certificate -Cert $cert -FilePath $cer | Out-Null
-Import-Certificate -FilePath $cer -CertStoreLocation 'Cert:\CurrentUser\TrustedPeople' | Out-Null
+Invoke-Elevated "Import-Certificate -FilePath '$cer' -CertStoreLocation 'Cert:\LocalMachine\TrustedPeople' | Out-Null"
 Remove-Item $cer
-# Güvenilen kişiler deposundaki kopyanın da adı olsun ki -Kaldir bulsun.
-Get-ChildItem 'Cert:\CurrentUser\TrustedPeople' | Where-Object { $_.Thumbprint -eq $cert.Thumbprint } |
-  ForEach-Object { $_.FriendlyName = $friendly }
 
 $signed = [System.IO.Path]::ChangeExtension((Resolve-Path $Msix).Path, '.deneme-imzali.msix')
 Copy-Item $Msix $signed -Force
