@@ -2,7 +2,7 @@
 
 KeyKey, Android için hesapsız, sunucusuz ve açık kaynak bir parola yöneticisi ve 2FA uygulaması. Google Play'de dağıtılır. Bu belge neyi, hangi sırayla ve neden yaptığımızın tek kaynağıdır; her faz bittiğinde güncellenir.
 
-**Son güncelleme:** 2026-11-30 · **Şu anki faz:** 1, Google Play (`1.13.0` Play'e hazırlanıyor); Faz 2 paralel yürüyor
+**Son güncelleme:** 2026-11-30 · **Şu anki faz:** 1, Google Play (`1.13.0` Play'e hazırlanıyor); Faz 2 (`1.14.0`, Google Drive) kodu bitti, Play adımlarını bekliyor
 
 ## Durum
 
@@ -223,7 +223,8 @@ Kasanın şifreli kopyasının kullanıcının Google Drive'ında, uygulamanın 
 - [x] Google Cloud: proje, izin ekranı, geliştirme, yükleme anahtarı ve masaüstü deneme istemcileri (proje sahibi)
 - [x] Doğrulama denemesi (emülatörde Google hesabı, proje sahibi)
 - [x] Yetkilendirme köprüsü, Drive istemcisi, ekranlar
-- [ ] Cihazda ve gerçek Drive ile deneme (emülatörde açma ve eşitleme yapıldı; iki cihaz, izni kaldırıp yeniden bağlanma ve Android 11 kaldı)
+- [x] Cihazda ve gerçek Drive ile deneme: Android 17, 16 ve 11 emülatörlerinde senkrondan kurma, iki yönde eşitleme, silme, parola değişikliği, izni kaldırıp yeniden bağlanma; bellek ve günlük taraması
+- [x] Taze bir alt ajanla bütün dalın son incelemesi ve bulguların düzeltilmesi
 - [x] `play-services-auth` kapalı kaynak: GPL-3.0'a [ek izin](LISANS-EK-IZNI.md) (proje sahibinin kararı)
 - [ ] Play imza anahtarının istemcisi (proje sahibi, Play Console açılınca) ve Play'den kurulan sürümle telefonda deneme
 
