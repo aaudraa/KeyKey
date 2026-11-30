@@ -210,6 +210,7 @@ Görev 13'te verilen kararlar:
 
 - **Metinler cihaza göre:** Uygulamada "bu telefon" diyen metinlerden iki platformda da görünenler "bu cihaz" oldu (EN "this device"): kurulum ve tanıtım, yedek, içe aktarma, sızıntı kontrolü ve senkron ekranlarının hepsi; ayarlardaki grup "Cihazlar arası". Bilgisayar da eşitlemeye katıldığından "telefonların arasında" Android'de de artık yanlıştı. Yalnızca Android'de görünen metinler (parmak izi, root, Google Play hizmetleri, otomatik doldurmada uygulama imzası) telefon demeye devam eder; kullanım koşulları zaten "telefon ya da bilgisayar" diyor, sürümü değişmedi.
 - **Arka plan kilidinin açıklaması** Windows'ta ayrı (`desktopLockRules` yeteneği): süre yalnızca pencere simge durumuna küçültülünce işler, başka pencereye geçmek kilitlemez; Android metni "başka uygulamaya geçip" diyordu. Senkrona katıldıktan sonraki ileti Windows'ta parmak izi yerine Windows Hello'yu yeniden açtırır.
+- **Geniş düzenin zemini:** Kabuk `Scaffold`'u saydam olduğundan ray ve ayırıcıların arkası boyanmıyordu; Windows'ta orada pencerenin temizleme rengi (siyah) görünür, açık temada ray yazıları okunmazdı. Ekran görüntüsü PNG'lerinde saydam piksel olarak yakalandı. Geniş düzen artık zemin rengiyle (`KkGlass.ground`) sarılı.
 - **Store ekran görüntüleri** ekrandan değil, uygulamanın kendi katmanından (`OffsetLayer.toImage`) bir entegrasyon testiyle çekildi: ekran korumasını kapatan ayrı bir derleme gerekmedi, görüntüler örnek verilerle 1920 × 1080.
 
 ## Proje sahibinin adımları

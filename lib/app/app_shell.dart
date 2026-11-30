@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:keykey/app/router.dart';
 import 'package:keykey/app/ui/add_panel.dart';
 import 'package:keykey/app/ui/glass_nav_bar.dart';
+import 'package:keykey/app/ui/kk_glass.dart';
 import 'package:keykey/app/ui/kk_motion.dart';
 import 'package:keykey/app/ui/kk_snack.dart';
 import 'package:keykey/app/ui/kk_split_view.dart';
@@ -36,6 +37,9 @@ class AppShell extends ConsumerStatefulWidget {
 
   /// Kilit açılışında kasanın üstünde solan logo katmanı (testler için).
   static const Key revealKey = ValueKey('kk-unlock-reveal');
+
+  /// Geniş pencerede rayı ve ayırıcıları da kapsayan zemin (testler için).
+  static const Key wideGroundKey = ValueKey('kk-wide-ground');
 
   @override
   ConsumerState<AppShell> createState() => _AppShellState();
@@ -248,20 +252,26 @@ class _AppShellState extends ConsumerState<AppShell>
         extendBody: true,
         backgroundColor: Colors.transparent,
         body: wide
-            ? Row(
-                children: [
-                  _WideRail(
-                    items: items,
-                    selectedIndex: widget.navigationShell.currentIndex,
-                    onSelected: _selectTab,
-                    addOpen: _open,
-                    addLabel: l10n.vaultAdd,
-                    closeLabel: l10n.addClose,
-                    onAdd: _open ? _closePanel : _openPanel,
-                  ),
-                  const VerticalDivider(width: 1),
-                  Expanded(child: content),
-                ],
+            // Kabuk saydam: ray ve ayırıcıların arkası boyanmazsa Windows'un
+            // temizleme rengi (siyah) görünür.
+            ? ColoredBox(
+                key: AppShell.wideGroundKey,
+                color: KkGlass.of(context).ground,
+                child: Row(
+                  children: [
+                    _WideRail(
+                      items: items,
+                      selectedIndex: widget.navigationShell.currentIndex,
+                      onSelected: _selectTab,
+                      addOpen: _open,
+                      addLabel: l10n.vaultAdd,
+                      closeLabel: l10n.addClose,
+                      onAdd: _open ? _closePanel : _openPanel,
+                    ),
+                    const VerticalDivider(width: 1),
+                    Expanded(child: content),
+                  ],
+                ),
               )
             : content,
         bottomNavigationBar: wide

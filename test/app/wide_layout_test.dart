@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:keykey/app/app_shell.dart';
 import 'package:keykey/app/router.dart';
 import 'package:keykey/app/ui/glass_nav_bar.dart';
+import 'package:keykey/app/ui/kk_glass.dart';
 import 'package:keykey/app/ui/kk_split_view.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
@@ -70,6 +72,27 @@ void main() {
     expect(find.byType(GlassNavBar), findsNothing);
     // Ayrıntı seçilmedi: sağda boş bölme.
     expect(find.byKey(KkSplitView.emptyDetailKey), findsOneWidget);
+  });
+
+  testWidgets('rayın zemini boyalı, pencerenin rengi görünmüyor', (
+    tester,
+  ) async {
+    // Kabuk saydam; ray boyanmazsa arkasında Windows'un temizleme rengi
+    // (siyah) görünür ve açık temada yazılar okunmaz.
+    await pump(tester, size: const Size(1200, 800));
+    final box = find.byKey(AppShell.wideGroundKey);
+    final ground = KkGlass.of(tester.element(box)).ground;
+    expect(tester.widget<ColoredBox>(box).color, ground);
+    expect(ground.a, 1);
+    // Ray ve iki ayırıcı (ray ile liste, liste ile ayrıntı) zeminin içinde.
+    expect(
+      find.descendant(of: box, matching: find.byType(NavigationRail)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: box, matching: find.byType(VerticalDivider)),
+      findsNWidgets(2),
+    );
   });
 
   testWidgets('kayda dokununca ayrıntı sağda, liste görünür kalıyor', (

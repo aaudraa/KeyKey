@@ -45,4 +45,4 @@ Beklenen derece: herkes için (IARC 3+, PEGI 3).
 
 ## Ekran görüntüleri
 
-`ekran-goruntuleri/` altında, geniş pencere düzeninde (en az 1366 × 768, PNG), Türkçe ve İngilizce, örnek adlar "furkan" ve "keykey". KeyKey penceresi ekran yakalamasında siyah çıktığı için (`WDA_EXCLUDEFROMCAPTURE`) görüntüler, ekran koruması bir deneme derlemesinde kapatılarak, proje sahibi bilgisayar başındayken çekilir (Faz 3, Görev 13).
+[`ekran-goruntuleri/`](ekran-goruntuleri/) altında: geniş pencere düzeninde 1920 × 1080 PNG (Store en az 1366 × 768 ister), Türkçe ve İngilizce, örnek adlar "furkan" ve "keykey". Hangi dosyanın hangi ekran olduğu ve nasıl çekildiği oradaki README'de.
