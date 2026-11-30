@@ -134,7 +134,10 @@ final class DriveClient implements SyncTransport {
   Future<void> write(String name, Uint8List bytes) => _session((client) async {
     final copies = (await _listAll(client))[name] ?? const <_DriveFile>[];
     final existing = copies.firstOrNull;
-    final query = {'uploadType': 'resumable', 'fields': 'id,md5Checksum'};
+    final query = {
+      'uploadType': 'resumable',
+      'fields': 'id,md5Checksum,headRevisionId',
+    };
     final start = await _send(
       client,
       existing == null ? 'POST' : 'PATCH',
@@ -172,6 +175,8 @@ final class DriveClient implements SyncTransport {
         HttpHeaders.contentTypeHeader: 'application/octet-stream',
       },
       body: bytes,
+      // Google yeni dosyada 201 de dönebilir.
+      ok: const {HttpStatus.ok, HttpStatus.created},
       retry: false,
     );
     final result = _json(put.body);
@@ -186,7 +191,9 @@ final class DriveClient implements SyncTransport {
     for (final extra in copies) {
       if (extra.id != id) await _quietly(() => _deleteFile(client, extra.id));
     }
-    await _quietly(() => _pruneRevisions(client, id));
+    if (result['headRevisionId'] case final String head when head.isNotEmpty) {
+      await _quietly(() => _pruneRevisions(client, id, head));
+    }
   });
 
   /// Adı taşıyan bütün dosyaları siler; yoksa sorun değildir.
@@ -207,18 +214,20 @@ final class DriveClient implements SyncTransport {
   );
 
   /// Eski sürüm eski üst bilgiyi, yani eski parolayla açılan kopyayı taşır;
-  /// en yenisi dışındakiler silinir.
-  Future<void> _pruneRevisions(HttpClient client, String id) async {
+  /// az önce yazılan [head] dışındakiler silinir. Drive listenin sırasını
+  /// belgelemediği için sıraya değil, yüklemenin bildirdiği sürüme bakılır.
+  Future<void> _pruneRevisions(
+    HttpClient client,
+    String id,
+    String head,
+  ) async {
     final response = await _send(
       client,
       'GET',
       _api.resolveUri(
         Uri(
           path: 'files/$id/revisions',
-          queryParameters: {
-            'fields': 'revisions(id,modifiedTime)',
-            'pageSize': '200',
-          },
+          queryParameters: {'fields': 'revisions(id)', 'pageSize': '200'},
         ),
       ),
     );
@@ -228,7 +237,7 @@ final class DriveClient implements SyncTransport {
       for (final revision in revisions)
         if (revision case {'id': final String revisionId}) revisionId,
     ];
-    for (final revisionId in ids.take(ids.length - 1)) {
+    for (final revisionId in ids.where((revisionId) => revisionId != head)) {
       await _quietly(
         () => _send(
           client,

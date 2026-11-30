@@ -174,7 +174,7 @@ void main() {
       final start = server.requests.firstWhere((r) => r.method == 'POST');
       expect(start.path, '/upload/drive/v3/files');
       expect(start.query['uploadType'], 'resumable');
-      expect(start.query['fields'], 'id,md5Checksum');
+      expect(start.query['fields'], 'id,md5Checksum,headRevisionId');
       expect(jsonDecode(utf8.decode(start.body)), {
         'name': _own,
         'parents': ['appDataFolder'],
@@ -216,6 +216,32 @@ void main() {
         (r) => r.method == 'DELETE' && r.path.contains('/revisions/'),
       );
       expect(deletes, hasLength(2));
+    });
+
+    test('sürüm listesi yeniden eskiye sıralansa da en yenisi kalır', () async {
+      final file = server.put(_own, [1]);
+      server.revisionsNewestFirst = true;
+      await client().write(_own, Uint8List.fromList([2]));
+      expect(file.revisions, hasLength(1));
+      expect(file.revisions.single, isNot('surum-2'));
+      expect(file.bytes, [2]);
+    });
+
+    test('yükleme en yeni sürümü bildirmezse sürüm silinmez', () async {
+      final file = server.put(_own, [1]);
+      server.reportHeadRevision = false;
+      await client().write(_own, Uint8List.fromList([2]));
+      expect(file.revisions, hasLength(2));
+      expect(
+        server.requests.where((r) => r.path.contains('/revisions')),
+        isEmpty,
+      );
+    });
+
+    test('yeni dosya 201 ile oluşturulunca yazma başarılı', () async {
+      server.createdStatus = HttpStatus.created;
+      await client().write(_own, Uint8List.fromList([7]));
+      expect(server.named(_own).single.bytes, [7]);
     });
 
     test('sürüm silme başarısız olsa da yazma başarılı', () async {

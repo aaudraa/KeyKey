@@ -78,6 +78,16 @@ final class FakeDriveServer {
   /// `true` ise içerik yüklemesinde (`PUT`) bağlantı koparılır.
   bool dropUpload = false;
 
+  /// Yeni dosya oluşturan yüklemenin durum kodu; Google 200 ya da 201 döner.
+  int createdStatus = HttpStatus.ok;
+
+  /// `true` ise sürüm listesi yeniden eskiye sıralanır (Drive sırayı
+  /// belgelemez).
+  bool revisionsNewestFirst = false;
+
+  /// `false` ise yüklemenin yanıtında `headRevisionId` olmaz.
+  bool reportHeadRevision = true;
+
   /// Her yanıttan önce beklenir.
   Duration delay = Duration.zero;
 
@@ -182,7 +192,10 @@ final class FakeDriveServer {
         }
         return _json(response, {
           'revisions': [
-            for (final revision in file.revisions)
+            for (final revision
+                in revisionsNewestFirst
+                    ? file.revisions.reversed
+                    : file.revisions)
               {'id': revision, 'modifiedTime': file.modified.toIso8601String()},
           ],
         });
@@ -233,6 +246,7 @@ final class FakeDriveServer {
         return;
       }
       final FakeDriveFile file;
+      final created = session.id == null;
       if (session.id case final id?) {
         final existing = files[id];
         if (existing == null) {
@@ -246,9 +260,11 @@ final class FakeDriveServer {
         file = put(session.name!, record.body);
       }
       final checksum = md5Override ?? md5.convert(file.bytes).toString();
+      if (created) response.statusCode = createdStatus;
       return _json(response, {
         'id': file.id,
         if (checksum.isNotEmpty) 'md5Checksum': checksum,
+        if (reportHeadRevision) 'headRevisionId': file.revisions.last,
       });
     }
     if (record.query['uploadType'] != 'resumable') {
