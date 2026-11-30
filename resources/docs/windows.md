@@ -202,6 +202,13 @@ Her biri zamanı gelince komutları ve ekran adlarıyla ayrıca anlatılır.
 
 Kod yazılmadan önce scratchpad'de atılan küçük denemelerle, bu bilgisayarda:
 
+**2026-11-30, plan öncesi denemelerin sonucu** (PowerShell ve C# ile, atılan kod):
+
+- Windows Hello bu bilgisayarda kurulu (`IsSupportedAsync` → `true`). Bilgisayar Modern Standby kullanıyor (`powercfg /a`: yalnızca S0 Low Power Idle).
+- **2: tutuyor (yakalama kısmı).** `WDA_EXCLUDEFROMCAPTURE` verilen pencere ekran yakalamasında siyah (12,12,12) çıktı, korumasız aynı pencere kendi rengiyle (macenta) çıktı. Alt+Tab ve görev çubuğu önizlemesi Flutter penceresiyle Görev 3'te denenir.
+- **3: tutuyor.** Pano geçmişi açıkken korumasız kopyalanan metin `Clipboard.GetHistoryItemsAsync` listesinde göründü, üç işaretle kopyalanan görünmedi. Denemenin geçmişte kalan metni silindi.
+- 1, 4, 5 ve 6 proje sahibinin elini ya da Flutter projesini istediği için ilgili plan görevlerinde yapılır.
+
 1. **Hello imzası belirlenimci mi:** Aynı Hello anahtarıyla aynı `c` iki kez imzalanınca (iki ayrı Hello doğrulamasıyla) aynı bayt dizisi geliyor mu. Gelmezse sarmalama tasarımı değişir ve proje sahibine söylenir.
 2. **Ekran koruması:** Flutter penceresinde `WDA_EXCLUDEFROMCAPTURE`; Ekran Alıntısı Aracı, PrintScreen, Alt+Tab ve görev çubuğu önizlemesinde pencere görünmüyor mu.
 3. **Pano geçmişi:** Üç işaretle kopyalanan metin Win+V'de görünmüyor mu.
