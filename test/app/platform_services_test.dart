@@ -1,5 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keykey/app/platform_services.dart';
+import 'package:keykey/core/platform/desktop_backup_folders.dart';
+import 'package:keykey/core/platform/desktop_document_files.dart';
+import 'package:keykey/core/platform/export_file_picker.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/core/platform/window_events.dart';
 import 'package:keykey/core/vault/biometric_bridge.dart';
@@ -18,6 +21,12 @@ void main() {
     final services = windowsPlatformServices();
     expect(services.capabilities, same(PlatformCapabilities.windows));
     expect(services.windowEvents, isA<PigeonWindowEvents>());
+    expect(services.documents, isA<DesktopDocumentFiles>());
+    expect(services.folders, isA<DesktopBackupFolders>());
+    expect(
+      (services.exportFiles as FileSelectorExportPicker).deletePickedFile,
+      isFalse,
+    );
   });
 
   test('Windows köprüsü olmayan özellikler kendini yok sayar', () async {

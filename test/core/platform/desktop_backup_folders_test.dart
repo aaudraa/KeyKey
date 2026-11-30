@@ -1,0 +1,77 @@
+@TestOn('windows')
+library;
+
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:keykey/core/platform/backup_folders.dart';
+import 'package:keykey/core/platform/desktop_backup_folders.dart';
+
+void main() {
+  late Directory root;
+
+  setUp(() => root = Directory.systemTemp.createTempSync('kk_klasor_'));
+  tearDown(() => root.deleteSync(recursive: true));
+
+  String uriOf(Directory directory) => Uri.directory(directory.path).toString();
+
+  test('seçilen klasör file:/// adresi ve adıyla döner', () async {
+    final folder = Directory('${root.path}${Platform.pathSeparator}Yedekler')
+      ..createSync();
+    final folders = DesktopBackupFolders(
+      chooseDirectory: () async => folder.path,
+    );
+    final pick = await folders.pick();
+    expect(pick, isA<FolderPicked>());
+    pick as FolderPicked;
+    expect(pick.uri, startsWith('file:///'));
+    expect(pick.name, 'Yedekler');
+    expect(await folders.hasAccess(pick.uri), isTrue);
+  });
+
+  test('seçim penceresi kapatılırsa vazgeçildi', () async {
+    final folders = DesktopBackupFolders(chooseDirectory: () async => null);
+    expect(await folders.pick(), isA<FolderPickCancelled>());
+  });
+
+  test('yazar, listeler ve siler', () async {
+    final folders = DesktopBackupFolders(chooseDirectory: () async => null);
+    final uri = uriOf(root);
+    final bytes = Uint8List.fromList([1, 2, 3]);
+    expect(await folders.write(uri, 'keykey-1.keykey', bytes), isTrue);
+    expect(bytes, everyElement(0), reason: 'yazılan baytlar sıfırlanır');
+    expect(
+      File('${root.path}${Platform.pathSeparator}keykey-1.keykey')
+          .readAsBytesSync(),
+      [1, 2, 3],
+    );
+    Directory('${root.path}${Platform.pathSeparator}alt').createSync();
+    expect(await folders.list(uri), ['keykey-1.keykey']);
+    expect(await folders.delete(uri, ['keykey-1.keykey', 'yok.keykey']), 1);
+    expect(await folders.list(uri), isEmpty);
+  });
+
+  test('ad yol ayıracı içeremez', () async {
+    final folders = DesktopBackupFolders(chooseDirectory: () async => null);
+    final uri = uriOf(root);
+    expect(
+      await folders.write(uri, r'..\disari.keykey', Uint8List(1)),
+      isFalse,
+    );
+    expect(await folders.write(uri, '../disari.keykey', Uint8List(1)), isFalse);
+  });
+
+  test('olmayan klasör ve Android adresi erişilemez', () async {
+    final folders = DesktopBackupFolders(chooseDirectory: () async => null);
+    final missing = uriOf(
+      Directory('${root.path}${Platform.pathSeparator}yok'),
+    );
+    expect(await folders.hasAccess(missing), isFalse);
+    expect(await folders.list(missing), isNull);
+    const android = 'content://com.android.externalstorage.documents/tree/x';
+    expect(await folders.hasAccess(android), isFalse);
+    expect(await folders.list(android), isNull);
+    expect(await folders.write(android, 'a.keykey', Uint8List(1)), isFalse);
+  });
+}

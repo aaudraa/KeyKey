@@ -3,8 +3,11 @@ import 'dart:typed_data';
 
 import 'package:keykey/core/platform/app_packages.dart';
 import 'package:keykey/core/platform/backup_folders.dart';
+import 'package:keykey/core/platform/desktop_backup_folders.dart';
+import 'package:keykey/core/platform/desktop_document_files.dart';
 import 'package:keykey/core/platform/document_files.dart';
 import 'package:keykey/core/platform/drive_auth.dart';
+import 'package:keykey/core/platform/export_file_picker.dart';
 import 'package:keykey/core/platform/pigeon_biometric_bridge.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/core/platform/sensitive_clipboard.dart';
@@ -34,6 +37,7 @@ final class PlatformServices {
     required this.windowEvents,
     required this.aesGcm,
     required this.kdbxKdf,
+    required this.exportFiles,
   });
 
   final PlatformCapabilities capabilities;
@@ -47,6 +51,7 @@ final class PlatformServices {
   final WindowEvents windowEvents;
   final AesGcmDecrypter aesGcm;
   final KdbxKdf kdbxKdf;
+  final ExportFilePicker exportFiles;
 }
 
 /// Uygulamanın çalıştığı platformunki.
@@ -66,6 +71,7 @@ PlatformServices androidPlatformServices() => PlatformServices(
   windowEvents: const NoWindowEvents(),
   aesGcm: PlatformAesGcm(),
   kdbxKdf: PlatformKdbxKdf(),
+  exportFiles: FileSelectorExportPicker(),
 );
 
 /// Windows: pano, bağlantılar ve uygulama bilgisi C++ köprüleriyle (aynı
@@ -75,14 +81,16 @@ PlatformServices windowsPlatformServices() => PlatformServices(
   capabilities: PlatformCapabilities.windows,
   biometric: const _NoBiometric(),
   clipboard: PigeonSensitiveClipboard(),
-  documents: const _NoDocumentFiles(),
-  folders: const _NoBackupFolders(),
+  documents: DesktopDocumentFiles(),
+  folders: DesktopBackupFolders(),
   driveAuth: const _NoDriveAuth(),
   appPackages: PigeonAppPackages(),
   webLinks: PigeonWebLinks(),
   windowEvents: PigeonWindowEvents(),
   aesGcm: const WindowsAesGcm(),
   kdbxKdf: const WindowsKdbxKdf(),
+  // Windows'un seçicisi kullanıcının kendi dosyasını verir; silinmez.
+  exportFiles: FileSelectorExportPicker(deletePickedFile: false),
 );
 
 final class _NoBiometric implements BiometricBridge {
@@ -107,45 +115,6 @@ final class _NoBiometric implements BiometricBridge {
 
   @override
   Future<void> deleteKey() async {}
-}
-
-final class _NoDocumentFiles implements DocumentFiles {
-  const new();
-
-  @override
-  Future<DocumentSaveResult> save({
-    required String suggestedName,
-    required String mimeType,
-    required Uint8List bytes,
-  }) async => DocumentSaveResult.failed;
-
-  @override
-  Future<DocumentOpenResult> open({
-    required List<String> mimeTypes,
-    required int maxBytes,
-  }) async => const DocumentOpenFailed();
-}
-
-final class _NoBackupFolders implements BackupFolders {
-  const new();
-
-  @override
-  Future<FolderPick> pick() async => const FolderPickFailed();
-
-  @override
-  Future<bool> hasAccess(String uri) async => false;
-
-  @override
-  Future<List<String>?> list(String uri) async => null;
-
-  @override
-  Future<bool> write(String uri, String name, Uint8List bytes) async => false;
-
-  @override
-  Future<int> delete(String uri, List<String> names) async => 0;
-
-  @override
-  Future<void> release(String uri) async {}
 }
 
 final class _NoDriveAuth implements DriveAuth {
