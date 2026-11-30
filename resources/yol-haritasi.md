@@ -10,7 +10,7 @@ KeyKey, Android için hesapsız, sunucusuz ve açık kaynak bir parola yönetici
 |---|---|---|---|---|
 | 1 | Google Play | M | `faz/1-google-play` | Sürüyor |
 | 2 | Google Drive senkronu | L | `faz/2-google-drive` | Sürüyor (Faz 1'in Play adımlarını beklerken, proje sahibinin onayıyla) |
-| 3 | Windows sürümü | XL | `faz/3-windows` | Planlandı |
+| 3 | Windows sürümü | XL | `faz/3-windows` | Sürüyor (Faz 1 ve 2'nin Play adımlarını beklerken, proje sahibinin onayıyla) |
 
 Büyüklük göreli iş miktarını gösterir, takvim sözü değildir. Dal adları faz başlayınca kesinleşir. İlerlemeyi [milestone'lardan](https://github.com/aaudraa/KeyKey/milestones) da izleyebilirsin.
 
@@ -30,8 +30,8 @@ KeyKey `1.13.0` ile şunları yapıyor (ayrıntılar [kullanım kılavuzunda](do
 
 | Konu | Karar | Neden |
 |---|---|---|
-| Platform | Android; Windows Faz 3'te | Otomatik doldurma en çok telefonda işe yarıyor. iOS için Mac gerekiyor, planda değil. |
-| Dağıtım | Yalnızca Google Play | Kullanıcıların uygulama bulduğu yer. Uygulamanın imza anahtarı Play App Signing'de, bizde yalnızca yükleme anahtarı var ([yayın](docs/yayin.md)). |
+| Platform | Android ve Windows 11 (x64, 1.15.0'dan) | Otomatik doldurma ve passkey yalnızca Android'de; Windows'ta kasa, kayıtlar, 2FA, yedek ve senkron. iOS için Mac gerekiyor, planda değil. |
+| Dağıtım | Android'de yalnızca Google Play; Windows'ta Microsoft Store ve GitHub'da imzasız kurucu | Kullanıcıların uygulama bulduğu yer. Windows'ta Store sürümünü Microsoft imzalar; kod imzalama sertifikası alınmadı, GitHub kurucusunun yanında SHA-256 özeti yayımlanır ([Windows](docs/windows.md)). Uygulamanın imza anahtarı Play App Signing'de, bizde yalnızca yükleme anahtarı var ([yayın](docs/yayin.md)). |
 | En düşük sürüm | Android 11 (API 30) | Elimizdeki en eski emülatör bu; test edemediğimiz sürümü desteklemiyoruz. Satır içi doldurma önerileri de bu sürümle geldi. |
 | Veri | Cihazda ve kullanıcının seçtiği yerde; bizim sunucumuz ve hesabımız yok | Saldırı yüzeyi küçülür, başkasının verisini koruma yükü doğmaz. Senkronda veri kullanıcının kendi sunucusuna uçtan uca şifreli gider. |
 | İnternet | Yalnızca kullanıcının açtığı özellikler için | Her biri kullanıcı açınca çalışır, varsayılan kapalıdır; kasadan çıkan veri uçtan uca şifrelidir ya da parolayı göndermeyen bir yöntemle (k-anonimlik) gider. Ağ kodu üç dosyada, bir test başka yerde olmadığını denetliyor. |
@@ -45,6 +45,8 @@ KeyKey `1.13.0` ile şunları yapıyor (ayrıntılar [kullanım kılavuzunda](do
 |---|---|---|---|
 | Uygulama çatısı | Flutter 3.47.9, Dart 3.13.7 | BSD-3 | CI aynı sürüme sabitlenir. |
 | Android'e özgü kod | Kotlin | — | Otomatik doldurma, passkey ve Keystore gibi işler Flutter'dan yapılamıyor. |
+| Windows'a özgü kod | C++ (Win32, C++/WinRT) | — | Pano işaretleri, ekran koruması, oturum ve uyku olayları, Windows Hello; `windows/runner/` altında. |
+| Windows'ta içe aktarma kriptosu | Windows CNG (`bcrypt`) ve Argon2 başvuru kaynağı | — | Android'deki AES-GCM ve AES-KDF'in karşılığı; Argon2 Android'dekiyle aynı kaynaktan. |
 | Durum yönetimi | `flutter_riverpod` | MIT | Yaygın ve test etmesi kolay. |
 | Yönlendirme | `go_router` | BSD-3 | Flutter ekibinin paketi. |
 | Veritabanı | `drift` ve `sqlite3` (SQLite kaynaktan derleniyor) | MIT, kamu malı | Tür güvenli sorgular ve göçler. |
@@ -52,8 +54,9 @@ KeyKey `1.13.0` ile şunları yapıyor (ayrıntılar [kullanım kılavuzunda](do
 | Passkey imzası | Android'in P-256 sağlayıcısı | — | İncelenmiş, sabit zamanlı uygulama. |
 | 2FA hesaplama | Kendi kodumuz ve `crypto` | BSD-3 | Algoritma kısa ve RFC test vektörleriyle doğrulanıyor. |
 | QR okuma | `flutter_zxing`, `camera` | MIT, Apache-2.0, BSD-3 | Tamamen cihazda çalışıyor. |
-| Dart-Kotlin köprüsü | `pigeon` | BSD-3 | Tür güvenli kanallar. |
+| Dart-Kotlin ve Dart-C++ köprüsü | `pigeon` | BSD-3 | Tür güvenli kanallar. |
 | Parmak izi | `androidx.biometric` | Apache-2.0 | Anahtar Keystore'da, `BIOMETRIC_STRONG` ve `CryptoObject` ile. |
+| Windows Hello | `Windows.Security.Credentials` (`KeyCredentialManager`) | — | Kasa anahtarı Hello'nun TPM'deki anahtarının imzasından türetilen anahtarla sarılır ([güvenlik tasarımı](docs/guvenlik-tasarimi.md#windows-hello)). |
 | Kod kalitesi | `very_good_analysis` | MIT | Sıkı lint kuralları. |
 
 Bütün bağımlılıklar ve lisansları: [bağımlılıklar](docs/bagimliliklar.md).
@@ -76,6 +79,7 @@ Bütün bağımlılıklar ve lisansları: [bağımlılıklar](docs/bagimliliklar
 | Git Bash (`C:\Program Files\Git\bin` PATH'te) ve GNU Make (`winget install ezwinports.make`) | libsodium'un Android derlemesi için. |
 | Visual Studio, "Desktop development with C++" | `flutter test` libsodium'u Windows için de derliyor. |
 | bundletool, actionlint | AAB'den APK üretmek, iş akışlarını denetlemek. |
+| Windows SDK (MakeAppx, SignTool) ve Inno Setup 6 (`winget install JRSoftware.InnoSetup`) | Windows'un MSIX paketini ve kurucusunu üretmek ([`windows-paketle.ps1`](scripts/windows-paketle.ps1)). |
 
 Proje klasörünün yolu kısa olmalı (`C:\KeyKey`): yol uzun olduğunda libsodium'un derlemesi ikinci seferde `PathExistsException` veriyor.
 
@@ -84,6 +88,7 @@ Proje klasörünün yolu kısa olmalı (`C:\KeyKey`): yol uzun olduğunda libsod
 ```text
 KeyKey/
 ├── android/                Android projesi ve Kotlin kodu
+├── windows/                Windows projesi: C++ kodu (runner/), MSIX ve kurucu (packaging/)
 ├── lib/
 │   ├── main.dart           Uygulamanın, doldurma ve passkey pencerelerinin giriş noktaları
 │   ├── app/                Uygulama kabuğu: yönlendirme, tema, ortak bileşenler
@@ -91,9 +96,9 @@ KeyKey/
 │   ├── features/           onboarding, lock, vault, generator, authenticator,
 │   │                       autofill, passkey, backup, sync, settings
 │   └── l10n/               Türkçe ve İngilizce metinler
-├── pigeons/                Dart-Kotlin köprü tanımları
+├── pigeons/                Dart-Kotlin ve Dart-C++ köprü tanımları
 ├── test/                   Birim ve widget testleri
-├── integration_test/       Emülatörde çalışan uçtan uca testler
+├── integration_test/       Emülatörde ve Windows'ta çalışan uçtan uca testler
 ├── fastlane/               Google Play mağaza metinleri ve görselleri
 ├── resources/              Proje kodu dışındaki her şey
 │   ├── yol-haritasi.md     Bu belge
@@ -101,6 +106,7 @@ KeyKey/
 │   ├── docs/               Güvenlik tasarımı, kılavuz, yayın ve denetim belgeleri
 │   ├── google-play/        Play Console'a girilenler ve test adımları
 │   ├── google-cloud/       Google Cloud kurulumu (Drive senkronunun OAuth istemcileri)
+│   ├── microsoft-store/    Microsoft Store sayfası, Partner Center formları
 │   ├── planlar/            Fazların uygulama planları
 │   ├── site/               Gizlilik bildirimi ve kullanım koşulları (GitHub Pages)
 │   ├── design/             Logo ve kılavuz görselleri
@@ -110,7 +116,7 @@ KeyKey/
 └── .github/                Issue ve PR şablonları, iş akışları
 ```
 
-**Dosya düzeni kuralı:** Proje kodu dışındaki her şey `resources/` altında durur. Kökte yalnızca orada olması gerekenler kalır: `README.md`, `CLAUDE.md`, `LICENSE`, `.gitignore`, `.gitattributes`, `pubspec.yaml`, `pubspec.lock`, `analysis_options.yaml`, `l10n.yaml`, Flutter'ın `.metadata` dosyası, `fastlane/` (Play araçları orada arar) ve `.github/`.
+**Dosya düzeni kuralı:** Proje kodu dışındaki her şey `resources/` altında durur. Kökte yalnızca orada olması gerekenler kalır: `README.md`, `CLAUDE.md`, `LICENSE`, `.gitignore`, `.gitattributes`, `pubspec.yaml`, `pubspec.lock`, `analysis_options.yaml`, `l10n.yaml`, Flutter'ın `.metadata` dosyası, `fastlane/` (Play araçları orada arar), `windows/` (Flutter orada arar) ve `.github/`.
 
 **Katman kuralları:**
 
@@ -128,12 +134,13 @@ Ayrıntılı belge: [güvenlik tasarımı](docs/guvenlik-tasarimi.md).
 | Yedek ya da senkron dosyası başkasının eline geçti | Parola güçlüyse evet | Argon2id deneme yanılmayı çok yavaşlatır; zayıf parola yine de kırılabilir. |
 | Başka bir uygulama kasayı okumaya çalışıyor | Evet | Android uygulama yalıtımı ve kasa şifrelemesi. |
 | Sahte uygulama veya site parolayı istiyor | Büyük ölçüde | Uygulama imzası ve alan adı eşleştirmesi, doldurmadan önce kullanıcı onayı. |
-| Ekran görüntüsü ve ekran kaydı | Evet | `FLAG_SECURE`. |
+| Ekran görüntüsü ve ekran kaydı | Evet | Android'de `FLAG_SECURE`, Windows'ta `WDA_EXCLUDEFROMCAPTURE`. |
 | Başka bir uygulama panoyu okuyor | Kısmen | Pano 30 saniye sonra temizlenir ve hassas olarak işaretlenir; kopyalama anında aktif bir klavye yine görebilir. |
 | Bindirme izni olan uygulama istenmeyen dokunuş yaptırıyor | Evet | Android 12+ bindirmeler gizlenir; Android 11'de örtülü dokunuş düşürülür. |
 | Erişilebilirlik izni olan zararlı uygulama ekranı okuyor | Android 14+ evet, 11-13 **hayır** | Android 14+ pencere hassas işaretli. |
 | Kötü niyetli klavye | **Hayır** | Yazılan her şeyi görür. |
 | Telefon root'lu ya da zararlı yazılım bulaşmış, kasa açık | **Hayır** | Kasa açıkken anahtar bellekte durur. |
+| Windows'ta aynı kullanıcıyla çalışan program | Kasa kilitliyse evet, açıksa **hayır** | Windows'ta uygulama yalıtımı yok; dosya şifreli, ama açık kasa ve yazılan parola okunabilir. |
 | Ana parola ve kurtarma anahtarı birlikte kayboldu | **Hayır** | Veri geri getirilemez; arka kapı yok. |
 
 ```text
@@ -232,7 +239,16 @@ Kasanın şifreli kopyasının kullanıcının Google Drive'ında, uygulamanın 
 
 ### Faz 3 — Windows sürümü
 
-Telefondaki kasanın bilgisayarda da açılması ve iki yönlü eşitlenmesi (Faz 2'nin senkronuyla). Kasa, kayıtlar ve 2FA; otomatik doldurma yok. Windows Hello ile açma, korumalı pano, ekran görüntüsü engeli, geniş pencere düzeni.
+Telefondaki kasanın bilgisayarda da açılması ve iki yönlü eşitlenmesi (Faz 2'nin senkronuyla). Kasa, kayıtlar ve 2FA; otomatik doldurma yok. Windows Hello ile açma, korumalı pano, ekran görüntüsü engeli, geniş pencere düzeni. Sürüm 1.15.0. Tasarım: [Windows sürümü](docs/windows.md); plan: [`planlar/2026-11-30-faz-3-windows.md`](planlar/2026-11-30-faz-3-windows.md); takip: #9.
+
+- [x] Windows projesi, platform yetenekleri, C++ köprüleri, içe aktarma kriptosu, dosyalar
+- [x] Windows Hello, korunan pano, ekran koruması, oturum ve uyku kilidi, tek örnek
+- [x] Masaüstü Google Drive yetkilendirmesi ve cihaza özel şifreli sırlar (şema 3)
+- [x] Geniş pencere düzeni, klavye kısayolları, panodan QR
+- [x] MSIX, kurucu, yayın denetimi ve CI'da Windows işi
+- [x] Güvenlik tasarımı, gizlilik bildirimi, kullanım koşulları 6, Store metinleri
+- [ ] Android ve Windows arasında gerçek Drive denemesi, MSIX kurulum denemesi, Store ekran görüntüleri, son inceleme
+- [ ] Partner Center hesabı ve Store'a gönderme (proje sahibi); PR Faz 2'den sonra
 
 ## Riskler
 
@@ -244,3 +260,5 @@ Telefondaki kasanın bilgisayarda da açılması ve iki yönlü eşitlenmesi (Fa
 | Zayıf ana parola | Yedek ya da senkron dosyası ele geçerse kırılabilir | Güç ölçer, kurulumda uyarı, Argon2id. |
 | Simgesi olmayan bir uygulamada ilk kaydın uygulamaya bağlanmaması | İlk doldurmada bir dokunuş fazla | Bilinen sınır olarak yazılı; uygulama ilk doldurmada bağlanır. |
 | libsodium'un Windows'ta Android için derlenmesi kırılgan | Derleme bozulur | Gereken araçlar belgeli; CI Linux'ta derler; proje yolu kısa. |
+| GitHub'daki Windows kurucusunun imzasız olması | SmartScreen uyarısı kullanıcıyı korkutur ya da sahte kurucu yayılır | Store sürümü önerilir; yayın notunda SHA-256 özeti ve "Yine de çalıştır" adımı. |
+| "KeyKey" adının Microsoft Store'da alınmış olması | Store sayfası başka adla açılır | Partner Center'da ad ilk adımda ayrılır; alınmışsa yeni ad proje sahibiyle seçilir. |

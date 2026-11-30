@@ -2,7 +2,21 @@
 
 KeyKey'deki kullanıcıya görünen değişiklikler. Sürüm numaraları [anlamsal sürümlemeye](https://semver.org/lang/tr/) uyar. Yayımlanmamış değişiklikler "Yayımlanmamış" başlığı altında birikir; yayında başlık sürümün adını alır ([yayın](docs/yayin.md)).
 
-## Yayımlanmamış
+## 1.15.0
+
+### Yeni
+
+- **Windows sürümü:** KeyKey Windows 11'de de çalışıyor. Aynı kasa Google Drive ya da kendi sunucunla (WebDAV) telefonunla bilgisayarın arasında eşitlenir; yeni bilgisayar senkrondan kurulabilir. Parolalar, kartlar, notlar, 2FA kodları, yedek ve içe aktarma Windows'ta da var; otomatik doldurma ve passkey yalnızca Android'de.
+- **Windows'a özgü:** Windows Hello ile açma; kopyalanan parola Windows'un pano geçmişine ve bulut panosuna girmez; KeyKey penceresi ekran görüntüsünde ve ekran paylaşımında görünmez; oturum kilitlenince, ekran kapanınca ve uykuda kasa kilitlenir. Ekrandaki 2FA QR kodu Win+Shift+S ile seçilip panodaki görselden eklenir.
+- **Geniş pencere:** liste solda, seçilen kaydın ayrıntısı sağda; Ctrl+F arama, Ctrl+N yeni kayıt, Ctrl+L kilit, Ctrl+C parola ve Ctrl+B kullanıcı adı kısayolları. Pencere boyutu ve konumu hatırlanır.
+- **Dağıtım:** Microsoft Store'da ve GitHub'da yönetici izni istemeyen bir kurucuyla.
+
+### Değişenler
+
+- Kullanım koşulları sürüm 6: kasanın bilgisayarda da durabildiği, Windows Hello ve aynı Windows kullanıcısıyla çalışan programlar yazıldı; uygulama yeni koşulları bir kez gösterir. Gizlilik bildirimine Windows bölümü eklendi.
+- Kasa veritabanı şema 3'e geçiyor (bilgisayarda Google Drive iznini saklayan, yalnızca o cihazda duran şifreli tablo). Yedek ve senkron dosyası değişmedi: 1.14.0 ile 1.15.0 cihazlar eşitlenmeye devam eder.
+
+## 1.14.0
 
 ### Yeni
 

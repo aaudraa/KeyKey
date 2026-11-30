@@ -262,6 +262,7 @@ slot = AES-256-GCM(k, iv = rastgele 12 bayt, kasa anahtarı, AD)  // Android'le 
 
 - [ ] **Adım 1: Android ve Windows arasında gerçek Drive.** Emülatörde 1.15.0, Drive senkronu açık. Windows'ta yeni kurulum → "Senkrondan kur" → Google Drive → aynı hesap → kasa ana parolayla gelir. Windows'ta kayıt ekle → emülatörde görünür; emülatörde değiştir → Windows'ta görünür; Windows'ta sil → emülatörde geri gelmez; emülatörde ana parolayı değiştir → Windows bir kez söyler, yeni parolayla açılır.
 - [ ] **Adım 1b: MSIX denemesi** (Görev 11 Adım 3'ten taşındı; UAC onayı ister): `windows-paketle.ps1`, sonra `windows-msix-deneme-imza.ps1 <msix>` → kur, aç: libsodium, SQLite, zxing yüklü; Hello ve pano çalışıyor; veri klasörü `%LOCALAPPDATA%\Packages\<paket>\LocalCache\Roaming\…`. Sonuç tasarımın Doğrulanacaklar 5'ine; ardından `-Kaldir`.
+- [ ] **Adım 1c: Store ekran görüntüleri** (Görev 12'den taşındı): ekran korumasını kapatan bir deneme derlemesiyle geniş pencerede TR ve EN görüntüler, örnek adlar "furkan"/"keykey" → `resources/microsoft-store/ekran-goruntuleri/`.
 - [ ] **Adım 2: Güvenlik elle.** Win+V'de kopyalanan parola yok; Teams/Discord ya da Xbox Game Bar kaydında pencere siyah; Hello açılışı; Win+L kilidi.
 - [ ] **Adım 3:** Bellek ve günlük taraması: `flutter run --release` çıktısında ve `%APPDATA%` altındaki dosyalarda jeton, e-posta, parola yok (`Select-String` ile deneme kaydının parolası ve jeton öneki `1//` aranır).
 - [ ] **Adım 4:** Bütün entegrasyon testleri Windows'ta ve Android 37 emülatöründe GEÇER.

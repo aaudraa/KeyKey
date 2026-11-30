@@ -1,0 +1,1 @@
+Windows version: KeyKey is now on Windows 11 too. The same vault syncs between your phone and computer through Google Drive or your own server. Terms of use version 6: the app asks once for the new terms.

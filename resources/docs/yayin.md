@@ -42,6 +42,14 @@ Betik Git Bash'te, ayrı bir pencerede çalıştırılır: `cd /c/KeyKey && bash
 6. Taslak sürümden `keykey-<sürüm>.aab` ve `keykey-<sürüm>-mapping.txt`'yi indir. Play Console'da önce iç test kanalına yükle: AAB'yi, ardından "App bundle explorer" içinde `mapping.txt`'yi (çökme raporlarındaki adlar okunabilsin diye). "Yenilikler" metnini changelog dosyasından kopyala. İç testte sorun yoksa sürümü sonraki kanala (kapalı test, üretim) yükselt.
 7. Taslak yalnızca depo sahibine görünür; Play'deki sürüm yayına girdikten sonra taslağı yayımla ya da sil.
 
+### Windows (1.15.0'dan)
+
+Aynı etiket Windows dosyalarını da üretir ([`yayin-zinciri.yml`](../../.github/workflows/yayin-zinciri.yml)'deki "Windows paketleri" işi, `windows-2025`): Store'a gidecek imzasız `KeyKey-<sürüm>-windows-x64.msix` ve GitHub'daki `KeyKey-<sürüm>-windows-x64-kurulum.exe`. İkisi de yayın denetiminden ([`check-windows-release.ps1`](../scripts/check-windows-release.ps1): beklenen DLL listesi, MSIX'te yalnızca `runFullTrust`) geçer ve taslağa girer; yayın notunun sonuna Windows bölümü ve SHA-256 özetleri eklenir ([`windows-surum-notu.sh`](../scripts/windows-surum-notu.sh)). Bu iş anahtar kullanmaz, onay beklemez.
+
+- **Gerekenler:** GitHub sırları `GOOGLE_DESKTOP_CLIENT_ID` ve `GOOGLE_DESKTOP_CLIENT_SECRET` (Google Cloud'daki masaüstü istemcisinin JSON'ından), GitHub değişkenleri `KEYKEY_MSIX_IDENTITY_NAME`, `KEYKEY_MSIX_PUBLISHER` ve `KEYKEY_MSIX_PUBLISHER_DISPLAY_NAME` (Partner Center → Ürün kimliği). Biri eksikse gerçek yayın durur; prova deneme kimliğiyle ve Drive'sız derler.
+- **Store'a yükleme:** taslaktan MSIX'i indir, Partner Center'da yeni gönderimin "Paketler" adımına yükle; Store metinleri ve formlar [`microsoft-store/`](../microsoft-store/) altında. Store paketi kendisi imzalar.
+- **Yerelde:** `flutter build windows --release`, sonra `powershell -ExecutionPolicy Bypass -File resources/scripts/windows-paketle.ps1` (Windows SDK ve Inno Setup 6 gerekir). MSIX'i bu bilgisayarda denemek için [`windows-msix-deneme-imza.ps1`](../scripts/windows-msix-deneme-imza.ps1) (UAC onayı ister, iş bitince `-Kaldir`).
+
 ### Yayın iş akışı
 
 [`yayin.yml`](../../.github/workflows/yayin.yml), `v*` etiketinde [`yayin-zinciri.yml`](../../.github/workflows/yayin-zinciri.yml)'yi çağırır; zincir yalnızca okuma izniyle çalışır:

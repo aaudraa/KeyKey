@@ -47,6 +47,8 @@
 
 KeyKey Android 11 ve üstünde çalışır ve Google Play'den kurulur. Play'deki bağlantı, uygulama yayına girince burada olacak.
 
+**Windows 11 (1.15.0'dan):** Microsoft Store'dan (bağlantı yayına girince burada olacak) ya da [yayınlar](https://github.com/aaudraa/KeyKey/releases) sayfasındaki `KeyKey-<sürüm>-windows-x64-kurulum.exe` ile. Kurucu imzasız olduğu için Windows SmartScreen uyarır: **Ek bilgi** → **Yine de çalıştır**; önce dosyayı yayın notundaki SHA-256 özetiyle karşılaştır (`Get-FileHash`). Ayrıntılar [kılavuzun Windows bölümünde](resources/docs/kullanim.md#windows).
+
 İlk kasa, otomatik doldurma, 2FA, yedekleme ve bilinen sınırlar ekran görüntüleriyle [kullanım kılavuzunda](resources/docs/kullanim.md).
 
 ## Güvenlik yaklaşımı
@@ -111,7 +113,7 @@ Repoyu `C:\KeyKey` gibi kısa bir yola klonla. Uzun yollarda libsodium derlemesi
 
 ## In English
 
-KeyKey is an open-source password manager and 2FA authenticator for Android 11+, with no account and no server. The vault stays encrypted on your phone (libsodium: Argon2id and XChaCha20-Poly1305). Optional end-to-end encrypted sync goes through your own WebDAV server (Nextcloud, ownCloud…). The app is available in English and Turkish; the project's documents are in Turkish. KeyKey is distributed on Google Play.
+KeyKey is an open-source password manager and 2FA authenticator for Android 11+ and, from 1.15.0, Windows 11, with no account and no server. The vault stays encrypted on your device (libsodium: Argon2id and XChaCha20-Poly1305). Optional end-to-end encrypted sync goes through your own WebDAV server (Nextcloud, ownCloud…). The app is available in English and Turkish; the project's documents are in Turkish. KeyKey is distributed on Google Play; the Windows version on the Microsoft Store and as an unsigned installer in GitHub releases (check its SHA-256 against the release notes; SmartScreen: "More info" → "Run anyway").
 
 - Password vault, bank cards and secure notes, TOTP/HOTP/Steam codes, autofill for apps and browsers, a passkey provider (Android 14+), encrypted and automatic backups, imports from Bitwarden, Chrome, Firefox, KeePassXC, KeePass (.kdbx) files, Google Authenticator, Aegis and 2FAS.
 - Most of the code was written with an AI coding assistant; the owner set the direction and tested it on their own phone. It has not had an independent security audit. Its most critical parts (crypto, lock, sync, backup, autofill) went through a multi-agent AI review, and the findings were fixed.
