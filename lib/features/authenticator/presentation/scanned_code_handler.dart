@@ -79,13 +79,36 @@ Future<void> readQrFromImage(
   switch (result) {
     case QrImageCancelled():
       return;
-    case QrImageNotFound():
+    case QrImageNotFound() || QrClipboardEmpty():
       snack(l10n.otpImageNoQr);
     case QrImageRead(:final text):
       await handleScannedCode(
         context,
         ScannedCode.classify(text),
         replace: replace,
+      );
+  }
+}
+
+/// Panodaki görselin QR kodunu okur (Windows: Win+Shift+S ile kesilen
+/// ekran parçası) ve görseldeki gibi işler.
+Future<void> readQrFromClipboard(BuildContext context, WidgetRef ref) async {
+  final l10n = AppLocalizations.of(context);
+  final snack = kkSnackFor(context);
+  final result = await ref.read(qrImageReaderProvider).readClipboard();
+  if (!context.mounted) return;
+  switch (result) {
+    case QrImageCancelled():
+      return;
+    case QrClipboardEmpty():
+      snack(l10n.otpClipboardNoImage);
+    case QrImageNotFound():
+      snack(l10n.otpImageNoQr);
+    case QrImageRead(:final text):
+      await handleScannedCode(
+        context,
+        ScannedCode.classify(text),
+        replace: false,
       );
   }
 }

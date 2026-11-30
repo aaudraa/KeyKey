@@ -123,6 +123,9 @@ class _AppShellState extends ConsumerState<AppShell>
       case AddChoice.otpImage:
         router.go(AppRoutes.authenticator);
         await readQrFromImage(context, ref, replace: false);
+      case AddChoice.otpClipboard:
+        router.go(AppRoutes.authenticator);
+        await readQrFromClipboard(context, ref);
       case AddChoice.otpImport:
         router.go(AppRoutes.authenticator);
         await importFromFile(context, ref);
@@ -191,6 +194,9 @@ class _AppShellState extends ConsumerState<AppShell>
                   cameraEnabled: ref
                       .watch(platformCapabilitiesProvider)
                       .cameraQr,
+                  clipboardImageEnabled: ref
+                      .watch(platformCapabilitiesProvider)
+                      .clipboardImage,
                 ),
               ),
             // Kilit açılışı: logo kasanın üstünde solar (madde 4.3).

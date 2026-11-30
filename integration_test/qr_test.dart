@@ -11,12 +11,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_zxing/core.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:keykey/core/platform/platform_api.g.dart';
 import 'package:keykey/core/platform/qr_image_reader.dart';
 import 'package:keykey/features/authenticator/presentation/qr_scan_screen.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
 import 'package:path_provider/path_provider.dart';
 
-/// QR okumayı gerçek Android'de sınar.
+/// QR okumayı gerçek Android'de ve Windows'ta sınar.
 ///
 /// Kamera testi iznin durumunu bilmek ister, onu betik ayarlar:
 /// resources/scripts/camera-device-test.sh. Betik olmadan yalnızca görsel
@@ -46,6 +47,50 @@ void main() {
         .toPng(contents, size: 600);
     return File('${directory.path}/qr.png')..writeAsBytesSync(png);
   }
+
+  group('panodan okuma (Windows)', () {
+    // Win+Shift+S'nin yaptığı gibi panoya bit eşlem görsel konur (PNG
+    // biçimi olmadan); C++ köprüsü onu PNG'ye çevirir.
+    Future<void> putImageOnClipboard(File png) async {
+      final command =
+          'Add-Type -AssemblyName System.Windows.Forms, System.Drawing; '
+          '[System.Windows.Forms.Clipboard]::SetImage([System.Drawing.Image]'
+          "::FromFile('${png.path}'))";
+      final result = await Process.run('powershell', [
+        '-NoProfile',
+        '-STA',
+        '-Command',
+        command,
+      ]);
+      expect(result.exitCode, 0, reason: '${result.stderr}');
+    }
+
+    testWidgets('panodaki QR görseli okunuyor ve baytlar siliniyor', (
+      tester,
+    ) async {
+      await putImageOnClipboard(await writeQrPng(link));
+      final api = ClipboardApi();
+      final reader = ZxingQrImageReader(
+        readClipboardImage: readClipboardImagePng,
+      );
+
+      final result = await reader.readClipboard();
+
+      expect(result, isA<QrImageRead>().having((r) => r.text, 'text', link));
+      await api.copySensitive('', 0);
+    }, skip: !Platform.isWindows);
+
+    testWidgets('panoda metin varsa görsel yok', (tester) async {
+      final api = ClipboardApi();
+      await api.copySensitive('kk-metin', 60000);
+      final reader = ZxingQrImageReader(
+        readClipboardImage: readClipboardImagePng,
+      );
+
+      expect(await reader.readClipboard(), isA<QrClipboardEmpty>());
+      await api.copySensitive('', 0);
+    }, skip: !Platform.isWindows);
+  });
 
   group('görselden okuma', () {
     testWidgets('QR okunuyor ve görselin kopyası siliniyor', (tester) async {

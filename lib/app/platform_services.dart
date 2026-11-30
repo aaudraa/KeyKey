@@ -10,6 +10,7 @@ import 'package:keykey/core/platform/drive_auth.dart';
 import 'package:keykey/core/platform/export_file_picker.dart';
 import 'package:keykey/core/platform/pigeon_biometric_bridge.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
+import 'package:keykey/core/platform/qr_image_reader.dart';
 import 'package:keykey/core/platform/sensitive_clipboard.dart';
 import 'package:keykey/core/platform/web_links.dart';
 import 'package:keykey/core/platform/window_events.dart';
@@ -38,6 +39,7 @@ final class PlatformServices {
     required this.aesGcm,
     required this.kdbxKdf,
     required this.exportFiles,
+    required this.qrImages,
   });
 
   final PlatformCapabilities capabilities;
@@ -52,6 +54,7 @@ final class PlatformServices {
   final AesGcmDecrypter aesGcm;
   final KdbxKdf kdbxKdf;
   final ExportFilePicker exportFiles;
+  final QrImageReader qrImages;
 }
 
 /// Uygulamanın çalıştığı platformunki.
@@ -72,6 +75,7 @@ PlatformServices androidPlatformServices() => PlatformServices(
   aesGcm: PlatformAesGcm(),
   kdbxKdf: PlatformKdbxKdf(),
   exportFiles: FileSelectorExportPicker(),
+  qrImages: ZxingQrImageReader(),
 );
 
 /// Windows: pano, bağlantılar ve uygulama bilgisi C++ köprüleriyle (aynı
@@ -91,6 +95,10 @@ PlatformServices windowsPlatformServices() => PlatformServices(
   kdbxKdf: const WindowsKdbxKdf(),
   // Windows'un seçicisi kullanıcının kendi dosyasını verir; silinmez.
   exportFiles: FileSelectorExportPicker(deletePickedFile: false),
+  qrImages: ZxingQrImageReader(
+    deletePickedFile: false,
+    readClipboardImage: readClipboardImagePng,
+  ),
 );
 
 final class _NoBiometric implements BiometricBridge {

@@ -4,6 +4,7 @@ import 'package:keykey/core/platform/desktop_backup_folders.dart';
 import 'package:keykey/core/platform/desktop_document_files.dart';
 import 'package:keykey/core/platform/export_file_picker.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
+import 'package:keykey/core/platform/qr_image_reader.dart';
 import 'package:keykey/core/platform/window_events.dart';
 import 'package:keykey/core/vault/biometric_bridge.dart';
 
@@ -27,6 +28,7 @@ void main() {
       (services.exportFiles as FileSelectorExportPicker).deletePickedFile,
       isFalse,
     );
+    expect((services.qrImages as ZxingQrImageReader).deletePickedFile, isFalse);
   });
 
   test('Windows köprüsü olmayan özellikler kendini yok sayar', () async {

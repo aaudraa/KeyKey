@@ -100,7 +100,7 @@ Future<List<Override>> bootstrap() async {
     platformCapabilitiesProvider.overrideWithValue(platform.capabilities),
     randomSourceProvider.overrideWithValue(SodiumRandomSource(sodium)),
     sensitiveClipboardProvider.overrideWithValue(platform.clipboard),
-    qrImageReaderProvider.overrideWithValue(ZxingQrImageReader()),
+    qrImageReaderProvider.overrideWithValue(platform.qrImages),
     exportFilePickerProvider.overrideWithValue(platform.exportFiles),
     documentFilesProvider.overrideWithValue(platform.documents),
     backupFoldersProvider.overrideWithValue(platform.folders),

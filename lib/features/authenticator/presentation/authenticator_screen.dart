@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -16,6 +17,7 @@ import 'package:keykey/app/ui/kk_load_failed.dart';
 import 'package:keykey/app/ui/kk_menu.dart';
 import 'package:keykey/app/ui/kk_sheet.dart';
 import 'package:keykey/app/ui/kk_snack.dart';
+import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/core/vault/vault_session.dart';
 import 'package:keykey/features/authenticator/application/otp_clock.dart';
 import 'package:keykey/features/authenticator/application/otp_search.dart';
@@ -52,6 +54,9 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen> {
   final _searchFocus = FocusNode();
   final _scroll = ScrollController();
 
+  /// Windows: ekran odaktayken Ctrl+V panodaki QR görselini okur.
+  final _pasteFocus = FocusNode(debugLabel: 'otp-paste');
+
   /// Bu ekranda üretilmiş HOTP kodları, hesap kimliğine göre, üretildikten
   /// sonraki parametrelerle. Hesap düzenlenirse (anahtar, sayaç) kod artık
   /// geçersizdir ve gösterilmez. Kasa kilitlenince ekran kapanır ve bunlar da
@@ -69,6 +74,7 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen> {
     _search.dispose();
     _searchFocus.dispose();
     _scroll.dispose();
+    _pasteFocus.dispose();
     super.dispose();
   }
 
@@ -127,7 +133,7 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen> {
     final state = ref.watch(otpsControllerProvider);
     if (state is! OtpsLoaded) _hotpCodes.clear();
 
-    return KkScaffold(
+    final screen = KkScaffold(
       appBar: kkRootAppBar(
         context,
         title: l10n.navAuthenticator,
@@ -178,6 +184,26 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen> {
         },
       },
     );
+    if (!ref.watch(platformCapabilitiesProvider).clipboardImage) return screen;
+    return Focus(
+      focusNode: _pasteFocus,
+      autofocus: true,
+      onKeyEvent: _onPasteKey,
+      child: screen,
+    );
+  }
+
+  /// Ctrl+V yalnızca odak başka bir alanda değilken: arama kutusunda normal
+  /// yapıştırma sürer.
+  KeyEventResult _onPasteKey(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent ||
+        event.logicalKey != LogicalKeyboardKey.keyV ||
+        !HardwareKeyboard.instance.isControlPressed ||
+        FocusManager.instance.primaryFocus != _pasteFocus) {
+      return KeyEventResult.ignored;
+    }
+    unawaited(readQrFromClipboard(context, ref));
+    return KeyEventResult.handled;
   }
 
   Widget _loaded(

@@ -518,12 +518,20 @@ class FakeLoginRepository implements LoginRepository {
 /// Seçilen görselin sonucunu testin belirlediği gibi döndürür.
 class FakeQrImageReader implements QrImageReader {
   QrImageResult next = const QrImageCancelled();
+  QrImageResult nextClipboard = const QrClipboardEmpty();
   int calls = 0;
+  int clipboardCalls = 0;
 
   @override
   Future<QrImageResult> pickAndRead() async {
     calls++;
     return next;
+  }
+
+  @override
+  Future<QrImageResult> readClipboard() async {
+    clipboardCalls++;
+    return nextClipboard;
   }
 }
 

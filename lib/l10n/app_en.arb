@@ -1388,6 +1388,18 @@
   "@otpAddImage": {
     "description": "Option that picks an image and reads the QR code in it."
   },
+  "otpPasteQrImage": "Use image from clipboard",
+  "@otpPasteQrImage": {
+    "description": "Windows: option that reads the QR code in the image on the clipboard."
+  },
+  "otpPasteQrHint": "Select the QR code on screen with Win+Shift+S, then paste it here.",
+  "@otpPasteQrHint": {
+    "description": "Hint under the clipboard option: how to put a QR code from the screen on the clipboard."
+  },
+  "otpClipboardNoImage": "No image on the clipboard.",
+  "@otpClipboardNoImage": {
+    "description": "Shown when the clipboard has no image to read a QR code from."
+  },
   "otpScanHint": "Point the camera at the QR code the service shows.",
   "@otpScanHint": {
     "description": "Hint under the camera view."
