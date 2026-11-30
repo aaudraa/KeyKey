@@ -106,7 +106,7 @@ Dosya seçme, kaydetme ve klasör seçme `file_selector`'ın Windows uygulaması
 ### Windows Hello
 
 - **Destek:** `KeyCredentialManager::IsSupportedAsync`. Hello kurulu değilse ayar "Windows Hello bu bilgisayarda kurulu değil" açıklamasıyla kapalı görünür.
-- **Açma (kasa açıkken):** `RequestCreateAsync("KeyKey-<vaultId>", ReplaceExisting)` Hello'nun TPM'deki RSA anahtarını oluşturur (Hello doğrulaması ister).
+- **Açma (kasa açıkken):** `RequestCreateAsync("KeyKey-kasa", ReplaceExisting)` Hello'nun TPM'deki RSA anahtarını oluşturur (Hello doğrulaması ister). Ad sabittir: kapatırken (`deleteKey`) kasa kimliği bilinmez; kasa kimliği imzalanan veriye girer. Bedeli: aynı Windows kullanıcısında iki KeyKey kurulumu Hello'yu birlikte kullanamaz, sonra açılan öncekinin yuvasını geçersiz kılar (ana parola istenir).
 - **Anahtar türetme:** Sabit meydan okuma `c = SHA-256("keykey/v1/windows-hello" ‖ vaultId)` Hello anahtarıyla imzalanır (`RequestSignAsync`, RSA PKCS#1 v1.5, SHA-256; bu imza belirlenimcidir, aynı anahtar ve aynı `c` hep aynı imzayı verir). `k = HKDF-SHA256(imza, salt = c, info = "keykey/v1/windows-hello-wrap")`, 32 bayt.
 - **Sarmalama:** Android'deki gibi `AES-256-GCM(k, iv, kasa anahtarı, AD)`, AD alanları aynı (`keykey/v1/wrap`, `vaultId`, `biometric`). Sonuç mevcut `biometric_slot` tablosuna yazılır (iv 12 bayt, şifreli metin 48 bayt); veritabanı değişmez. Türetme ve AES C++'ta yapılır; Dart'a Android'deki gibi yalnızca `iv` ve şifreli metin döner, açarken kasa anahtarı.
 - **Açarken:** Aynı imza yeniden istenir (Hello doğrulaması), `k` türetilir, yuva çözülür. İmza ve `k` kullanıldıktan sonra `SecureZeroMemory` ile silinir.

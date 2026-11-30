@@ -412,6 +412,34 @@
     "description": "Shown when enabling while Android locks out biometrics."
   },
   "biometricEnableFailed": "Fingerprint unlock could not be turned on.",
+  "settingsBiometricHello": "Unlock with Windows Hello",
+  "@settingsBiometricHello": {
+    "description": "Windows: settings switch that unlocks the vault with Windows Hello."
+  },
+  "settingsBiometricHelloHint": "Your Windows Hello PIN, face or fingerprint is asked when the vault opens. If Windows Hello is reset, this turns off and your master password is asked.",
+  "@settingsBiometricHelloHint": {
+    "description": "Windows: explanation of the Windows Hello unlock switch."
+  },
+  "settingsBiometricHelloNotEnrolled": "Set up Windows Hello first in Windows Settings → Accounts → Sign-in options.",
+  "@settingsBiometricHelloNotEnrolled": {
+    "description": "Windows: shown when Windows Hello is not set up on this computer."
+  },
+  "lockUseBiometricHello": "Use Windows Hello",
+  "@lockUseBiometricHello": {
+    "description": "Windows: lock screen button that opens the Windows Hello prompt."
+  },
+  "biometricInvalidatedHello": "Windows Hello on this computer changed. Enter your master password. You can turn Windows Hello unlock on again in Settings.",
+  "@biometricInvalidatedHello": {
+    "description": "Windows: the Windows Hello key is gone (Hello reset), so the master password is needed."
+  },
+  "biometricFailedHello": "Windows Hello unlock failed. Use your master password.",
+  "@biometricFailedHello": {
+    "description": "Windows: Windows Hello unlock failed for another reason."
+  },
+  "biometricEnableFailedHello": "Windows Hello unlock could not be turned on.",
+  "@biometricEnableFailedHello": {
+    "description": "Windows: turning on Windows Hello unlock failed."
+  },
   "@biometricEnableFailed": {
     "description": "Shown when enabling fingerprint unlock failed."
   },

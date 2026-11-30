@@ -12,9 +12,11 @@ import 'package:keykey/app/ui/kk_bars.dart';
 import 'package:keykey/app/ui/kk_glass.dart';
 import 'package:keykey/app/ui/kk_motion.dart';
 import 'package:keykey/app/ui/kk_shake.dart';
+import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/core/vault/biometric_bridge.dart';
 import 'package:keykey/core/vault/vault_service.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
+import 'package:keykey/features/lock/presentation/biometric_words.dart';
 import 'package:keykey/features/lock/presentation/wait_countdown.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
 
@@ -76,6 +78,11 @@ class _LockScreenState extends ConsumerState<LockScreen> {
     }
   }
 
+  BiometricWords _words(AppLocalizations l10n) => BiometricWords(
+    l10n,
+    hello: ref.read(platformCapabilitiesProvider).windowsHello,
+  );
+
   Future<void> _unlockWithBiometric() async {
     if (_busy) return;
     final l10n = AppLocalizations.of(context);
@@ -91,7 +98,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
             ),
           );
     } on Exception {
-      if (mounted) setState(() => _error = l10n.biometricFailed);
+      if (mounted) setState(() => _error = _words(l10n).failed);
       return;
     }
     if (!mounted) return;
@@ -103,10 +110,10 @@ class _LockScreenState extends ConsumerState<LockScreen> {
       case BiometricInvalidated():
         setState(() {
           _biometricReady = false;
-          _error = l10n.biometricInvalidated;
+          _error = _words(l10n).invalidated;
         });
       case BiometricFailed():
-        setState(() => _error = l10n.biometricFailed);
+        setState(() => _error = _words(l10n).failed);
     }
   }
 
@@ -219,7 +226,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
               enabled: ambient,
               child: KkCircleButton(
                 icon: Icons.fingerprint_rounded,
-                tooltip: l10n.lockUseBiometric,
+                tooltip: _words(l10n).useButton,
                 size: 56,
                 onPressed: _busy ? null : _unlockWithBiometric,
               ),

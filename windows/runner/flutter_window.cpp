@@ -47,6 +47,8 @@ bool FlutterWindow::OnCreate() {
 void FlutterWindow::RegisterPlatformApis() {
   flutter::BinaryMessenger* messenger =
       flutter_controller_->engine()->messenger();
+  biometric_ = std::make_unique<keykey::WindowsBiometric>(GetHandle());
+  keykey::BiometricApi::SetUp(messenger, biometric_.get());
   clipboard_ = std::make_unique<keykey::WindowsClipboard>(GetHandle());
   web_links_ = std::make_unique<keykey::WindowsWebLinks>();
   app_packages_ = std::make_unique<keykey::WindowsAppPackages>();
@@ -75,6 +77,8 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
                               LPARAM const lparam) noexcept {
   // Kilit olayları (oturum kilidi, ekran, uyku) yalnızca izlenir.
   if (window_protection_) window_protection_->OnMessage(message, wparam, lparam);
+  // Windows Hello işinin sonucu Flutter'ın iş parçacığına döner.
+  if (biometric_ && biometric_->OnMessage(message, lparam)) return 0;
 
   // Give Flutter, including plugins, an opportunity to handle window messages.
   if (flutter_controller_) {

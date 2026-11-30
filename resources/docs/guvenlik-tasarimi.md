@@ -418,6 +418,27 @@ Parmak izi üçüncü kapıdır ve isteğe bağlıdır. Yuvası üst bilgide de�
 
 **Katman istisnası:** Kasa anahtarının ham bayta döndüğü tek yer bu köprüdür. Dart ile Kotlin arasında geçerken Dart ve JVM belleğinde kopyalar oluşur. Sarmalarken Kotlin aldığı diziyi, Dart da gönderdiği kopyayı sıfırlar. Açarken ise kopyalar sıfırlanamaz: Kotlin'in çözdüğü diziyi köprü fonksiyon döndükten sonra kodlar, Dart'a gelen kanal tamponu da salt okunurdur. Bu kopyalar çöp toplayıcı silene kadar JVM ve Dart belleğinde kalabilir. Yalnızca kasa açılırken veya açıkken oluşurlar; o sırada anahtar zaten bellektedir ve root yetkili cihaz tehdit modelinin dışındadır.
 
+### Windows Hello
+
+Windows'ta parmak izinin yerini Windows Hello alır. Yuva aynı tabloda, aynı AD ile ve aynı biçimde (iv 12 bayt, şifreli metin 48 bayt) durur. Tasarım: [`windows.md`](windows.md), "Windows Hello".
+
+- **Anahtar:** Hello'nun TPM'deki RSA-2048 anahtarı (`KeyCredentialManager`, ad `KeyKey-kasa`). Sabit `c = SHA-256("keykey/v1/windows-hello" ‖ vaultId)` bu anahtarla imzalanır (PKCS#1 v1.5, SHA-256). Bu imza belirlenimcidir; 2026-11-30'da bu bilgisayarda denendi: iki doğrulamada ve anahtar yeniden açıldıktan sonra üç imza bayt bayt aynıydı. `k = HKDF-SHA256(imza, salt = c, info = "keykey/v1/windows-hello-wrap")`, 32 bayt.
+- **Sarmalama:** `AES-256-GCM(k, rastgele iv, kasa anahtarı, AD)`, `BCrypt` ile, C++'ta. İmza, `k` ve düz metnin C++ kopyaları kullanıldıktan sonra `SecureZeroMemory` ile silinir. Anahtar adı sabittir, çünkü kapatırken kasa kimliği bilinmez; kasa kimliği imzalanan veriye girer.
+
+| Durum | Davranış |
+|---|---|
+| Hello anahtarı yok (Hello sıfırlandı ya da anahtar silindi) | `invalidated`: yuva silinir, ana parola istenir. |
+| Etiket tutmuyor | `invalidated`: Hello anahtarı değişmiş sayılır (ör. başka bir KeyKey kurulumu aynı adla yeniden oluşturdu). Android'deki "değiştirilmiş yuva" `failed` davranışından farklıdır; yuva Hello'suz zaten işe yaramaz. |
+| Vazgeçildi | `cancelled`: ana parola ekranı. |
+| TPM art arda hatalı denemelerle kilitli | `lockedOut`. |
+
+**Android'den farklar:**
+
+1. Hello her zaman PIN'i de kabul eder; yalnızca biyometriye sınırlanamaz. Hello PIN'i bu bilgisayarın TPM'ine bağlıdır ve TPM art arda hatalı denemeleri kilitler.
+2. Yeni parmak izi ya da yüz eklenince anahtar geçersiz olmaz; Windows'ta böyle bir ayar yok. Hello'ya yüz ekleyebilen biri zaten PIN'i biliyordur.
+3. Sarmalama anahtarı belleğe çıkar. İmza ve `k` her açılışta süreç belleğinde kısa süre durur ve Hello kapatılıp açılana kadar değişmez. Açılış sırasında belleği okuyan biri (aynı kullanıcıyla çalışan zararlı yazılım) `k`'yi alırsa sonra Hello olmadan yuvayı açabilir. Ele geçirilmiş bilgisayar tehdit modelinin dışındadır; Hello'yu kapatıp açmak `k`'yi yeniler.
+4. Hello penceresi KeyKey'in metinlerini göstermez, Windows kendi metnini kullanır.
+
 ## Arayüz koruması
 
 Ana uygulama ve doldurma ekranı aynı korumayı kullanır (`WindowProtection`).

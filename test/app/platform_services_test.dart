@@ -3,10 +3,10 @@ import 'package:keykey/app/platform_services.dart';
 import 'package:keykey/core/platform/desktop_backup_folders.dart';
 import 'package:keykey/core/platform/desktop_document_files.dart';
 import 'package:keykey/core/platform/export_file_picker.dart';
+import 'package:keykey/core/platform/pigeon_biometric_bridge.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/core/platform/qr_image_reader.dart';
 import 'package:keykey/core/platform/window_events.dart';
-import 'package:keykey/core/vault/biometric_bridge.dart';
 
 void main() {
   // Windows olayları kanal dinleyicisi kurar.
@@ -31,10 +31,13 @@ void main() {
     expect((services.qrImages as ZxingQrImageReader).deletePickedFile, isFalse);
   });
 
+  test('Windows Hello C++ köprüsüne bağlı', () {
+    expect(windowsPlatformServices().biometric, isA<PigeonBiometricBridge>());
+  });
+
   test('Windows köprüsü olmayan özellikler kendini yok sayar', () async {
-    // Windows Hello (Görev 7) ve Drive (Görev 9) gelene kadar.
+    // Drive (Görev 9) gelene kadar.
     final services = windowsPlatformServices();
-    expect(await services.biometric.support(), BiometricSupport.unavailable);
     expect(await services.driveAuth.isAvailable(), isFalse);
   });
 }

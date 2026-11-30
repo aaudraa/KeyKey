@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:keykey/core/platform/app_packages.dart';
 import 'package:keykey/core/platform/backup_folders.dart';
@@ -15,7 +14,6 @@ import 'package:keykey/core/platform/sensitive_clipboard.dart';
 import 'package:keykey/core/platform/web_links.dart';
 import 'package:keykey/core/platform/window_events.dart';
 import 'package:keykey/core/platform/windows_import_crypto.dart';
-import 'package:keykey/core/storage/vault_store.dart';
 import 'package:keykey/core/vault/biometric_bridge.dart';
 import 'package:keykey/features/authenticator/data/import/aes_gcm.dart';
 import 'package:keykey/features/authenticator/data/import/platform_aes_gcm.dart';
@@ -83,7 +81,7 @@ PlatformServices androidPlatformServices() => PlatformServices(
 /// sayar.
 PlatformServices windowsPlatformServices() => PlatformServices(
   capabilities: PlatformCapabilities.windows,
-  biometric: const _NoBiometric(),
+  biometric: PigeonBiometricBridge(),
   clipboard: PigeonSensitiveClipboard(),
   documents: DesktopDocumentFiles(),
   folders: DesktopBackupFolders(),
@@ -100,30 +98,6 @@ PlatformServices windowsPlatformServices() => PlatformServices(
     readClipboardImage: readClipboardImagePng,
   ),
 );
-
-final class _NoBiometric implements BiometricBridge {
-  const new();
-
-  @override
-  Future<BiometricSupport> support() async => BiometricSupport.unavailable;
-
-  @override
-  Future<BiometricOutcome<StoredBiometricSlot>> wrap(
-    Uint8List plainText,
-    Uint8List associatedData,
-    BiometricTexts texts,
-  ) async => const BiometricFailed();
-
-  @override
-  Future<BiometricOutcome<Uint8List>> unwrap(
-    StoredBiometricSlot slot,
-    Uint8List associatedData,
-    BiometricTexts texts,
-  ) async => const BiometricFailed();
-
-  @override
-  Future<void> deleteKey() async {}
-}
 
 final class _NoDriveAuth implements DriveAuth {
   const new();

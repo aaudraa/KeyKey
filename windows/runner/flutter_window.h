@@ -7,6 +7,7 @@
 #include <memory>
 
 #include "app_packages_api.h"
+#include "biometric_api.h"
 #include "clipboard_api.h"
 #include "web_link_api.h"
 #include "window_protection.h"
@@ -31,6 +32,7 @@ class FlutterWindow : public Win32Window {
   // KeyKey'in Pigeon köprülerinin Windows karşılıklarını kaydeder.
   void RegisterPlatformApis();
 
+  std::unique_ptr<keykey::WindowsBiometric> biometric_;
   std::unique_ptr<keykey::WindowsClipboard> clipboard_;
   std::unique_ptr<keykey::WindowsWebLinks> web_links_;
   std::unique_ptr<keykey::WindowsAppPackages> app_packages_;

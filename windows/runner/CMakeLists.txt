@@ -9,6 +9,7 @@ project(runner LANGUAGES C CXX)
 add_executable(${BINARY_NAME} WIN32
   "flutter_window.cpp"
   "app_packages_api.cpp"
+  "biometric_api.cpp"
   "clipboard_api.cpp"
   "platform_api.g.cpp"
   "web_link_api.cpp"
@@ -59,6 +60,10 @@ target_compile_definitions(keykey_import_crypto PRIVATE _CRT_SECURE_NO_WARNINGS)
 target_sources(${BINARY_NAME} PRIVATE $<TARGET_OBJECTS:keykey_import_crypto>)
 target_link_libraries(${BINARY_NAME} PRIVATE "bcrypt.lib")
 target_link_libraries(${BINARY_NAME} PRIVATE "gdiplus.lib" "version.lib" "wtsapi32.lib")
+# Windows Hello (C++/WinRT). C++/WinRT, C++17'de kaldırılan eski
+# coroutine başlıklarını kullanır; çalıştırıcı C++20 ile derlenir.
+target_compile_features(${BINARY_NAME} PRIVATE cxx_std_20)
+target_link_libraries(${BINARY_NAME} PRIVATE "windowsapp.lib")
 target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}")
 
 # Run the Flutter tool portions of the build. This must not be removed.

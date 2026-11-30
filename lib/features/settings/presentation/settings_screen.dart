@@ -24,6 +24,7 @@ import 'package:keykey/features/autofill/presentation/autofill_setup_section.dar
 import 'package:keykey/features/backup/presentation/backup_section.dart';
 import 'package:keykey/features/backup/presentation/backup_status_card.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
+import 'package:keykey/features/lock/presentation/biometric_words.dart';
 import 'package:keykey/features/settings/application/recovery_renewal_notice.dart';
 import 'package:keykey/features/settings/application/settings_controller.dart';
 import 'package:keykey/features/settings/application/theme_controller.dart';
@@ -81,6 +82,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     });
   }
 
+  BiometricWords _words(AppLocalizations l10n) => BiometricWords(
+    l10n,
+    hello: ref.read(platformCapabilitiesProvider).windowsHello,
+  );
+
   Future<void> _setBiometric({required bool enable}) async {
     final l10n = AppLocalizations.of(context);
     final snack = kkSnackFor(context);
@@ -98,7 +104,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           BiometricSuccess() || BiometricCancelled() => null,
           BiometricLockedOut() => l10n.biometricEnableLockedOut,
           BiometricInvalidated() ||
-          BiometricFailed() => l10n.biometricEnableFailed,
+          BiometricFailed() => _words(l10n).enableFailed,
         };
         if (message != null) {
           snack(message);
@@ -107,7 +113,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         await controller.disableBiometric();
       }
     } on Exception {
-      snack(l10n.biometricEnableFailed);
+      snack(_words(l10n).enableFailed);
     } finally {
       // Pencere açıkken kasa kilitlenip ekran kapanmış olabilir.
       if (mounted) await _loadBiometric();
@@ -319,12 +325,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   if (_support == BiometricSupport.available)
                     KkSwitchTile(
-                      infoTitle: l10n.settingsBiometric,
-                      info: l10n.settingsBiometricHint,
+                      infoTitle: _words(l10n).setting,
+                      info: _words(l10n).settingHint,
                       secondary: const KkIconBox(
                         icon: Icons.fingerprint_rounded,
                       ),
-                      title: Text(l10n.settingsBiometric),
+                      title: Text(_words(l10n).setting),
                       value: _biometricEnabled,
                       onChanged: _busy
                           ? null
@@ -334,10 +340,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ListTile(
                       enabled: false,
                       leading: const KkIconBox(icon: Icons.fingerprint_rounded),
-                      title: Text(l10n.settingsBiometric),
-                      subtitle: KkRowSubtitle(
-                        l10n.settingsBiometricNotEnrolled,
-                      ),
+                      title: Text(_words(l10n).setting),
+                      subtitle: KkRowSubtitle(_words(l10n).notEnrolled),
                     ),
                   KkSwitchTile(
                     infoTitle: l10n.settingsOtpRequireAuth,

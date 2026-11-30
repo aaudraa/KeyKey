@@ -10,7 +10,9 @@ import 'package:keykey/app/app.dart';
 import 'package:keykey/app/ui/glass_nav_bar.dart';
 import 'package:keykey/app/ui/kk_motion.dart';
 import 'package:keykey/app/ui/kk_switch.dart';
+import 'package:keykey/core/crypto/vault_crypto.dart';
 import 'package:keykey/core/platform/pigeon_biometric_bridge.dart';
+import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/core/storage/vault_database.dart';
 import 'package:keykey/core/storage/vault_store.dart';
 import 'package:keykey/core/vault/biometric_bridge.dart';
@@ -31,10 +33,15 @@ import 'package:keykey/features/vault/data/vault_record_repository.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sodium/sodium_sumo.dart';
 
-/// Gerçek Keystore ve gerçek parmak izi penceresiyle çalışır.
+/// Android'de gerçek Keystore ve parmak izi penceresiyle, Windows'ta gerçek
+/// Windows Hello ile çalışır.
 ///
-/// Parmak izini `resources/scripts/biometric-device-test.sh` dokundurur, tek
-/// başına çalıştırılırsa pencerede bekleyip zaman aşımına düşer.
+/// Android'de parmak izini `resources/scripts/biometric-device-test.sh`
+/// dokundurur. Windows'ta Hello penceresini bilgisayarın başındaki kişi
+/// onaylar: `flutter test integration_test/biometric_test.dart -d windows
+/// --dart-define=KK_BIOMETRIC=true`. Windows'ta testler KeyKey'in Hello
+/// anahtarını (`KeyKey-kasa`) yeniden oluşturur ve sonunda siler; bu
+/// bilgisayarda kurulu KeyKey'in Hello ile açması kapanır.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -42,6 +49,10 @@ void main() {
   const texts = BiometricTexts(title: 'KeyKey testi', negativeButton: 'Vazgeç');
   const vaultText = 'Henüz parola yok. Eklemek için alttaki + düğmesine dokun.';
   const testTimeout = Timeout(Duration(minutes: 3));
+  final windows = Platform.isWindows;
+  final biometricSetting = windows
+      ? 'Windows Hello ile aç'
+      : 'Parmak iziyle aç';
 
   // Betik olmadan pencerede boşuna beklememek için yalnızca betikle çalışır.
   const skip = !bool.fromEnvironment('KK_BIOMETRIC');
@@ -100,6 +111,24 @@ void main() {
   }
 
   testWidgets(
+    'Windows: Hello anahtarı yokken açma pencere açmadan geçersiz dönüyor',
+    (tester) async {
+      final bridge = PigeonBiometricBridge();
+      expect(await bridge.support(), isNot(BiometricSupport.noHardware));
+      await bridge.deleteKey();
+      final outcome = await bridge
+          .unwrap(
+            StoredBiometricSlot(iv: Uint8List(12), cipherText: Uint8List(48)),
+            VaultCrypto.biometricAssociatedData(Uint8List(16)),
+            texts,
+          )
+          .timeout(const Duration(seconds: 20));
+      expect(outcome, isA<BiometricInvalidated<Uint8List>>());
+    },
+    skip: !windows,
+  );
+
+  testWidgets(
     'Keystore kasa anahtarını sarıyor ve açıyor',
     (tester) async {
       expect(await service.biometricSupport(), BiometricSupport.available);
@@ -154,8 +183,15 @@ void main() {
       );
 
       final outcome = await service.unlockWithBiometric(session.header, texts);
-      expect(outcome, isA<BiometricFailed<VaultSession>>());
-      expect(await service.isBiometricEnabled(), isTrue);
+      if (windows) {
+        // Windows'ta etiket tutmazsa Hello anahtarı değişmiş sayılır: yuva
+        // silinir, ana parola istenir.
+        expect(outcome, isA<BiometricInvalidated<VaultSession>>());
+        expect(await service.isBiometricEnabled(), isFalse);
+      } else {
+        expect(outcome, isA<BiometricFailed<VaultSession>>());
+        expect(await service.isBiometricEnabled(), isTrue);
+      }
 
       await service.disableBiometric();
     },
@@ -204,6 +240,10 @@ void main() {
                   OtpRepository(store: store, session: session, sodium: sodium),
             ),
             initialVaultStatusProvider.overrideWithValue(VaultOpen(session)),
+            if (windows)
+              platformCapabilitiesProvider.overrideWithValue(
+                PlatformCapabilities.windows,
+              ),
           ],
           child: const KeyKeyApp(),
         ),
@@ -218,7 +258,7 @@ void main() {
       // Ayarlarda birden çok anahtar var, parmak izi anahtarı adıyla bulunur.
       final biometricSwitch = find.widgetWithText(
         KkSwitchTile,
-        'Parmak iziyle aç',
+        biometricSetting,
       );
       await pumpUntil(
         tester,
@@ -353,7 +393,44 @@ void main() {
       await service.disableBiometric();
     },
     timeout: const Timeout(Duration(minutes: 5)),
-    skip: skip,
+    skip: skip || windows,
+  );
+
+  testWidgets(
+    'Windows Hello anahtarı silinince ya da değişince yuva geçersiz oluyor',
+    (tester) async {
+      final session = await createVault();
+      addTearDown(session.dispose);
+      expect(
+        await service.enableBiometric(session, texts),
+        isA<BiometricSuccess<void>>(),
+      );
+
+      // Hello sıfırlanmış gibi: anahtar yok, yuva duruyor.
+      await PigeonBiometricBridge().deleteKey();
+      final missing = await service.unlockWithBiometric(session.header, texts);
+      expect(missing, isA<BiometricInvalidated<VaultSession>>());
+      expect(await service.isBiometricEnabled(), isFalse);
+
+      // Anahtar yeniden oluşturulmuş gibi (başka bir KeyKey kurulumu aynı
+      // adla açtı): eski yuva yeni anahtarla açılamaz.
+      expect(
+        await service.enableBiometric(session, texts),
+        isA<BiometricSuccess<void>>(),
+      );
+      final oldSlot = (await store.readBiometricSlot())!;
+      expect(
+        await service.enableBiometric(session, texts),
+        isA<BiometricSuccess<void>>(),
+      );
+      await store.writeBiometricSlot(oldSlot);
+      final replaced = await service.unlockWithBiometric(session.header, texts);
+      expect(replaced, isA<BiometricInvalidated<VaultSession>>());
+
+      await service.disableBiometric();
+    },
+    timeout: const Timeout(Duration(minutes: 5)),
+    skip: skip || !windows,
   );
 }
 
