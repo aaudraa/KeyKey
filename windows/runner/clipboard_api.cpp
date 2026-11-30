@@ -82,10 +82,32 @@ std::optional<std::vector<uint8_t>> DibToPng(const std::vector<uint8_t>& dib) {
       header.biSize == sizeof(BITMAPINFOHEADER)) {
     offset += 3 * sizeof(DWORD);
   }
+  // Yalnızca sıkıştırmasız biçimler; piksellerin uzunluğu başlığın
+  // söylediğini karşılamalı, yoksa GDI+ tamponun ötesini okur.
+  if (header.biCompression != BI_RGB && header.biCompression != BI_BITFIELDS) {
+    return std::nullopt;
+  }
+  const WORD bits = header.biBitCount;
+  if (bits != 1 && bits != 4 && bits != 8 && bits != 16 && bits != 24 &&
+      bits != 32) {
+    return std::nullopt;
+  }
+  if (header.biWidth <= 0 || header.biHeight == 0 ||
+      header.biWidth > 32768 || header.biHeight > 32768 ||
+      header.biHeight < -32768) {
+    return std::nullopt;
+  }
   DWORD colors = header.biClrUsed;
-  if (colors == 0 && header.biBitCount <= 8) colors = 1u << header.biBitCount;
+  if (colors > 256) return std::nullopt;
+  if (colors == 0 && bits <= 8) colors = 1u << bits;
   offset += colors * sizeof(RGBQUAD);
   if (offset >= dib.size()) return std::nullopt;
+  const uint64_t stride =
+      ((static_cast<uint64_t>(header.biWidth) * bits + 31) / 32) * 4;
+  const uint64_t rows = static_cast<uint64_t>(
+      header.biHeight < 0 ? -static_cast<int64_t>(header.biHeight)
+                          : header.biHeight);
+  if (stride * rows > dib.size() - offset) return std::nullopt;
 
   Gdiplus::Bitmap* bitmap =
       Gdiplus::Bitmap::FromBITMAPINFO(info, (void*)(dib.data() + offset));
@@ -100,10 +122,13 @@ std::optional<std::vector<uint8_t>> DibToPng(const std::vector<uint8_t>& dib) {
         STATSTG stat = {};
         stream->Stat(&stat, STATFLAG_NONAME);
         const auto size = static_cast<size_t>(stat.cbSize.QuadPart);
-        const void* data = GlobalLock(memory);
+        void* data = GlobalLock(memory);
         if (data != nullptr) {
           png = std::vector<uint8_t>(static_cast<const uint8_t*>(data),
                                      static_cast<const uint8_t*>(data) + size);
+          // Görsel 2FA anahtarını taşıyabilir; akışın belleği serbest
+          // kalmadan silinir.
+          SecureZeroMemory(data, size);
           GlobalUnlock(memory);
         }
       }
@@ -190,9 +215,23 @@ ErrorOr<std::optional<std::vector<uint8_t>>> WindowsClipboard::ReadImagePng() {
   std::vector<uint8_t> bytes =
       GlobalBytes(GetClipboardData(has_png ? png_format : CF_DIB));
   CloseClipboard();
+  read_sequence_ = GetClipboardSequenceNumber();
   if (bytes.empty()) return std::optional<std::vector<uint8_t>>();
   if (has_png) return std::optional<std::vector<uint8_t>>(std::move(bytes));
-  return DibToPng(bytes);
+  auto png = DibToPng(bytes);
+  SecureZeroMemory(bytes.data(), bytes.size());
+  return png;
+}
+
+std::optional<FlutterError> WindowsClipboard::ClearReadImage() {
+  // Kullanıcı bu arada başka bir şey kopyaladıysa ona dokunulmaz.
+  if (read_sequence_ != 0 && GetClipboardSequenceNumber() == read_sequence_ &&
+      OpenClipboardWithRetry(window_)) {
+    EmptyClipboard();
+    CloseClipboard();
+  }
+  read_sequence_ = 0;
+  return std::nullopt;
 }
 
 }  // namespace keykey

@@ -1279,6 +1279,27 @@ class ClipboardApi {
     );
     return pigeonVar_replyValue as Uint8List?;
   }
+
+  /// Son [readImagePng]'nin okuduğu görsel panoda hâlâ duruyorsa panoyu
+  /// temizler: QR'daki 2FA anahtarı panoda ve pano geçmişinde kalmasın.
+  /// Kullanıcı bu arada başka bir şey kopyaladıysa dokunmaz. Android'de
+  /// bir şey yapmaz.
+  Future<void> clearReadImage() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.keykey.ClipboardApi.clearReadImage$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
 }
 
 /// Başka uygulamaların şifreli dışa aktarma dosyalarını açmak için AES-GCM.

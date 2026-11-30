@@ -178,7 +178,7 @@ Uygulamada verilen kararlar (Görev 10):
 ### QR ile 2FA ekleme
 
 - **Görselden:** `file_selector` ile PNG/JPG seçilir, mevcut görselden QR okuma yolu (`flutter_zxing`) kullanılır.
-- **Panodan:** 2FA ekleme ekranında "Panodaki görseli kullan" düğmesi ve Ctrl+V. Açıklama: "Win+Shift+S ile ekrandaki QR kodunu seç, sonra buraya yapıştır." Panodaki görsel C++ köprüsüyle (`CF_DIB`/PNG) bayt olarak okunur, okunduktan sonra bellekten silinir.
+- **Panodan:** 2FA ekleme ekranında "Panodaki görseli kullan" düğmesi ve Ctrl+V. Açıklama: "Win+Shift+S ile ekrandaki QR kodunu seç, sonra buraya yapıştır." Panodaki görsel C++ köprüsüyle (`CF_DIB`/PNG) bayt olarak okunur; C++'taki ve Dart'taki kopyalar okununca silinir (Pigeon'un kendi ara kopyaları hariç). QR okununca pano, o arada değişmediyse (`GetClipboardSequenceNumber`) temizlenir. Kesilen görsel pano geçmişi açıksa Win+V'de kalır; KeyKey'in yazmadığı bir girdiyi geçmişten silemez. Açıklama metni bunu söyler (Görev 13'teki son inceleme).
 
 ### Veri yeri
 

@@ -512,6 +512,7 @@ Kayıt ayrıntısındaki **Siteyi aç** ve Hakkında'daki bağlantılar adresi `
 - **Senkron:** Google Drive'a tarayıcıda giriş ve cihaza özel şifreli yenileme jetonu ([Senkron](#senkron)); WebDAV Android'deki gibi.
 - **İçe aktarma kriptosu:** Aegis ve 2FAS'ın AES-GCM'i ile KeePass'in AES-KDF'i Windows'un CNG'siyle (`bcrypt`), Argon2 Android'dekiyle aynı başvuru kaynağıyla, `keykey.exe`'nin içinde.
 - **Dağıtım:** Microsoft Store (Microsoft imzalar, kendiliğinden güncellenir) ve GitHub'da imzasız, yönetici izni istemeyen kurucu ([bilinen sınır 17](#bilinen-sınırlar)). Yayın zinciri paketteki yerel kütüphaneleri beklenen listeyle karşılaştırır, MSIX'te `runFullTrust`'tan başka yetki görürse durur ([yayın](yayin.md)).
+- **Panodan QR:** QR okununca pano, o arada değişmediyse temizlenir. Kesilen görsel KeyKey'in yazdığı bir pano girdisi olmadığından, pano geçmişi açıksa Win+V'de kalır; ekrandaki açıklama bunu söyler.
 - **Olmayanlar:** otomatik doldurma, passkey, kamerayla QR (ekrandaki QR, panodaki görselden okunur) ve uygulama eşleştirme Windows'ta yok.
 
 ## Parola üretici ve güç tahmini

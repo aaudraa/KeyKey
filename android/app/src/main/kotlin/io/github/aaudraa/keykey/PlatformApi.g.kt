@@ -1344,6 +1344,13 @@ interface ClipboardApi {
    * (panodan QR); Android her zaman `null` döner.
    */
   fun readImagePng(): ByteArray?
+  /**
+   * Son [readImagePng]'nin okuduğu görsel panoda hâlâ duruyorsa panoyu
+   * temizler: QR'daki 2FA anahtarı panoda ve pano geçmişinde kalmasın.
+   * Kullanıcı bu arada başka bir şey kopyaladıysa dokunmaz. Android'de
+   * bir şey yapmaz.
+   */
+  fun clearReadImage()
 
   companion object {
     /** The codec used by ClipboardApi. */
@@ -1379,6 +1386,22 @@ interface ClipboardApi {
           channel.setMessageHandler { _, reply ->
             val wrapped: List<Any?> = try {
               listOf(api.readImagePng())
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.keykey.ClipboardApi.clearReadImage$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              api.clearReadImage()
+              listOf(null)
             } catch (exception: Throwable) {
               PlatformApiPigeonUtils.wrapError(exception)
             }

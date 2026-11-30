@@ -60,11 +60,17 @@ void main() {
     expect(await reader.readClipboard(), isA<QrClipboardEmpty>());
   });
 
-  test('panodaki görselin baytları okunduktan sonra sıfırlanır', () async {
+  test('panodaki görselin baytları okunduktan sonra sıfırlanır; QR '
+      'yoksa pano temizlenmez', () async {
     final bytes = Uint8List.fromList([9, 9, 9]);
-    final reader = ZxingQrImageReader(readClipboardImage: () async => bytes);
+    var cleared = 0;
+    final reader = ZxingQrImageReader(
+      readClipboardImage: () async => bytes,
+      clearClipboardImage: () async => cleared++,
+    );
     // Geçersiz görsel: QR yok.
     expect(await reader.readClipboard(), isA<QrImageNotFound>());
     expect(bytes, everyElement(0));
+    expect(cleared, 0);
   });
 }

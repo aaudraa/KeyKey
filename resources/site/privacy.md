@@ -106,7 +106,7 @@ Backup, export and import files are written to or read from only the location yo
 The Windows version of KeyKey collects no data either; everything above applies. The differences:
 
 - **Where it is kept:** the vault and settings are in your Windows user folder, `%APPDATA%\aaudraa\KeyKey\`. The Microsoft Store version uses the folder Windows sets aside for the app if the GitHub version was never used under this Windows user, and the same folder if it was. Next to the theme and terms files, the window size and position are kept in a separate small file, as numbers only.
-- **Permissions:** Windows asks for none; KeyKey runs with the standard rights of desktop apps. The camera and autofill are not part of the Windows version; a QR code on screen is read from an image on the clipboard, and the image is wiped from memory once read.
+- **Permissions:** Windows asks for none; KeyKey runs with the standard rights of desktop apps. The camera and autofill are not part of the Windows version; a QR code on screen is read from an image on the clipboard. Once the QR code is read, KeyKey clears the clipboard (unless you copied something else in the meantime). If Windows clipboard history (Win+V) is on, the snipped image stays there until you delete it. The Snipping Tool may also save the snip in your Pictures folder.
 - **Uninstalling:** Uninstalling the Microsoft Store version deletes its data too when it uses the folder Windows set aside for it. If you installed with the installer from GitHub, the uninstaller removes only the program; the vault folder stays so it is not deleted by accident, and you can delete it yourself.
 
 ## Links

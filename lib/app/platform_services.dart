@@ -10,6 +10,7 @@ import 'package:keykey/core/platform/document_files.dart';
 import 'package:keykey/core/platform/drive_auth.dart';
 import 'package:keykey/core/platform/export_file_picker.dart';
 import 'package:keykey/core/platform/pigeon_biometric_bridge.dart';
+import 'package:keykey/core/platform/platform_api.g.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/core/platform/qr_image_reader.dart';
 import 'package:keykey/core/platform/sensitive_clipboard.dart';
@@ -115,6 +116,7 @@ PlatformServices windowsPlatformServices() => PlatformServices(
   qrImages: ZxingQrImageReader(
     deletePickedFile: false,
     readClipboardImage: readClipboardImagePng,
+    clearClipboardImage: ClipboardApi().clearReadImage,
   ),
 );
 

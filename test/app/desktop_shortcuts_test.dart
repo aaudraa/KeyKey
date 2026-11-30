@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:keykey/app/router.dart';
 import 'package:keykey/app/ui/kk_split_view.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
@@ -8,6 +10,7 @@ import 'package:keykey/features/lock/presentation/lock_screen.dart';
 import 'package:keykey/features/vault/data/login_content.dart';
 import 'package:keykey/features/vault/presentation/login_detail_screen.dart';
 import 'package:keykey/features/vault/presentation/login_edit_screen.dart';
+import 'package:keykey/features/vault/presentation/login_ids.dart';
 import 'package:sodium/sodium_sumo.dart';
 
 import '../support/fake_vault_service.dart';
@@ -105,6 +108,22 @@ void main() {
     await pump(tester);
     await press(tester, LogicalKeyboardKey.keyN);
     expect(find.byType(LoginEditScreen), findsOneWidget);
+  });
+
+  testWidgets('düzenleme formunda Ctrl+N yazılanları atmıyor', (tester) async {
+    await pump(tester);
+    GoRouter.of(tester.element(find.byType(Scaffold).first))
+        .go(AppRoutes.vaultItemEdit(loginIdHex(posta.id)));
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginEditScreen), findsOneWidget);
+    final name = find.widgetWithText(TextField, 'Posta');
+    await tester.enterText(name, 'Posta (iş)');
+    await tester.pump();
+
+    await press(tester, LogicalKeyboardKey.keyN);
+
+    expect(find.byType(LoginEditScreen), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Posta (iş)'), findsOneWidget);
   });
 
   testWidgets('Esc ayrıntıyı kapatıyor', (tester) async {

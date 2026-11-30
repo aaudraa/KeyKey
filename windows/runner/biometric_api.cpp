@@ -229,8 +229,12 @@ BiometricStatus SignAndDerive(const KeyCredential& credential,
   if (signed_result.Status() != KeyCredentialStatus::Success) {
     return StatusOf(signed_result.Status());
   }
+  // İmza k'nin kaynağı ve Hello yeniden açılana kadar değişmez: bütün
+  // kopyaları silinir, Windows'un verdiği tampon da.
+  const auto buffer = signed_result.Result();
   winrt::com_array<uint8_t> raw;
-  CryptographicBuffer::CopyToByteArray(signed_result.Result(), raw);
+  CryptographicBuffer::CopyToByteArray(buffer, raw);
+  if (buffer.Length()) SecureZeroMemory(buffer.data(), buffer.Length());
   std::vector<uint8_t> signature(raw.begin(), raw.end());
   if (raw.size()) SecureZeroMemory(raw.data(), raw.size());
   const bool ok = !signature.empty() && DeriveKey(signature, challenge, key);
@@ -380,7 +384,9 @@ void WindowsBiometric::Unwrap(
       reply = UnwrapNow(iv, cipher, ad);
     } catch (...) {
     }
-    return [this, reply, result]() mutable {
+    // Kasa anahtarını taşıyan yanıt kopyalanmaz, taşınır; tek kopyası
+    // gönderildikten sonra silinir.
+    return [this, reply = std::move(reply), result]() mutable {
       busy_ = false;
       result(reply);
       if (auto* plain = reply.plain_text()) {

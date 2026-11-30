@@ -1038,6 +1038,11 @@ class ClipboardApi {
   // Panodaki görsel, PNG olarak; görsel yoksa `null`. Yalnızca Windows'ta
   // (panodan QR); Android her zaman `null` döner.
   virtual ErrorOr<std::optional<std::vector<uint8_t>>> ReadImagePng() = 0;
+  // Son [readImagePng]'nin okuduğu görsel panoda hâlâ duruyorsa panoyu
+  // temizler: QR'daki 2FA anahtarı panoda ve pano geçmişinde kalmasın.
+  // Kullanıcı bu arada başka bir şey kopyaladıysa dokunmaz. Android'de
+  // bir şey yapmaz.
+  virtual std::optional<FlutterError> ClearReadImage() = 0;
 
   // The codec used by ClipboardApi.
   static const ::flutter::StandardMessageCodec& GetCodec();

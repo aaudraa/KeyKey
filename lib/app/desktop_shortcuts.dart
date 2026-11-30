@@ -171,8 +171,8 @@ final class _LockAction extends Action<_Lock> {
   }
 }
 
-/// Bulunulan sekmenin yeni kaydı. Ayarlar sekmesinde ve kasa kapalıyken
-/// yok.
+/// Bulunulan sekmenin yeni kaydı. Ayarlar sekmesinde, bir form açıkken ve
+/// kasa kapalıyken yok.
 final class _NewItemAction extends Action<_NewItem> {
   new(this._ref);
 
@@ -186,6 +186,9 @@ final class _NewItemAction extends Action<_NewItem> {
         .currentConfiguration
         .uri
         .path;
+    // Açık bir form varken `go` formun "değişiklikler atılsın mı" sorusunu
+    // atlar; yazılanlar sessizce giderdi.
+    if (path.endsWith('/yeni') || path.endsWith('/duzenle')) return null;
     for (final (tab, target) in const [
       (AppRoutes.vault, AppRoutes.vaultNew),
       (AppRoutes.cards, AppRoutes.cardNew),

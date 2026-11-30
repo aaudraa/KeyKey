@@ -335,7 +335,7 @@
   "otpImageNoQr": "Görselde QR kodu bulunamadı.",
   "wideSelectItem": "Soldaki listeden bir kayıt seç.",
   "otpPasteQrImage": "Panodaki görseli kullan",
-  "otpPasteQrHint": "Win+Shift+S ile ekrandaki QR kodunu seç, sonra buraya yapıştır.",
+  "otpPasteQrHint": "Win+Shift+S ile ekrandaki QR kodunu seç, sonra buraya yapıştır. Okununca KeyKey panoyu temizler; pano geçmişin (Win+V) açıksa görsel orada kalır.",
   "otpClipboardNoImage": "Panoda görsel yok.",
   "otpCameraUnavailable": "Kamera kullanılamıyor. İzni reddettiysen Android ayarlarından verebilir ya da QR kodunu bir görselden okuyabilirsin.",
   "otpLinkedLogin": "Parola kaydı",

@@ -54,6 +54,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
   final _shake = KkShakeController();
   Duration _wait = Duration.zero;
   late final _countdown = WaitCountdown((left) => setState(() => _wait = left));
+
   /// Masaüstünde "Aç"a fareyle tıklamak odağı kutudan alır; yanlış
   /// paroladan sonra geri verilir ki kullanıcı hemen yeniden yazabilsin.
   final _passwordFocus = FocusNode();

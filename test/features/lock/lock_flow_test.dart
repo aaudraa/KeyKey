@@ -188,7 +188,9 @@ void main() {
 
       expect(find.text('Parola yanlış.'), findsOneWidget);
       expect(
-        tester.state<EditableTextState>(find.byType(EditableText)).widget
+        tester
+            .state<EditableTextState>(find.byType(EditableText))
+            .widget
             .focusNode
             .hasFocus,
         isTrue,

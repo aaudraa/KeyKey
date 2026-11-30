@@ -76,6 +76,12 @@ abstract class ClipboardApi {
   /// Panodaki görsel, PNG olarak; görsel yoksa `null`. Yalnızca Windows'ta
   /// (panodan QR); Android her zaman `null` döner.
   Uint8List? readImagePng();
+
+  /// Son [readImagePng]'nin okuduğu görsel panoda hâlâ duruyorsa panoyu
+  /// temizler: QR'daki 2FA anahtarı panoda ve pano geçmişinde kalmasın.
+  /// Kullanıcı bu arada başka bir şey kopyaladıysa dokunmaz. Android'de
+  /// bir şey yapmaz.
+  void clearReadImage();
 }
 
 /// Başka uygulamaların şifreli dışa aktarma dosyalarını açmak için AES-GCM.

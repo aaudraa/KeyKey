@@ -30,6 +30,9 @@ class SecureClipboard(context: Context) : ClipboardApi {
     /** Panodan görsel okuma yalnızca Windows'ta; Android'de yok. */
     override fun readImagePng(): ByteArray? = null
 
+    /** Panodan görsel okunmadığı için temizlenecek bir şey yok. */
+    override fun clearReadImage() {}
+
     override fun copySensitive(text: String, clearAfterMillis: Long) {
         val clip = ClipData.newPlainText(LABEL, text)
         clip.description.extras =

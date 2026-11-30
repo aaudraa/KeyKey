@@ -19,7 +19,9 @@ void main() {
       '&issuer=GitHub';
   const row = 'Panodaki görseli kullan';
   const hint =
-      'Win+Shift+S ile ekrandaki QR kodunu seç, sonra buraya yapıştır.';
+      'Win+Shift+S ile ekrandaki QR kodunu seç, sonra buraya yapıştır. '
+      'Okununca KeyKey panoyu temizler; pano geçmişin (Win+V) açıksa görsel '
+      'orada kalır.';
 
   late SodiumSumo sodium;
   late FakeVaultService service;

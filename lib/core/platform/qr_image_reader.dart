@@ -52,6 +52,7 @@ final class ZxingQrImageReader implements QrImageReader {
     ImagePicker? picker,
     this.deletePickedFile = true,
     this._readClipboardImage,
+    this._clearClipboardImage,
   }) : _picker = picker ?? ImagePicker();
 
   final ImagePicker _picker;
@@ -61,6 +62,10 @@ final class ZxingQrImageReader implements QrImageReader {
 
   /// Panodaki görselin PNG baytları; yoksa pano bu platformda okunmaz.
   final Future<Uint8List?> Function()? _readClipboardImage;
+
+  /// Okunan görsel panoda hâlâ duruyorsa panoyu temizler. QR okununca
+  /// çağrılır: 2FA anahtarı panoda ve Windows'un pano geçmişinde kalmasın.
+  final Future<void> Function()? _clearClipboardImage;
 
   /// Görsel küçültülmeden, ters renkliler de denenerek okunur: çok hesaplı
   /// Google Authenticator QR'ları küçültülünce okunamayabiliyor.
@@ -87,11 +92,20 @@ final class ZxingQrImageReader implements QrImageReader {
       return const QrClipboardEmpty();
     }
     if (bytes == null || bytes.isEmpty) return const QrClipboardEmpty();
+    final QrImageResult result;
     try {
-      return await _readBytes(bytes);
+      result = await _readBytes(bytes);
     } finally {
       bytes.fillRange(0, bytes.length, 0);
     }
+    if (result is QrImageRead) {
+      try {
+        await _clearClipboardImage?.call();
+      } on Exception {
+        // Pano o an başka bir programda açık; görsel panoda kalır.
+      }
+    }
+    return result;
   }
 
   /// [file]'daki QR'ı okur; geçici kopyaysa dosyayı siler.

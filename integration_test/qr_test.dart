@@ -65,18 +65,37 @@ void main() {
       expect(result.exitCode, 0, reason: '${result.stderr}');
     }
 
-    testWidgets('panodaki QR görseli okunuyor ve baytlar siliniyor', (
+    testWidgets('panodaki QR görseli okunuyor, sonra pano temizleniyor', (
       tester,
     ) async {
       await putImageOnClipboard(await writeQrPng(link));
       final api = ClipboardApi();
       final reader = ZxingQrImageReader(
         readClipboardImage: readClipboardImagePng,
+        clearClipboardImage: api.clearReadImage,
       );
 
       final result = await reader.readClipboard();
 
       expect(result, isA<QrImageRead>().having((r) => r.text, 'text', link));
+      // QR'daki 2FA anahtarı panoda kalmıyor.
+      expect(await reader.readClipboard(), isA<QrClipboardEmpty>());
+    }, skip: !Platform.isWindows);
+
+    testWidgets('QR olmayan görsel panoda kalıyor', (tester) async {
+      final png = await const BarcodeWriter(BarcodeFormat.code128)
+          .toPng('KEYKEY', size: 300);
+      await putImageOnClipboard(
+        File('${directory.path}/cubuk.png')..writeAsBytesSync(png),
+      );
+      final api = ClipboardApi();
+      final reader = ZxingQrImageReader(
+        readClipboardImage: readClipboardImagePng,
+        clearClipboardImage: api.clearReadImage,
+      );
+
+      expect(await reader.readClipboard(), isA<QrImageNotFound>());
+      expect(await reader.readClipboard(), isA<QrImageNotFound>());
       await api.copySensitive('', 0);
     }, skip: !Platform.isWindows);
 

@@ -1432,7 +1432,7 @@
   "@otpPasteQrImage": {
     "description": "Windows: option that reads the QR code in the image on the clipboard."
   },
-  "otpPasteQrHint": "Select the QR code on screen with Win+Shift+S, then paste it here.",
+  "otpPasteQrHint": "Select the QR code on screen with Win+Shift+S, then paste it here. KeyKey clears the clipboard once it is read; if clipboard history (Win+V) is on, the image stays there.",
   "@otpPasteQrHint": {
     "description": "Hint under the clipboard option: how to put a QR code from the screen on the clipboard."
   },

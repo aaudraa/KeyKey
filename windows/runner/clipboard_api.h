@@ -23,6 +23,7 @@ class WindowsClipboard : public ClipboardApi {
   std::optional<FlutterError> CopySensitive(const std::string& text,
                                             int64_t clear_after_millis) override;
   ErrorOr<std::optional<std::vector<uint8_t>>> ReadImagePng() override;
+  std::optional<FlutterError> ClearReadImage() override;
 
   // Pencere kapanırken çağrılır: pano hâlâ bizim kopyamızı taşıyorsa siler.
   void ClearIfOurs();
@@ -34,6 +35,8 @@ class WindowsClipboard : public ClipboardApi {
   UINT_PTR timer_ = 0;
   // Bizim kopyamızdan sonraki pano sıra numarası; 0 ise kopya yok.
   DWORD sequence_ = 0;
+  // Son okunan görselin pano sıra numarası; 0 ise okunan görsel yok.
+  DWORD read_sequence_ = 0;
 };
 
 }  // namespace keykey
