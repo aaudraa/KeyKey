@@ -182,7 +182,7 @@ Uygulamada verilen kararlar (Görev 10):
 
 ### Veri yeri
 
-- `path_provider`'ın uygulama destek klasörü: GitHub sürümünde `%APPDATA%\KeyKey\`, Store sürümünde Windows'un pakete ayırdığı klasör. Kasa (`keykey.db`), tema, koşul kabulü ve pencere dosyaları orada.
+- `path_provider`'ın uygulama destek klasörü: GitHub sürümünde `%APPDATA%\aaudraa\KeyKey\` (`Runner.rc`'deki şirket ve ürün adı), Store sürümünde Windows'un pakete ayırdığı klasör. Kasa (`keykey.db`), tema, koşul kabulü ve pencere dosyaları orada.
 - Klasör Windows kullanıcı profilinde durur; aynı kullanıcının başka programları okuyabilir (Android'in uygulama yalıtımı yok). Koruma Android'deki gibi kayıt düzeyindeki şifrelemedir ([tehdit modeli](#güvenlik) eklemesi).
 
 ### Paketleme ve yayın
@@ -196,6 +196,14 @@ Uygulamada verilen kararlar (Görev 10):
 - **SQLite** Windows'ta da depodaki kaynaktan derlenir (`pubspec.yaml`'da `windows: source`); hazır indirilen kütüphane uygulamaya girmez.
 - **Store sayfası:** Türkçe ve İngilizce metinler, ekran görüntüleri, gizlilik bildirimi adresi, yaş derecelendirmesi formu cevapları `resources/microsoft-store/` altında (Play'deki `google-play/` gibi).
 - **Gizlilik bildirimi ve kullanım koşulları:** Windows sürümü ve Windows'ta Google girişinin cihazda sakladığı şifreli jeton eklenir; koşullar sürümü artar.
+
+Uygulamada verilen kararlar (Görev 11):
+
+- **Dosyalar:** `windows/packaging/` (MSIX manifest şablonu, logolar, Inno Setup betiği), `resources/scripts/windows-paketle.ps1` (ikisini de üretir, denetler, `SHA256SUMS-windows.txt` yazar), `check-windows-release.ps1` ve testi, `windows-surum-notu.sh` (yayın notunun Windows bölümü) ve testi, `windows-msix-deneme-imza.ps1` (yalnızca yerel deneme).
+- **MSVC çalışma kitaplıkları** hem kurucuda hem MSIX'te uygulamanın yanında (`InstallRequiredSystemLibraries`); Store'un VCLibs bağımlılığı kullanılmıyor, iki paket aynı dosyaları taşıyor.
+- **Beklenen dosyalar:** `keykey.exe`, `flutter_windows.dll`, `libsodium.dll`, `sqlite3.dll`, `fzx.dll` (zxing), `file_selector_windows_plugin.dll`, `dartjni.dll` ve MSVC kitaplıkları. `dartjni.dll`, Android'deki `path_provider_android`'in bağımlılığı `jni` paketinden geliyor; Flutter'ın derleme kancası onu her hedefte derliyor, Windows'ta yüklenmiyor. Çıkarmak Flutter'ın yerel kütüphane listesiyle oynamak demek olduğundan pakette kalıyor, denetim listesinde açıklamasıyla duruyor. Derleme artıkları (`keykey.exp`, `keykey.lib`) pakete girmiyor.
+- **Store kimliği** GitHub değişkenlerinde: `KEYKEY_MSIX_IDENTITY_NAME`, `KEYKEY_MSIX_PUBLISHER`, `KEYKEY_MSIX_PUBLISHER_DISPLAY_NAME` (Partner Center'dan sonra girilir). Yayında yoksa ya da Google masaüstü istemcisinin sırları (`GOOGLE_DESKTOP_CLIENT_ID`, `GOOGLE_DESKTOP_CLIENT_SECRET`) yoksa zincir durur; provada deneme kimliğiyle ve Drive'sız derlenir. Sırlar 2026-11-30'da `KeyKey masaüstü deneme` istemcisinden girildi; Görev 14'te `KeyKey Windows` istemcisine geçilirse yenilenir.
+- **Kurucu denemesi (bu bilgisayarda, 2026-11-30):** sessiz kurulum yönetici izni istemeden `%LOCALAPPDATA%\Programs\KeyKey`'e kurdu, Başlat menüsüne ekledi, uygulama açıldı; kaldırınca kurulum klasörü ve kısayol gitti, `%APPDATA%\aaudraa\KeyKey` (kasa) kaldı.
 
 ## Proje sahibinin adımları
 

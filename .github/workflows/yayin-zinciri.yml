@@ -1,8 +1,9 @@
 name: Yayın zinciri
 
-# Play'e gidecek AAB'yi derler, yükleme anahtarıyla imzalar ve denetler.
-# Gerçek yayında (prova: false) imzalı AAB'yi ve mapping.txt'yi "dist"
-# artifact'ine koyar; taslak GitHub sürümünü yayin.yml oluşturur. Provada
+# Play'e gidecek AAB'yi derler, yükleme anahtarıyla imzalar ve denetler;
+# Windows'un MSIX'ini ve kurucusunu üretir, denetler. Gerçek yayında
+# (prova: false) imzalı AAB'yi ve mapping.txt'yi "dist", Windows
+# dosyalarını "windows" artifact'ine koyar; taslak GitHub sürümünü yayin.yml oluşturur. Provada
 # (prova: true) tek kullanımlık bir anahtar kullanılır, dosya toplanmaz. Bu iş
 # akışı yazma izni istemez: prova onu yalnızca okuma izniyle çağırır.
 # Çağıranlar: yayin.yml (etiket), yayin-provasi.yml (PR, haftalık).
@@ -214,5 +215,80 @@ jobs:
         with:
           name: dist
           path: dist/
+          if-no-files-found: error
+          retention-days: 1
+
+  # Windows: Store'a gidecek MSIX (imzasız; Store imzalar) ve GitHub'daki
+  # kurucu. Gerçek yayında Google masaüstü istemcisi ve Store kimliği
+  # zorunlu; provada ikisi de yoksa Drive'sız derlenir, deneme kimliği
+  # kullanılır. Anahtar yok, onay beklemez.
+  windows:
+    name: Windows paketleri
+    runs-on: windows-2025
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+      - run: flutter pub get
+      - name: Inno Setup
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup -y --no-progress
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
+      - name: Yayın derlemesi
+        env:
+          PROVA: ${{ inputs.prova }}
+          CLIENT_ID: ${{ secrets.GOOGLE_DESKTOP_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.GOOGLE_DESKTOP_CLIENT_SECRET }}
+        run: |
+          $defines = @()
+          if ($env:CLIENT_ID -and $env:CLIENT_SECRET) {
+            $defines = @(
+              "--dart-define=KEYKEY_GOOGLE_DESKTOP_CLIENT_ID=$env:CLIENT_ID",
+              "--dart-define=KEYKEY_GOOGLE_DESKTOP_CLIENT_SECRET=$env:CLIENT_SECRET")
+          } elseif ($env:PROVA -ne 'true') {
+            Write-Error 'HATA: GOOGLE_DESKTOP_CLIENT_ID ya da GOOGLE_DESKTOP_CLIENT_SECRET yok.'
+            exit 1
+          }
+          flutter build windows --release @defines
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Paketler ve denetim
+        env:
+          PROVA: ${{ inputs.prova }}
+          IDENTITY_NAME: ${{ vars.KEYKEY_MSIX_IDENTITY_NAME }}
+          PUBLISHER: ${{ vars.KEYKEY_MSIX_PUBLISHER }}
+          PUBLISHER_NAME: ${{ vars.KEYKEY_MSIX_PUBLISHER_DISPLAY_NAME }}
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File resources/scripts/check-windows-release-test.ps1
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $params = @{}
+          if ($env:IDENTITY_NAME -and $env:PUBLISHER -and $env:PUBLISHER_NAME) {
+            $params = @{
+              IdentityName = $env:IDENTITY_NAME
+              Publisher = $env:PUBLISHER
+              PublisherDisplayName = $env:PUBLISHER_NAME
+            }
+          } elseif ($env:PROVA -ne 'true') {
+            Write-Error 'HATA: KEYKEY_MSIX_IDENTITY_NAME, KEYKEY_MSIX_PUBLISHER ya da KEYKEY_MSIX_PUBLISHER_DISPLAY_NAME yok.'
+            exit 1
+          }
+          & ./resources/scripts/windows-paketle.ps1 @params
+      - if: ${{ !inputs.prova }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows
+          path: |
+            build/windows/paket/*.msix
+            build/windows/paket/*-kurulum.exe
+            build/windows/paket/SHA256SUMS-windows.txt
           if-no-files-found: error
           retention-days: 1
