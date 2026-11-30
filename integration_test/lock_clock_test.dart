@@ -5,7 +5,8 @@ import 'package:integration_test/integration_test.dart';
 import 'package:keykey/features/lock/application/lock_clock.dart';
 
 /// Arka plan kilidinin tekdüze saati telefon uyurken de saymalı ve
-/// ayarlanamamalı: Android'de açılıştan beri geçen süre (CLOCK_BOOTTIME).
+/// ayarlanamamalı: Android'de açılıştan beri geçen süre (CLOCK_BOOTTIME),
+/// Windows'ta GetTickCount64.
 /// Dart'ın `Stopwatch`'ı uykuda durur; uyku ile saati geri almak bir araya
 /// gelince bekleme süresi uzardı (güvenlik tasarımı, "Otomatik kilit").
 void main() {

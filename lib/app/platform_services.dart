@@ -8,6 +8,7 @@ import 'package:keykey/core/platform/pigeon_biometric_bridge.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/core/platform/sensitive_clipboard.dart';
 import 'package:keykey/core/platform/web_links.dart';
+import 'package:keykey/core/platform/window_events.dart';
 import 'package:keykey/core/storage/vault_store.dart';
 import 'package:keykey/core/vault/biometric_bridge.dart';
 
@@ -24,6 +25,7 @@ final class PlatformServices {
     required this.driveAuth,
     required this.appPackages,
     required this.webLinks,
+    required this.windowEvents,
   });
 
   final PlatformCapabilities capabilities;
@@ -34,6 +36,7 @@ final class PlatformServices {
   final DriveAuth driveAuth;
   final AppPackages appPackages;
   final WebLinks webLinks;
+  final WindowEvents windowEvents;
 }
 
 /// Android: Kotlin köprüleri.
@@ -46,6 +49,7 @@ PlatformServices androidPlatformServices() => PlatformServices(
   driveAuth: PigeonDriveAuth(),
   appPackages: PigeonAppPackages(),
   webLinks: PigeonWebLinks(),
+  windowEvents: const NoWindowEvents(),
 );
 
 /// Windows: pano, bağlantılar ve uygulama bilgisi C++ köprüleriyle (aynı
@@ -60,6 +64,7 @@ PlatformServices windowsPlatformServices() => PlatformServices(
   driveAuth: const _NoDriveAuth(),
   appPackages: PigeonAppPackages(),
   webLinks: PigeonWebLinks(),
+  windowEvents: PigeonWindowEvents(),
 );
 
 final class _NoBiometric implements BiometricBridge {

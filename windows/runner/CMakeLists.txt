@@ -12,6 +12,7 @@ add_executable(${BINARY_NAME} WIN32
   "clipboard_api.cpp"
   "platform_api.g.cpp"
   "web_link_api.cpp"
+  "window_protection.cpp"
   "main.cpp"
   "utils.cpp"
   "win32_window.cpp"
@@ -38,7 +39,7 @@ target_compile_definitions(${BINARY_NAME} PRIVATE "NOMINMAX")
 # dependencies here.
 target_link_libraries(${BINARY_NAME} PRIVATE flutter flutter_wrapper_app)
 target_link_libraries(${BINARY_NAME} PRIVATE "dwmapi.lib")
-target_link_libraries(${BINARY_NAME} PRIVATE "gdiplus.lib" "version.lib")
+target_link_libraries(${BINARY_NAME} PRIVATE "gdiplus.lib" "version.lib" "wtsapi32.lib")
 target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}")
 
 # Run the Flutter tool portions of the build. This must not be removed.

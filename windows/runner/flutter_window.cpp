@@ -6,6 +6,7 @@
 #include "app_packages_api.h"
 #include "clipboard_api.h"
 #include "web_link_api.h"
+#include "window_protection.h"
 
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
     : project_(project) {}
@@ -52,11 +53,15 @@ void FlutterWindow::RegisterPlatformApis() {
   keykey::ClipboardApi::SetUp(messenger, clipboard_.get());
   keykey::WebLinkApi::SetUp(messenger, web_links_.get());
   keykey::AppPackagesApi::SetUp(messenger, app_packages_.get());
+  window_protection_ =
+      std::make_unique<keykey::WindowProtection>(GetHandle(), messenger);
+  keykey::WindowApi::SetUp(messenger, window_protection_.get());
 }
 
 void FlutterWindow::OnDestroy() {
   // Kapanırken pano hâlâ bizim kopyamızı taşıyorsa silinir.
   if (clipboard_) clipboard_->ClearIfOurs();
+  window_protection_ = nullptr;
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
   }
@@ -68,6 +73,9 @@ LRESULT
 FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
                               WPARAM const wparam,
                               LPARAM const lparam) noexcept {
+  // Kilit olayları (oturum kilidi, ekran, uyku) yalnızca izlenir.
+  if (window_protection_) window_protection_->OnMessage(message, wparam, lparam);
+
   // Give Flutter, including plugins, an opportunity to handle window messages.
   if (flutter_controller_) {
     std::optional<LRESULT> result =

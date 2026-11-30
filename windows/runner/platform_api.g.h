@@ -61,6 +61,8 @@ template<class T> class ErrorOr {
   friend class PasskeyCryptoApi;
   friend class PasskeyApi;
   friend class DriveAuthApi;
+  friend class WindowApi;
+  friend class WindowEventsApi;
   ErrorOr() = default;
   T TakeValue() && { return std::get<T>(std::move(v_)); }
 
@@ -157,6 +159,8 @@ class BiometricPromptTexts {
   friend class PasskeyCryptoApi;
   friend class PasskeyApi;
   friend class DriveAuthApi;
+  friend class WindowApi;
+  friend class WindowEventsApi;
   friend class PigeonInternalCodecSerializer;
   std::string title_;
   std::string negative_button_;
@@ -207,6 +211,8 @@ class BiometricWrapResult {
   friend class PasskeyCryptoApi;
   friend class PasskeyApi;
   friend class DriveAuthApi;
+  friend class WindowApi;
+  friend class WindowEventsApi;
   friend class PigeonInternalCodecSerializer;
   BiometricStatus status_;
   std::optional<std::vector<uint8_t>> iv_;
@@ -253,6 +259,8 @@ class BiometricUnwrapResult {
   friend class PasskeyCryptoApi;
   friend class PasskeyApi;
   friend class DriveAuthApi;
+  friend class WindowApi;
+  friend class WindowEventsApi;
   friend class PigeonInternalCodecSerializer;
   BiometricStatus status_;
   std::optional<std::vector<uint8_t>> plain_text_;
@@ -298,6 +306,8 @@ class AppDomain {
   friend class PasskeyCryptoApi;
   friend class PasskeyApi;
   friend class DriveAuthApi;
+  friend class WindowApi;
+  friend class WindowEventsApi;
   friend class PigeonInternalCodecSerializer;
   std::string host_;
   bool verified_;
@@ -342,6 +352,8 @@ class AutofillSaveValues {
   friend class PasskeyCryptoApi;
   friend class PasskeyApi;
   friend class DriveAuthApi;
+  friend class WindowApi;
+  friend class WindowEventsApi;
   friend class PigeonInternalCodecSerializer;
   std::string username_;
   std::string password_;
@@ -453,6 +465,8 @@ class AutofillRequestInfo {
   friend class PasskeyCryptoApi;
   friend class PasskeyApi;
   friend class DriveAuthApi;
+  friend class WindowApi;
+  friend class WindowEventsApi;
   friend class PigeonInternalCodecSerializer;
   std::string package_name_;
   std::optional<std::string> app_label_;
@@ -526,6 +540,8 @@ class CardFillValues {
   friend class PasskeyCryptoApi;
   friend class PasskeyApi;
   friend class DriveAuthApi;
+  friend class WindowApi;
+  friend class WindowEventsApi;
   friend class PigeonInternalCodecSerializer;
   std::string number_;
   std::string cardholder_;
@@ -591,6 +607,8 @@ class AutofillSetupStatus {
   friend class PasskeyCryptoApi;
   friend class PasskeyApi;
   friend class DriveAuthApi;
+  friend class WindowApi;
+  friend class WindowEventsApi;
   friend class PigeonInternalCodecSerializer;
   bool supported_;
   bool enabled_;
@@ -641,6 +659,8 @@ class DocumentResult {
   friend class PasskeyCryptoApi;
   friend class PasskeyApi;
   friend class DriveAuthApi;
+  friend class WindowApi;
+  friend class WindowEventsApi;
   friend class PigeonInternalCodecSerializer;
   DocumentStatus status_;
   std::optional<std::vector<uint8_t>> bytes_;
@@ -694,6 +714,8 @@ class FolderPickResult {
   friend class PasskeyCryptoApi;
   friend class PasskeyApi;
   friend class DriveAuthApi;
+  friend class WindowApi;
+  friend class WindowEventsApi;
   friend class PigeonInternalCodecSerializer;
   FolderPickStatus status_;
   std::optional<std::string> uri_;
@@ -743,6 +765,8 @@ class PasskeyKeyPair {
   friend class PasskeyCryptoApi;
   friend class PasskeyApi;
   friend class DriveAuthApi;
+  friend class WindowApi;
+  friend class WindowEventsApi;
   friend class PigeonInternalCodecSerializer;
   std::vector<uint8_t> private_key_;
   std::vector<uint8_t> x_;
@@ -822,6 +846,8 @@ class PasskeyRequestInfo {
   friend class PasskeyCryptoApi;
   friend class PasskeyApi;
   friend class DriveAuthApi;
+  friend class WindowApi;
+  friend class WindowEventsApi;
   friend class PigeonInternalCodecSerializer;
   std::string kind_;
   std::string request_json_;
@@ -880,6 +906,8 @@ class PasskeyAssertion {
   friend class PasskeyCryptoApi;
   friend class PasskeyApi;
   friend class DriveAuthApi;
+  friend class WindowApi;
+  friend class WindowEventsApi;
   friend class PigeonInternalCodecSerializer;
   std::string credential_id_;
   std::string user_name_;
@@ -929,6 +957,8 @@ class DriveAuthResult {
   friend class PasskeyCryptoApi;
   friend class PasskeyApi;
   friend class DriveAuthApi;
+  friend class WindowApi;
+  friend class WindowEventsApi;
   friend class PigeonInternalCodecSerializer;
   DriveAuthStatus status_;
   std::optional<std::string> token_;
@@ -1422,5 +1452,61 @@ class DriveAuthApi {
  protected:
   DriveAuthApi() = default;
 };
+// Windows penceresinin koruması. Tasarım: `resources/docs/windows.md`,
+// "Ekran koruması".
+//
+// Generated interface from Pigeon that represents a handler of messages from Flutter.
+class WindowApi {
+ public:
+  WindowApi(const WindowApi&) = delete;
+  WindowApi& operator=(const WindowApi&) = delete;
+  virtual ~WindowApi() {}
+  // Pencere ekran görüntüsünde, kayıtta ve paylaşımda görünmez
+  // (`WDA_EXCLUDEFROMCAPTURE`). Varsayılan açık.
+  virtual std::optional<FlutterError> SetCaptureProtection(bool enabled) = 0;
+
+  // The codec used by WindowApi.
+  static const ::flutter::StandardMessageCodec& GetCodec();
+  // Sets up an instance of `WindowApi` to handle messages through the `binary_messenger`.
+  static void SetUp(
+    ::flutter::BinaryMessenger* binary_messenger,
+    WindowApi* api);
+  static void SetUp(
+    ::flutter::BinaryMessenger* binary_messenger,
+    WindowApi* api,
+    const std::string& message_channel_suffix);
+  static ::flutter::EncodableValue WrapError(std::string_view error_message);
+  static ::flutter::EncodableValue WrapError(const FlutterError& error);
+ protected:
+  WindowApi() = default;
+};
+// Windows'un kasayı hemen kilitlemesi gereken olayları. Tasarım:
+// `resources/docs/windows.md`, "Kilit".
+//
+// Generated class from Pigeon that represents Flutter messages that can be called from C++.
+class WindowEventsApi {
+ public:
+  WindowEventsApi(::flutter::BinaryMessenger* binary_messenger);
+  WindowEventsApi(
+    ::flutter::BinaryMessenger* binary_messenger,
+    const std::string& message_channel_suffix);
+  static const ::flutter::StandardMessageCodec& GetCodec();
+  // Windows oturumu kilitlendi (Win+L).
+  void OnSessionLocked(
+    std::function<void(void)>&& on_success,
+    std::function<void(const FlutterError&)>&& on_error);
+  // Ekran kapandı.
+  void OnDisplayOff(
+    std::function<void(void)>&& on_success,
+    std::function<void(const FlutterError&)>&& on_error);
+  // Bilgisayar uykuya geçiyor.
+  void OnSuspend(
+    std::function<void(void)>&& on_success,
+    std::function<void(const FlutterError&)>&& on_error);
+ private:
+  ::flutter::BinaryMessenger* binary_messenger_;
+  std::string message_channel_suffix_;
+};
+
 }  // namespace keykey
 #endif  // PIGEON_PLATFORM_API_G_H_

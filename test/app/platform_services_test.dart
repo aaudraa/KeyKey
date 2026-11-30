@@ -1,17 +1,23 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keykey/app/platform_services.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
+import 'package:keykey/core/platform/window_events.dart';
 import 'package:keykey/core/vault/biometric_bridge.dart';
 
 void main() {
+  // Windows olayları kanal dinleyicisi kurar.
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   test('Android servisleri Android yetenekleriyle gelir', () {
     final services = androidPlatformServices();
     expect(services.capabilities, same(PlatformCapabilities.android));
+    expect(services.windowEvents, isA<NoWindowEvents>());
   });
 
   test('Windows servisleri Windows yetenekleriyle gelir', () {
     final services = windowsPlatformServices();
     expect(services.capabilities, same(PlatformCapabilities.windows));
+    expect(services.windowEvents, isA<PigeonWindowEvents>());
   });
 
   test('Windows köprüsü olmayan özellikler kendini yok sayar', () async {

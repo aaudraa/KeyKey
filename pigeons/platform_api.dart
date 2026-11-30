@@ -524,3 +524,26 @@ abstract class DriveAuthApi {
   @async
   void clearToken(String token);
 }
+
+/// Windows penceresinin koruması. Tasarım: `resources/docs/windows.md`,
+/// "Ekran koruması".
+@HostApi()
+abstract class WindowApi {
+  /// Pencere ekran görüntüsünde, kayıtta ve paylaşımda görünmez
+  /// (`WDA_EXCLUDEFROMCAPTURE`). Varsayılan açık.
+  void setCaptureProtection(bool enabled);
+}
+
+/// Windows'un kasayı hemen kilitlemesi gereken olayları. Tasarım:
+/// `resources/docs/windows.md`, "Kilit".
+@FlutterApi()
+abstract class WindowEventsApi {
+  /// Windows oturumu kilitlendi (Win+L).
+  void onSessionLocked();
+
+  /// Ekran kapandı.
+  void onDisplayOff();
+
+  /// Bilgisayar uykuya geçiyor.
+  void onSuspend();
+}
