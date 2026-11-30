@@ -293,7 +293,7 @@ KeyKey 1.15.0'dan itibaren Windows 11'de (x64) de çalışır. Kasa, parolalar, 
 
 **Geniş pencere ve kısayollar.** Pencere genişse liste solda, seçtiğin kayıt sağda durur. Ctrl+F arama, Ctrl+N yeni kayıt, Ctrl+L kilit, Esc geri; seçili parola kaydında Ctrl+C parolayı, Ctrl+B kullanıcı adını kopyalar.
 
-**Kaldırmak.** Store sürümünü kaldırınca kasası da silinir. GitHub kurucusuyla kurduysan kaldırıcı kasayı silmez (`%APPDATA%\aaudraa\KeyKey`); istersen klasörü kendin sil. İkisinde de önce bir yedek al.
+**Kaldırmak.** GitHub kurucusuyla kurduysan kaldırıcı kasayı silmez (`%APPDATA%\aaudraa\KeyKey`); istersen klasörü kendin sil. Store sürümünü kaldırınca kasası da silinir; ama bu Windows kullanıcısında daha önce GitHub sürümünü kullandıysan Store sürümü de aynı klasörü kullanır ve kasa kalır. Her durumda önce bir yedek al.
 
 ## Bilinen sınırlar
 

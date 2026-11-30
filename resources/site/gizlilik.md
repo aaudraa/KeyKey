@@ -105,9 +105,9 @@ Yedek, dışa ve içe aktarma dosyaları yalnızca Android'in ya da Windows'un d
 
 KeyKey'in Windows sürümü de veri toplamaz; yukarıdaki her şey geçerlidir. Farklar:
 
-- **Nerede durur:** kasa ve ayarlar Windows kullanıcı klasöründe, `%APPDATA%\aaudraa\KeyKey\` (Microsoft Store sürümünde Windows'un uygulamaya ayırdığı klasör). Tema ve koşul dosyalarının yanında pencere boyutu ve konumu da ayrı küçük bir dosyada, yalnızca sayılar olarak durur.
+- **Nerede durur:** kasa ve ayarlar Windows kullanıcı klasöründe, `%APPDATA%\aaudraa\KeyKey\`. Microsoft Store sürümü, bu Windows kullanıcısında daha önce GitHub sürümü kullanılmadıysa Windows'un uygulamaya ayırdığı klasörü, kullanıldıysa aynı klasörü kullanır. Tema ve koşul dosyalarının yanında pencere boyutu ve konumu da ayrı küçük bir dosyada, yalnızca sayılar olarak durur.
 - **İzin:** Windows'ta izin sorulmaz; KeyKey masaüstü uygulamalarının standart yetkisiyle çalışır. Kamera ve otomatik doldurma Windows sürümünde yok; ekrandaki bir QR kodu panodaki görselden okunur ve görsel okunduktan sonra bellekten silinir.
-- **Kaldırmak:** Microsoft Store sürümünü kaldırınca verisi de silinir. GitHub'daki kurucuyla kurduysan kaldırıcı yalnızca programı siler; kasa klasörü yanlışlıkla silinmesin diye kalır, istersen kendin silersin.
+- **Kaldırmak:** Microsoft Store sürümünü kaldırınca, Windows'un ona ayırdığı klasörü kullanıyorsa verisi de silinir. GitHub'daki kurucuyla kurduysan kaldırıcı yalnızca programı siler; kasa klasörü yanlışlıkla silinmesin diye kalır, istersen kendin silersin.
 
 ## Bağlantılar
 
