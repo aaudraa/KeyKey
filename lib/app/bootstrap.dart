@@ -55,7 +55,6 @@ Future<List<Override>> bootstrap() async {
   final sodium = await SodiumSumoInit.init();
   final directory = await getApplicationSupportDirectory();
   final platform = currentPlatformServices();
-  final driveAuth = platform.driveAuth;
 
   // Tema kasadan bağımsız: kasa dosyası açılamasa da seçilen temayla açılır.
   final themeStore = FileThemePreferenceStore(File('${directory.path}/theme'));
@@ -104,7 +103,17 @@ Future<List<Override>> bootstrap() async {
     exportFilePickerProvider.overrideWithValue(platform.exportFiles),
     documentFilesProvider.overrideWithValue(platform.documents),
     backupFoldersProvider.overrideWithValue(platform.folders),
-    driveAuthProvider.overrideWithValue(driveAuth),
+    // Masaüstünde Drive izni açık kasanın anahtarıyla saklanır.
+    driveAuthProvider.overrideWith(
+      (ref) => platform.driveAuth(
+        store: store,
+        sodium: sodium,
+        session: () => switch (ref.read(vaultControllerProvider)) {
+          VaultOpen(:final session) => session,
+          _ => null,
+        },
+      ),
+    ),
     autoBackupDeviceProvider.overrideWithValue(autoBackupDevice),
     appPackagesProvider.overrideWithValue(platform.appPackages),
     webLinksProvider.overrideWithValue(platform.webLinks),
@@ -115,12 +124,12 @@ Future<List<Override>> bootstrap() async {
     restoreServiceProvider.overrideWithValue(
       RestoreService(sodium: sodium, store: store),
     ),
-    syncServiceProvider.overrideWithValue(
-      SyncService(
+    syncServiceProvider.overrideWith(
+      (ref) => SyncService(
         store: store,
         codec: BackupCodec(sodium),
         sodium: sodium,
-        transport: syncTransports(driveAuth),
+        transport: syncTransports(ref.read(driveAuthProvider)),
         device: autoBackupDevice,
         deviceName: platform.appPackages.deviceModel,
         now: () => DateTime.now().toUtc(),

@@ -61,6 +61,11 @@ abstract interface class DriveAuth {
 
   /// Drive'ın reddettiği izni Android'in önbelleğinden atar.
   Future<void> clearToken(String token);
+
+  /// Senkron kapatılınca bu cihazda saklanan izni siler (masaüstünde
+  /// yenileme jetonu). Google'da iptal edilmez; Android'de saklanan bir şey
+  /// yok.
+  Future<void> forget(String account);
 }
 
 /// Pigeon'un ürettiği `DriveAuthResult`'ın `toString`'i izni yazar; bu yüzden
@@ -121,6 +126,9 @@ final class PigeonDriveAuth implements DriveAuth {
       // "yetki" hatasıyla durur.
     }
   }
+
+  @override
+  Future<void> forget(String account) async {}
 }
 
 /// `main` doldurur, testler kendi sahtesini verir.

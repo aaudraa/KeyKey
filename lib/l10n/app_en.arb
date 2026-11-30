@@ -3051,6 +3051,14 @@
   "@syncDriveUnavailable": {
     "description": "Shown when Google Play services are missing."
   },
+  "syncDriveOptionHelpDesktop": "You sign in to your Google account in the browser once; after that it syncs on its own.",
+  "@syncDriveOptionHelpDesktop": {
+    "description": "Windows: subtitle of the Google Drive sync option."
+  },
+  "syncDriveUnavailableDesktop": "This build has no Google Drive. You can sync with your own server (WebDAV).",
+  "@syncDriveUnavailableDesktop": {
+    "description": "Windows: shown when the build was made without the Google client ID."
+  },
   "syncDriveConfirmTitle": "Sync with Google Drive",
   "@syncDriveConfirmTitle": {
     "description": "Title of the explanation before connecting Google Drive."

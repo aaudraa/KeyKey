@@ -34,6 +34,9 @@ final class _FakeDriveAuth implements DriveAuth {
 
   @override
   Future<void> clearToken(String token) async => cleared.add(token);
+
+  @override
+  Future<void> forget(String account) async {}
 }
 
 void main() {

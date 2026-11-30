@@ -1,12 +1,18 @@
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keykey/app/platform_services.dart';
 import 'package:keykey/core/platform/desktop_backup_folders.dart';
 import 'package:keykey/core/platform/desktop_document_files.dart';
+import 'package:keykey/core/platform/desktop_drive_auth.dart';
 import 'package:keykey/core/platform/export_file_picker.dart';
 import 'package:keykey/core/platform/pigeon_biometric_bridge.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/core/platform/qr_image_reader.dart';
+import 'package:keykey/core/platform/web_links.dart';
 import 'package:keykey/core/platform/window_events.dart';
+import 'package:keykey/core/storage/vault_database.dart';
+import 'package:keykey/core/storage/vault_store.dart';
+import 'package:sodium/sodium_sumo.dart';
 
 void main() {
   // Windows olayları kanal dinleyicisi kurar.
@@ -35,9 +41,25 @@ void main() {
     expect(windowsPlatformServices().biometric, isA<PigeonBiometricBridge>());
   });
 
-  test('Windows köprüsü olmayan özellikler kendini yok sayar', () async {
-    // Drive (Görev 9) gelene kadar.
-    final services = windowsPlatformServices();
-    expect(await services.driveAuth.isAvailable(), isFalse);
-  });
+  test(
+    'Windows Drive izni masaüstü girişiyle; istemci kimliği yoksa kapalı',
+    () async {
+      final sodium = await SodiumSumoInit.init();
+      final database = VaultDatabase(NativeDatabase.memory());
+      addTearDown(database.close);
+      final auth = windowsPlatformServices().driveAuth(
+        store: VaultStore(database),
+        sodium: sodium,
+        session: () => null,
+      );
+      expect(auth, isA<DesktopDriveAuth>());
+      // Testler istemci kimliği vermeden derlenir.
+      expect(await auth.isAvailable(), isFalse);
+      expect(
+        desktopGoogleAuth(PigeonWebLinks(), clientId: 'x', clientSecret: 'y'),
+        isNotNull,
+      );
+      expect(desktopGoogleAuth(PigeonWebLinks(), clientSecret: 'y'), isNull);
+    },
+  );
 }

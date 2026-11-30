@@ -10,6 +10,7 @@ import 'package:keykey/core/backup/backup_codec.dart';
 import 'package:keykey/core/crypto/crypto_exceptions.dart';
 import 'package:keykey/core/network/sync_transport.dart';
 import 'package:keykey/core/platform/drive_auth.dart';
+import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/features/lock/application/external_activity_gate.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/settings/data/app_settings.dart';
@@ -49,6 +50,7 @@ void main() {
   Future<FakeVaultService> openSync(
     WidgetTester tester, {
     String route = AppRoutes.sync,
+    PlatformCapabilities capabilities = PlatformCapabilities.android,
   }) async {
     final service = FakeVaultService(sodium);
     await pumpKeyKey(
@@ -58,6 +60,7 @@ void main() {
       settings: settings,
       driveAuth: drive,
       extraOverrides: [
+        platformCapabilitiesProvider.overrideWithValue(capabilities),
         syncServiceProvider.overrideWithValue(sync),
         syncJoinProvider.overrideWithValue(join),
         syncClockProvider.overrideWithValue(
@@ -474,6 +477,32 @@ void main() {
       expect(find.text('Google hesabını seçmen yeter.'), findsOneWidget);
     });
 
+    testWidgets('Windows: tarayıcıda giriş söyleniyor', (tester) async {
+      await openSync(tester, capabilities: PlatformCapabilities.windows);
+      expect(
+        find.text(
+          'Tarayıcıda Google hesabına bir kez giriş yaparsın; '
+          'sonra kendiliğinden eşitlenir.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('Windows: istemci kimliği olmayan derlemede Drive kapalı', (
+      tester,
+    ) async {
+      drive.available = false;
+      await openSync(tester, capabilities: PlatformCapabilities.windows);
+      expect(
+        find.text(
+          'Bu derlemede Google Drive yok. Kendi sunucunla (WebDAV) '
+          'eşitleyebilirsin.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Google Play'), findsNothing);
+    });
+
     testWidgets('Play hizmetleri yoksa Drive kapalı, WebDAV açık', (
       tester,
     ) async {
@@ -625,6 +654,22 @@ void main() {
       await tester.tap(find.text('Senkronu kapat'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Üçüncü taraf bağlantıları'), findsOneWidget);
+    });
+
+    testWidgets('kapatınca bu cihazdaki Google izni unutuluyor', (
+      tester,
+    ) async {
+      settings = FakeSettingsRepository(
+        AppSettings.defaults.withSync(driveSync),
+      );
+      await openSync(tester);
+      await tester.scrollUntilVisible(find.text('Senkronu kapat'), 200);
+      await tester.tap(find.text('Senkronu kapat'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Kapat'));
+      await tester.pumpAndSettle();
+      expect(settings.settings.sync, isNull);
+      expect(drive.forgotten, ['furkan@gmail.com']);
     });
 
     testWidgets('izin gerekince Yeniden bağlan: ekranlı izin, sonra eşitleme', (

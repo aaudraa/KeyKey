@@ -17,6 +17,7 @@ import 'package:keykey/core/backup/backup_codec.dart';
 import 'package:keykey/core/network/secure_url.dart';
 import 'package:keykey/core/network/sync_transport.dart';
 import 'package:keykey/core/platform/drive_auth.dart';
+import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/core/vault/vault_session.dart';
 import 'package:keykey/features/backup/presentation/restore_screen.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
@@ -349,11 +350,15 @@ class _SyncSetupFormState extends ConsumerState<SyncSetupForm> {
               ListTile(
                 leading: const KkIconBox(icon: Icons.add_to_drive_rounded),
                 title: Text(l10n.syncDriveOption),
-                subtitle: KkRowSubtitle(
-                  available == false
-                      ? l10n.syncDriveUnavailable
-                      : l10n.syncDriveOptionHelp,
-                ),
+                subtitle: KkRowSubtitle(switch ((
+                  available,
+                  ref.watch(platformCapabilitiesProvider).playServices,
+                )) {
+                  (false, true) => l10n.syncDriveUnavailable,
+                  (false, false) => l10n.syncDriveUnavailableDesktop,
+                  (_, true) => l10n.syncDriveOptionHelp,
+                  (_, false) => l10n.syncDriveOptionHelpDesktop,
+                }),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 enabled: available ?? false,
                 onTap: _busy ? null : () => unawaited(_connectDrive()),

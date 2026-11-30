@@ -715,6 +715,8 @@
   "syncWebDavOption": "Kendi sunucum (WebDAV)",
   "syncWebDavOptionHelp": "Nextcloud ya da başka bir WebDAV sunucusu.",
   "syncDriveUnavailable": "Bu telefonda Google Play hizmetleri yok. Kendi sunucunla (WebDAV) eşitleyebilirsin.",
+  "syncDriveOptionHelpDesktop": "Tarayıcıda Google hesabına bir kez giriş yaparsın; sonra kendiliğinden eşitlenir.",
+  "syncDriveUnavailableDesktop": "Bu derlemede Google Drive yok. Kendi sunucunla (WebDAV) eşitleyebilirsin.",
   "syncDriveConfirmTitle": "Google Drive ile senkron",
   "syncDriveConfirmBody": "• Dosyalar ana parolanla şifreli gider; Google kayıtlarını göremez.\n• Dosyalar Google Drive'ında KeyKey'e ayrılmış gizli bir klasöre yazılır; KeyKey Drive'ındaki öteki dosyaları göremez.\n• Google dosya adlarını, boyutlarını, zamanlarını, Google hesabını ve IP adresini görür.\n• Dosyayı ele geçiren biri ana parolanı çevrimdışı deneyebilir; güçlü bir ana parola kullan.\n• Senkron yedek değildir: bir telefonda silinen kayıt ötekilerden de silinir. Yedek almaya devam et.\n• Bir telefon kaybolursa Google hesabında o cihazın oturumunu kapat.",
   "syncDriveChooseAccount": "Google hesabını seç",

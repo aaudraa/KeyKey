@@ -147,4 +147,10 @@ final class FakeDriveAuth implements DriveAuth {
 
   @override
   Future<void> clearToken(String token) async {}
+
+  /// `forget` çağrılarındaki hesaplar.
+  final forgotten = <String>[];
+
+  @override
+  Future<void> forget(String account) async => forgotten.add(account);
 }

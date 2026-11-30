@@ -167,36 +167,9 @@ class _BackupStatusCardState extends ConsumerState<BackupStatusCard>
           child: GlassSurface(
             borderRadius: const BorderRadius.all(Radius.circular(26)),
             padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 12, 12),
-            child: Row(
-              children: [
-                KkIconBox(
-                  icon: last == null
-                      ? Icons.cloud_off_rounded
-                      : Icons.cloud_done_rounded,
-                  size: 40,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        status,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      ?autoLine,
-                    ],
-                  ),
-                ),
-                IconButton(
-                  tooltip: l10n.settingsMoreInfo,
-                  icon: const Icon(Icons.info_outline),
-                  onPressed: () => _showHelp(l10n),
-                ),
-                FilledButton(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final action = FilledButton(
                   style: kkNeutralButtonStyle(context),
                   onPressed: _busy ? null : () => unawaited(_backUp()),
                   child: _done
@@ -216,8 +189,49 @@ class _BackupStatusCardState extends ConsumerState<BackupStatusCard>
                           ),
                         )
                       : Text(l10n.backupStatusAction),
-                ),
-              ],
+                );
+                final info = <Widget>[
+                  KkIconBox(
+                    icon: last == null
+                        ? Icons.cloud_off_rounded
+                        : Icons.cloud_done_rounded,
+                    size: 40,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          status,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        ?autoLine,
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: l10n.settingsMoreInfo,
+                    icon: const Icon(Icons.info_outline),
+                    onPressed: () => _showHelp(l10n),
+                  ),
+                ];
+                // Dar pencerede ve büyük yazıda düğme alta iner.
+                if (constraints.maxWidth < 300) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Row(children: info),
+                      const SizedBox(height: 8),
+                      action,
+                    ],
+                  );
+                }
+                return Row(children: [...info, action]);
+              },
             ),
           ),
         ),

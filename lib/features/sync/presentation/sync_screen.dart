@@ -10,6 +10,7 @@ import 'package:keykey/app/ui/kk_section.dart';
 import 'package:keykey/app/ui/kk_sheet.dart';
 import 'package:keykey/app/ui/kk_snack.dart';
 import 'package:keykey/core/network/sync_transport.dart';
+import 'package:keykey/core/platform/drive_auth.dart';
 import 'package:keykey/core/vault/vault_session.dart';
 import 'package:keykey/features/backup/application/auto_backup_controller.dart';
 import 'package:keykey/features/settings/application/settings_controller.dart';
@@ -316,6 +317,11 @@ class _TurnOffSection extends ConsumerWidget {
       await ref.read(settingsControllerProvider.notifier).setSync(null);
     } on VaultLockedException {
       return;
+    }
+    // Masaüstünde saklanan Google izni bu cihazda silinir; Google'da iptal
+    // edilmez (resources/docs/windows.md, "Bağlantıyı kesme").
+    if (sync is DriveSyncSettings) {
+      await ref.read(driveAuthProvider).forget(sync.account);
     }
     snack(deleted ? l10n.syncDisabled : l10n.syncDeleteFailed);
   }
