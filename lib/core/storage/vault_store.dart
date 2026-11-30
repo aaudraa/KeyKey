@@ -202,6 +202,8 @@ final class VaultStore {
       await _database.delete(_database.tombstones).go();
       await _database.delete(_database.biometricSlot).go();
       await _database.delete(_database.unlockState).go();
+      // Sırlar eski kasanın anahtarıyla şifreli; yenisiyle açılmaz.
+      await _database.delete(_database.deviceSecrets).go();
       await _database
           .into(_database.vaultMeta)
           .insertOnConflictUpdate(
@@ -445,6 +447,35 @@ final class VaultStore {
 
   Future<void> deleteBiometricSlot() async {
     await _database.delete(_database.biometricSlot).go();
+  }
+
+  /// Masaüstünde Google Drive'ın yenileme belirteci.
+  static const driveRefreshToken = 'driveRefreshToken';
+
+  /// [name] adlı cihaz sırrının şifreli hali; yoksa `null`.
+  Future<Uint8List?> readDeviceSecret(String name) async {
+    final row = await (_database.select(
+      _database.deviceSecrets,
+    )..where((table) => table.name.equals(name))).getSingleOrNull();
+    return row?.payload;
+  }
+
+  Future<void> writeDeviceSecret(String name, Uint8List blob) {
+    return _database
+        .into(_database.deviceSecrets)
+        .insertOnConflictUpdate(
+          DeviceSecretsCompanion.insert(name: name, payload: blob),
+        );
+  }
+
+  Future<void> deleteDeviceSecret(String name) async {
+    await (_database.delete(
+      _database.deviceSecrets,
+    )..where((table) => table.name.equals(name))).go();
+  }
+
+  Future<void> deleteAllDeviceSecrets() async {
+    await _database.delete(_database.deviceSecrets).go();
   }
 
   Future<UnlockAttempts> readUnlockAttempts() async {

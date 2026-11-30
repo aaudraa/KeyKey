@@ -1388,6 +1388,220 @@ class TombstonesCompanion extends UpdateCompanion<TombstoneRow> {
   }
 }
 
+class $DeviceSecretsTable extends DeviceSecrets
+    with TableInfo<$DeviceSecretsTable, DeviceSecretRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DeviceSecretsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (length(name) BETWEEN 1 AND 64)',
+  );
+  static const VerificationMeta _payloadMeta = const VerificationMeta(
+    'payload',
+  );
+  @override
+  late final GeneratedColumn<Uint8List> payload = GeneratedColumn<Uint8List>(
+    'blob',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [name, payload];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'device_secrets';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DeviceSecretRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('blob')) {
+      context.handle(
+        _payloadMeta,
+        payload.isAcceptableOrUnknown(data['blob']!, _payloadMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_payloadMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {name};
+  @override
+  DeviceSecretRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DeviceSecretRow(
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      payload: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}blob'],
+      )!,
+    );
+  }
+
+  @override
+  $DeviceSecretsTable createAlias(String alias) {
+    return $DeviceSecretsTable(attachedDatabase, alias);
+  }
+}
+
+class DeviceSecretRow extends DataClass implements Insertable<DeviceSecretRow> {
+  final String name;
+  final Uint8List payload;
+  const DeviceSecretRow({required this.name, required this.payload});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['name'] = Variable<String>(name);
+    map['blob'] = Variable<Uint8List>(payload);
+    return map;
+  }
+
+  DeviceSecretsCompanion toCompanion(bool nullToAbsent) {
+    return DeviceSecretsCompanion(name: Value(name), payload: Value(payload));
+  }
+
+  factory DeviceSecretRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DeviceSecretRow(
+      name: serializer.fromJson<String>(json['name']),
+      payload: serializer.fromJson<Uint8List>(json['payload']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'name': serializer.toJson<String>(name),
+      'payload': serializer.toJson<Uint8List>(payload),
+    };
+  }
+
+  DeviceSecretRow copyWith({String? name, Uint8List? payload}) =>
+      DeviceSecretRow(
+        name: name ?? this.name,
+        payload: payload ?? this.payload,
+      );
+  DeviceSecretRow copyWithCompanion(DeviceSecretsCompanion data) {
+    return DeviceSecretRow(
+      name: data.name.present ? data.name.value : this.name,
+      payload: data.payload.present ? data.payload.value : this.payload,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DeviceSecretRow(')
+          ..write('name: $name, ')
+          ..write('payload: $payload')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(name, $driftBlobEquality.hash(payload));
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DeviceSecretRow &&
+          other.name == this.name &&
+          $driftBlobEquality.equals(other.payload, this.payload));
+}
+
+class DeviceSecretsCompanion extends UpdateCompanion<DeviceSecretRow> {
+  final Value<String> name;
+  final Value<Uint8List> payload;
+  final Value<int> rowid;
+  const DeviceSecretsCompanion({
+    this.name = const Value.absent(),
+    this.payload = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DeviceSecretsCompanion.insert({
+    required String name,
+    required Uint8List payload,
+    this.rowid = const Value.absent(),
+  }) : name = Value(name),
+       payload = Value(payload);
+  static Insertable<DeviceSecretRow> custom({
+    Expression<String>? name,
+    Expression<Uint8List>? payload,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (name != null) 'name': name,
+      if (payload != null) 'blob': payload,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DeviceSecretsCompanion copyWith({
+    Value<String>? name,
+    Value<Uint8List>? payload,
+    Value<int>? rowid,
+  }) {
+    return DeviceSecretsCompanion(
+      name: name ?? this.name,
+      payload: payload ?? this.payload,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (payload.present) {
+      map['blob'] = Variable<Uint8List>(payload.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DeviceSecretsCompanion(')
+          ..write('name: $name, ')
+          ..write('payload: $payload, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$VaultDatabase extends GeneratedDatabase {
   _$VaultDatabase(QueryExecutor e) : super(e);
   $VaultDatabaseManager get managers => $VaultDatabaseManager(this);
@@ -1396,6 +1610,7 @@ abstract class _$VaultDatabase extends GeneratedDatabase {
   late final $BiometricSlotTable biometricSlot = $BiometricSlotTable(this);
   late final $UnlockStateTable unlockState = $UnlockStateTable(this);
   late final $TombstonesTable tombstones = $TombstonesTable(this);
+  late final $DeviceSecretsTable deviceSecrets = $DeviceSecretsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1406,6 +1621,7 @@ abstract class _$VaultDatabase extends GeneratedDatabase {
     biometricSlot,
     unlockState,
     tombstones,
+    deviceSecrets,
   ];
 }
 
@@ -2266,6 +2482,164 @@ typedef $$TombstonesTableProcessedTableManager =
       TombstoneRow,
       PrefetchHooks Function()
     >;
+typedef $$DeviceSecretsTableCreateCompanionBuilder =
+    DeviceSecretsCompanion Function({
+      required String name,
+      required Uint8List payload,
+      Value<int> rowid,
+    });
+typedef $$DeviceSecretsTableUpdateCompanionBuilder =
+    DeviceSecretsCompanion Function({
+      Value<String> name,
+      Value<Uint8List> payload,
+      Value<int> rowid,
+    });
+
+class $$DeviceSecretsTableFilterComposer
+    extends Composer<_$VaultDatabase, $DeviceSecretsTable> {
+  $$DeviceSecretsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$DeviceSecretsTableOrderingComposer
+    extends Composer<_$VaultDatabase, $DeviceSecretsTable> {
+  $$DeviceSecretsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$DeviceSecretsTableAnnotationComposer
+    extends Composer<_$VaultDatabase, $DeviceSecretsTable> {
+  $$DeviceSecretsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<Uint8List> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => column);
+}
+
+class $$DeviceSecretsTableTableManager
+    extends
+        RootTableManager<
+          _$VaultDatabase,
+          $DeviceSecretsTable,
+          DeviceSecretRow,
+          $$DeviceSecretsTableFilterComposer,
+          $$DeviceSecretsTableOrderingComposer,
+          $$DeviceSecretsTableAnnotationComposer,
+          $$DeviceSecretsTableCreateCompanionBuilder,
+          $$DeviceSecretsTableUpdateCompanionBuilder,
+          (
+            DeviceSecretRow,
+            BaseReferences<
+              _$VaultDatabase,
+              $DeviceSecretsTable,
+              DeviceSecretRow
+            >,
+          ),
+          DeviceSecretRow,
+          PrefetchHooks Function()
+        > {
+  $$DeviceSecretsTableTableManager(
+    _$VaultDatabase db,
+    $DeviceSecretsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DeviceSecretsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DeviceSecretsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DeviceSecretsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> name = const Value.absent(),
+                Value<Uint8List> payload = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DeviceSecretsCompanion(
+                name: name,
+                payload: payload,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String name,
+                required Uint8List payload,
+                Value<int> rowid = const Value.absent(),
+              }) => DeviceSecretsCompanion.insert(
+                name: name,
+                payload: payload,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DeviceSecretsTable, DeviceSecretRow>(table),
+                  BaseReferences<
+                    _$VaultDatabase,
+                    $DeviceSecretsTable,
+                    DeviceSecretRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$DeviceSecretsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$VaultDatabase,
+      $DeviceSecretsTable,
+      DeviceSecretRow,
+      $$DeviceSecretsTableFilterComposer,
+      $$DeviceSecretsTableOrderingComposer,
+      $$DeviceSecretsTableAnnotationComposer,
+      $$DeviceSecretsTableCreateCompanionBuilder,
+      $$DeviceSecretsTableUpdateCompanionBuilder,
+      (
+        DeviceSecretRow,
+        BaseReferences<_$VaultDatabase, $DeviceSecretsTable, DeviceSecretRow>,
+      ),
+      DeviceSecretRow,
+      PrefetchHooks Function()
+    >;
 
 class $VaultDatabaseManager {
   final _$VaultDatabase _db;
@@ -2280,4 +2654,6 @@ class $VaultDatabaseManager {
       $$UnlockStateTableTableManager(_db, _db.unlockState);
   $$TombstonesTableTableManager get tombstones =>
       $$TombstonesTableTableManager(_db, _db.tombstones);
+  $$DeviceSecretsTableTableManager get deviceSecrets =>
+      $$DeviceSecretsTableTableManager(_db, _db.deviceSecrets);
 }

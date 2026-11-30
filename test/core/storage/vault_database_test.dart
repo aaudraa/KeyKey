@@ -21,9 +21,9 @@ void main() {
     directory.deleteSync(recursive: true);
   });
 
-  /// Sürüm 2 şemasının sabit dosyası.
+  /// Sürüm 3 şemasının sabit dosyası.
   String readFixtureSchema() =>
-      File('test/fixtures/storage/schema-v2.sql')
+      File('test/fixtures/storage/schema-v3.sql')
           .readAsStringSync()
           .replaceAll('\r\n', '\n')
           .trim();
@@ -41,6 +41,7 @@ void main() {
 
   group('şema', () {
     late String fixture;
+    late String fixtureV2;
     late String fixtureV1;
 
     String readFixture(String name) =>
@@ -50,7 +51,8 @@ void main() {
             .trim();
 
     setUpAll(() {
-      fixture = readFixture('schema-v2.sql');
+      fixture = readFixture('schema-v3.sql');
+      fixtureV2 = readFixture('schema-v2.sql');
       fixtureV1 = readFixture('schema-v1.sql');
     });
 
@@ -62,17 +64,17 @@ void main() {
       return rows.map((row) => row.read<String>('name')).toList();
     }
 
-    test('sürüm 2 sabit dosyayla aynı', () async {
+    test('sürüm 3 sabit dosyayla aynı', () async {
       // Bu test kırılıyorsa şema değişmiştir: schemaVersion artırılmalı ve
       // eski dosyalar için göç yazılmalı. Sabit dosya sessizce değiştirilmez.
       final database = VaultDatabase(NativeDatabase.memory());
       addTearDown(database.close);
 
-      expect(database.schemaVersion, 2);
+      expect(database.schemaVersion, 3);
       expect(await readSchema(database), fixture);
     });
 
-    test('sürüm 1 dosyası verisiyle birlikte sürüm 2ye geçiyor', () async {
+    test('sürüm 1 dosyası verisiyle birlikte sürüm 3e geçiyor', () async {
       sqlite.sqlite3.open(file.path)
         ..execute(fixtureV1)
         ..execute('PRAGMA user_version = 1')
@@ -101,16 +103,47 @@ void main() {
         'recovery_changed_at',
       ]);
       expect(await columns(database, 'tombstones'), ['id', 'deleted_at']);
+      expect(await database.select(database.deviceSecrets).get(), isEmpty);
+      expect(await readSchema(database), fixture);
 
       final check = sqlite.sqlite3.open(file.path);
       addTearDown(check.close);
-      expect(check.select('PRAGMA user_version').single.values.single, 2);
+      expect(check.select('PRAGMA user_version').single.values.single, 3);
+    });
+
+    test('sürüm 2 dosyası verisiyle birlikte sürüm 3e geçiyor', () async {
+      sqlite.sqlite3.open(file.path)
+        ..execute(fixtureV2)
+        ..execute('PRAGMA user_version = 2')
+        ..execute(
+          "INSERT INTO vault_meta (id, header) VALUES (1, 'eski üst bilgi')",
+        )
+        ..execute(
+          'INSERT INTO records (id, type, blob, created_at, updated_at) '
+          "VALUES (zeroblob(16), 'login', x'01', 1, 2)",
+        )
+        ..close();
+
+      final database = VaultDatabase.openFile(file);
+      addTearDown(database.close);
+
+      expect(
+        (await database.select(database.vaultMeta).getSingle()).header,
+        'eski üst bilgi',
+      );
+      expect(await database.select(database.records).get(), hasLength(1));
+      expect(await database.select(database.deviceSecrets).get(), isEmpty);
+      expect(await readSchema(database), fixture);
+
+      final check = sqlite.sqlite3.open(file.path);
+      addTearDown(check.close);
+      expect(check.select('PRAGMA user_version').single.values.single, 3);
     });
 
     test('daha yeni sürümün dosyası açılmıyor ve bozulmuyor', () async {
       sqlite.sqlite3.open(file.path)
         ..execute(fixture)
-        ..execute('PRAGMA user_version = 3')
+        ..execute('PRAGMA user_version = 4')
         ..execute("INSERT INTO vault_meta (id, header) VALUES (1, 'yeni')")
         ..close();
 
@@ -118,8 +151,8 @@ void main() {
         () => VaultDatabase.openFile(file),
         throwsA(
           isA<UnsupportedSchemaException>()
-              .having((error) => error.from, 'from', 3)
-              .having((error) => error.to, 'to', 2),
+              .having((error) => error.from, 'from', 4)
+              .having((error) => error.to, 'to', 3),
         ),
       );
 
@@ -135,7 +168,7 @@ void main() {
 
       final check = sqlite.sqlite3.open(file.path);
       addTearDown(check.close);
-      expect(check.select('PRAGMA user_version').single.values.single, 3);
+      expect(check.select('PRAGMA user_version').single.values.single, 4);
       expect(
         check.select('SELECT header FROM vault_meta').single.values.single,
         'yeni',

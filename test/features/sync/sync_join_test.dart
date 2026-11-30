@@ -162,6 +162,11 @@ void main() {
       deleted: [StoredTombstone(id: id(9), deletedAt: DateTime.utc(2026, 9))],
     );
     final b = await phoneB();
+    // Eski kasanın anahtarıyla şifreli cihaz sırrı (masaüstü Drive belirteci).
+    await b.store.writeDeviceSecret(
+      VaultStore.driveRefreshToken,
+      Uint8List.fromList(List.filled(40, 1)),
+    );
 
     final session = await joinFor(b).join(
       current: b.session,
@@ -174,6 +179,10 @@ void main() {
 
     final header = (await b.store.readHeader())!;
     expect(header.toJsonString(), a.session.header.toJsonString());
+    expect(
+      await b.store.readDeviceSecret(VaultStore.driveRefreshToken),
+      isNull,
+    );
     expect(session.header.toJsonString(), a.session.header.toJsonString());
     expect(await loginIds(b), [1, 2, 3]);
 

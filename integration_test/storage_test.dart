@@ -11,7 +11,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   test(
-    'veritabanı bu Android sürümünde çalışıyor ve veriyi saklıyor',
+    'veritabanı bu cihazda (Android, Windows) çalışıyor ve veriyi saklıyor',
     () async {
       final support = await getApplicationSupportDirectory();
       final directory = support.createTempSync('depolama_testi_');
@@ -32,6 +32,10 @@ void main() {
         ),
       );
       await store.registerFailedAttempt(now);
+      await store.writeDeviceSecret(
+        VaultStore.driveRefreshToken,
+        Uint8List.fromList([9, 8, 7]),
+      );
       final secureDelete = await first
           .customSelect('PRAGMA secure_delete')
           .getSingle();
@@ -51,6 +55,11 @@ void main() {
       expect(record?.blob, [1, 2, 3]);
       final attempts = await reopened.readUnlockAttempts();
       expect(attempts.failedAttempts, 1);
+      expect(await reopened.readDeviceSecret(VaultStore.driveRefreshToken), [
+        9,
+        8,
+        7,
+      ]);
     },
   );
 }
