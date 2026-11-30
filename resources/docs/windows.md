@@ -221,6 +221,7 @@ Görev 13'te verilen kararlar:
   - Uzak Masaüstü oturumunda Hello "kullanılamıyor" sayılır, yuva silinmez.
   - Yayın denetimi gizli öznitelikli dosyaları da görür; ağ denetimi testi C kaynağını da tarar; yayın zinciri Inno Setup'ı imajdan alır, yoksa durur.
   - Kullanılmayan `appMatching` yeteneği kaldırıldı: Android'den gelen bağlı uygulamalar Windows'ta da görünür.
+- **"Senkrondan kur"da Drive izni:** Kurulum ekranında henüz kasa yok, masaüstü izni ise kasa anahtarıyla saklanıyordu: tarayıcıda verilen izin sessizce atılıyordu (gerçek Drive denemesinde yakalandı). Kasa yokken alınan izin bellekte tutulur, klasör ve senkron dosyası onunla okunur; kasa kurulup açılınca ilk eşitlemede şifrelenip saklanır. Kasa açıkken başlayan girişte kasa kilitlenirse izin yine bekletilmez.
 - **Kilit ekranında odak:** Masaüstünde "Aç"a fareyle tıklamak odağı parola kutusundan alıyordu; yanlış paroladan sonra yazılanlar kutuya girmiyordu. Odak geri verilir. Windows'ta ilk kez koşan `vault_flow_test` yakaladı.
 - **Store ekran görüntüleri** ekrandan değil, uygulamanın kendi katmanından (`OffsetLayer.toImage`) bir entegrasyon testiyle çekildi: ekran korumasını kapatan ayrı bir derleme gerekmedi, görüntüler örnek verilerle 1920 × 1080.
 
