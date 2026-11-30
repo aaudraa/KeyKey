@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.14)
-project(runner LANGUAGES CXX)
+project(runner LANGUAGES C CXX)
 
 # Define the application target. To change its name, change BINARY_NAME in the
 # top-level CMakeLists.txt, not the value here, or `flutter run` will no longer
@@ -39,6 +39,25 @@ target_compile_definitions(${BINARY_NAME} PRIVATE "NOMINMAX")
 # dependencies here.
 target_link_libraries(${BINARY_NAME} PRIVATE flutter flutter_wrapper_app)
 target_link_libraries(${BINARY_NAME} PRIVATE "dwmapi.lib")
+# İçe aktarma kriptosu (C) ve Argon2 başvuru kodu: exe'den dışa açılır, Dart
+# FFI ile çağırır. Argon2 depodaki kaynaktan derlenir (Android'le aynı);
+# üçüncü taraf kodu çalıştırıcının /W4 /WX kuralına girmez.
+set(ARGON2 "${CMAKE_CURRENT_SOURCE_DIR}/../../android/third_party/argon2")
+add_library(keykey_import_crypto OBJECT
+  "import_crypto.c"
+  "${ARGON2}/src/argon2.c"
+  "${ARGON2}/src/core.c"
+  "${ARGON2}/src/ref.c"
+  "${ARGON2}/src/thread.c"
+  "${ARGON2}/src/encoding.c"
+  "${ARGON2}/src/blake2/blake2b.c"
+)
+target_include_directories(keykey_import_crypto PRIVATE
+  "${ARGON2}/include" "${ARGON2}/src")
+# Argon2'nin kodlama dosyasındaki sprintf; KeyKey kodlamayı kullanmaz.
+target_compile_definitions(keykey_import_crypto PRIVATE _CRT_SECURE_NO_WARNINGS)
+target_sources(${BINARY_NAME} PRIVATE $<TARGET_OBJECTS:keykey_import_crypto>)
+target_link_libraries(${BINARY_NAME} PRIVATE "bcrypt.lib")
 target_link_libraries(${BINARY_NAME} PRIVATE "gdiplus.lib" "version.lib" "wtsapi32.lib")
 target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}")
 

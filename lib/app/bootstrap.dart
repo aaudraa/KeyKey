@@ -54,9 +54,7 @@ import 'package:sqlite3/sqlite3.dart' as sqlite;
 Future<List<Override>> bootstrap() async {
   final sodium = await SodiumSumoInit.init();
   final directory = await getApplicationSupportDirectory();
-  final platform = Platform.isWindows
-      ? windowsPlatformServices()
-      : androidPlatformServices();
+  final platform = currentPlatformServices();
   final driveAuth = platform.driveAuth;
 
   // Tema kasadan bağımsız: kasa dosyası açılamasa da seçilen temayla açılır.
@@ -128,8 +126,8 @@ Future<List<Override>> bootstrap() async {
         now: () => DateTime.now().toUtc(),
       ),
     ),
-    aesGcmProvider.overrideWithValue(PlatformAesGcm()),
-    kdbxKdfProvider.overrideWithValue(PlatformKdbxKdf()),
+    aesGcmProvider.overrideWithValue(platform.aesGcm),
+    kdbxKdfProvider.overrideWithValue(platform.kdbxKdf),
     vaultServiceProvider.overrideWithValue(service),
     loginRepositoryFactoryProvider.overrideWithValue(
       (session) =>

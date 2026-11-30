@@ -3,9 +3,9 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:keykey/app/platform_services.dart';
 import 'package:keykey/features/authenticator/data/import/aegis_import.dart';
 import 'package:keykey/features/authenticator/data/import/import_result.dart';
-import 'package:keykey/features/authenticator/data/import/platform_aes_gcm.dart';
 import 'package:keykey/features/authenticator/data/import/twofas_import.dart';
 
 import 'import_fixtures.dart';
@@ -20,7 +20,7 @@ Uint8List _hex(String hex) => Uint8List.fromList([
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  final aes = PlatformAesGcm();
+  final aes = currentPlatformServices().aesGcm;
   final vectors = [
     for (final value in jsonDecode(aesGcmVectors) as List<Object?>)
       value! as Map<String, Object?>,

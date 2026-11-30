@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:keykey/core/platform/app_packages.dart';
@@ -9,8 +10,13 @@ import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/core/platform/sensitive_clipboard.dart';
 import 'package:keykey/core/platform/web_links.dart';
 import 'package:keykey/core/platform/window_events.dart';
+import 'package:keykey/core/platform/windows_import_crypto.dart';
 import 'package:keykey/core/storage/vault_store.dart';
 import 'package:keykey/core/vault/biometric_bridge.dart';
+import 'package:keykey/features/authenticator/data/import/aes_gcm.dart';
+import 'package:keykey/features/authenticator/data/import/platform_aes_gcm.dart';
+import 'package:keykey/features/backup/data/import/kdbx/kdbx_kdf.dart';
+import 'package:keykey/features/backup/data/import/kdbx/platform_kdbx_kdf.dart';
 
 /// Platforma özgü uygulamalar. `bootstrap` çalıştığı platformunkini seçer;
 /// gerisi iki platformda aynıdır. Tasarım: `resources/docs/windows.md`,
@@ -26,6 +32,8 @@ final class PlatformServices {
     required this.appPackages,
     required this.webLinks,
     required this.windowEvents,
+    required this.aesGcm,
+    required this.kdbxKdf,
   });
 
   final PlatformCapabilities capabilities;
@@ -37,7 +45,13 @@ final class PlatformServices {
   final AppPackages appPackages;
   final WebLinks webLinks;
   final WindowEvents windowEvents;
+  final AesGcmDecrypter aesGcm;
+  final KdbxKdf kdbxKdf;
 }
+
+/// Uygulamanın çalıştığı platformunki.
+PlatformServices currentPlatformServices() =>
+    Platform.isWindows ? windowsPlatformServices() : androidPlatformServices();
 
 /// Android: Kotlin köprüleri.
 PlatformServices androidPlatformServices() => PlatformServices(
@@ -50,6 +64,8 @@ PlatformServices androidPlatformServices() => PlatformServices(
   appPackages: PigeonAppPackages(),
   webLinks: PigeonWebLinks(),
   windowEvents: const NoWindowEvents(),
+  aesGcm: PlatformAesGcm(),
+  kdbxKdf: PlatformKdbxKdf(),
 );
 
 /// Windows: pano, bağlantılar ve uygulama bilgisi C++ köprüleriyle (aynı
@@ -65,6 +81,8 @@ PlatformServices windowsPlatformServices() => PlatformServices(
   appPackages: PigeonAppPackages(),
   webLinks: PigeonWebLinks(),
   windowEvents: PigeonWindowEvents(),
+  aesGcm: const WindowsAesGcm(),
+  kdbxKdf: const WindowsKdbxKdf(),
 );
 
 final class _NoBiometric implements BiometricBridge {
