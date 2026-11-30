@@ -929,7 +929,7 @@
   "@termsDataTitle": {
     "description": "Terms section title: where data lives."
   },
-  "termsDataBody": "Your passwords, 2FA accounts, cards and notes are kept in the vault on this phone. A backup or export file is only created when you ask for it, and saved where you choose. KeyKey has no account and no server, shows no ads and collects no usage data. It goes online only for features you turn on yourself: the breach check in the password report (your passwords themselves are never sent), sync if you turn it on, and, if you turn it on, verifying an app's website during autofill (nothing from your vault is sent to the site). When you open a link, the page opens in your browser. The developers cannot see, collect or store your data.",
+  "termsDataBody": "Your passwords, 2FA accounts, cards and notes are kept in the vault on your phone or computer. A backup or export file is only created when you ask for it, and saved where you choose. KeyKey has no account and no server, shows no ads and collects no usage data. It goes online only for features you turn on yourself: the breach check in the password report (your passwords themselves are never sent), sync if you turn it on, and, if you turn it on, verifying an app's website during autofill (nothing from your vault is sent to the site). When you open a link, the page opens in your browser. The developers cannot see, collect or store your data.",
   "@termsDataBody": {
     "description": "Terms section body: where data lives."
   },
@@ -937,7 +937,7 @@
   "@termsCryptoTitle": {
     "description": "Terms section title: encryption."
   },
-  "termsCryptoBody": "The vault is protected by a key derived from your master password with Argon2id; entries are encrypted with XChaCha20-Poly1305. Your master password is never stored. If you turn on fingerprint unlock, the vault key is protected by a key kept in the phone's secure hardware (Android Keystore).",
+  "termsCryptoBody": "The vault is protected by a key derived from your master password with Argon2id; entries are encrypted with XChaCha20-Poly1305. Your master password is never stored. If you turn on fingerprint or Windows Hello unlock, the vault key is protected by a key kept in the device's secure hardware (Android Keystore, or Windows Hello's key in the TPM).",
   "@termsCryptoBody": {
     "description": "Terms section body: encryption."
   },
@@ -953,15 +953,15 @@
   "@termsBackupTitle": {
     "description": "Terms section title: backups."
   },
-  "termsBackupBody": "If the phone is lost or broken, or KeyKey is uninstalled, the vault is gone too. Taking regular encrypted backups and keeping them somewhere safe is your responsibility. An unencrypted export file is not protected; delete it when you are done.",
+  "termsBackupBody": "If the phone or computer is lost or broken, or KeyKey is uninstalled, the vault is gone too. Taking regular encrypted backups and keeping them somewhere safe is your responsibility. An unencrypted export file is not protected; delete it when you are done.",
   "@termsBackupBody": {
     "description": "Terms section body: backups."
   },
-  "termsDeviceTitle": "Your phone's security",
+  "termsDeviceTitle": "Your device's security",
   "@termsDeviceTitle": {
     "description": "Terms section title: device security."
   },
-  "termsDeviceBody": "No app can protect your data on a compromised phone. Keep your phone updated and use a screen lock; don't use KeyKey on a rooted phone or alongside apps you don't trust. A copied password is cleared from the clipboard after 30 seconds; until then, apps that can access the clipboard may read it, and some keyboards' clipboard history may keep it longer.",
+  "termsDeviceBody": "No app can protect your data on a compromised phone or computer. Keep your device updated and use a screen lock; don't use KeyKey on a rooted phone or alongside apps you don't trust. On a computer, programs running under the same Windows user can reach your data while KeyKey is unlocked. A copied password is cleared from the clipboard after 30 seconds; until then, apps that can access the clipboard may read it, and some keyboards' clipboard history may keep it longer.",
   "@termsDeviceBody": {
     "description": "Terms section body: device security."
   },
@@ -3256,7 +3256,7 @@
   "@termsSyncTitle": {
     "description": "Title of the terms section about sync."
   },
-  "termsSyncBody": "If you turn on sync, an encrypted copy of your vault is written to the place you choose, your Google Drive or your own WebDAV server, and synced with your phones that use the same place. The copy is encrypted with your master password; neither Google nor the server can read it. KeyKey and its developers have no access to it. You use Google Drive under Google's own terms; keeping your Google account and your own server secure, and storing the app password, are up to you or the provider. Sync is not a backup: a record deleted on one phone is deleted on the other phones too, so keep taking backups.",
+  "termsSyncBody": "If you turn on sync, an encrypted copy of your vault is written to the place you choose, your Google Drive or your own WebDAV server, and synced with your phones and computers that use the same place. The copy is encrypted with your master password; neither Google nor the server can read it. KeyKey and its developers have no access to it. You use Google Drive under Google's own terms; keeping your Google account and your own server secure, and storing the app password, are up to you or the provider. Sync is not a backup: a record deleted on one device is deleted on the other devices too, so keep taking backups.",
   "@termsSyncBody": {
     "description": "Terms section about sync."
   },

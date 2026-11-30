@@ -8,7 +8,7 @@ permalink: /privacy/
 
 **Last updated:** 2026-11-30 · Türkçe: [Gizlilik bildirimi](gizlilik.md)
 
-KeyKey collects no data. There is no account and KeyKey has no server; your vault stays on this phone, encrypted. KeyKey goes online only for features you turn on yourself: the [breach check](#breach-check) in the password report, [sync](#sync) if you turn it on, and, if you turn it on, [verifying an app's website](#verifying-an-apps-website) during autofill. Your passwords and your vault do not leave the device during the breach check or website verification; with sync, only a copy of your vault encrypted with your master password goes to the place you choose (Google Drive or your own server). All network code lives in four files, and a test on every build checks that there is no network code anywhere else; anyone can verify this from the source code.
+KeyKey collects no data. There is no account and KeyKey has no server; your vault stays on your phone or computer, encrypted. KeyKey goes online only for features you turn on yourself: the [breach check](#breach-check) in the password report, [sync](#sync) if you turn it on, and, if you turn it on, [verifying an app's website](#verifying-an-apps-website) during autofill. Your passwords and your vault do not leave the device during the breach check or website verification; with sync, only a copy of your vault encrypted with your master password goes to the place you choose (Google Drive or your own server). All network code lives in five files, and a test on every build checks that there is no network code anywhere else; anyone can verify this from the source code.
 
 ## What is not collected
 
@@ -21,11 +21,11 @@ KeyKey collects no data. There is no account and KeyKey has no server; your vaul
 
 - Your passwords, passkeys, cards, secure notes, 2FA accounts and settings live only on your device, in a database encrypted with a key derived from your master password. Encryption details are in the [security summary](https://github.com/aaudraa/KeyKey/blob/main/resources/docs/security-summary.md).
 - Android cloud backup is disabled; the vault is not backed up to your Google account.
-- If you turn on sync, the folder address, username and app password (WebDAV) or the email of the Google account you chose (Google Drive) are stored encrypted inside the vault, in the settings record. They are also part of the vault's backup (the backup is encrypted). The access permission Google grants is never written anywhere.
+- If you turn on sync, the folder address, username and app password (WebDAV) or the email of the Google account you chose (Google Drive) are stored encrypted inside the vault, in the settings record. They are also part of the vault's backup (the backup is encrypted). On Android the access permission Google grants is never written anywhere; how it is kept on Windows is described [below](#on-windows).
 - There are two exceptions, each a small, separate, unencrypted file in the app's own folder that holds nothing else:
   - Your theme choice (system, light or dark), so the lock screen can open in your chosen theme.
   - That you accepted the [terms of use](terms.md): only the version number of the accepted terms. The terms are shown before the vault is opened, so this can't be kept inside the vault.
-- Uninstalling the app deletes all of its data. Without a backup it cannot be recovered.
+- Uninstalling the app deletes all of its data. Without a backup it cannot be recovered. On Windows, if you installed with the installer from GitHub, the uninstaller keeps the vault; see [below](#on-windows).
 
 ## Permissions
 
@@ -55,7 +55,7 @@ On Android 14 and later, if you choose KeyKey as your passkey provider (Settings
 
 ## Clipboard
 
-Copied passwords, card details, notes and 2FA codes are marked as sensitive on the clipboard (Android 13 and later, hidden from keyboard previews) and cleared after 30 seconds.
+Copied passwords, card details, notes and 2FA codes are marked as sensitive on the clipboard (Android 13 and later, hidden from keyboard previews) and cleared after 30 seconds. On Windows, copied text stays out of the clipboard history (Win+V) and the cloud clipboard; after 30 seconds, or when KeyKey closes, it is cleared if the clipboard still holds KeyKey's copy.
 
 ## Breach check
 
@@ -83,7 +83,8 @@ If you choose Google Drive, KeyKey asks Google for a single permission for the G
 
 - **What is sent:** The encrypted sync file above, to Google Drive, over HTTPS. To check that the permission belongs to the account you chose, the account's email is read from Drive.
 - **What Google sees:** Your Google account, your IP address, and the file names, sizes and modification times. It cannot read the content without your master password. You use Drive under Google's own privacy policy.
-- **What is stored:** One file per phone in Drive's hidden app folder; KeyKey deletes a file's older revisions after every write. On the phone only the account's email, encrypted inside the vault. The short-lived access permission from Google stays in memory only.
+- **What is stored:** One file per device in Drive's hidden app folder; KeyKey deletes a file's older revisions after every write. On the phone only the account's email, encrypted inside the vault. The short-lived access permission from Google stays in memory only.
+- **On Windows:** You sign in to Google in your browser; Google returns the permission only to this computer (`127.0.0.1`). So that you are not asked to sign in at every start, KeyKey keeps the refresh token Google issues on this computer, inside the vault, encrypted with a separate key. The token is not part of backups or the sync file, and it is deleted when you turn sync off.
 - **Deleting:** When you turn sync off you can delete this phone's file. To delete everything, on the Google Drive website go to Settings → Manage apps → KeyKey → Options → Delete hidden app data. You can remove KeyKey's permission under Google Account → Security → Third-party connections.
 - **Limited Use:** KeyKey's use and transfer to any other app of information received from Google APIs will adhere to the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements. Google data is used only to keep your vault in step between your own phones; it never goes to a server of KeyKey or its developers, is not transferred to anyone, is not sold, is not used for advertising or to train AI models, and is not read by any human.
 
@@ -98,7 +99,15 @@ If you turn on Settings → Autofill → **Verify the app's website online** (of
 
 ## Files
 
-Backup, export and import files are written to or read from only the location you pick in Android's file picker. If you pick a location such as Drive, Android itself moves the file there; KeyKey never sends the file anywhere. Plain-text export asks for confirmation twice and states clearly that the file is unencrypted.
+Backup, export and import files are written to or read from only the location you pick in Android's or Windows' file picker. If you pick a location such as Drive, Android itself moves the file there; KeyKey never sends the file anywhere. Plain-text export asks for confirmation twice and states clearly that the file is unencrypted.
+
+## On Windows
+
+The Windows version of KeyKey collects no data either; everything above applies. The differences:
+
+- **Where it is kept:** the vault and settings are in your Windows user folder, `%APPDATA%\aaudraa\KeyKey\` (in the Microsoft Store version, the folder Windows sets aside for the app). Next to the theme and terms files, the window size and position are kept in a separate small file, as numbers only.
+- **Permissions:** Windows asks for none; KeyKey runs with the standard rights of desktop apps. The camera and autofill are not part of the Windows version; a QR code on screen is read from an image on the clipboard, and the image is wiped from memory once read.
+- **Uninstalling:** Uninstalling the Microsoft Store version deletes its data too. If you installed with the installer from GitHub, the uninstaller removes only the program; the vault folder stays so it is not deleted by accident, and you can delete it yourself.
 
 ## Links
 

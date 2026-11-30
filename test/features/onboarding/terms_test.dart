@@ -65,14 +65,14 @@ void main() {
       );
     });
 
-    test('4. sürümü kabul etmiş kullanıcıya yeniden sorulur', () async {
-      // Sürüm 5: senkron Google Drive'la da (kopya Google'da).
-      final file = File('${dir.path}/terms')..writeAsStringSync('4');
+    test('5. sürümü kabul etmiş kullanıcıya yeniden sorulur', () async {
+      // Sürüm 6: Windows (bilgisayardaki kasa, Windows Hello).
+      final file = File('${dir.path}/terms')..writeAsStringSync('5');
       final store = FileTermsAcceptanceStore(file);
       expect(await store.accepted(), isFalse);
       await store.write(currentTermsVersion);
       expect(await store.accepted(), isTrue);
-      expect(currentTermsVersion, 5);
+      expect(currentTermsVersion, 6);
     });
 
     test('bozuk içerik kabul edilmemiş sayılır', () async {
