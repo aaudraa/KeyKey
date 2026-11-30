@@ -27,6 +27,12 @@ final class FolderPickFailed extends FolderPick {
   const new();
 }
 
+/// Bilgisayarda ağ klasörü (`\\sunucu\paylaşım`) seçildi. Yalnızca sürücü
+/// harfli klasörler kullanılır; ağ paylaşımı bir sürücü harfiyle eşlenebilir.
+final class FolderPickNetwork extends FolderPick {
+  const new();
+}
+
 /// Otomatik yedeğin klasörü: Android'in klasör seçicisi ve seçilen klasöre
 /// yazma, listeleme, silme.
 ///

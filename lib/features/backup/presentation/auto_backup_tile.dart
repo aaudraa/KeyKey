@@ -107,6 +107,9 @@ Future<void> _pickFolder(
     case FolderPickFailed():
       snack(l10n.autoBackupPickFailed);
       return;
+    case FolderPickNetwork():
+      snack(l10n.autoBackupPickNetwork);
+      return;
     case FolderPicked():
       final bool written;
       try {
@@ -114,6 +117,9 @@ Future<void> _pickFolder(
             .read(autoBackupControllerProvider.notifier)
             .useFolder(picked);
       } on VaultLockedException {
+        return;
+      } on FormatException {
+        snack(l10n.autoBackupPickFailed);
         return;
       }
       if (!written) {

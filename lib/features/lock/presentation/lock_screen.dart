@@ -54,6 +54,9 @@ class _LockScreenState extends ConsumerState<LockScreen> {
   final _shake = KkShakeController();
   Duration _wait = Duration.zero;
   late final _countdown = WaitCountdown((left) => setState(() => _wait = left));
+  /// Masaüstünde "Aç"a fareyle tıklamak odağı kutudan alır; yanlış
+  /// paroladan sonra geri verilir ki kullanıcı hemen yeniden yazabilsin.
+  final _passwordFocus = FocusNode();
   bool _busy = false;
   bool _biometricReady = false;
   String? _error;
@@ -122,6 +125,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
     _countdown.dispose();
     _shake.dispose();
     _password.dispose();
+    _passwordFocus.dispose();
     super.dispose();
   }
 
@@ -156,6 +160,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
           setState(() => _error = l10n.lockWrongPassword);
           _shake.shake();
           _startWait(wait);
+          _passwordFocus.requestFocus();
         case PasswordMustWait(:final wait):
           _startWait(wait);
       }
@@ -181,6 +186,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
         padding: const EdgeInsets.all(4),
         child: SecretField(
           controller: _password,
+          focusNode: _passwordFocus,
           label: l10n.lockPasswordLabel,
           autofocus: true,
           enabled: !_busy,

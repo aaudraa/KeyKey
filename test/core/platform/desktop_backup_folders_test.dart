@@ -30,6 +30,14 @@ void main() {
     expect(await folders.hasAccess(pick.uri), isTrue);
   });
 
+  test('ağ klasörü (UNC) seçilemiyor', () async {
+    // Ayar kaydı yalnızca sürücü harfli klasörü okur; ağ yolu kaydı bozardı.
+    final folders = DesktopBackupFolders(
+      chooseDirectory: () async => r'\\NAS\yedek',
+    );
+    expect(await folders.pick(), isA<FolderPickNetwork>());
+  });
+
   test('seçim penceresi kapatılırsa vazgeçildi', () async {
     final folders = DesktopBackupFolders(chooseDirectory: () async => null);
     expect(await folders.pick(), isA<FolderPickCancelled>());

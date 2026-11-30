@@ -99,9 +99,15 @@ class SettingsController extends Notifier<AppSettings?> {
   Future<void> setPlainKeyboard({required bool value}) =>
       _update((current) => current.copyWith(plainKeyboard: value));
 
-  /// Otomatik yedeğin klasörü; `null` kapatır.
-  Future<void> setAutoBackupFolder(AutoBackupFolder? folder) =>
-      _update((current) => current.withAutoBackupFolder(folder));
+  /// Otomatik yedeğin klasörü; `null` kapatır. Ayar kaydının okuyamayacağı
+  /// bir adres [FormatException] fırlatır: yazılsaydı kaydın tamamı
+  /// okunamaz olurdu.
+  Future<void> setAutoBackupFolder(AutoBackupFolder? folder) async {
+    if (folder != null && AutoBackupFolder.tryParse(folder.toJson()) == null) {
+      throw const FormatException('Geçersiz otomatik yedek klasörü.');
+    }
+    await _update((current) => current.withAutoBackupFolder(folder));
+  }
 
   /// Senkron bilgileri; `null` senkronu kapatır.
   Future<void> setSync(SyncSettings? sync) =>

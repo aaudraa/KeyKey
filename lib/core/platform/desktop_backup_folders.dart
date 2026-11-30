@@ -26,6 +26,8 @@ final class DesktopBackupFolders implements BackupFolders {
       return const FolderPickFailed();
     }
     if (path == null || path.isEmpty) return const FolderPickCancelled();
+    // Ayar kaydı yalnızca `file:///C:/…` biçimini okur (AutoBackupFolder).
+    if (!_drivePath.hasMatch(path)) return const FolderPickNetwork();
     final segments = Uri.directory(path).pathSegments
         .where((segment) => segment.isNotEmpty);
     return FolderPicked(
@@ -104,6 +106,7 @@ final class DesktopBackupFolders implements BackupFolders {
   Future<void> release(String uri) async {}
 
   static final _windowsFolder = RegExp('^file:///[A-Za-z]:/');
+  static final _drivePath = RegExp(r'^[A-Za-z]:[\\/]');
 
   /// Yalnızca Windows sürücüsündeki bir klasörün `file:///C:/…` adresi.
   static Directory? _directory(String uri) {

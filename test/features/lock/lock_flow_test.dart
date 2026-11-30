@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -169,6 +170,30 @@ void main() {
       expect(find.text(vaultText), findsNothing);
       final field = tester.widget<TextField>(find.byType(TextField));
       expect(field.controller?.text, isEmpty);
+    });
+
+    testWidgets('masaüstünde "Aç"a tıklanınca yanlış paroladan sonra odak '
+        'kutuya dönüyor', (tester) async {
+      // Masaüstünde kutunun dışına tıklamak odağı kutudan alır; yeniden
+      // yazmak için kutuya tıklamak gerekmemeli.
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      await pumpLocked(tester);
+      final field = find.byType(TextField);
+
+      await tester.enterText(field, 'yanlis-parola-99');
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, 'Aç'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Parola yanlış.'), findsOneWidget);
+      expect(
+        tester.state<EditableTextState>(find.byType(EditableText)).widget
+            .focusNode
+            .hasFocus,
+        isTrue,
+      );
+      debugDefaultTargetPlatformOverride = null;
     });
 
     testWidgets('yanlış parolada kutu titriyor, sonra yerine dönüyor', (

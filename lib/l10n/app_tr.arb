@@ -449,6 +449,7 @@
   "autoBackupEnabled": "Otomatik yedek açıldı",
   "autoBackupDisabled": "Otomatik yedek kapatıldı. Klasördeki yedekler duruyor.",
   "autoBackupPickFailed": "Bu klasör kullanılamadı.",
+  "autoBackupPickNetwork": "Ağ klasörü kullanılamıyor. Paylaşımı Dosya Gezgini'nde bir sürücü harfiyle eşle ya da bu bilgisayardaki bir klasörü seç.",
   "autoBackupSaved": "Yedek klasöre yazıldı",
   "autoBackupFailed": "Yedek klasöre yazılamadı",
   "backupCardAuto": "Otomatik: {folder}",

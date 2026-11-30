@@ -61,6 +61,19 @@ void main() {
       container.read(settingsControllerProvider)?.autoBackupFolder,
       isNull,
     );
+
+    // Okunamayacak bir adres kayda yazılmaz: kaydın tamamı okunamaz olurdu.
+    await expectLater(
+      controller.setAutoBackupFolder(
+        const AutoBackupFolder(uri: 'file://nas/yedek/', name: 'yedek'),
+      ),
+      throwsFormatException,
+    );
+    expect(repository.settings.autoBackupFolder, isNull);
+    expect(
+      container.read(settingsControllerProvider)?.autoBackupFolder,
+      isNull,
+    );
     expect(repository.settings.autoBackupFolder, isNull);
   });
 

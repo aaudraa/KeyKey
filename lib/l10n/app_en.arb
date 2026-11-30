@@ -2013,6 +2013,10 @@
   "@autoBackupPickFailed": {
     "description": "Snackbar when the folder picker failed or the permission couldn't be kept."
   },
+  "autoBackupPickNetwork": "Network folders can't be used. Map the share to a drive letter in File Explorer, or choose a folder on this computer.",
+  "@autoBackupPickNetwork": {
+    "description": "Windows: the chosen automatic backup folder is a network path without a drive letter."
+  },
   "autoBackupSaved": "Backup written to the folder",
   "@autoBackupSaved": {
     "description": "Snackbar after a backup was written to the automatic backup folder."
