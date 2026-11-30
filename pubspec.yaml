@@ -67,5 +67,6 @@ hooks:
     sqlite3:
       source:
         android: source
+        windows: source
         default: sqlite3
       path: android/third_party/sqlite/sqlite3.c

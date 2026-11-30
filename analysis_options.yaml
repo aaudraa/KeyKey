@@ -5,6 +5,7 @@ analyzer:
     - lib/l10n/generated/**
     - lib/**/*.g.dart
     - pigeons/**
+    - windows/**
 include: package:very_good_analysis/analysis_options.yaml
 
 linter:
