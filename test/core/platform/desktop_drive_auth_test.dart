@@ -295,6 +295,85 @@ void main() {
     });
   });
 
+  group('kasası olmayan bilgisayarda Senkrondan kur', () {
+    // Kurulum ekranında kasa yok; kasa senkron dosyasından kurulunca açılır.
+    VaultSession? current;
+    DesktopDriveAuth buildSetup() => DesktopDriveAuth(
+      store: store,
+      sodium: sodium,
+      session: () => current,
+      google: google,
+      accountEmail: (token) async => emails[token]!,
+    );
+
+    setUp(() => current = null);
+
+    test('izin alınıyor, klasör kasa yokken okunabiliyor', () async {
+      google.grants.add(_grant('a'));
+      final auth = buildSetup();
+
+      expect(await auth.chooseAccount(), 'furkan@gmail.com');
+      final first = await auth.authorize('furkan@gmail.com', interactive: true);
+      expect((first as DriveAuthorized).token, 'erisim-a');
+      // Klasör denetimi ve indirme etkileşimsiz izin ister.
+      final again = await auth.authorize(
+        'furkan@gmail.com',
+        interactive: false,
+      );
+      expect((again as DriveAuthorized).token, 'erisim-a');
+      expect(google.signIns, hasLength(1));
+      expect(
+        await store.readDeviceSecret(VaultStore.driveRefreshToken),
+        isNull,
+        reason: 'kasa yokken diske bir şey yazılmıyor',
+      );
+    });
+
+    test('kasa kurulunca ilk eşitlemede jeton şifreli saklanıyor', () async {
+      google.grants.add(_grant('a'));
+      final auth = buildSetup();
+      await auth.chooseAccount();
+      await auth.authorize('furkan@gmail.com', interactive: true);
+
+      current = session;
+      final result = await auth.authorize(
+        'furkan@gmail.com',
+        interactive: false,
+      );
+      expect((result as DriveAuthorized).token, 'erisim-a');
+      expect(await storedToken(), contains('yenileme-a'));
+      expect(google.signIns, hasLength(1));
+    });
+
+    test('başka hesap için bellekteki izin kullanılmıyor', () async {
+      google.grants.add(_grant('a'));
+      final auth = buildSetup();
+      await auth.chooseAccount();
+      await auth.authorize('furkan@gmail.com', interactive: true);
+
+      final result = await auth.authorize(
+        'baska@gmail.com',
+        interactive: false,
+      );
+      expect(result, isA<DriveAuthFailed>());
+    });
+
+    test('senkron kapatılınca bellekteki izin de gidiyor', () async {
+      google.grants.add(_grant('a'));
+      final auth = buildSetup();
+      await auth.chooseAccount();
+      await auth.authorize('furkan@gmail.com', interactive: true);
+      await auth.forget('furkan@gmail.com');
+
+      current = session;
+      final result = await auth.authorize(
+        'furkan@gmail.com',
+        interactive: false,
+      );
+      expect(result, isA<DriveConsentRequired>());
+    });
+  });
+
   test('Google kodu reddederse (invalid_grant) izin alınamadı', () async {
     google.signInError = const DesktopAuthRevoked();
     await expectLater(

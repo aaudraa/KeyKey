@@ -17,6 +17,10 @@ import 'package:sodium/sodium_sumo.dart';
 ///
 /// Erişim jetonu yalnızca bellekte. Saklanan jeton hesabıyla birlikte
 /// şifrelenir; başka bir hesap için kullanılmaz.
+///
+/// "Senkrondan kur"da henüz kasa yoktur: izin bellekte tutulur, klasör ve
+/// senkron dosyası onunla okunur; kasa kurulup açılınca ilk izin isteğinde
+/// (ilk eşitleme) şifrelenip saklanır.
 final class DesktopDriveAuth implements DriveAuth {
   new({
     required this._store,
@@ -37,6 +41,13 @@ final class DesktopDriveAuth implements DriveAuth {
   /// [chooseAccount]'ta alınan, "Bağlan" onaylanınca saklanacak izin.
   ({String account, DesktopGrant grant})? _pending;
 
+  /// Kasası olmayan bilgisayarda ("Senkrondan kur") alınan, kasa açılınca
+  /// saklanacak izin.
+  ({String account, DesktopGrant grant})? _unsaved;
+
+  /// [_pending] kasa yokken mi alındı.
+  bool _pendingWithoutVault = false;
+
   /// Bellekteki erişim jetonu.
   ({String account, String token, DateTime expiresAt})? _access;
 
@@ -48,12 +59,16 @@ final class DesktopDriveAuth implements DriveAuth {
     final google = _google;
     if (google == null) return null;
     _pending = null;
+    _unsaved = null;
+    // Kasa yoksa kurulum ekranındayız ("Senkrondan kur").
+    final withoutVault = _session() == null;
     final grant = await _signIn(google);
     if (grant == null) return null;
     // Tarayıcıda geçen sürede kasa kilitlendiyse izin bellekte bekletilmez.
-    if (!_open()) return null;
+    if (!withoutVault && !_open()) return null;
     final account = await _accountOf(grant.accessToken);
     _pending = (account: account, grant: grant);
+    _pendingWithoutVault = withoutVault;
     return account;
   }
 
@@ -64,12 +79,19 @@ final class DesktopDriveAuth implements DriveAuth {
   }) async {
     final google = _google;
     if (google == null) return const DriveAuthUnavailable();
+    final wanted = account.trim().toLowerCase();
     final session = _session();
     if (session == null || session.isDisposed) {
-      _pending = null;
-      return const DriveAuthFailed();
+      return _authorizeWithoutVault(wanted);
     }
-    final wanted = account.trim().toLowerCase();
+
+    final unsaved = _unsaved;
+    if (unsaved != null) {
+      _unsaved = null;
+      if (unsaved.account == wanted) {
+        await _save(session, wanted, unsaved.grant.refreshToken);
+      }
+    }
 
     final pending = _pending;
     if (pending != null && pending.account == wanted) {
@@ -122,6 +144,7 @@ final class DesktopDriveAuth implements DriveAuth {
   @override
   Future<void> forget(String account) async {
     _pending = null;
+    _unsaved = null;
     _access = null;
     _google?.cancel();
     await _store.deleteDeviceSecret(_name);
@@ -141,6 +164,29 @@ final class DesktopDriveAuth implements DriveAuth {
     }
   }
 
+  /// Kasa yokken yalnızca "Senkrondan kur"da alınan izin geçer; yoksa
+  /// (kasa kilitli) izin verilmez.
+  DriveAuthorization _authorizeWithoutVault(String wanted) {
+    final pending = _pending;
+    _pending = null;
+    if (pending != null && _pendingWithoutVault && pending.account == wanted) {
+      _unsaved = pending;
+      _access = (
+        account: wanted,
+        token: pending.grant.accessToken,
+        expiresAt: pending.grant.expiresAt,
+      );
+    }
+    final access = _access;
+    if (_unsaved?.account == wanted &&
+        access != null &&
+        access.account == wanted &&
+        DateTime.now().isBefore(access.expiresAt)) {
+      return DriveAuthorized(access.token);
+    }
+    return const DriveAuthFailed();
+  }
+
   bool _open() {
     final session = _session();
     return session != null && !session.isDisposed;
@@ -155,9 +201,23 @@ final class DesktopDriveAuth implements DriveAuth {
     DesktopGrant grant,
   ) async {
     if (session.isDisposed) return const DriveAuthFailed();
+    await _save(session, account, grant.refreshToken);
+    _access = (
+      account: account,
+      token: grant.accessToken,
+      expiresAt: grant.expiresAt,
+    );
+    return DriveAuthorized(grant.accessToken);
+  }
+
+  Future<void> _save(
+    VaultSession session,
+    String account,
+    String refreshToken,
+  ) async {
     final plain = Uint8List.fromList(
       utf8.encode(
-        jsonEncode({'account': account, 'refreshToken': grant.refreshToken}),
+        jsonEncode({'account': account, 'refreshToken': refreshToken}),
       ),
     );
     final cipher = DeviceSecretCipher(
@@ -171,12 +231,6 @@ final class DesktopDriveAuth implements DriveAuth {
       cipher.dispose();
       plain.fillRange(0, plain.length, 0);
     }
-    _access = (
-      account: account,
-      token: grant.accessToken,
-      expiresAt: grant.expiresAt,
-    );
-    return DriveAuthorized(grant.accessToken);
   }
 
   Future<({String account, String refreshToken})?> _read(
