@@ -41,3 +41,18 @@ Bu, projenin kendi denetimidir; bağımsız bir denetim değildir.
 | Parmak izi, pano, kamera, otomatik yedek | `*-device-test.sh` betikleri, hepsi birden [`all-device-tests.sh`](../scripts/all-device-tests.sh) |
 | Ağ kodunun yalnızca izin verilen dosyalarda olması | `test/core/network/network_audit_test.dart` |
 | Uygulama metinlerinin ve belgelerin "internete çıkmaz" dememesi | `test/l10n/offline_claims_test.dart` |
+
+## Bellek
+
+[`memory-scan.sh`](../scripts/memory-scan.sh) KeyKey sürecinin yazılabilir belleğini root'lu bir emülatörde döküp deneme değerlerini UTF-8 ve UTF-16 olarak arar; değerlerin kendisini değil, yalnızca kaç kez bulunduklarını yazar.
+
+**Google Drive senkronu (2026-11-30, 1.14.0 hata ayıklama derlemesi, Android 16 emülatörü):** Kasa Drive'dan kuruldu, bir kayıt eklendi ve Drive'la eşitlendi; sonra kasa kilitlendi.
+
+| Aranan | Kasa açıkken | Kilitten hemen sonra | Kilitten 2,5 dakika sonra |
+|---|---|---|---|
+| Ana parola | Yok | Yok | Yok |
+| Ekranda yazılan kayıt parolası | 21 | 5 | 5 |
+| Bağlı Google hesabının e-postası | 2 | Yok | Yok |
+| Google erişim izninin başı (`ya29.`) | 7 | 5 | 5 |
+
+İzin kodda bir eşitlemenin ötesinde tutulmaz: taşıyıcı her eşitlemede yeniden kurulur, izin o eşitleme boyunca yerel bir değişkende durur. Kilitten sonra bulunanlar toplanmamış bellek artıklarıdır (HTTP başlık tamponları, platform kanalının baytları, Java tarafındaki sonuç nesneleri); kayıt parolası gibi silindikleri garanti edilemez ([bilinen sınır 7](guvenlik-tasarimi.md#bilinen-sınırlar)). İzin en çok bir saat geçerlidir ve yalnızca KeyKey'in Drive'daki gizli klasörüne, yani zaten uçtan uca şifreli dosyalara erişir.

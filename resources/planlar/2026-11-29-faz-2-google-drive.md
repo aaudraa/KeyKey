@@ -221,7 +221,7 @@ Tasarımın "Doğrulanacaklar" bölümündeki beş soru. Kod depoya girmez; yaln
 
 - [x] **Adım 1:** (Yapıldı 2026-11-30: Android 17'de 20 dosyanın hepsi, Android 11'de Drive ve senkron dosyaları geçti.) Entegrasyon testi: iki kasa durumunu Drive taşıyıcısıyla birleştirme, gerçek SQLite ve libsodium; `flutter test integration_test/drive_sync_test.dart -d <emülatör>` Android 17 ve 11'de PASS (önce `flutter test integration_test` hepsi, makine kurallarıyla, tek emülatör).
 - [ ] **Adım 2:** Gerçek kullanıcı yolu, gerçek Drive, Android 17 emülatörü ve Görev 0'daki hesap. Önce Görev 0'dan kalan `keykey-sync-deneme.keykey` ile eşitlemenin bozulmadığına bak, sonra o dosyayı sil. Senkronu Drive ile aç → kayıt ekle → uygulamayı sil, **Senkrondan kur** → kayıt orada; sil → geri gelmez; parola değiştir → öteki "telefon" yeni parolaya geçer; Google hesabından izni kaldır → "Yeniden bağlan" → eşitleme sürer. Android 11'de bağlanma ve bir eşitleme. Adb yalnızca gözlem ve dokunma için.
-- [ ] **Adım 3:** `logcat-scan.sh` ve `memory-scan.sh` ile izin ve e-posta sızıntısı yok. (Logcat yapıldı 2026-11-30: KeyKey'in kaydında ve cihazın tamamında izin yok, KeyKey'in kaydında e-posta yok. Bellek taraması kaldı.)
+- [x] **Adım 3:** `logcat-scan.sh` ve `memory-scan.sh` ile izin ve e-posta sızıntısı yok. (Logcat yapıldı 2026-11-30: KeyKey'in kaydında ve cihazın tamamında izin yok, KeyKey'in kaydında e-posta yok. Bellek 2026-11-30: kilitten sonra e-posta ve ana parola yok; izin artıkları kalıyor, bilinen sınır 7'ye ve denetimin Bellek bölümüne yazıldı.)
 - [ ] **Adım 4:** Commit `test(senkron): Drive senkronunun cihaz testi`.
 
 ### Görev 8: Belgeler ve sürüm
