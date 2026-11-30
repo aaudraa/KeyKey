@@ -235,7 +235,7 @@ Tasarımın "Doğrulanacaklar" bölümündeki beş soru. Kod depoya girmez; yaln
 
 ### Görev 9: Son inceleme ve faz kapanışı
 
-- [ ] **Adım 1:** Proje sahibine haber ver, sonra yüksek eforlu taze bir alt ajanla bütün dalın incelemesi (tasarım + plan + fark). Bulguları düzelt.
+- [x] **Adım 1:** (Yapıldı 2026-11-30: güvenlik açığı yok; 9 bulgunun 8'i düzeltildi: sürüm budama `headRevisionId`'ye bakıyor, yükleme 201'i kabul ediyor, senkron dosyasının sürüm sınırı kendi sürümü, Play hizmetleri işleri 30 saniye, hesap uyuşmazlığında Yeniden bağlan yok, yeniden bağlanma hatası bildiriliyor, hesap adı ilk izinde de küçük harf, Pigeon sonucu köprüden çıkmıyor, gizlilik metni. Her okumada klasörün yeniden listelenmesi bilerek bırakıldı: yalnızca birkaç istek fazlası. Düzeltmeden sonra gerçek Drive'a yazma Android 17'de denendi.) Proje sahibine haber ver, sonra yüksek eforlu taze bir alt ajanla bütün dalın incelemesi (tasarım + plan + fark). Bulguları düzelt.
 - [ ] **Adım 2 (proje sahibi, Play Console açılınca):** Play imza anahtarının istemcisi (`resources/google-cloud/oauth.md` 3. bölüm).
 - [ ] **Adım 3:** Play dahili test kanalından kurulan 1.14.0 ile proje sahibinin telefonunda Drive: bağlan, eşitle, ikinci cihaz ya da emülatörle karşılıklı kayıt.
 - [ ] **Adım 4:** Faz 1 `main`'e birleştikten sonra `main`'i dala al, PR `Faz 2: Google Drive senkronu` (`Closes #8`), CI yeşil ve bütün kontroller bitince birleştir; faz sonu temizliği (`CLAUDE.md`).
