@@ -675,8 +675,22 @@ void main() {
         );
       });
 
+      test('senkron dosyası kendi sürümünden yeniyse daha yeni', () async {
+        // Yedek 7'ye geçti, senkron dosyası 6'da kaldı: 7'lik bir senkron
+        // dosyası gelecekteki bir biçimdir, "bozuk" ya da 6 sanılmamalı.
+        await expectLater(
+          decode(
+            await withPayload({
+              ...v4([entry()], sync()),
+              'version': BackupCodec.syncPayloadVersion + 1,
+            }),
+          ),
+          throwsA(isA<NewerBackupException>()),
+        );
+      });
+
       test('sürüm 4 ve sonrası senkron bilgisi taşıyabilir', () async {
-        for (final version in [5, 6, 7]) {
+        for (final version in [5, 6]) {
           final contents = await decode(
             await withPayload({
               ...v4([entry()], sync()),

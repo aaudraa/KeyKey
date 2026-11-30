@@ -415,9 +415,13 @@ final class BackupCodec {
     // Sürüm, alan denetiminden önce okunur: daha yeni bir sürüm kök alanlarını
     // değiştirebilir ve bu "bozuk" değil "daha yeni" diye bildirilmeli. İçerik
     // AEAD ile doğrulanmış olduğundan buraya yalnızca KeyKey'in yazdığı gelir.
+    // Senkron dosyasının sürümü yedekten ayrı yürür (şu an 6 ve 7).
     if (decoded is Map<String, Object?>) {
       final version = decoded['version'];
-      if (version is int && version > backupPayloadVersion) {
+      final newest = decoded.containsKey('sync')
+          ? syncPayloadVersion
+          : backupPayloadVersion;
+      if (version is int && version > newest) {
         throw const NewerBackupException('Daha yeni içerik sürümü.');
       }
     }
