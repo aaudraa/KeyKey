@@ -466,6 +466,51 @@ data class AppDomain (
 }
 
 /**
+ * Kullanıcının forma yazıp kaydetmeyi onayladığı değerler.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class AutofillSaveValues (
+  val username: String,
+  val password: String
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): AutofillSaveValues {
+      val username = pigeonVar_list[0] as String
+      val password = pigeonVar_list[1] as String
+      return AutofillSaveValues(username, password)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      username,
+      password,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as AutofillSaveValues
+    return PlatformApiPigeonUtils.deepEquals(this.username, other.username) && PlatformApiPigeonUtils.deepEquals(this.password, other.password)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.username)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.password)
+    return result
+  }
+  override fun toString(): String {
+    return "AutofillSaveValues(username=$username, password=$password)"
+  }
+}
+
+/**
  * Doldurma ekranını açan isteğin, kasaya bakmadan bilinen özeti.
  *
  * Kurallar güvenlik tasarımı belgesinin Otomatik doldurma bölümündedir.
@@ -564,51 +609,6 @@ data class AutofillRequestInfo (
   }
   override fun toString(): String {
     return "AutofillRequestInfo(packageName=$packageName, appLabel=$appLabel, certsSha256=$certsSha256, webDomain=$webDomain, webScheme=$webScheme, untrustedWebDomain=$untrustedWebDomain, inWebView=$inWebView, hasUsernameField=$hasUsernameField, hasPasswordField=$hasPasswordField, forCard=$forCard, save=$save)"
-  }
-}
-
-/**
- * Kullanıcının forma yazıp kaydetmeyi onayladığı değerler.
- *
- * Generated class from Pigeon that represents data sent in messages.
- */
-data class AutofillSaveValues (
-  val username: String,
-  val password: String
-)
- {
-  companion object {
-    fun fromList(pigeonVar_list: List<Any?>): AutofillSaveValues {
-      val username = pigeonVar_list[0] as String
-      val password = pigeonVar_list[1] as String
-      return AutofillSaveValues(username, password)
-    }
-  }
-  fun toList(): List<Any?> {
-    return listOf(
-      username,
-      password,
-    )
-  }
-  override fun equals(other: Any?): Boolean {
-    if (other == null || other.javaClass != javaClass) {
-      return false
-    }
-    if (this === other) {
-      return true
-    }
-    val other = other as AutofillSaveValues
-    return PlatformApiPigeonUtils.deepEquals(this.username, other.username) && PlatformApiPigeonUtils.deepEquals(this.password, other.password)
-  }
-
-  override fun hashCode(): Int {
-    var result = javaClass.hashCode()
-    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.username)
-    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.password)
-    return result
-  }
-  override fun toString(): String {
-    return "AutofillSaveValues(username=$username, password=$password)"
   }
 }
 
@@ -1092,12 +1092,12 @@ private open class PlatformApiPigeonCodec : StandardMessageCodec() {
       }
       138.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          AutofillRequestInfo.fromList(it)
+          AutofillSaveValues.fromList(it)
         }
       }
       139.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          AutofillSaveValues.fromList(it)
+          AutofillRequestInfo.fromList(it)
         }
       }
       140.toByte() -> {
@@ -1181,11 +1181,11 @@ private open class PlatformApiPigeonCodec : StandardMessageCodec() {
         stream.write(137)
         writeValue(stream, value.toList())
       }
-      is AutofillRequestInfo -> {
+      is AutofillSaveValues -> {
         stream.write(138)
         writeValue(stream, value.toList())
       }
-      is AutofillSaveValues -> {
+      is AutofillRequestInfo -> {
         stream.write(139)
         writeValue(stream, value.toList())
       }
@@ -1336,6 +1336,11 @@ interface BiometricApi {
  */
 interface ClipboardApi {
   fun copySensitive(text: String, clearAfterMillis: Long)
+  /**
+   * Panodaki görsel, PNG olarak; görsel yoksa `null`. Yalnızca Windows'ta
+   * (panodan QR); Android her zaman `null` döner.
+   */
+  fun readImagePng(): ByteArray?
 
   companion object {
     /** The codec used by ClipboardApi. */
@@ -1356,6 +1361,21 @@ interface ClipboardApi {
             val wrapped: List<Any?> = try {
               api.copySensitive(textArg, clearAfterMillisArg)
               listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.keykey.ClipboardApi.readImagePng$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.readImagePng())
             } catch (exception: Throwable) {
               PlatformApiPigeonUtils.wrapError(exception)
             }

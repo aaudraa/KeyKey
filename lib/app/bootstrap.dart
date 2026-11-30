@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:drift/isolate.dart' show DriftRemoteException;
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/misc.dart';
+import 'package:keykey/app/platform_services.dart';
 import 'package:keykey/core/backup/backup_codec.dart';
 import 'package:keykey/core/crypto/crypto_exceptions.dart';
 import 'package:keykey/core/platform/app_packages.dart';
@@ -10,7 +11,7 @@ import 'package:keykey/core/platform/backup_folders.dart';
 import 'package:keykey/core/platform/document_files.dart';
 import 'package:keykey/core/platform/drive_auth.dart';
 import 'package:keykey/core/platform/export_file_picker.dart';
-import 'package:keykey/core/platform/pigeon_biometric_bridge.dart';
+import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/core/platform/qr_image_reader.dart';
 import 'package:keykey/core/platform/sensitive_clipboard.dart';
 import 'package:keykey/core/platform/web_links.dart';
@@ -52,7 +53,10 @@ import 'package:sqlite3/sqlite3.dart' as sqlite;
 Future<List<Override>> bootstrap() async {
   final sodium = await SodiumSumoInit.init();
   final directory = await getApplicationSupportDirectory();
-  final driveAuth = PigeonDriveAuth();
+  final platform = Platform.isWindows
+      ? windowsPlatformServices()
+      : androidPlatformServices();
+  final driveAuth = platform.driveAuth;
 
   // Tema kasadan bağımsız: kasa dosyası açılamasa da seçilen temayla açılır.
   final themeStore = FileThemePreferenceStore(File('${directory.path}/theme'));
@@ -89,21 +93,22 @@ Future<List<Override>> bootstrap() async {
   final service = VaultService(
     sodium: sodium,
     store: store,
-    biometric: PigeonBiometricBridge(),
+    biometric: platform.biometric,
   );
   return [
     ...theme,
     ...terms,
+    platformCapabilitiesProvider.overrideWithValue(platform.capabilities),
     randomSourceProvider.overrideWithValue(SodiumRandomSource(sodium)),
-    sensitiveClipboardProvider.overrideWithValue(PigeonSensitiveClipboard()),
+    sensitiveClipboardProvider.overrideWithValue(platform.clipboard),
     qrImageReaderProvider.overrideWithValue(ZxingQrImageReader()),
     exportFilePickerProvider.overrideWithValue(FileSelectorExportPicker()),
-    documentFilesProvider.overrideWithValue(PigeonDocumentFiles()),
-    backupFoldersProvider.overrideWithValue(PigeonBackupFolders()),
+    documentFilesProvider.overrideWithValue(platform.documents),
+    backupFoldersProvider.overrideWithValue(platform.folders),
     driveAuthProvider.overrideWithValue(driveAuth),
     autoBackupDeviceProvider.overrideWithValue(autoBackupDevice),
-    appPackagesProvider.overrideWithValue(PigeonAppPackages()),
-    webLinksProvider.overrideWithValue(PigeonWebLinks()),
+    appPackagesProvider.overrideWithValue(platform.appPackages),
+    webLinksProvider.overrideWithValue(platform.webLinks),
     backupServiceProvider.overrideWithValue(
       BackupService(sodium: sodium, store: store),
     ),
@@ -117,7 +122,7 @@ Future<List<Override>> bootstrap() async {
         sodium: sodium,
         transport: syncTransports(driveAuth),
         device: autoBackupDevice,
-        deviceName: PigeonAppPackages().deviceModel,
+        deviceName: platform.appPackages.deviceModel,
         now: () => DateTime.now().toUtc(),
       ),
     ),

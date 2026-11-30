@@ -3,6 +3,9 @@
 #include <optional>
 
 #include "flutter/generated_plugin_registrant.h"
+#include "app_packages_api.h"
+#include "clipboard_api.h"
+#include "web_link_api.h"
 
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
     : project_(project) {}
@@ -25,6 +28,7 @@ bool FlutterWindow::OnCreate() {
     return false;
   }
   RegisterPlugins(flutter_controller_->engine());
+  RegisterPlatformApis();
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
@@ -39,7 +43,20 @@ bool FlutterWindow::OnCreate() {
   return true;
 }
 
+void FlutterWindow::RegisterPlatformApis() {
+  flutter::BinaryMessenger* messenger =
+      flutter_controller_->engine()->messenger();
+  clipboard_ = std::make_unique<keykey::WindowsClipboard>(GetHandle());
+  web_links_ = std::make_unique<keykey::WindowsWebLinks>();
+  app_packages_ = std::make_unique<keykey::WindowsAppPackages>();
+  keykey::ClipboardApi::SetUp(messenger, clipboard_.get());
+  keykey::WebLinkApi::SetUp(messenger, web_links_.get());
+  keykey::AppPackagesApi::SetUp(messenger, app_packages_.get());
+}
+
 void FlutterWindow::OnDestroy() {
+  // Kapanırken pano hâlâ bizim kopyamızı taşıyorsa silinir.
+  if (clipboard_) clipboard_->ClearIfOurs();
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
   }

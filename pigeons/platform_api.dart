@@ -7,6 +7,9 @@ import 'package:pigeon/pigeon.dart';
     kotlinOut:
         'android/app/src/main/kotlin/io/github/aaudraa/keykey/PlatformApi.g.kt',
     kotlinOptions: KotlinOptions(package: 'io.github.aaudraa.keykey'),
+    cppHeaderOut: 'windows/runner/platform_api.g.h',
+    cppSourceOut: 'windows/runner/platform_api.g.cpp',
+    cppOptions: CppOptions(namespace: 'keykey'),
   ),
 )
 /// Cihazın güçlü biyometri durumu.
@@ -69,6 +72,10 @@ abstract class BiometricApi {
 @HostApi()
 abstract class ClipboardApi {
   void copySensitive(String text, int clearAfterMillis);
+
+  /// Panodaki görsel, PNG olarak; görsel yoksa `null`. Yalnızca Windows'ta
+  /// (panodan QR); Android her zaman `null` döner.
+  Uint8List? readImagePng();
 }
 
 /// Başka uygulamaların şifreli dışa aktarma dosyalarını açmak için AES-GCM.
@@ -118,6 +125,14 @@ class AppDomain {
   bool verified;
 }
 
+/// Kullanıcının forma yazıp kaydetmeyi onayladığı değerler.
+class AutofillSaveValues {
+  AutofillSaveValues({required this.username, required this.password});
+
+  String username;
+  String password;
+}
+
 /// Doldurma ekranını açan isteğin, kasaya bakmadan bilinen özeti.
 ///
 /// Kurallar güvenlik tasarımı belgesinin Otomatik doldurma bölümündedir.
@@ -165,14 +180,6 @@ class AutofillRequestInfo {
 
   /// Ekran kaydetmek için açıldıysa formdaki değerler; doldurmada `null`.
   AutofillSaveValues? save;
-}
-
-/// Kullanıcının forma yazıp kaydetmeyi onayladığı değerler.
-class AutofillSaveValues {
-  AutofillSaveValues({required this.username, required this.password});
-
-  String username;
-  String password;
 }
 
 /// Forma doldurulacak kart değerleri. PIN burada yok: hiçbir alana

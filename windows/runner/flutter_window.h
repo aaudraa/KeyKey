@@ -6,6 +6,10 @@
 
 #include <memory>
 
+#include "app_packages_api.h"
+#include "clipboard_api.h"
+#include "web_link_api.h"
+
 #include "win32_window.h"
 
 // A window that does nothing but host a Flutter view.
@@ -23,6 +27,13 @@ class FlutterWindow : public Win32Window {
                          LPARAM const lparam) noexcept override;
 
  private:
+  // KeyKey'in Pigeon köprülerinin Windows karşılıklarını kaydeder.
+  void RegisterPlatformApis();
+
+  std::unique_ptr<keykey::WindowsClipboard> clipboard_;
+  std::unique_ptr<keykey::WindowsWebLinks> web_links_;
+  std::unique_ptr<keykey::WindowsAppPackages> app_packages_;
+
   // The project to run.
   flutter::DartProject project_;
 
