@@ -63,6 +63,9 @@ abstract interface class DriveAuth {
   Future<void> clearToken(String token);
 }
 
+/// Pigeon'un ürettiği `DriveAuthResult`'ın `toString`'i izni yazar; bu yüzden
+/// o sınıf bu dosyadan dışarı çıkmaz, dışarıya izni gizleyen
+/// [DriveAuthorization] döner. Bir test bunu denetler.
 final class PigeonDriveAuth implements DriveAuth {
   new([DriveAuthApi? api]) : _api = api ?? DriveAuthApi();
 

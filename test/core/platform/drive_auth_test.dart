@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keykey/core/platform/drive_auth.dart';
@@ -133,5 +135,21 @@ void main() {
     expect(api.cleared, 'ya29.x');
     api.error = PlatformException(code: 'x');
     await auth.clearToken('ya29.y');
+  });
+
+  test('izni yazan Pigeon sonucu yalnızca köprüde kullanılıyor', () {
+    // Üretilen DriveAuthResult.toString() izni yazar; bir hata ayıklama
+    // satırı onu günlüğe düşürmesin diye köprünün dışına çıkmaz.
+    const allowed = {
+      'lib/core/platform/drive_auth.dart',
+      'lib/core/platform/platform_api.g.dart',
+    };
+    final users = [
+      for (final file in Directory('lib').listSync(recursive: true))
+        if (file is File && file.path.endsWith('.dart'))
+          if (file.readAsStringSync().contains('DriveAuthResult'))
+            file.path.split(Platform.pathSeparator).join('/'),
+    ];
+    expect(users.where((path) => !allowed.contains(path)), isEmpty);
   });
 }

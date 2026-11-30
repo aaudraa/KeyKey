@@ -79,7 +79,7 @@ If you turn on Settings → **Sync**, KeyKey writes an encrypted copy of your va
 
 ### With Google Drive
 
-If you choose Google Drive, KeyKey asks Google for a single permission for the Google account you pick in Android's account chooser: to read and write the hidden app folder set aside for KeyKey in Drive (`drive.appdata`). KeyKey cannot see your other Drive files, your email, your contacts or any other Google data.
+If you choose Google Drive, KeyKey asks Google for a single permission for the Google account you pick in Android's account chooser: to read and write the hidden app folder set aside for KeyKey in Drive (`drive.appdata`). KeyKey cannot see your other Drive files, your emails (Gmail), your contacts or any other Google data.
 
 - **What is sent:** The encrypted sync file above, to Google Drive, over HTTPS. To check that the permission belongs to the account you chose, the account's email is read from Drive.
 - **What Google sees:** Your Google account, your IP address, and the file names, sizes and modification times. It cannot read the content without your master password. You use Drive under Google's own privacy policy.
