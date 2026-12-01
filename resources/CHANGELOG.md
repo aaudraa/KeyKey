@@ -17,6 +17,11 @@ KeyKey'deki kullanıcıya görünen değişiklikler. Sürüm numaraları [anlams
 - Uygulamadaki metinler telefona özgü değil: senkron, yedek ve içe aktarma ekranları "bu cihaz" diyor (Ayarlar'daki grup artık "Cihazlar arası"), çünkü eşitleme artık bilgisayarı da kapsıyor.
 - Kasa veritabanı şema 3'e geçiyor (bilgisayarda Google Drive iznini saklayan, yalnızca o cihazda duran şifreli tablo). Yedek ve senkron dosyası değişmedi: 1.14.0 ile 1.15.0 cihazlar eşitlenmeye devam eder.
 
+### Düzeltilenler
+
+- Bütün projenin gözden geçirilmesinde bulunan 33 hata düzeltildi. Öne çıkanlar: bazı Google Authenticator dışa aktarma kodları reddediliyordu; Android 14 ve üstünde parola değiştirme formlarında eski parola yeni parola kutularına da doluyordu; senkron sırasında ana parola değişirse değişiklik öteki cihazlarda geri alınabiliyordu; içe aktarma yarıda kalırsa yeniden denemede 2FA hesapları eklenmiyordu; iki adımlı girişlerde kullanıcı adı kaydedilmiyordu; kasa dosyası bir an erişilemezse uygulama mesajsız takılıyordu.
+- Ekran okuyucu ve klavye: Windows'ta anahtarlar açık/kapalı okunuyor; Tab sırası yan menü, liste ve ayrıntı arasında doğru dönüyor, odaktaki öğe ekranda kalıyor; Esc açık ayrıntıyı her yerden kapatıyor.
+
 ## 1.14.0
 
 ### Yeni
