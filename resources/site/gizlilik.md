@@ -2,13 +2,14 @@
 title: Gizlilik bildirimi
 lang: tr
 permalink: /gizlilik/
+other: /privacy/
 ---
 
 # Gizlilik bildirimi
 
-**Son güncelleme:** 2026-11-29 · English: [Privacy policy](privacy.md)
+**Son güncelleme:** 2026-11-30 · English: [Privacy policy](privacy.md)
 
-KeyKey hiçbir veri toplamaz. Hesap ve KeyKey'in bir sunucusu yoktur; kasan bu telefonda, şifreli durur. KeyKey internete yalnızca senin açtığın özellikler için çıkar: parola raporundaki [sızıntı kontrolü](#sızıntı-kontrolü), açarsan [senkron](#senkron) ve açarsan otomatik doldurmada [uygulamanın sitesinin doğrulanması](#uygulamanın-sitesini-doğrulama). Sızıntı kontrolünde ve site doğrulamasında parolaların ve kasan cihazdan çıkmaz; senkronda kasanın yalnızca ana parolanla şifrelenmiş bir kopyası senin seçtiğin sunucuya gider. Ağ kodu üç dosyadadır ve başka bir yerde ağ kodu olmadığını her derlemede bir test denetler; [kaynak koddan](https://github.com/aaudraa/KeyKey) herkes doğrulayabilir.
+KeyKey hiçbir veri toplamaz. Hesap ve KeyKey'in bir sunucusu yoktur; kasan telefonunda ya da bilgisayarında, şifreli durur. KeyKey internete yalnızca senin açtığın özellikler için çıkar: parola raporundaki [sızıntı kontrolü](#sızıntı-kontrolü), açarsan [senkron](#senkron) ve açarsan otomatik doldurmada [uygulamanın sitesinin doğrulanması](#uygulamanın-sitesini-doğrulama). Sızıntı kontrolünde ve site doğrulamasında parolaların ve kasan cihazdan çıkmaz; senkronda kasanın yalnızca ana parolanla şifrelenmiş bir kopyası senin seçtiğin yere (Google Drive ya da kendi sunucun) gider. Ağ kodu beş dosyadadır ve başka bir yerde ağ kodu olmadığını her derlemede bir test denetler; [kaynak koddan](https://github.com/aaudraa/KeyKey) herkes doğrulayabilir.
 
 ## Toplanmayanlar
 
@@ -21,11 +22,11 @@ KeyKey hiçbir veri toplamaz. Hesap ve KeyKey'in bir sunucusu yoktur; kasan bu t
 
 - Girdiğin parolalar, passkey'ler, kartlar, güvenli notlar, 2FA hesapları ve ayarlar yalnızca senin cihazında, ana parolandan türetilen anahtarla şifrelenmiş bir veritabanında durur. Şifreleme ayrıntıları [güvenlik tasarımında](https://github.com/aaudraa/KeyKey/blob/main/resources/docs/guvenlik-tasarimi.md).
 - Android'in bulut yedeği kapalıdır; kasa Google hesabına yedeklenmez.
-- Senkronu açarsan klasör adresi, kullanıcı adı ve uygulama parolası kasanın içinde, ayar kaydında şifreli durur. Kasanın yedeğine de girer (yedek şifreli).
+- Senkronu açarsan klasör adresi, kullanıcı adı ve uygulama parolası (WebDAV) ya da seçtiğin Google hesabının e-postası (Google Drive) kasanın içinde, ayar kaydında şifreli durur. Kasanın yedeğine de girer (yedek şifreli). Android'de Google'ın verdiği erişim izni hiçbir yere yazılmaz; Windows'ta nasıl saklandığı [aşağıda](#windowsta).
 - İki istisna var, ikisi de uygulamanın kendi klasöründe ayrı, şifresiz küçük birer dosya ve başka hiçbir bilgi içermez:
   - Tema seçimin (sistem, açık ya da koyu): kilit ekranı da seçtiğin temayla açılsın diye.
   - [Kullanım koşullarını](kosullar.md) kabul ettiğin: yalnızca kabul edilen koşulların sürüm numarası. Koşullar kasa açılmadan önce sorulduğu için kasanın içinde tutulamaz.
-- Uygulamayı kaldırınca bütün verisi silinir. Önce bir yedek almazsan veri geri getirilemez.
+- Uygulamayı kaldırınca bütün verisi silinir. Önce bir yedek almazsan veri geri getirilemez. Windows'ta GitHub'daki kurucuyla kurduysan kaldırıcı kasayı silmez; [aşağıda](#windowsta).
 
 ## İzinler
 
@@ -34,7 +35,7 @@ KeyKey hiçbir veri toplamaz. Hesap ve KeyKey'in bir sunucusu yoktur; kasan bu t
 | Kamera | Yalnızca 2FA QR kodu tararken istenir. Görüntü kaydedilmez, cihazdan çıkmaz. |
 | Biyometri (parmak izi) | Kasayı parmak iziyle açmak için. Parmak izinin kendisi KeyKey'e hiç ulaşmaz; Android yalnızca "doğrulandı" bilgisini verir. |
 | Bindirme pencerelerini gizleme | KeyKey ekrandayken başka uygulamaların üstüne pencere çizip dokunuşları kandırmasını önlemek için. |
-| İnternet | Parola raporundaki sızıntı kontrolü için, sen dokununca; açarsan senkron için, yalnızca senin girdiğin sunucuyla; açarsan otomatik doldurmada uygulamanın sitesini doğrulamak için. Ne gittiği aşağıda: [sızıntı kontrolü](#sızıntı-kontrolü), [senkron](#senkron), [site doğrulama](#uygulamanın-sitesini-doğrulama). |
+| İnternet | Parola raporundaki sızıntı kontrolü için, sen dokununca; açarsan senkron için, yalnızca Google Drive'la ya da senin girdiğin sunucuyla; açarsan otomatik doldurmada uygulamanın sitesini doğrulamak için. Ne gittiği aşağıda: [sızıntı kontrolü](#sızıntı-kontrolü), [senkron](#senkron), [site doğrulama](#uygulamanın-sitesini-doğrulama). |
 
 Konum, rehber ve depolama izinleri istenmez.
 
@@ -55,7 +56,7 @@ Android 14 ve üstünde KeyKey'i passkey sağlayıcısı olarak seçersen (Ayarl
 
 ## Pano
 
-Kopyaladığın parola, kart bilgisi, not ve 2FA kodları panoda "hassas" olarak işaretlenir (Android 13 ve üstü, klavye önizlemesinde görünmez) ve 30 saniye sonra silinir.
+Kopyaladığın parola, kart bilgisi, not ve 2FA kodları panoda "hassas" olarak işaretlenir (Android 13 ve üstü, klavye önizlemesinde görünmez) ve 30 saniye sonra silinir. Windows'ta kopyalanan metin pano geçmişine (Win+V) ve bulut panosuna girmez; 30 saniye sonra ya da KeyKey kapanınca, pano hâlâ KeyKey'in kopyasını taşıyorsa silinir.
 
 ## Sızıntı kontrolü
 
@@ -70,12 +71,23 @@ Veri Have I Been Pwned'ındır ve CC BY 4.0 lisansıyla kullanılır.
 
 ## Senkron
 
-Ayarlar → **Senkron**'u açarsan KeyKey, kasanın şifreli bir kopyasını senin girdiğin WebDAV klasörüne (Nextcloud, ownCloud ya da başka bir WebDAV sunucusu) yazar ve aynı klasörü kullanan telefonlarının dosyalarını okur. Senkron kapalıyken hiçbir şey gönderilmez.
+Ayarlar → **Senkron**'u açarsan KeyKey, kasanın şifreli bir kopyasını senin girdiğin WebDAV klasörüne (Nextcloud, ownCloud ya da başka bir WebDAV sunucusu) yazar ve aynı klasörü kullanan cihazlarının dosyalarını okur. Senkron kapalıyken hiçbir şey gönderilmez.
 
-- **Ne gider:** Kasanın, yedekle aynı biçimde ana parolanla şifrelenmiş kopyası: kayıtlar, silinen kayıtların kimlikleri ve zamanları, telefonun modeli (örneğin SM-G780G). Dosya adında bu kurulumun rastgele 6 karakterlik kimliği vardır (`keykey-sync-a1b2c3.keykey`). Kullanıcı adı ve uygulama parolası sunucuya giriş için her istekte HTTPS içinde gider; dosyaya yazılmaz.
+- **Ne gider:** Kasanın, yedekle aynı biçimde ana parolanla şifrelenmiş kopyası: kayıtlar, silinen kayıtların kimlikleri ve zamanları, cihazın adı: telefonda modeli (örneğin SM-G780G), Windows'ta bilgisayarın adı (Ayarlar → Sistem → Hakkında'daki ad). Ad, öteki cihazlarının senkron ekranındaki Cihazlar listesinde görünür. Dosya adında bu kurulumun rastgele 6 karakterlik kimliği vardır (`keykey-sync-a1b2c3.keykey`). Kullanıcı adı ve uygulama parolası sunucuya giriş için her istekte HTTPS içinde gider; dosyaya yazılmaz.
 - **Kime gider:** Yalnızca senin girdiğin sunucuya, yalnızca HTTPS ile (yönlendirme izlenmez). KeyKey'in ya da geliştiricilerinin bir sunucusu yoktur; geliştiriciler dosyalara erişmez.
 - **Karşı taraf ne görür:** IP adresin, dosya adları, boyutları ve değişme zamanları. İçeriği ana parolan olmadan okuyamaz ve değiştiremez; ana parolanı çevrimdışı deneyebilir, bu yüzden ana parolanın güçlü olması önemlidir.
 - **Ne saklanır:** Sunucuda her telefonun bir dosyası. Senkronu kapatırken bu telefonun dosyasını da silebilirsin; sunucunun dosya geçmişi ve çöp kutusu KeyKey'in erişiminde değildir.
+
+### Google Drive ile
+
+Yer olarak Google Drive'ı seçersen KeyKey, Android'in hesap seçicisinde seçtiğin Google hesabı için Google'dan yalnızca bir izin ister: Drive'da KeyKey'e ayrılmış gizli uygulama klasörünü (`drive.appdata`) okuyup yazmak. KeyKey Drive'ındaki öteki dosyaları, e-postalarını, kişilerini ya da başka hiçbir Google verisini göremez.
+
+- **Ne gider:** Yukarıdaki şifreli senkron dosyası, Google Drive'a, HTTPS ile. İznin seçtiğin hesaba ait olduğunu doğrulamak için Drive'dan hesabın e-postası okunur.
+- **Google ne görür:** Google hesabın, IP adresin, dosya adları, boyutları ve değişme zamanları. İçeriği ana parolan olmadan okuyamaz. Drive'ı Google'ın kendi gizlilik politikası altında kullanırsın.
+- **Ne saklanır:** Drive'ın gizli uygulama klasöründe her cihazın bir dosyası; KeyKey dosyanın eski sürümlerini her yazmadan sonra siler. Telefonda yalnızca hesabın e-postası, kasanın içinde şifreli. Google'ın verdiği kısa ömürlü erişim izni yalnızca bellekte durur.
+- **Windows'ta:** Google'a giriş tarayıcında yapılır; Google izni yalnızca bu bilgisayara (`127.0.0.1`) geri verir. KeyKey her açılışta yeniden giriş istememek için Google'ın verdiği yenileme jetonunu bu bilgisayarda, kasanın içinde ayrı bir anahtarla şifreli saklar. Bu jeton yedeğe ve senkron dosyasına girmez; senkronu kapatınca silinir.
+- **Silmek:** Senkronu kapatırken bu telefonun dosyasını silebilirsin. Hepsini silmek için Google Drive'ın web sitesinde Ayarlar → Uygulamaları yönet → KeyKey → Seçenekler → Gizli uygulama verilerini sil. KeyKey'in iznini Google hesabı → Güvenlik → Üçüncü taraf bağlantıları'ndan kaldırabilirsin.
+- **Sınırlı kullanım:** KeyKey'in Google API'lerinden aldığı bilgileri kullanması ve başka bir uygulamaya aktarması, Sınırlı Kullanım şartları dahil [Google API Hizmetleri Kullanıcı Verileri Politikası](https://developers.google.com/terms/api-services-user-data-policy)'na uyar. Google verileri yalnızca kasanı senin cihazların arasında eşitlemek için kullanılır; KeyKey'in ya da geliştiricilerinin bir sunucusuna gitmez, kimseye aktarılmaz, satılmaz, reklam için ya da yapay zekâ modeli eğitmek için kullanılmaz ve hiçbir insan tarafından okunmaz.
 
 ## Uygulamanın sitesini doğrulama
 
@@ -88,7 +100,15 @@ Ayarlar → Otomatik doldurma → **Uygulamanın sitesini internetten doğrula**
 
 ## Dosyalar
 
-Yedek, dışa ve içe aktarma dosyaları yalnızca Android'in dosya seçicisiyle senin seçtiğin yere yazılır ya da oradan okunur. Drive gibi bir konum seçersen dosyayı oraya Android'in kendisi taşır; KeyKey dosyayı hiçbir yere göndermez. Şifresiz dışa aktarma çift onay ister ve dosyanın şifresiz olduğu açıkça söylenir.
+Yedek, dışa ve içe aktarma dosyaları yalnızca Android'in ya da Windows'un dosya seçicisiyle senin seçtiğin yere yazılır ya da oradan okunur. Drive gibi bir konum seçersen dosyayı oraya Android'in kendisi taşır; KeyKey dosyayı hiçbir yere göndermez. Şifresiz dışa aktarma çift onay ister ve dosyanın şifresiz olduğu açıkça söylenir.
+
+## Windows'ta
+
+KeyKey'in Windows sürümü de veri toplamaz; yukarıdaki her şey geçerlidir. Farklar:
+
+- **Nerede durur:** kasa ve ayarlar Windows kullanıcı klasöründe, `%APPDATA%\aaudraa\KeyKey\`. Microsoft Store sürümü, bu Windows kullanıcısında daha önce GitHub sürümü kullanılmadıysa Windows'un uygulamaya ayırdığı klasörü, kullanıldıysa aynı klasörü kullanır. Tema ve koşul dosyalarının yanında pencere boyutu ve konumu da ayrı küçük bir dosyada, yalnızca sayılar olarak durur.
+- **İzin:** Windows'ta izin sorulmaz; KeyKey masaüstü uygulamalarının standart yetkisiyle çalışır. Kamera ve otomatik doldurma Windows sürümünde yok; ekrandaki bir QR kodu panodaki görselden okunur. QR okununca KeyKey panoyu temizler (bu arada başka bir şey kopyalamadıysan). Windows'un pano geçmişi (Win+V) açıksa kesilen görsel orada kalır; oradan sen silersin. Ekran Alıntısı Aracı kestiğin görüntüyü ayrıca Resimler klasörüne kaydedebilir.
+- **Kaldırmak:** Microsoft Store sürümünü kaldırınca, Windows'un ona ayırdığı klasörü kullanıyorsa verisi de silinir. GitHub'daki kurucuyla kurduysan kaldırıcı yalnızca programı siler; kasa klasörü yanlışlıkla silinmesin diye kalır, istersen kendin silersin.
 
 ## Bağlantılar
 

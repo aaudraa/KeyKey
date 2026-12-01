@@ -1,13 +1,20 @@
-# KeyKey'in sitesi: gizlilik bildirimi ve kullanım koşulları (GitHub Pages).
+# KeyKey'in sitesi: tanıtım, gizlilik bildirimi ve kullanım koşulları
+# (GitHub Pages). Görünüş _layouts/ ve assets/site.css'te; plan:
+# resources/planlar/2026-12-01-site.md.
 # Yayımlayan: .github/workflows/site.yml
 title: KeyKey
-description: Hesapsız, sunucusuz ve açık kaynak parola yöneticisi ve 2FA uygulaması.
+description: Parolaların ve 2FA kodların tek bir şifreli kasada. Hesap yok, reklam yok.
+description_en: Your passwords and 2FA codes in one encrypted vault. No account, no ads.
 lang: tr
 # Site depo adının altında yayımlanır; bağlantılar bu öneki taşır.
 baseurl: /KeyKey
 url: https://aaudraa.github.io
-theme: jekyll-theme-primer
 plugins:
   - jekyll-relative-links
 relative_links:
   enabled: true
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default

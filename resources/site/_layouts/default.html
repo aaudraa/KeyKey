@@ -1,0 +1,52 @@
+<!doctype html>
+{%- assign en = page.lang == "en" -%}
+<html lang="{{ page.lang | default: site.lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if page.title and page.title != site.title %}{{ page.title }} · {% endif %}{{ site.title }}</title>
+  <meta name="description" content="{% if en %}{{ site.description_en }}{% else %}{{ site.description }}{% endif %}">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="{{ '/assets/img/simge.svg' | relative_url }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}">
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="{% if en %}{{ '/en/' | relative_url }}{% else %}{{ '/' | relative_url }}{% endif %}">
+      <img src="{{ '/assets/img/simge.svg' | relative_url }}" alt="" width="32" height="32">
+      <span>KeyKey</span>
+    </a>
+    <nav aria-label="{% if en %}Site{% else %}Site{% endif %}">
+      {%- if en %}
+      <a href="{{ '/privacy/' | relative_url }}">Privacy</a>
+      <a href="{{ '/terms/' | relative_url }}">Terms</a>
+      <a href="{{ page.other | default: '/' | relative_url }}" lang="tr" hreflang="tr">Türkçe</a>
+      {%- else %}
+      <a href="{{ '/gizlilik/' | relative_url }}">Gizlilik</a>
+      <a href="{{ '/kosullar/' | relative_url }}">Koşullar</a>
+      <a href="{{ page.other | default: '/en/' | relative_url }}" lang="en" hreflang="en">English</a>
+      {%- endif %}
+    </nav>
+  </header>
+
+  <main class="{{ page.main_class | default: 'doc' }}">
+    {{ content }}
+  </main>
+
+  <footer class="foot">
+    <p>
+      {%- if en %}
+      KeyKey is free and open source (GPL-3.0).
+      <a href="https://github.com/aaudraa/KeyKey">Source code</a> ·
+      <a href="{{ '/privacy/' | relative_url }}">Privacy</a> ·
+      <a href="{{ '/terms/' | relative_url }}">Terms</a>
+      {%- else %}
+      KeyKey ücretsiz ve açık kaynak (GPL-3.0).
+      <a href="https://github.com/aaudraa/KeyKey">Kaynak kod</a> ·
+      <a href="{{ '/gizlilik/' | relative_url }}">Gizlilik</a> ·
+      <a href="{{ '/kosullar/' | relative_url }}">Koşullar</a>
+      {%- endif %}
+    </p>
+  </footer>
+</body>
+</html>
