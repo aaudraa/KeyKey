@@ -33,6 +33,20 @@ void main() {
     expect(_shown(tester), '•' * KkSecretText.concealedLength);
   });
 
+  // Detayda satırlar kayınca açık alanın yerine başka bir değer gelebilir;
+  // kullanıcının açmadığı değer gizlenirken bir an bile görünmemeli.
+  testWidgets('değer değişip gizlenince yeni değer hiç görünmüyor', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_host('eski-pin', revealed: true));
+    expect(_shown(tester), 'eski-pin');
+
+    await tester.pumpWidget(_host('gizli-cevap', revealed: false));
+    expect(_shown(tester), '•' * KkSecretText.concealedLength);
+    await tester.pump(KkSecretText.perChar);
+    expect(_shown(tester), isNot(contains('g')));
+  });
+
   testWidgets('açılınca karakterler soldan sağa sırayla döner', (tester) async {
     await tester.pumpWidget(_host('abcdefgh', revealed: false));
     await tester.pumpWidget(_host('abcdefgh', revealed: true));

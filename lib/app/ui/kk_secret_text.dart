@@ -38,6 +38,12 @@ class _KkSecretTextState extends State<KkSecretText>
   @override
   void didUpdateWidget(KkSecretText oldWidget) {
     super.didUpdateWidget(oldWidget);
+    // Değer değiştiyse canlandırma yok: gizlenirken eski açıklık yeni
+    // değere uygulanır ve kullanıcının açmadığı değer bir an görünürdü.
+    if (widget.text != oldWidget.text) {
+      _motion.value = widget.revealed ? 1 : 0;
+      return;
+    }
     if (widget.revealed == oldWidget.revealed) return;
     final length = widget.text.characters.length;
     final total = KkSecretText.perChar * length;
