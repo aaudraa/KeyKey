@@ -30,17 +30,31 @@ final class DesktopDocumentFiles implements DocumentFiles {
         return DocumentSaveResult.failed;
       }
       if (path == null || path.isEmpty) return DocumentSaveResult.cancelled;
-      final file = File(path);
+      // Önce yanına ara dosya yazılıp doğrulanır, sonra yerine taşınır:
+      // üzerine yazılan eski yedek yarım kalan bir yazmayla kaybolmaz.
+      final part = File('$path.part');
       try {
-        file.writeAsBytesSync(bytes, flush: true);
-        return listEquals(file.readAsBytesSync(), bytes)
-            ? DocumentSaveResult.saved
-            : DocumentSaveResult.failed;
+        part.writeAsBytesSync(bytes, flush: true);
+        if (!listEquals(part.readAsBytesSync(), bytes)) {
+          _deleteQuietly(part);
+          return DocumentSaveResult.failed;
+        }
+        part.renameSync(path);
+        return DocumentSaveResult.saved;
       } on FileSystemException {
+        _deleteQuietly(part);
         return DocumentSaveResult.failed;
       }
     } finally {
       bytes.fillRange(0, bytes.length, 0);
+    }
+  }
+
+  static void _deleteQuietly(File file) {
+    try {
+      if (file.existsSync()) file.deleteSync();
+    } on FileSystemException {
+      // Yapılacak bir şey yok; asıl dosyaya dokunulmadı.
     }
   }
 

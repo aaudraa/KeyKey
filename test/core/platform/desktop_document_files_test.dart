@@ -34,6 +34,40 @@ void main() {
     expect(bytes, everyElement(0));
   });
 
+  // Aynı gün ikinci yedek aynı adı önerir; "değiştir" denince eski yedek
+  // yarım kalan bir yazmayla kaybolmamalı.
+  test('yazılamazsa üzerine yazılacak eski dosya bozulmuyor', () async {
+    File(inRoot('yedek.keykey')).writeAsBytesSync([1, 2, 3]);
+    Directory(inRoot('yedek.keykey.part')).createSync();
+    final files = DesktopDocumentFiles(
+      chooseSavePath: (_) async => inRoot('yedek.keykey'),
+      chooseOpenPath: (_) async => null,
+    );
+    final result = await files.save(
+      suggestedName: 'yedek.keykey',
+      mimeType: 'application/octet-stream',
+      bytes: Uint8List.fromList([7, 8, 9]),
+    );
+    expect(result, DocumentSaveResult.failed);
+    expect(File(inRoot('yedek.keykey')).readAsBytesSync(), [1, 2, 3]);
+  });
+
+  test('var olan dosyanın yerine yazıyor, ara dosya kalmıyor', () async {
+    File(inRoot('yedek.keykey')).writeAsBytesSync([1, 2, 3]);
+    final files = DesktopDocumentFiles(
+      chooseSavePath: (_) async => inRoot('yedek.keykey'),
+      chooseOpenPath: (_) async => null,
+    );
+    final result = await files.save(
+      suggestedName: 'yedek.keykey',
+      mimeType: 'application/octet-stream',
+      bytes: Uint8List.fromList([7, 8, 9]),
+    );
+    expect(result, DocumentSaveResult.saved);
+    expect(File(inRoot('yedek.keykey')).readAsBytesSync(), [7, 8, 9]);
+    expect(File(inRoot('yedek.keykey.part')).existsSync(), isFalse);
+  });
+
   test('kaydetme penceresi kapatılırsa vazgeçildi', () async {
     final files = DesktopDocumentFiles(
       chooseSavePath: (_) async => null,
