@@ -87,10 +87,12 @@ object FieldClassifier {
     private const val TEXT_WEB_EMAIL_ADDRESS = 0x000000d0
     private const val NUMBER_PASSWORD = 0x00000010
 
-    // "passwordAuto": Android 14+ parola türündeki alanlara bu ipucunu kendisi
-    // ekliyor; tanınmazsa alan "başka bir şey" sayılıp atlanıyordu.
-    private val PASSWORD_HINTS =
-        setOf("password", "passwordauto", "current-password", "currentpassword")
+    private val PASSWORD_HINTS = setOf("password", "current-password", "currentpassword")
+
+    // Android 14+ ipucusuz parola alanlarına bunu kendisi ekliyor. Geliştirici
+    // ipucu sayılmaz: alan parola türünde kabul edilip yeni parola ve OTP
+    // sözcüklerinden yine geçer (CardClassifier de böyle süzer).
+    private const val SYSTEM_PASSWORD_HINT = "passwordauto"
     private val NEW_PASSWORD_HINTS = setOf("newpassword", "new-password")
     private val USERNAME_HINTS =
         setOf("username", "newusername", "new-username", "emailaddress", "email")
@@ -108,7 +110,7 @@ object FieldClassifier {
     private val OTP_WORDS = listOf(
         "otp", "2fa", "totp", "mfa", "one-time", "onetime", "verification code",
         "authcode", "auth code", "doğrulama kodu", "dogrulama kodu",
-        "tek kullanımlık", "sms kodu",
+        "tek kullanımlık", "sms kodu", "sms şifre", "sms sifre",
     )
     private val IGNORED_WORDS = listOf("search", "captcha", "arama")
 
@@ -119,7 +121,9 @@ object FieldClassifier {
 
         // Geliştirici ipucu verdiyse ona güvenilir; ipucu başka bir şeyse
         // (adres, kart numarası) alan doldurulmaz.
-        val hints = field.autofillHints.map { it.lowercase(Locale.ROOT) }
+        val allHints = field.autofillHints.map { it.lowercase(Locale.ROOT) }
+        val systemPassword = SYSTEM_PASSWORD_HINT in allHints
+        val hints = allHints.filterNot { it == SYSTEM_PASSWORD_HINT }
         if (hints.isNotEmpty()) {
             fromHints(hints)?.let { return it }
             if (hints.none { it == "off" || it == "on" }) return null
@@ -137,11 +141,14 @@ object FieldClassifier {
             .joinToString(" ") { normalize(it) }
         if (IGNORED_WORDS.any { words.contains(it) }) return null
 
-        val passwordLike = htmlType == "password" || isPasswordInputType(field.inputType)
+        // OTP sözcükleri önce: bankaların maskeli SMS kodu kutusu parola
+        // sayılırsa hesap parolası oraya yazılır, kod da parola diye saklanırdı.
+        if (OTP_WORDS.any { words.contains(it) }) return FieldKind.OTP
+        val passwordLike = systemPassword || htmlType == "password" ||
+            isPasswordInputType(field.inputType)
         if (passwordLike) {
             return if (NEW_WORDS.any { words.contains(it) }) FieldKind.NEW_PASSWORD else FieldKind.PASSWORD
         }
-        if (OTP_WORDS.any { words.contains(it) }) return FieldKind.OTP
         if (PASSWORD_WORDS.any { words.contains(it) }) {
             return if (NEW_WORDS.any { words.contains(it) }) FieldKind.NEW_PASSWORD else FieldKind.PASSWORD
         }
