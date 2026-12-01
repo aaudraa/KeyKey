@@ -37,7 +37,7 @@ Sonra:
 |---|---|---|
 | `KeyKey geliştirme` | `FE:34:1A:FC:76:48:29:F6:C3:9A:DE:1C:29:84:9B:A6:AC:07:56:F4` | Şimdi. Bu bilgisayarın hata ayıklama anahtarı; emülatörde denemek için. |
 | `KeyKey yükleme anahtarı` | `96:93:87:35:4B:0E:B7:05:C2:4E:5A:AE:7E:B7:F1:F0:8E:80:FD:42` | Şimdi. Taslak yayındaki AAB'den kurulan denemeler için. |
-| `KeyKey Play` | Play Console → KeyKey → Test ve sürüm → Uygulama bütünlüğü → **Uygulama imzalama** → "Uygulama imzalama anahtarı sertifikası" → SHA-1 | Play Console'da uygulama açılınca. Play'den kurulan sürüm bunu kullanır. |
+| `KeyKey Play` | `A2:1C:9F:C5:C4:32:CA:D8:50:79:9E:98:52:53:31:AE:2C:96:4C:CC` | Play'den kurulan sürüm bunu kullanır. Play'in imzaladığı evrensel APK'dan okundu (2026-12-01; SHA-256 `A4:65:DB:…:51:30`). Play Console'daki "Uygulama imzalama" sayfası sertifikaları başlıksız listeler; değer oradan değil APK'dan doğrulanır. |
 
 Ayrıca bir masaüstü istemcisi: **Create client → Application type: Desktop app**, ad `KeyKey masaüstü deneme`. Windows sürümünün (Faz 3) Drive'daki aynı klasörü görebildiğini şimdiden denemek için. Çıkan JSON dosyasını (**Download JSON**) depoya koyma; Claude'a dosyanın bilgisayardaki yerini söyle.
 
