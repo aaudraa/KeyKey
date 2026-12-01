@@ -19,7 +19,8 @@ OTOMATİK DOLDURMA VE PASSKEY
 KİLİT, YEDEK VE SENKRON
 • Ana parola, parmak iziyle açma, otomatik kilitlenme, kurtarma anahtarı
 • Seçtiğin klasöre şifreli yedek ve otomatik yedek
-• Kendi WebDAV sunucun (Nextcloud, ownCloud) üzerinden telefonlar arasında isteğe bağlı, uçtan uca şifreli senkron
+• Google Drive ya da kendi WebDAV sunucun (Nextcloud, ownCloud) üzerinden telefonların ve bilgisayarın arasında isteğe bağlı, uçtan uca şifreli senkron
+• Windows sürümü: aynı kasa bilgisayarda da açılır
 • Bitwarden, KeePass (.kdbx), KeePassXC, Chrome ve Firefox'tan içe aktarma; ayrılmak istersen dışa aktarma
 
 Kasadaki veriler XChaCha20-Poly1305 ile şifrelenir, ana parola Argon2id ile güçlendirilir (libsodium). Kaynak kodu açık (GPL-3.0).
