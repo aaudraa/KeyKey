@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keykey/features/backup/data/import/kdbx/kdbx_exception.dart';
 import 'package:keykey/features/backup/data/import/kdbx/kdbx_header.dart';
@@ -127,6 +130,26 @@ void main() {
         majorVersion: header.majorVersion,
       ),
       throwsA(isA<KdbxCorrupt>()),
+    );
+  });
+
+  // Küçük bir gzip, on milyonlarca öğelik bir XML'e açılabilir; DOM'a
+  // almak telefonda süreci düşürürdü. Gerçek kasalar bunun çok altında.
+  test('aşırı öğeli XML ağaca alınmadan reddediliyor', () {
+    final xml = StringBuffer('<KeePassFile><Root>');
+    for (var i = 0; i < maxKdbxXmlTags; i++) {
+      xml.write('<a/>');
+    }
+    xml.write('</Root></KeePassFile>');
+    final payload = KdbxPayload(
+      xml: Uint8List.fromList(utf8.encode(xml.toString())),
+      innerStreamId: 3,
+      innerStreamKey: Uint8List(64),
+      binaryCount: 0,
+    );
+    expect(
+      () => parseKdbxXml(payload, headerBytes: Uint8List(0), majorVersion: 4),
+      throwsA(isA<KdbxTooHeavy>()),
     );
   });
 }

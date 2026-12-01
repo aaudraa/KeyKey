@@ -37,6 +37,10 @@ final class KdbxDatabase {
   final int recycledEntries;
 }
 
+/// XML'deki en çok etiket (`<` karakteri). On binlerce kayıtlı bir kasa
+/// birkaç yüz bin öğe, yani bunun çok altında etikettir.
+const int maxKdbxXmlTags = 4000000;
+
 /// Açılmış XML'i okur. Korumalı değerler belge sırasıyla iç akışla çözülür:
 /// `Protected="True"` taşıyan her öğe, adına bakılmaksızın, kayıt
 /// geçmişindekiler de akıştan pay alır. KDBX 2 ve 3'te `Meta/HeaderHash`
@@ -46,6 +50,14 @@ KdbxDatabase parseKdbxXml(
   required Uint8List headerBytes,
   required int majorVersion,
 }) {
+  // Ağaca almadan önce öğe sayısı sınırlanır: 64 MiB'lık sınırın altında
+  // da on milyonlarca öğe bellekte yüzlerce MB eder ve süreci düşürür.
+  var tags = 0;
+  for (final byte in payload.xml) {
+    if (byte == 0x3c && ++tags > maxKdbxXmlTags) {
+      throw const KdbxTooHeavy();
+    }
+  }
   final XmlDocument document;
   try {
     document = XmlDocument.parse(utf8.decode(payload.xml));
