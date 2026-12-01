@@ -47,6 +47,26 @@ final class PlaintextExporter {
     );
   }
 
+  /// Çözülemediği için dosyaya yazılmayacak kayıt sayısı; uyarıda söylenir.
+  Future<int> unreadableCount(VaultSession session) async {
+    final logins = await _ref
+        .read(loginRepositoryFactoryProvider)(session)
+        .loadAll();
+    final otps = await _ref
+        .read(otpRepositoryFactoryProvider)(session)
+        .loadAll();
+    final cards = await _ref
+        .read(cardRepositoryFactoryProvider)(session)
+        .loadAll();
+    final notes = await _ref
+        .read(noteRepositoryFactoryProvider)(session)
+        .loadAll();
+    return logins.unreadableCount +
+        otps.unreadableCount +
+        cards.unreadableCount +
+        notes.unreadableCount;
+  }
+
   /// Dosyanın baytları, UTF-8. Kaydedildikten sonra sıfırlamak çağıranın işi.
   Future<Uint8List> build(VaultSession session, ExportFormat format) async {
     final logins = await _ref

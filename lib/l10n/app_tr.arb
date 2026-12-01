@@ -539,6 +539,7 @@
   "exportWarningBody": "Bütün parolaların, kartların, notların ve 2FA anahtarların dosyaya düz metin olarak yazılır. Dosyaya erişen her uygulama ve kişi, eşitlendiği bulut da dahil, hepsini okuyabilir.\n\nYalnızca başka bir parola yöneticisine geçmek için kullan ve içe aktardıktan hemen sonra sil. Yedek için bunun yerine \"Yedek al\"ı kullan; yedek şifrelidir.",
   "exportWarningContinue": "Devam et",
   "exportWarningCancel": "Vazgeç",
+  "exportUnreadableNote": "{count, plural, other{{count} kayıt okunamadığı için bu dosyaya yazılmaz. Şifreli yedek onları da taşır.}}",
   "exportPasskeysNote": "Passkey'ler bu dosyaya yazılmaz. Yeni parola yöneticisinde sitelere yeniden passkey eklemen gerekir.",
   "exportConfirmTitle": "Şifresiz dışa aktar",
   "exportSaved": "Dışa aktarma kaydedildi. İçe aktardıktan sonra dosyayı sil.",

@@ -2463,6 +2463,15 @@
   "@exportWarningCancel": {
     "description": "Cancels the export."
   },
+  "exportUnreadableNote": "{count, plural, =1{1 entry could not be read and will not be written to this file. An encrypted backup still carries it.} other{{count} entries could not be read and will not be written to this file. An encrypted backup still carries them.}}",
+  "@exportUnreadableNote": {
+    "description": "Export warning: some vault entries could not be decrypted and are left out.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "exportPasskeysNote": "Passkeys are not written to this file. You will need to add passkeys to your sites again in the new password manager.",
   "@exportPasskeysNote": {
     "description": "Added to the plaintext export warning when the vault has passkeys."

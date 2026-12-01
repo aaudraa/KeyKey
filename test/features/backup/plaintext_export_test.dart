@@ -158,6 +158,17 @@ void main() {
     expect(json, contains('deneme-Forum-3'));
   });
 
+  // Çözülemeyen kayıtlar dosyaya yazılamaz; başka yöneticiye geçen
+  // kullanıcı "kaydedildi" görüp eksik dosyayla kalmamalı.
+  testWidgets('okunamayan kayıt varsa uyarı söylüyor', (tester) async {
+    logins = FakeLoginRepository(items: logins.items, unreadableCount: 2);
+    await openExport(tester);
+    expect(
+      find.textContaining('2 kayıt okunamadığı için bu dosyaya yazılmaz.'),
+      findsOneWidget,
+    );
+  });
+
   group("passkey'ler", () {
     const note = "Passkey'ler bu dosyaya yazılmaz.";
 
