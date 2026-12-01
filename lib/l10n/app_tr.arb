@@ -81,6 +81,8 @@
   "newRecoveryInterruptedClose": "Tamam",
   "newRecoveryBackupNote": "Eski kurtarma anahtarın bu kasayı artık açmaz, ama daha önce aldığın yedekleri, otomatik yedek klasöründekiler de, açmaya devam eder. Yeni bir yedek al, eskilerini sil.",
   "settingsLockNow": "Şimdi kilitle",
+  "unavailableTransientTitle": "Kasa şu an açılamadı",
+  "unavailableTransientMessage": "Kasa dosyasına şu an erişilemedi: başka bir program kullanıyor ya da diskte yer kalmamış olabilir. Verilerine dokunulmadı.\n\nKeyKey'i kapatıp yeniden aç. Sorun sürerse cihazı yeniden başlat ve diskte yer aç. Depolama alanını temizleme.",
   "unavailableTitle": "Kasa okunamadı",
   "unavailableMessage": "Dosya bozuk ya da KeyKey'in daha yeni bir sürümüne ait. Verilerine dokunulmadı.\n\nDaha yeni bir sürümden geldiysen KeyKey'i güncelle. Dosya bozulduysa ve bir yedeğin varsa: Android ayarlarında KeyKey'in depolama alanını temizle (Uygulamalar → KeyKey → Depolama), sonra kurulumda \"Yedekten geri yükle\"yi seç. Yedekten sonraki değişiklikler geri gelmez. Yedeğin yoksa temizleme; bu dosya ileride kurtarılabilir.",
   "settingsBiometric": "Parmak iziyle aç",

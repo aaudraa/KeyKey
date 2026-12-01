@@ -35,6 +35,27 @@ void main() {
     },
   );
 
+  // Kimlik dosyası okunamıyor ya da yazılamıyorsa uygulama yine açılmalı:
+  // otomatik yedeğin adı yüzünden kasa açılmaz kalmasın.
+  test('geçersiz UTF-8 içerikte yeni kimlik üretiliyor', () async {
+    file.writeAsBytesSync([0xff, 0xfe, 0xfd]);
+    final id = await readOrCreateAutoBackupDevice(
+      file,
+      random: (length) => List.filled(length, 0x12),
+    );
+    expect(id, '121212');
+  });
+
+  test('yazılamıyorsa kimlik yalnızca bellekte tutuluyor', () async {
+    // Dosyanın yerinde bir klasör var: okunamaz ve yazılamaz.
+    Directory(file.path).createSync();
+    final id = await readOrCreateAutoBackupDevice(
+      file,
+      random: (length) => List.filled(length, 0x34),
+    );
+    expect(id, '343434');
+  });
+
   test('bozuk içerik yeni kimlikle değiştiriliyor', () async {
     file.writeAsStringSync('XYZ\n');
     final id = await readOrCreateAutoBackupDevice(

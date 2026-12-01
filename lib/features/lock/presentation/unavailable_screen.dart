@@ -1,15 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:keykey/app/ui/kk_backdrop.dart';
 import 'package:keykey/app/ui/kk_glass.dart';
+import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
 
 /// Kasa dosyası okunamıyor. Dosyaya dokunulmaz, kullanıcı veri kaybetmez.
-class UnavailableScreen extends StatelessWidget {
+/// Geçici hatada (meşgul, dolu disk) depolamayı temizlemek önerilmez.
+class UnavailableScreen extends ConsumerWidget {
   const new({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final status = ref.watch(vaultControllerProvider);
+    final transient = status is VaultUnavailable && status.transient;
     final theme = Theme.of(context);
     return KkScaffold(
       body: SafeArea(
@@ -29,12 +34,19 @@ class UnavailableScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    l10n.unavailableTitle,
+                    transient
+                        ? l10n.unavailableTransientTitle
+                        : l10n.unavailableTitle,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.headlineSmall,
                   ),
                   const SizedBox(height: 12),
-                  Text(l10n.unavailableMessage, textAlign: TextAlign.center),
+                  Text(
+                    transient
+                        ? l10n.unavailableTransientMessage
+                        : l10n.unavailableMessage,
+                    textAlign: TextAlign.center,
+                  ),
                 ],
               ),
             ),

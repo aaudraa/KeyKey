@@ -355,6 +355,14 @@
   "@settingsLockNow": {
     "description": "Settings entry: lock the vault immediately."
   },
+  "unavailableTransientTitle": "The vault can't be opened right now",
+  "@unavailableTransientTitle": {
+    "description": "Title when the vault file exists but could not be accessed at startup (busy, disk full)."
+  },
+  "unavailableTransientMessage": "KeyKey couldn't access the vault file right now: another program may be using it or the disk may be full. Your data was not changed.\n\nClose KeyKey and open it again. If the problem continues, restart the device and free up disk space. Don't clear the storage.",
+  "@unavailableTransientMessage": {
+    "description": "Message when the vault file could not be accessed at startup; it is not damaged."
+  },
   "unavailableTitle": "The vault could not be read",
   "@unavailableTitle": {
     "description": "Title when the vault file cannot be read."

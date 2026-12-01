@@ -1333,5 +1333,17 @@ void main() {
       expect(find.textContaining('depolama alanını temizle'), findsOneWidget);
       expect(find.textContaining('Yedekten geri yükle'), findsOneWidget);
     });
+
+    testWidgets('geçici hatada temizleme önerilmiyor', (tester) async {
+      await pumpKeyKey(
+        tester,
+        status: const VaultUnavailable(transient: true),
+        service: service,
+      );
+
+      expect(find.text('Kasa şu an açılamadı'), findsOneWidget);
+      expect(find.textContaining('kapatıp yeniden aç'), findsOneWidget);
+      expect(find.textContaining('depolama alanını temizle'), findsNothing);
+    });
   });
 }

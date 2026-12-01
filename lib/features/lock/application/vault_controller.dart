@@ -37,7 +37,11 @@ final class VaultRecovering extends VaultStatus {
 
 /// Kasa dosyası bozuk veya daha yeni bir sürüme ait. Dosyaya dokunulmaz.
 final class VaultUnavailable extends VaultStatus {
-  const new();
+  const new({this.transient = false});
+
+  /// Dosya bozuk değil, şu an erişilemedi (meşgul, dolu disk, salt okunur).
+  /// Hata ekranı depolamayı temizlemeyi önermez.
+  final bool transient;
 }
 
 /// Uygulama başlarken `main` tarafından doldurulur.

@@ -72,7 +72,21 @@ Future<List<Override>> bootstrap() async {
     initialTermsAcceptedProvider.overrideWithValue(await termsStore.accepted()),
   ];
 
-  final database = openVaultDatabase(File('${directory.path}/keykey.db'));
+  // Bozuk dosyada kalıcı, öteki hatalarda (meşgul, dolu disk, salt okunur)
+  // geçici hata ekranı: yakalanmazsa `runApp` hiç çağrılmaz, uygulama
+  // açılış ekranında mesajsız kalırdı.
+  final VaultDatabase? database;
+  try {
+    database = openVaultDatabase(File('${directory.path}/keykey.db'));
+  } on Exception {
+    return [
+      ...theme,
+      ...terms,
+      initialVaultStatusProvider.overrideWithValue(
+        const VaultUnavailable(transient: true),
+      ),
+    ];
+  }
   if (database == null) {
     return [
       ...theme,
@@ -178,7 +192,8 @@ VaultDatabase? openVaultDatabase(File file) {
   }
 }
 
-/// Başlangıç durumu: kurulmamış, kilitli ya da okunamıyor.
+/// Başlangıç durumu: kurulmamış, kilitli ya da okunamıyor (bozuksa kalıcı,
+/// meşgul gibi başka bir hatada geçici).
 @visibleForTesting
 Future<VaultStatus> loadVaultStatus(VaultService service) async {
   try {
@@ -188,7 +203,7 @@ Future<VaultStatus> loadVaultStatus(VaultService service) async {
     return const VaultUnavailable();
   } on Exception catch (error) {
     if (_isUnreadable(error)) return const VaultUnavailable();
-    rethrow;
+    return const VaultUnavailable(transient: true);
   }
 }
 
