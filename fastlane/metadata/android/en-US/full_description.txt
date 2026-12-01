@@ -1,28 +1,35 @@
-KeyKey keeps your passwords, passkeys and two-factor codes on your phone, encrypted. No account, no KeyKey server, no ads or analytics. It only goes online for features you turn on yourself.
+Your passwords, 2FA codes, cards and notes in one place: an encrypted vault on your phone. No account to create, no KeyKey server, no ads and no tracking. Only your master password opens the vault.
 
-PASSWORDS
-• Add, edit and search entries; folders, favorites, trash, custom fields
-• Password generator and strength meter
-• Report of weak and reused passwords; optional breach check (Have I Been Pwned): only the first 5 characters of the password's hash are sent, never the password
-• Bank cards and secure notes
+WHY KEYKEY
+• No account: install, set your master password, done.
+• Your data stays with you: the vault lives on your phone. If you want to sync, you pick your own Google Drive or your own server, and the file travels there encrypted too.
+• Open source: anyone can read the code (GPL-3.0).
 
-2FA CODES
-• TOTP, HOTP and Steam Guard codes; add by scanning a QR code or from an image
-• Import from Google Authenticator, Aegis and 2FAS
+SIGNING IN GETS EASIER
+• Fills your username and password in apps and browsers, and offers to save new logins.
+• Fills card details in payment forms.
+• On Android 14 and newer, creates passkeys and signs you in with them.
+• Warns you if a fake app or site asks for your password: apps are matched by their signing certificate.
 
-AUTOFILL AND PASSKEYS
-• Fill and save passwords in Android apps and browsers
-• Fill cards in payment forms
-• Apps are matched by their signing certificate; suspicious cases show a warning
-• Passkey provider on Android 14 and newer: create passkeys and sign in with them
+YOUR 2FA CODES TOO
+• TOTP, HOTP and Steam Guard codes.
+• Add them by scanning a QR code or from a screenshot.
+• Move everything over from Google Authenticator, Aegis or 2FAS in one go.
 
-LOCK, BACKUP AND SYNC
-• Master password, fingerprint unlock, auto-lock, recovery key
-• Encrypted backups and automatic backups to a folder you choose
-• Optional end-to-end encrypted sync between your phones and your computer through Google Drive or your own WebDAV server (Nextcloud, ownCloud)
-• Windows version: open the same vault on your computer
-• Import from Bitwarden, KeePass (.kdbx), KeePassXC, Chrome and Firefox; export if you ever want to leave
+SEE HOW YOUR PASSWORDS ARE DOING
+• Generate strong passwords and see their strength right away.
+• Find weak and reused passwords in the report.
+• Optionally check whether your passwords appear in known data breaches (Have I Been Pwned). Your password is never sent; only the first 5 characters of its hash are.
 
-Vault data is encrypted with XChaCha20-Poly1305 and the master password is strengthened with Argon2id (libsodium). The source code is open (GPL-3.0).
+PHONE AND COMPUTER
+• Sync your vault between your phones and your computer through Google Drive or your own WebDAV server (Nextcloud, ownCloud).
+• Open the same vault on your computer with the Windows version.
 
-The project audited itself, but it has not had an independent security audit. Back up your encrypted vault regularly.
+LOCK AND BACKUP
+• Unlock with your master password or fingerprint; the vault locks itself after the time you choose.
+• Forgot your master password? Your recovery key gets you back in.
+• Make encrypted backups to a folder you choose, or turn on automatic backups.
+• Import from Bitwarden, KeePass, KeePassXC, Chrome and Firefox; export and leave whenever you like.
+
+SECURITY
+The vault is encrypted with XChaCha20-Poly1305 and your master password is strengthened with Argon2id (libsodium). The project audited itself, but it has not had an independent security audit, so we recommend backing up your encrypted vault regularly.
