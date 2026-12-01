@@ -106,6 +106,10 @@ class KkSwitchTile extends StatelessWidget {
     return Semantics(
       toggled: value,
       child: ListTile(
+        // Satır düğme bayrağı taşırsa Windows onu düğme sayar ve anahtarın
+        // açık/kapalı durumunu Ekran Okuyucusu'na hiç iletmez. Dokunma
+        // eylemi düğme bayrağı olmadan da kalır.
+        internalAddSemanticForOnTap: false,
         enabled: enabled,
         leading: secondary,
         title: title,

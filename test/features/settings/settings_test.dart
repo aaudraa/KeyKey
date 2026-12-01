@@ -43,6 +43,25 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  // Yalnızca klavyeyle gezen biri aşağı inince Tab başa dönmeli. Tembel
+  // liste ekrandan çıkan üst satırları atıyordu; Tab ve Shift+Tab onlara
+  // hiç ulaşamıyordu.
+  testWidgets('aşağı kaydırınca üst satırlar odak ağacında kalıyor', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(400, 700)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpSettings(tester);
+    await tester.drag(find.byType(Scrollable).last, const Offset(0, -5000));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Ana parolayı değiştir', skipOffstage: false),
+      findsOneWidget,
+    );
+  });
+
   Future<void> openChangePassword(WidgetTester tester) async {
     await pumpSettings(tester);
     await tester.tap(find.text('Ana parolayı değiştir'));
@@ -246,15 +265,11 @@ void main() {
         addTearDown(tester.view.reset);
         await pumpSettings(tester);
 
-        // Liste tembel kurulur; ilk kaydırmada uzunluğu eksik tahmin edildiği
-        // için en alta iki kaydırmada inilir.
-        for (var i = 0; i < 2; i++) {
-          await tester.drag(
-            find.byType(ListView).first,
-            const Offset(0, -3000),
-          );
-          await tester.pumpAndSettle();
-        }
+        await tester.drag(
+          find.byType(SingleChildScrollView).first,
+          const Offset(0, -6000),
+        );
+        await tester.pumpAndSettle();
 
         final last = tester.getRect(
           find.ancestor(
