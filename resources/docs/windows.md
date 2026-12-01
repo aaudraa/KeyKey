@@ -13,7 +13,7 @@ Kullanıcı parolalarını yalnızca telefonda değil bilgisayarda da kullanıyo
 - **Kurulum:** "Senkrondan kur" (telefondaki kasayı bilgisayara getirme) ve yeni kasa oluşturma, ikisi de Android'deki gibi.
 - **Windows Hello** ile açma; anahtar Hello'ya bağlı (yalnızca onay penceresi değil).
 - **Korunan pano:** kopyalanan parola Windows pano geçmişine ve buluta gitmez, 30 saniye sonra silinir.
-- **Ekran koruması:** KeyKey penceresi ekran görüntüsünde, ekran kaydında ve ekran paylaşımında görünmez.
+- **Ekran koruması:** KeyKey penceresi ekran görüntüsünde, ekran kaydında ve ekran paylaşımında görünmez. AnyDesk gibi uzaktan bağlanma araçları da ekranı yakalayarak gönderdiğinden, uzaktan bağlanan kişi KeyKey penceresini göremez (görev çubuğu önizlemesi siyahtır); bilgisayarın başındaki kişi pencereyi görür.
 - **Geniş pencere düzeni:** liste ve ayrıntı yan yana, klavye kısayolları.
 - **2FA eklemek için QR:** görsel dosyasından ve panodaki görselden (Win+Shift+S ile ekranın bir parçasını kesip Ctrl+V).
 - **Dağıtım:** Microsoft Store (Store'un imzaladığı paket, kendiliğinden güncellenir) ve GitHub yayınında imzasız kurulum dosyası.
