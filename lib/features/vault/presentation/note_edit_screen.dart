@@ -93,6 +93,13 @@ class _NoteEditScreenState extends ConsumerState<NoteEditScreen> {
     );
   }
 
+  /// Kayıt ve onay işareti sürerken form donar: odak alınır ve yeni odak
+  /// verilmez. Yoksa bu arada yazılanlar kaydedilmeden form kapanırdı.
+  Widget _frozen(Widget child) => ExcludeFocus(
+    excluding: _saving || _done,
+    child: IgnorePointer(ignoring: _saving || _done, child: child),
+  );
+
   Future<void> _save() async {
     if (_saving || _done || !_canSave) return;
     final l10n = AppLocalizations.of(context);
@@ -188,57 +195,59 @@ class _NoteEditScreenState extends ConsumerState<NoteEditScreen> {
           },
           onPressed: _canSave ? _save : null,
         ),
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              KkFieldCard(
-                child: SecretField(
-                  controller: _name,
-                  plain: PlainKeyboard.text,
-                  label: l10n.loginName,
-                  obscure: false,
-                  autofocus: _isNew,
-                  textInputAction: TextInputAction.next,
-                  onChanged: _changed,
+        body: _frozen(
+          SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                KkFieldCard(
+                  child: SecretField(
+                    controller: _name,
+                    plain: PlainKeyboard.text,
+                    label: l10n.loginName,
+                    obscure: false,
+                    autofocus: _isNew,
+                    textInputAction: TextInputAction.next,
+                    onChanged: _changed,
+                  ),
                 ),
-              ),
-              KkFieldCard(
-                child: SecretField(
-                  controller: _text,
-                  label: l10n.noteText,
-                  obscure: false,
-                  multiline: true,
-                  maxLines: 12,
-                  inputFormatters: [_textLimit],
-                  textInputAction: TextInputAction.newline,
-                  onChanged: _changed,
+                KkFieldCard(
+                  child: SecretField(
+                    controller: _text,
+                    label: l10n.noteText,
+                    obscure: false,
+                    multiline: true,
+                    maxLines: 12,
+                    inputFormatters: [_textLimit],
+                    textInputAction: TextInputAction.newline,
+                    onChanged: _changed,
+                  ),
                 ),
-              ),
-              KkFieldCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SecretField(
-                      controller: _folder,
-                      plain: PlainKeyboard.text,
-                      label: l10n.loginFolder,
-                      obscure: false,
-                      onChanged: _changed,
-                    ),
-                    FolderSuggestions(
-                      folders: _folders,
-                      controller: _folder,
-                      onPicked: (folder) {
-                        _folder.text = folder;
-                        _changed(folder);
-                      },
-                    ),
-                  ],
+                KkFieldCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SecretField(
+                        controller: _folder,
+                        plain: PlainKeyboard.text,
+                        label: l10n.loginFolder,
+                        obscure: false,
+                        onChanged: _changed,
+                      ),
+                      FolderSuggestions(
+                        folders: _folders,
+                        controller: _folder,
+                        onPicked: (folder) {
+                          _folder.text = folder;
+                          _changed(folder);
+                        },
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

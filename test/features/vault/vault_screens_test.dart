@@ -1160,6 +1160,29 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    // Masaüstünde fareyle Kaydet'e basınca odak kutuda kalıyordu; kayıt ve
+    // onay işareti sürerken yazılanlar kaydedilmeden form kapanıyordu.
+    testWidgets('kayıt sürerken alanlara yazılamıyor', (tester) async {
+      final gate = logins.writeGate = Completer<void>();
+      await pumpVault(tester);
+      await openAddPassword(tester);
+      final name = find.widgetWithText(TextField, 'Ad');
+      await tester.enterText(name, 'Yeni');
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, 'Kaydet'));
+      await tester.pump();
+
+      final focused = FocusManager.instance.primaryFocus?.context;
+      expect(focused?.findAncestorStateOfType<EditableTextState>(), isNull);
+      await tester.tap(name, warnIfMissed: false);
+      await tester.pump();
+      final after = FocusManager.instance.primaryFocus?.context;
+      expect(after?.findAncestorStateOfType<EditableTextState>(), isNull);
+
+      gate.complete();
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('kaydedilmeden çıkarken onay isteniyor', (tester) async {
       await pumpVault(tester);
       await openAddPassword(tester);

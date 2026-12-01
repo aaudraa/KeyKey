@@ -175,6 +175,13 @@ class _LoginEditScreenState extends ConsumerState<LoginEditScreen> {
     );
   }
 
+  /// Kayıt ve onay işareti sürerken form donar: odak alınır ve yeni odak
+  /// verilmez. Yoksa bu arada yazılanlar kaydedilmeden form kapanırdı.
+  Widget _frozen(Widget child) => ExcludeFocus(
+    excluding: _saving || _done,
+    child: IgnorePointer(ignoring: _saving || _done, child: child),
+  );
+
   Future<void> _save() async {
     if (_saving || _done || _name.text.trim().isEmpty) return;
     final l10n = AppLocalizations.of(context);
@@ -301,238 +308,241 @@ class _LoginEditScreenState extends ConsumerState<LoginEditScreen> {
           ),
         ),
         // Form kısa; bütün alanlar hep kurulu kalsın (odak ve kaydırma için).
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              KkFieldCard(
-                child: SecretField(
-                  controller: _name,
-                  plain: PlainKeyboard.text,
-                  label: l10n.loginName,
-                  obscure: false,
-                  autofocus: _isNew,
-                  textInputAction: TextInputAction.next,
-                  onChanged: _changed,
-                ),
-              ),
-              KkFieldCard(
-                child: SecretField(
-                  controller: _username,
-                  label: l10n.loginUsername,
-                  obscure: false,
-                  textInputAction: TextInputAction.next,
-                  onChanged: _changed,
-                ),
-              ),
-              KkFieldCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SecretField(
-                      controller: _password,
-                      label: l10n.loginPassword,
-                      textInputAction: TextInputAction.next,
-                      onChanged: _changed,
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 4, 8, 8),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: ListenableBuilder(
-                              listenable: _password,
-                              builder: (context, _) => _password.text.isEmpty
-                                  ? const SizedBox.shrink()
-                                  : PasswordStrengthMeter(
-                                      password: _password.text,
-                                    ),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          TextButton.icon(
-                            style: TextButton.styleFrom(
-                              backgroundColor: glass.tint,
-                              foregroundColor: theme.colorScheme.onSurface,
-                            ),
-                            onPressed: () async {
-                              final generated = await showGeneratorSheet(
-                                context,
-                              );
-                              if (generated == null) return;
-                              _password.text = generated;
-                              _changed(generated);
-                            },
-                            icon: const Icon(Icons.auto_awesome_rounded),
-                            label: Text(l10n.loginGenerate),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              for (final (index, url) in _urls.indexed)
+        body: _frozen(
+          SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
                 KkFieldCard(
-                  key: ObjectKey(url),
-                  onRemove: index == 0
-                      ? null
-                      : () => setState(() {
-                          _urls.removeAt(index).dispose();
-                          _dirty = true;
-                        }),
-                  removeTooltip: l10n.loginRemoveUrl,
                   child: SecretField(
-                    controller: url,
-                    plain: PlainKeyboard.url,
-                    label: l10n.loginUrl,
+                    controller: _name,
+                    plain: PlainKeyboard.text,
+                    label: l10n.loginName,
                     obscure: false,
-                    focusNode: _focusFor('url-$index'),
+                    autofocus: _isNew,
                     textInputAction: TextInputAction.next,
                     onChanged: _changed,
                   ),
                 ),
-              for (final (index, app) in _apps.indexed)
                 KkFieldCard(
-                  onRemove: () => setState(() {
-                    _apps.removeAt(index);
-                    _dirty = true;
-                  }),
-                  removeTooltip: l10n.loginRemoveApp,
-                  child: ListTile(
-                    leading: Icon(Icons.android_rounded, color: glass.accent),
-                    title: Text(app.packageName),
-                    subtitle: Text(
-                      l10n.loginAppSignature(
-                        formatCertFingerprint(
-                          app.certsSha256.first,
-                          short: true,
-                        ),
-                      ),
-                      style: const TextStyle(fontFamily: 'monospace'),
-                    ),
+                  child: SecretField(
+                    controller: _username,
+                    label: l10n.loginUsername,
+                    obscure: false,
+                    textInputAction: TextInputAction.next,
+                    onChanged: _changed,
                   ),
                 ),
-              if (_showFolder)
                 KkFieldCard(
-                  onRemove: () => setState(() {
-                    _folder.clear();
-                    _showFolder = false;
-                    _dirty = true;
-                  }),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       SecretField(
-                        controller: _folder,
-                        plain: PlainKeyboard.text,
-                        label: l10n.loginFolder,
-                        obscure: false,
-                        focusNode: _focusFor('folder'),
+                        controller: _password,
+                        label: l10n.loginPassword,
                         textInputAction: TextInputAction.next,
                         onChanged: _changed,
                       ),
-                      FolderSuggestions(
-                        folders: _folders,
-                        controller: _folder,
-                        onPicked: (folder) {
-                          _folder.text = folder;
-                          _changed(folder);
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-              if (_showNotes)
-                KkFieldCard(
-                  onRemove: () => setState(() {
-                    _notes.clear();
-                    _showNotes = false;
-                    _dirty = true;
-                  }),
-                  child: SecretField(
-                    controller: _notes,
-                    label: l10n.loginNotes,
-                    obscure: false,
-                    multiline: true,
-                    maxLines: 8,
-                    focusNode: _focusFor('notes'),
-                    textInputAction: TextInputAction.newline,
-                    onChanged: _changed,
-                  ),
-                ),
-              for (final (index, field) in _customFields.indexed)
-                KkFieldCard(
-                  key: ObjectKey(field),
-                  onRemove: () => setState(() {
-                    _customFields.removeAt(index).dispose();
-                    _dirty = true;
-                  }),
-                  child: Column(
-                    children: [
-                      SecretField(
-                        controller: field.name,
-                        label: l10n.loginFieldName,
-                        obscure: false,
-                        focusNode: _focusFor('field-$index'),
-                        textInputAction: TextInputAction.next,
-                        onChanged: _changed,
-                      ),
-                      SecretField(
-                        controller: field.value,
-                        label: l10n.loginFieldValue,
-                        obscure: field.hidden,
-                        textInputAction: TextInputAction.next,
-                        onChanged: _changed,
-                        trailing: IconButton(
-                          tooltip: field.hidden
-                              ? l10n.loginFieldVisible
-                              : l10n.loginFieldHidden,
-                          icon: Icon(
-                            field.hidden
-                                ? Icons.lock_outline_rounded
-                                : Icons.lock_open_rounded,
-                          ),
-                          onPressed: () => setState(() {
-                            field.hidden = !field.hidden;
-                            _dirty = true;
-                          }),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 4, 8, 8),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: ListenableBuilder(
+                                listenable: _password,
+                                builder: (context, _) => _password.text.isEmpty
+                                    ? const SizedBox.shrink()
+                                    : PasswordStrengthMeter(
+                                        password: _password.text,
+                                      ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            TextButton.icon(
+                              style: TextButton.styleFrom(
+                                backgroundColor: glass.tint,
+                                foregroundColor: theme.colorScheme.onSurface,
+                              ),
+                              onPressed: () async {
+                                final generated = await showGeneratorSheet(
+                                  context,
+                                );
+                                if (generated == null) return;
+                                _password.text = generated;
+                                _changed(generated);
+                              },
+                              icon: const Icon(Icons.auto_awesome_rounded),
+                              label: Text(l10n.loginGenerate),
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
                 ),
-              KkMoreOptions(
-                options: [
-                  if (!_showFolder)
-                    KkOption(
-                      label: l10n.formFolder,
-                      onAdd: () =>
-                          _addExtra('folder', () => _showFolder = true),
-                    ),
-                  if (!_showNotes)
-                    KkOption(
-                      label: l10n.formNote,
-                      onAdd: () => _addExtra('notes', () => _showNotes = true),
-                    ),
-                  KkOption(
-                    label: l10n.formCustomField,
-                    onAdd: () => _addExtra(
-                      'field-${_customFields.length}',
-                      () => _customFields.add(_CustomFieldControllers()),
-                    ),
-                  ),
-                  KkOption(
-                    label: l10n.formAnotherSite,
-                    onAdd: () => _addExtra(
-                      'url-${_urls.length}',
-                      () => _urls.add(TextEditingController()),
+                for (final (index, url) in _urls.indexed)
+                  KkFieldCard(
+                    key: ObjectKey(url),
+                    onRemove: index == 0
+                        ? null
+                        : () => setState(() {
+                            _urls.removeAt(index).dispose();
+                            _dirty = true;
+                          }),
+                    removeTooltip: l10n.loginRemoveUrl,
+                    child: SecretField(
+                      controller: url,
+                      plain: PlainKeyboard.url,
+                      label: l10n.loginUrl,
+                      obscure: false,
+                      focusNode: _focusFor('url-$index'),
+                      textInputAction: TextInputAction.next,
+                      onChanged: _changed,
                     ),
                   ),
-                ],
-              ),
-            ],
+                for (final (index, app) in _apps.indexed)
+                  KkFieldCard(
+                    onRemove: () => setState(() {
+                      _apps.removeAt(index);
+                      _dirty = true;
+                    }),
+                    removeTooltip: l10n.loginRemoveApp,
+                    child: ListTile(
+                      leading: Icon(Icons.android_rounded, color: glass.accent),
+                      title: Text(app.packageName),
+                      subtitle: Text(
+                        l10n.loginAppSignature(
+                          formatCertFingerprint(
+                            app.certsSha256.first,
+                            short: true,
+                          ),
+                        ),
+                        style: const TextStyle(fontFamily: 'monospace'),
+                      ),
+                    ),
+                  ),
+                if (_showFolder)
+                  KkFieldCard(
+                    onRemove: () => setState(() {
+                      _folder.clear();
+                      _showFolder = false;
+                      _dirty = true;
+                    }),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SecretField(
+                          controller: _folder,
+                          plain: PlainKeyboard.text,
+                          label: l10n.loginFolder,
+                          obscure: false,
+                          focusNode: _focusFor('folder'),
+                          textInputAction: TextInputAction.next,
+                          onChanged: _changed,
+                        ),
+                        FolderSuggestions(
+                          folders: _folders,
+                          controller: _folder,
+                          onPicked: (folder) {
+                            _folder.text = folder;
+                            _changed(folder);
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                if (_showNotes)
+                  KkFieldCard(
+                    onRemove: () => setState(() {
+                      _notes.clear();
+                      _showNotes = false;
+                      _dirty = true;
+                    }),
+                    child: SecretField(
+                      controller: _notes,
+                      label: l10n.loginNotes,
+                      obscure: false,
+                      multiline: true,
+                      maxLines: 8,
+                      focusNode: _focusFor('notes'),
+                      textInputAction: TextInputAction.newline,
+                      onChanged: _changed,
+                    ),
+                  ),
+                for (final (index, field) in _customFields.indexed)
+                  KkFieldCard(
+                    key: ObjectKey(field),
+                    onRemove: () => setState(() {
+                      _customFields.removeAt(index).dispose();
+                      _dirty = true;
+                    }),
+                    child: Column(
+                      children: [
+                        SecretField(
+                          controller: field.name,
+                          label: l10n.loginFieldName,
+                          obscure: false,
+                          focusNode: _focusFor('field-$index'),
+                          textInputAction: TextInputAction.next,
+                          onChanged: _changed,
+                        ),
+                        SecretField(
+                          controller: field.value,
+                          label: l10n.loginFieldValue,
+                          obscure: field.hidden,
+                          textInputAction: TextInputAction.next,
+                          onChanged: _changed,
+                          trailing: IconButton(
+                            tooltip: field.hidden
+                                ? l10n.loginFieldVisible
+                                : l10n.loginFieldHidden,
+                            icon: Icon(
+                              field.hidden
+                                  ? Icons.lock_outline_rounded
+                                  : Icons.lock_open_rounded,
+                            ),
+                            onPressed: () => setState(() {
+                              field.hidden = !field.hidden;
+                              _dirty = true;
+                            }),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                KkMoreOptions(
+                  options: [
+                    if (!_showFolder)
+                      KkOption(
+                        label: l10n.formFolder,
+                        onAdd: () =>
+                            _addExtra('folder', () => _showFolder = true),
+                      ),
+                    if (!_showNotes)
+                      KkOption(
+                        label: l10n.formNote,
+                        onAdd: () =>
+                            _addExtra('notes', () => _showNotes = true),
+                      ),
+                    KkOption(
+                      label: l10n.formCustomField,
+                      onAdd: () => _addExtra(
+                        'field-${_customFields.length}',
+                        () => _customFields.add(_CustomFieldControllers()),
+                      ),
+                    ),
+                    KkOption(
+                      label: l10n.formAnotherSite,
+                      onAdd: () => _addExtra(
+                        'url-${_urls.length}',
+                        () => _urls.add(TextEditingController()),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
