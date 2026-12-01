@@ -8,7 +8,9 @@ import 'package:keykey/app/ui/kk_split_view.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/lock/presentation/lock_screen.dart';
+import 'package:keykey/features/vault/data/card_content.dart';
 import 'package:keykey/features/vault/data/login_content.dart';
+import 'package:keykey/features/vault/data/note_content.dart';
 import 'package:keykey/features/vault/presentation/login_detail_screen.dart';
 import 'package:keykey/features/vault/presentation/login_edit_screen.dart';
 import 'package:keykey/features/vault/presentation/login_ids.dart';
@@ -52,6 +54,22 @@ void main() {
       status: VaultOpen(service.newSession()),
       service: service,
       logins: FakeLoginRepository(items: [posta]),
+      cards: FakeRecordRepository<CardContent>(
+        items: [
+          FakeRecordRepository.item(
+            CardContent(name: 'Maaş kartı', number: '4111111111111111'),
+            id: 2,
+          ),
+        ],
+      ),
+      notes: FakeRecordRepository<NoteContent>(
+        items: [
+          FakeRecordRepository.item(
+            NoteContent(name: 'Wi-Fi', text: 'ev ağı'),
+            id: 3,
+          ),
+        ],
+      ),
       clipboard: clipboard,
       extraOverrides: [
         platformCapabilitiesProvider.overrideWithValue(capabilities),
@@ -280,6 +298,53 @@ void main() {
     expect(context, isNotNull);
     expect(inList, isFalse);
   }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
+  /// Tab'a basarak "Diğer işlemler" düğmesine gelinebiliyor mu.
+  Future<bool> tabReachesMenu(WidgetTester tester) async {
+    final menus = find.byTooltip('Diğer işlemler').evaluate().toSet();
+    for (var i = 0; i < 30; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      final context = FocusManager.instance.primaryFocus?.context;
+      if (context == null) continue;
+      final hit = menus.any((menu) {
+        var found = false;
+        (context as Element).visitAncestorElements((element) {
+          if (element == menu) found = true;
+          return !found;
+        });
+        return found ||
+            find
+                .descendant(
+                  of: find.byElementPredicate((e) => e == context),
+                  matching: find.byElementPredicate((e) => e == menu),
+                )
+                .evaluate()
+                .isNotEmpty;
+      });
+      if (hit) return true;
+    }
+    return false;
+  }
+
+  for (final (tab, item) in const [
+    ('Parolalar', 'Posta'),
+    ('Kartlar', 'Maaş kartı'),
+    ('Notlar', 'Wi-Fi'),
+  ]) {
+    testWidgets('$tab: Tab ile Diğer işlemler düğmesine geliniyor', (
+      tester,
+    ) async {
+      await pump(tester);
+      await tester.tap(find.text(tab));
+      await tester.pumpAndSettle();
+      expect(await tabReachesMenu(tester), isTrue, reason: 'liste');
+
+      await tester.tap(find.text(item).first);
+      await tester.pumpAndSettle();
+      expect(await tabReachesMenu(tester), isTrue, reason: 'ayrıntı');
+    });
+  }
 
   testWidgets('odak listedeyken de Esc ayrıntıyı kapatıyor', (tester) async {
     await pump(tester);

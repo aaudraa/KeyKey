@@ -130,10 +130,18 @@ final class _PaneTraversal<T extends Intent> extends Action<T> {
   static bool _stuck(FocusNode? node) =>
       node is FocusScopeNode && node.traversalDescendants.isEmpty;
 
+  /// Bölmenin ilk (geriye giderken son) öğesine geçer. Ağaç sırası değil
+  /// ekran sırası: üst çubuk (arama, Diğer işlemler) ağaçta listeden sonra
+  /// geldiği için Tab onları hiç görmüyordu.
   bool _enter(FocusNode pane) {
-    final targets = pane.traversalDescendants
-        .where((node) => node is! FocusScopeNode)
-        .toList();
+    final targets =
+        pane.traversalDescendants
+            .where((node) => node is! FocusScopeNode)
+            .toList()
+          ..sort((a, b) {
+            final byRow = a.rect.top.round().compareTo(b.rect.top.round());
+            return byRow != 0 ? byRow : a.rect.left.compareTo(b.rect.left);
+          });
     if (targets.isEmpty) return false;
     (forward ? targets.first : targets.last).requestFocus();
     return true;
