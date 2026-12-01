@@ -132,7 +132,7 @@ Giriş
      → bekleyen yanıtı verir, hepsini siler
 ```
 
-- **Hangi kayda:** Oluşturmada aynı sitenin (`rpId` sitesi) adresini taşıyan ve kullanıcı adı `userName` olan çöp dışı kayıt varsa passkey ona eklenir; yoksa yeni kayıt: ad `rp.name` (yoksa `rpId`), kullanıcı adı `userName`, adres `https://<rpId>`. Birden çok aday varsa ekran seçtirir. Uygulamadan oluşturulduysa uygulama da kayda bağlanır (doğrulanmışsa).
+- **Hangi kayda:** Oluşturmada aynı sitenin (`rpId` sitesi) adresini taşıyan ve kullanıcı adı `userName` olan çöp dışı kayıt varsa passkey ona eklenir; yoksa yeni kayıt: ad `rp.name` (yoksa `rpId`), kullanıcı adı `userName`, adres `https://<rpId>`. Birden çok aday varsa ekran seçtirir. Uygulamadan oluşturulduysa uygulama da kayda bağlanır (doğrulanmışsa). Kayıtta aynı site ve aynı `userHandle` için passkey varsa yenisi onun yerine geçer (site hesabı yeniden kaydetti); çağıran siteye ait olduğu doğrulanmamış bir uygulamaysa eskisi silinmez, yenisi yanına eklenir: kullanıcı kimliğini bilen bir uygulama gerçek passkey'i kalıcı olarak sildiremez.
 - **Kasa:** Her işlemden sonra kilitlenir (doldurma ekranı gibi).
 - Passkey isteği yoksa (yalnız parola istendi) servis boş yanıt verir.
 

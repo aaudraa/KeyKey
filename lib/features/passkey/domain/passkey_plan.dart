@@ -135,16 +135,19 @@ List<(LoginItem, LoginPasskey)> passkeysFor({
 }
 
 /// Kayda passkey ekler. Aynı site ve aynı kullanıcı kimliğindeki eski
-/// passkey'in yerine geçer (site hesabı yeniden kaydetti). [app] verilirse
-/// ve kayıtta yoksa uygulama da bağlanır.
+/// passkey'in yerine geçer (site hesabı yeniden kaydetti); [replaceSameUser]
+/// kapalıysa (siteye ait olduğu doğrulanmamış uygulama) eskisi kalır.
+/// [app] verilirse ve kayıtta yoksa uygulama da bağlanır.
 LoginContent withPasskey(
   LoginContent content,
   LoginPasskey passkey, {
   LoginApp? app,
+  bool replaceSameUser = true,
 }) {
   final kept = [
     for (final old in content.passkeys)
-      if (old.rpId != passkey.rpId ||
+      if (!replaceSameUser ||
+          old.rpId != passkey.rpId ||
           !_sameBytes(old.userHandle, passkey.userHandle))
         old,
   ];
