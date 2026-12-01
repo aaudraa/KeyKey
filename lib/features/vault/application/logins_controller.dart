@@ -293,12 +293,16 @@ class LoginsController extends Notifier<LoginsState> {
     );
   }
 
+  /// Kayıt listede yoksa (form açıkken başka yerden silindi, yazma onu
+  /// diske geri koydu) eklenir; yoksa kaydedilen kayıt görünmez kalırdı.
   void _swap(LoginItem updated) {
     _replaceItems(
-      (items) => [
-        for (final item in items)
-          if (_sameId(item, updated)) updated else item,
-      ],
+      (items) => items.any((item) => _sameId(item, updated))
+          ? [
+              for (final item in items)
+                if (_sameId(item, updated)) updated else item,
+            ]
+          : [...items, updated],
     );
   }
 

@@ -511,7 +511,12 @@ class FakeLoginRepository implements LoginRepository {
       updatedAt: now,
     );
     final index = items.indexWhere((other) => listEquals(other.id, item.id));
-    items[index] = updated;
+    // Gerçek depo gibi: silinmiş kayıt yazılınca geri gelir.
+    if (index < 0) {
+      items.add(updated);
+    } else {
+      items[index] = updated;
+    }
     return updated;
   }
 }

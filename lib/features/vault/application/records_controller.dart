@@ -245,13 +245,17 @@ class RecordsController<C extends VaultItemContent<C>>
     );
   }
 
+  /// Kayıt listede yoksa (form açıkken başka yerden silindi, yazma onu
+  /// diske geri koydu) eklenir; yoksa kaydedilen kayıt görünmez kalırdı.
   void _swap(VaultRecord<C> updated) {
     final idHex = loginIdHex(updated.id);
     _replaceItems(
-      (items) => [
-        for (final item in items)
-          if (loginIdHex(item.id) == idHex) updated else item,
-      ],
+      (items) => items.any((item) => loginIdHex(item.id) == idHex)
+          ? [
+              for (final item in items)
+                if (loginIdHex(item.id) == idHex) updated else item,
+            ]
+          : [...items, updated],
     );
   }
 

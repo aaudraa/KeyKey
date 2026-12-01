@@ -371,6 +371,27 @@ void main() {
       expect(saved.content.isTrashed, isTrue);
     });
 
+    // Form açıkken kayıt başka yerden (senkron) silinmiş olabilir. Kaydet,
+    // kaydı diske geri yazar; listede de görünmeli, yoksa "kaydedildi"
+    // denen kayıt bir sonraki okumaya dek kaybolmuş gibi durur.
+    test('form açıkken silinen kayıt kaydedilince listede görünüyor', () async {
+      await loaded();
+      final item = await controller().add(const LoginContent(name: 'A'));
+      await repositoryFor(session).deletePermanently(item);
+      await controller().reload();
+      expect((await loaded()).items, isEmpty);
+
+      await controller().saveEdit(
+        item,
+        item.content.copyWith(password: 'yeni'),
+      );
+
+      final state = container.read(loginsControllerProvider) as LoginsLoaded;
+      expect(state.items.single.content.password, 'yeni');
+      final saved = (await repositoryFor(session).loadAll()).items;
+      expect(saved.single.content.password, 'yeni');
+    });
+
     test('yeniden okuma sürerken yapılan değişiklik kaybolmuyor', () async {
       // Senkron bitip liste yeniden okunurken kullanıcı parolayı değiştirdi
       // ve bir kayıt ekledi; okuma eski hali getirse de ikisi de kalmalı.
