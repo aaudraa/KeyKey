@@ -15,6 +15,12 @@ Play Console → Politika ve programlar → **Uygulama içeriği**. Bunların he
 | Finansal özellikler | Uygulamamda finansal özellik yok | Kart bilgisi yalnızca kullanıcının kendi kasasında saklanıp formlara doldurulur; ödeme, bankacılık, kredi ya da kripto para hizmeti yok. |
 | Sağlık | Sağlık özelliği yok | |
 | Reklam kimliği | Hayır, reklam kimliği kullanılmıyor | Manifest'te `AD_ID` izni yok. |
+| Tacirlik durumu (AB) | Tacir değil | Ücretsiz, reklamsız, kişisel hesapla yayımlanan açık kaynak proje. "Tacir" seçilirse adres ve telefon AB'de mağazada herkese açık görünür. |
+| Hizmet şartları | `https://aaudraa.github.io/KeyKey/kosullar/` | İngilizcesi `/terms/`. |
+
+Mağaza girişinin "Yorum" adımında **yapay zekâyla üretilmiş öğe beyanı** sorulur: **Öğeleri etiketleme**. Ekran görüntüleri emülatörde çekilmiş gerçek ekranlar, simge ve öne çıkan görsel betikle çizildi; kodun yapay zekâ asistanıyla yazıldığı tam açıklamada söyleniyor. Uygulamanın kendisinde üretken yapay zekâ özelliği yok.
+
+Play Console 2026-12-01'de formları bu sırayla sordu: gizlilik politikası, oturum açma (uygulama erişimi), reklamlar, içerik derecelendirmesi, hedef kitle, veri güvenliği, reklam kimliği, resmi kurum uygulamaları, finansal özellikler, sağlık, tacirlik durumu ve hizmet şartları.
 
 ## Uygulama erişimi notu (İngilizce)
 
