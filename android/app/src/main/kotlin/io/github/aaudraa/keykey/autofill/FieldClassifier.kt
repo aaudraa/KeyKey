@@ -270,11 +270,19 @@ object FormParser {
         val firstPassword = kinds.indexOfFirst {
             it == FieldKind.PASSWORD || it == FieldKind.NEW_PASSWORD
         }
-        if (firstPassword > 0 && FieldKind.USERNAME !in kinds) {
-            val candidate = (firstPassword - 1 downTo 0).firstOrNull {
-                kinds[it] == null && FieldClassifier.isPlainText(fields[it])
+        // Yalnızca parolanın çerçevesine bakılır: başka çerçevedeki (ana
+        // sayfadaki bülten) bir e-posta kutusu tahmini kapatmasın; çerçeve
+        // süzmesi onu sonra zaten atar.
+        if (firstPassword > 0) {
+            val frame = fields[firstPassword].frameDomain?.lowercase(Locale.ROOT)
+            fun sameFrame(index: Int) = fields[index].frameDomain?.lowercase(Locale.ROOT) == frame
+            val hasUsername = kinds.indices.any { kinds[it] == FieldKind.USERNAME && sameFrame(it) }
+            if (!hasUsername) {
+                val candidate = (firstPassword - 1 downTo 0).firstOrNull {
+                    kinds[it] == null && sameFrame(it) && FieldClassifier.isPlainText(fields[it])
+                }
+                if (candidate != null) kinds[candidate] = FieldKind.USERNAME
             }
-            if (candidate != null) kinds[candidate] = FieldKind.USERNAME
         }
         val grouped = mutableMapOf<FieldKind, MutableList<Int>>()
         kinds.forEachIndexed { index, kind ->

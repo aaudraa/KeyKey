@@ -41,6 +41,29 @@ class FieldClassifierTest {
     }
 
     @Test
+    fun başkaÇerçevedekiEpostaKullanıcıAdıTahmininiKapatmıyor() {
+        // Ana sayfada bülten kutusu, giriş formu iframe'de ve kullanıcı adı
+        // kutusunda anahtar sözcük yok.
+        val form = FormParser.parse(
+            listOf(
+                FieldInfo(inputType = 0x1 or 0x20, hint = "Bülten", frameDomain = "site.example"),
+                FieldInfo(inputType = text, frameDomain = "giris.site.example"),
+                FieldInfo(inputType = textPassword, frameDomain = "giris.site.example"),
+            ),
+        )
+        assertEquals(listOf(0, 1), form.of(FieldKind.USERNAME))
+        val scoped = CredentialFrame.restrict(
+            form,
+            listOf(
+                FieldInfo(inputType = 0x1 or 0x20, hint = "Bülten", frameDomain = "site.example"),
+                FieldInfo(inputType = text, frameDomain = "giris.site.example"),
+                FieldInfo(inputType = textPassword, frameDomain = "giris.site.example"),
+            ),
+        ).form
+        assertEquals(listOf(1), scoped.of(FieldKind.USERNAME))
+    }
+
+    @Test
     fun sisteminParolaIpucuYeniParolayıGizlemiyor() {
         // Sistem ipucu geliştiriciden gelmez; parola değiştirme formunda yeni
         // parola kutuları giriş parolası sayılırsa yeni parola kaydedilmezdi.
