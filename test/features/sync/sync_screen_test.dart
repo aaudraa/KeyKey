@@ -397,6 +397,28 @@ void main() {
       expect(find.text('Nereyle eşitlensin?'), findsOneWidget);
     });
 
+    // Süren eşitleme kendi dosyasını yükler; silme ondan önce olursa dosya
+    // sunucuya geri gelir.
+    testWidgets('kapatma süren eşitlemeyi bekleyip sonra siliyor', (
+      tester,
+    ) async {
+      await openSync(tester);
+      final gate = sync.gate = Completer<void>();
+      await tester.tap(find.text('Şimdi eşitle'));
+      await tester.pump();
+      await tester.scrollUntilVisible(find.text('Senkronu kapat'), 200);
+      await tester.tap(find.text('Senkronu kapat'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Kapat'));
+      await tester.pump();
+
+      gate.complete();
+      await tester.pumpAndSettle();
+
+      expect(sync.events, ['sync', 'sync', 'remove']);
+      expect(settings.settings.sync, isNull);
+    });
+
     testWidgets('kutu kaldırılınca dosya kalıyor', (tester) async {
       await openSync(tester);
       await tester.scrollUntilVisible(find.text('Senkronu kapat'), 200);

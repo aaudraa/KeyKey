@@ -306,26 +306,30 @@ class _TurnOffSection extends ConsumerWidget {
       drive: sync is DriveSyncSettings,
     );
     if (deleteFile == null) return;
-    var deleted = true;
-    if (deleteFile) {
-      try {
-        await ref
-            .read(syncServiceProvider)
-            .removeDevice(sync, ref.read(autoBackupDeviceProvider));
-      } on Exception {
-        deleted = false;
-      }
-    }
+    // Ayar silinince bu bölüm ağaçtan kalkar; gerekenler önceden alınır.
+    final service = ref.read(syncServiceProvider);
+    final device = ref.read(autoBackupDeviceProvider);
+    final controller = ref.read(syncControllerProvider.notifier);
+    final driveAuth = ref.read(driveAuthProvider);
+    // Önce ayar silinir ki yeni eşitleme başlamasın; süren eşitleme kendi
+    // dosyasını yükleyebileceği için dosya o bittikten sonra silinir.
     try {
       await ref.read(settingsControllerProvider.notifier).setSync(null);
     } on VaultLockedException {
       return;
     }
+    await controller.whenIdle();
+    var deleted = true;
+    if (deleteFile) {
+      try {
+        await service.removeDevice(sync, device);
+      } on Exception {
+        deleted = false;
+      }
+    }
     // Masaüstünde saklanan Google izni bu cihazda silinir; Google'da iptal
     // edilmez (resources/docs/windows.md, "Bağlantıyı kesme").
-    if (sync is DriveSyncSettings) {
-      await ref.read(driveAuthProvider).forget(sync.account);
-    }
+    if (sync is DriveSyncSettings) await driveAuth.forget(sync.account);
     snack(deleted ? l10n.syncDisabled : l10n.syncDeleteFailed);
   }
 }
