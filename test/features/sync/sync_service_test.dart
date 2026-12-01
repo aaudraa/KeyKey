@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:drift/drift.dart'
+    show ApplyInterceptor, QueryExecutor, QueryInterceptor, TransactionExecutor;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keykey/core/backup/backup_codec.dart';
@@ -70,6 +72,26 @@ final class FakeSyncTransport implements SyncTransport {
   }
 }
 
+/// İşlem dışında üst bilgi tablosunu okuyan sorguları sayar.
+final class _MetaReads extends QueryInterceptor {
+  bool recording = false;
+  int outside = 0;
+
+  @override
+  Future<List<Map<String, Object?>>> runSelect(
+    QueryExecutor executor,
+    String statement,
+    List<Object?> args,
+  ) {
+    if (recording &&
+        statement.contains('vault_meta') &&
+        executor is! TransactionExecutor) {
+      outside++;
+    }
+    return super.runSelect(executor, statement, args);
+  }
+}
+
 /// Aynı kasayı taşıyan bir telefon: kendi SQLite'ı ve oturumu.
 final class _Phone {
   new(this.device, this.database, this.store, this.session, this.service);
@@ -131,8 +153,11 @@ void main() {
   );
 
   /// Yeni bir kasa kurar.
-  Future<_Phone> first(String device) async {
-    final database = VaultDatabase(NativeDatabase.memory());
+  Future<_Phone> first(String device, {QueryInterceptor? interceptor}) async {
+    final executor = NativeDatabase.memory();
+    final database = VaultDatabase(
+      interceptor == null ? executor : executor.interceptWith(interceptor),
+    );
     final store = VaultStore(database);
     final vaults = VaultService(sodium: sodium, store: store);
     final pending = await vaults.prepareVault('Ana-Parola-2026');
@@ -254,6 +279,28 @@ void main() {
       await edit;
 
       expect(await loginName(a, 1), 'A yeni');
+    });
+
+    // Üst bilgi ve yuva zamanları ayrı ayrı okunursa araya giren bir parola
+    // değişikliği eski yuvayı yeni zamanla yükletir; öteki telefonlar
+    // parolayı geri alabilir. Birleşmiş durum da aynı işlemde okunmalı.
+    test('birleşmiş durum işlem içinde okunuyor', () async {
+      final recorder = _MetaReads();
+      final a = await first('a1b2c3', interceptor: recorder);
+      await addLogin(a, 1);
+      await a.sync();
+      final b = await second(a, 'b2c3d4');
+      await addLogin(b, 2);
+      await b.sync();
+
+      recorder
+        ..outside = 0
+        ..recording = true;
+      final result = await a.sync();
+      recorder.recording = false;
+
+      expect(result.changedLocal, isTrue);
+      expect(recorder.outside, 0);
     });
 
     test('kasa bu arada başka bir kasayla değiştirildiyse hiçbir şey '
