@@ -51,6 +51,13 @@ final class DesktopDriveAuth implements DriveAuth {
   /// Bellekteki erişim jetonu.
   ({String account, String token, DateTime expiresAt})? _access;
 
+  /// Son saklanan izin ve hangi oturumun anahtarıyla saklandığı. Başka
+  /// kasaya katılma ya da geri yükleme cihaz sırlarını siler ve anahtarı
+  /// değiştirir; izin yeni oturumda yeniden saklanır, yoksa erişim jetonu
+  /// bitince tarayıcıda yeniden giriş gerekirdi.
+  ({String account, String refreshToken})? _saved;
+  VaultSession? _savedFor;
+
   @override
   Future<bool> isAvailable() async => _google != null;
 
@@ -99,6 +106,16 @@ final class DesktopDriveAuth implements DriveAuth {
       return await _keep(session, wanted, pending.grant);
     }
 
+    final saved = _saved;
+    if (saved != null &&
+        saved.account == wanted &&
+        !identical(_savedFor, session)) {
+      if (await _read(session) == null) {
+        await _save(session, wanted, saved.refreshToken);
+      }
+      _savedFor = session;
+    }
+
     final access = _access;
     if (access != null &&
         access.account == wanted &&
@@ -118,6 +135,7 @@ final class DesktopDriveAuth implements DriveAuth {
         );
         return DriveAuthorized(token.accessToken);
       } on DesktopAuthRevoked {
+        _saved = null;
         await _store.deleteDeviceSecret(_name);
       } on DesktopAuthFailed {
         return const DriveAuthFailed();
@@ -146,6 +164,8 @@ final class DesktopDriveAuth implements DriveAuth {
     _pending = null;
     _unsaved = null;
     _access = null;
+    _saved = null;
+    _savedFor = null;
     _google?.cancel();
     await _store.deleteDeviceSecret(_name);
   }
@@ -227,6 +247,8 @@ final class DesktopDriveAuth implements DriveAuth {
     );
     try {
       await _store.writeDeviceSecret(_name, cipher.encrypt(_name, plain));
+      _saved = (account: account, refreshToken: refreshToken);
+      _savedFor = session;
     } finally {
       cipher.dispose();
       plain.fillRange(0, plain.length, 0);

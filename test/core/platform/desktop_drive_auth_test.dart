@@ -174,6 +174,35 @@ void main() {
     },
   );
 
+  // Başka kasaya katılmak (ya da geri yükleyip değiştirmek) cihaz sırlarını
+  // siler ve kasa anahtarını değiştirir. İzin bellekteyken yeni anahtarla
+  // yeniden saklanmalı; yoksa erişim jetonu bitince yeniden giriş gerekirdi.
+  test('kasa değişince izin yeni kasanın anahtarıyla saklanıyor', () async {
+    google.grants.add(_grant('a'));
+    final first = session;
+    final auth = DesktopDriveAuth(
+      store: store,
+      sodium: sodium,
+      session: () => session,
+      google: google,
+      accountEmail: (token) async => emails[token]!,
+    );
+    await auth.chooseAccount();
+    await auth.authorize('furkan@gmail.com', interactive: true);
+
+    await store.deleteDeviceSecret(VaultStore.driveRefreshToken);
+    session = FakeVaultService(sodium).newSession();
+    first.dispose();
+    await auth.authorize('furkan@gmail.com', interactive: false);
+    expect(await storedToken(), contains('yenileme-a'));
+
+    // Erişim jetonu bitti: tarayıcısız yenileniyor.
+    await auth.clearToken('erisim-a');
+    final result = await auth.authorize('furkan@gmail.com', interactive: false);
+    expect(result, isA<DriveAuthorized>());
+    expect(google.signIns, hasLength(1));
+  });
+
   test('Google jetonu reddederse jeton siliniyor, otomatik eşitleme '
       'tarayıcı açmıyor', () async {
     google.grants.add(_grant('a'));
