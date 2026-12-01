@@ -205,15 +205,20 @@ final class _ProtoReader {
 
   /// En fazla 64 bit. Daha uzunu veya eksi sayılar reddedilir.
   int varint() {
+    final result = _rawVarint();
+    if (result < 0) GoogleMigration._fail('Eksi sayı.');
+    return result;
+  }
+
+  /// İşaretine bakılmayan 64 bitlik sayı. Kullanılmayan alanlar bununla
+  /// atlanır: eksi bir int32 (ör. `batch_id`) 10 baytlık varint olarak gelir.
+  int _rawVarint() {
     var result = 0;
     for (var shift = 0; shift < 64; shift += 7) {
       if (isDone) GoogleMigration._fail('Yarım sayı.');
       final byte = _bytes[_position++];
       result |= (byte & 0x7f) << shift;
-      if (byte & 0x80 == 0) {
-        if (result < 0) GoogleMigration._fail('Eksi sayı.');
-        return result;
-      }
+      if (byte & 0x80 == 0) return result;
     }
     GoogleMigration._fail('Çok uzun sayı.');
   }
@@ -239,7 +244,7 @@ final class _ProtoReader {
   void skip(int wireType) {
     switch (wireType) {
       case wireVarint:
-        varint();
+        _rawVarint();
       case wireFixed64:
         _advance(8);
       case wireLength:
