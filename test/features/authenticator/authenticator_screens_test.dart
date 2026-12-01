@@ -525,6 +525,34 @@ void main() {
       expect(clipboard.copied, ['287082']);
     });
 
+    // Bağlantı ya da içe aktarma en büyük sayacı kabul ediyor; kod üretme
+    // sessizce yakalanmamış hata vermemeli.
+    testWidgets('sayacı sona ulaşmış HOTP hesabında söyleniyor', (
+      tester,
+    ) async {
+      otps.items
+        ..clear()
+        ..add(
+          FakeOtpRepository.item(
+            OtpContent(
+              parameters: OtpParameters.hotp(
+                secret: rfcSecret,
+                counter: 9223372036854775807,
+              ),
+              issuer: 'Sayaçlı',
+            ),
+            id: 9,
+          ),
+        );
+      await openAuthenticator(tester);
+      await tester.tap(find.widgetWithText(TextButton, 'Kod üret'));
+      await settle(tester);
+      expect(
+        find.text('Bu hesabın sayacı sona ulaştı; yeni kod üretilemiyor.'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('düzenlenen HOTP hesabında eski kod kalmıyor', (tester) async {
       otps.items
         ..clear()

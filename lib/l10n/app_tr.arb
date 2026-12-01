@@ -290,6 +290,7 @@
   "otpUnnamed": "Adsız",
   "otpNext": "Sıradaki: {code}",
   "otpGenerate": "Kod üret",
+  "otpCounterExhausted": "Bu hesabın sayacı sona ulaştı; yeni kod üretilemiyor.",
   "otpSecondsLeft": "{seconds, plural, other{{seconds} saniye kaldı}}",
   "otpCopyCode": "Kodu kopyala",
   "otpClockHelp": "Kodlar tutmuyor mu?",

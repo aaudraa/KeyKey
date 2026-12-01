@@ -1236,6 +1236,10 @@
       }
     }
   },
+  "otpCounterExhausted": "This account's counter has run out; no new code can be generated.",
+  "@otpCounterExhausted": {
+    "description": "Shown when an HOTP account is already at the largest counter value."
+  },
   "otpGenerate": "Generate code",
   "@otpGenerate": {
     "description": "Button that produces the next counter-based (HOTP) code."

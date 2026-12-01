@@ -84,6 +84,11 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen> {
   Future<void> _copy(String code) => copySensitive(context, ref, code);
 
   Future<void> _generate(OtpItem item) async {
+    // Sayaç en büyük değerde; artırılırsa eksiye taşardı.
+    if (item.content.parameters.counterExhausted) {
+      kkSnackFor(context)(AppLocalizations.of(context).otpCounterExhausted);
+      return;
+    }
     final controller = ref.read(otpsControllerProvider.notifier);
     try {
       final code = await controller.nextHotpCode(item);

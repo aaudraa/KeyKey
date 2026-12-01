@@ -118,6 +118,9 @@ final class OtpParameters {
 
   static bool isValidCounter(int counter) => counter >= 0;
 
+  /// HOTP sayacı en büyük değerde; yeni kod üretilemez.
+  bool get counterExhausted => counter == _maxInt;
+
   /// HOTP sayacı bir artırılmış hali. TOTP'de çağrılamaz.
   OtpParameters withNextCounter() {
     final current = counter;

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -91,6 +92,19 @@ void main() {
     expect(find.text('İçe aktar'), findsNothing);
     final deno = otps.items.firstWhere((item) => item.content.issuer == 'Deno');
     expect(deno.content.account, 'Mason');
+  });
+
+  testWidgets('yazma hata verirse söyleniyor, ekran açık kalıyor', (
+    tester,
+  ) async {
+    otps.addErrors.add(const FileSystemException('disk dolu'));
+    await importFile(tester, 'aegis_plain.json');
+
+    await tester.tap(find.text('7 hesabı ekle'));
+    await settle(tester);
+
+    expect(find.text('Kayıt kaydedilemedi.'), findsOneWidget);
+    expect(find.text('7 hesabı ekle'), findsOneWidget);
   });
 
   testWidgets('zaten ekli hesap işaretleniyor ve seçilemiyor', (tester) async {

@@ -49,6 +49,11 @@ class _LinkedOtpTileState extends ConsumerState<LinkedOtpTile> {
   Future<bool> _copy(String code) => copySensitive(context, ref, code);
 
   Future<void> _generate() async {
+    // Sayaç en büyük değerde; artırılırsa eksiye taşardı.
+    if (widget.item.content.parameters.counterExhausted) {
+      kkSnackFor(context)(AppLocalizations.of(context).otpCounterExhausted);
+      return;
+    }
     try {
       final code = await ref
           .read(otpsControllerProvider.notifier)
