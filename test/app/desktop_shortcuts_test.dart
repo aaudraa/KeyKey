@@ -126,6 +126,26 @@ void main() {
     expect(find.widgetWithText(TextField, 'Posta (iş)'), findsOneWidget);
   });
 
+  // Gerçek yol: ayrıntıdaki Düzenle formu push ile açar; gezginin adresi
+  // ayrıntıda kalır, koruma en üstteki eşleşmeye bakmalı.
+  testWidgets('Düzenle ile açılan formda Ctrl+N yazılanları atmıyor', (
+    tester,
+  ) async {
+    await pump(tester);
+    await openPosta(tester);
+    await tester.tap(find.byIcon(Icons.edit_rounded));
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginEditScreen), findsOneWidget);
+    final name = find.widgetWithText(TextField, 'Posta');
+    await tester.enterText(name, 'Posta (iş)');
+    await tester.pump();
+
+    await press(tester, LogicalKeyboardKey.keyN);
+
+    expect(find.byType(LoginEditScreen), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Posta (iş)'), findsOneWidget);
+  });
+
   testWidgets('Esc ayrıntıyı kapatıyor', (tester) async {
     await pump(tester);
     await openPosta(tester);

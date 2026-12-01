@@ -180,12 +180,9 @@ final class _NewItemAction extends Action<_NewItem> {
 
   String? _target() {
     if (_ref.read(vaultControllerProvider) is! VaultOpen) return null;
-    final path = _ref
-        .read(routerProvider)
-        .routerDelegate
-        .currentConfiguration
-        .uri
-        .path;
+    // `currentConfiguration.uri` push ile açılan formu göstermez (adres
+    // ayrıntıda kalır); en üstteki eşleşmenin durumu formun adresini verir.
+    final path = _ref.read(routerProvider).state.uri.path;
     // Açık bir form varken `go` formun "değişiklikler atılsın mı" sorusunu
     // atlar; yazılanlar sessizce giderdi.
     if (path.endsWith('/yeni') || path.endsWith('/duzenle')) return null;
