@@ -1,9 +1,13 @@
+import 'dart:async';
+import 'dart:typed_data';
+
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keykey/core/crypto/crypto_exceptions.dart';
 import 'package:keykey/core/storage/vault_database.dart';
 import 'package:keykey/core/storage/vault_store.dart';
+import 'package:keykey/core/vault/biometric_bridge.dart';
 import 'package:keykey/core/vault/vault_service.dart';
 import 'package:keykey/core/vault/vault_session.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
@@ -326,6 +330,63 @@ void main() {
     });
   });
 
+  // Windows Hello penceresi kipli değil: Hello beklerken kilit ekranı
+  // kullanılabilir kalıyor. Hello sonradan biterse kasanın o anki hali
+  // (parolayla açılmış ya da kurtarmada) değişmemeli.
+  group('Hello beklerken başka yolla açılırsa', () {
+    const texts = BiometricTexts(title: 'Başlık', negativeButton: 'Vazgeç');
+    late _GatedBridge bridge;
+    late String recoveryText;
+
+    setUp(() async {
+      bridge = _GatedBridge();
+      final store = VaultStore(database);
+      service = VaultService(sodium: sodium, store: store, biometric: bridge);
+      container = ProviderContainer(
+        overrides: [
+          vaultServiceProvider.overrideWithValue(service),
+          initialVaultStatusProvider.overrideWithValue(const VaultNotSetUp()),
+        ],
+      );
+      addTearDown(container.dispose);
+      recoveryText = await controller().prepareVault(password);
+      await controller().confirmSetup(recoveryText);
+      expect(
+        await controller().enableBiometric(texts),
+        isA<BiometricSuccess<void>>(),
+      );
+      controller().lock();
+    });
+
+    test('parolayla açılan oturum yerinde kalıyor', () async {
+      bridge.gate = Completer<void>();
+      final hello = controller().unlockWithBiometric(texts);
+      await controller().unlockWithPassword(password);
+      final opened = (status() as VaultOpen).session;
+
+      bridge.gate!.complete();
+      await hello;
+
+      expect((status() as VaultOpen).session, same(opened));
+      expect(opened.isDisposed, isFalse);
+    });
+
+    test('kurtarma yeni parola istemeye devam ediyor', () async {
+      bridge.gate = Completer<void>();
+      final hello = controller().unlockWithBiometric(texts);
+      expect(
+        () => controller().unlockWithRecoveryKey(recoveryText),
+        returnsNormally,
+      );
+      expect(status(), isA<VaultRecovering>());
+
+      bridge.gate!.complete();
+      await hello;
+
+      expect(status(), isA<VaultRecovering>());
+    });
+  });
+
   group('kurtarma', () {
     test('yeni parola belirlenmeden kasa açık sayılmıyor', () async {
       final text = await setUpLockedVault();
@@ -375,4 +436,47 @@ void main() {
       expect(status(), isA<VaultLocked>());
     });
   });
+}
+
+/// Keystore'u taklit eder; [gate] verilirse açma onu bekler.
+final class _GatedBridge implements BiometricBridge {
+  Completer<void>? gate;
+
+  static const _tag = 16;
+
+  @override
+  Future<BiometricSupport> support() async => BiometricSupport.available;
+
+  @override
+  Future<BiometricOutcome<StoredBiometricSlot>> wrap(
+    Uint8List plainText,
+    Uint8List associatedData,
+    BiometricTexts texts,
+  ) async {
+    final cipherText = Uint8List(plainText.length + _tag)
+      ..setRange(0, plainText.length, plainText.map((byte) => byte ^ 0x5A));
+    return BiometricSuccess(
+      StoredBiometricSlot(iv: Uint8List(12), cipherText: cipherText),
+    );
+  }
+
+  @override
+  Future<BiometricOutcome<Uint8List>> unwrap(
+    StoredBiometricSlot slot,
+    Uint8List associatedData,
+    BiometricTexts texts,
+  ) async {
+    await gate?.future;
+    return BiometricSuccess(
+      Uint8List.fromList(
+        slot.cipherText
+            .sublist(0, slot.cipherText.length - _tag)
+            .map((byte) => byte ^ 0x5A)
+            .toList(),
+      ),
+    );
+  }
+
+  @override
+  Future<void> deleteKey() async {}
 }

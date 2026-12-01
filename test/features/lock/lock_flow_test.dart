@@ -1244,6 +1244,23 @@ void main() {
       expect(find.text(lockedTitle), findsOneWidget);
     });
 
+    // Windows Hello penceresi KeyKey'in arkasında kalabiliyor; ikinci basış
+    // ikinci bir istek açıp "açılamadı" dememeli.
+    testWidgets('pencere açıkken düğme ikinci istek açmıyor', (tester) async {
+      enableFake();
+      final gate = service.biometricGate = Completer<void>();
+      await pumpLocked(tester);
+      expect(service.biometricPrompts, 1);
+
+      await tester.tap(find.byTooltip('Parmak izi kullan'));
+      await tester.pump();
+
+      expect(service.biometricPrompts, 1);
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(find.text(lockedTitle), findsOneWidget);
+    });
+
     testWidgets('başarılı olunca kasa açılıyor', (tester) async {
       enableFake();
       service.nextBiometric = const BiometricSuccess(null);

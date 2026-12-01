@@ -160,15 +160,20 @@ class VaultController extends Notifier<VaultStatus> {
     final generation = _lockGeneration;
     final outcome = await _service.unlockWithPassword(status.header, password);
     final session = outcome.session;
-    if (session != null) {
-      if (generation == _lockGeneration) {
-        _session = session;
-        state = VaultOpen(session);
-      } else {
-        session.dispose();
-      }
-    }
+    if (session != null) _adopt(session, generation);
     return outcome.attempt;
+  }
+
+  /// Beklerken açılan oturumu kasa hâlâ kilitliyse alır, değilse siler.
+  /// Windows Hello penceresi kipli değil: Hello beklerken kasa parolayla
+  /// açılmış ya da kurtarmaya geçmiş olabilir; o oturum ezilmez.
+  void _adopt(VaultSession session, int generation) {
+    if (generation == _lockGeneration && state is VaultLocked) {
+      _session = session;
+      state = VaultOpen(session);
+    } else {
+      session.dispose();
+    }
   }
 
   /// Geçersizse hata fırlatır. Başarılıysa yeni parola belirlenmesi gerekir.
@@ -292,12 +297,7 @@ class VaultController extends Notifier<VaultStatus> {
     final outcome = await _service.unlockWithBiometric(status.header, texts);
     switch (outcome) {
       case BiometricSuccess(value: final session):
-        if (generation == _lockGeneration) {
-          _session = session;
-          state = VaultOpen(session);
-        } else {
-          session.dispose();
-        }
+        _adopt(session, generation);
         return const BiometricSuccess(null);
       case BiometricCancelled():
         return const BiometricCancelled();

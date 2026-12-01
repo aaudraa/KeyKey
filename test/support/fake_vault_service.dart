@@ -282,6 +282,7 @@ class FakeVaultService implements VaultService {
     BiometricTexts texts,
   ) async {
     biometricPrompts++;
+    await biometricGate?.future;
     return switch (nextBiometric) {
       BiometricSuccess() => BiometricSuccess(newSession()),
       BiometricCancelled() => const BiometricCancelled(),

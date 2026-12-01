@@ -59,6 +59,11 @@ class _LockScreenState extends ConsumerState<LockScreen> {
   /// paroladan sonra geri verilir ki kullanıcı hemen yeniden yazabilsin.
   final _passwordFocus = FocusNode();
   bool _busy = false;
+
+  /// Parmak izi ya da Hello isteği sürüyor. Windows Hello penceresi kipli
+  /// değil ve KeyKey'in arkasında kalabiliyor; ikinci basış ikinci bir istek
+  /// açmaz. Parola kutusu açık kalır ki pencere kaybolursa yine girilebilsin.
+  bool _biometricPending = false;
   bool _biometricReady = false;
   String? _error;
 
@@ -88,9 +93,12 @@ class _LockScreenState extends ConsumerState<LockScreen> {
   );
 
   Future<void> _unlockWithBiometric() async {
-    if (_busy) return;
+    if (_busy || _biometricPending) return;
     final l10n = AppLocalizations.of(context);
-    setState(() => _error = null);
+    setState(() {
+      _error = null;
+      _biometricPending = true;
+    });
     final BiometricOutcome<void> outcome;
     try {
       outcome = await ref
@@ -102,10 +110,16 @@ class _LockScreenState extends ConsumerState<LockScreen> {
             ),
           );
     } on Exception {
-      if (mounted) setState(() => _error = _words(l10n).failed);
+      if (mounted) {
+        setState(() {
+          _biometricPending = false;
+          _error = _words(l10n).failed;
+        });
+      }
       return;
     }
     if (!mounted) return;
+    setState(() => _biometricPending = false);
     switch (outcome) {
       case BiometricSuccess() || BiometricCancelled():
         break;
@@ -239,7 +253,9 @@ class _LockScreenState extends ConsumerState<LockScreen> {
                 icon: Icons.fingerprint_rounded,
                 tooltip: _words(l10n).useButton,
                 size: 56,
-                onPressed: _busy ? null : _unlockWithBiometric,
+                onPressed: _busy || _biometricPending
+                    ? null
+                    : _unlockWithBiometric,
               ),
             ),
           ),
