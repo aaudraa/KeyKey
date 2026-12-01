@@ -582,6 +582,7 @@ void main() {
       expect(saved.account, 'furkan@gmail.com');
       expect(sync.calls, 1);
       expect(find.text('Google Drive · furkan@gmail.com'), findsOneWidget);
+      expect(drive.forgotten, isEmpty);
     });
 
     testWidgets('hesap ilk izinde de sonraki eşitlemelerdeki gibi küçük harf', (
@@ -654,6 +655,10 @@ void main() {
         findsOneWidget,
       );
       expect(settings.settings.sync, isNull);
+      // Senkron açılmadı: masaüstünde saklanan izin bu cihazda kalmaz.
+      await tester.tap(find.text('Tamam'));
+      await tester.pumpAndSettle();
+      expect(drive.forgotten, ['furkan@gmail.com']);
     });
 
     testWidgets(

@@ -164,8 +164,10 @@ class _SyncSetupFormState extends ConsumerState<SyncSetupForm> {
       _busy = true;
       _error = null;
     });
+    final driveAuth = ref.read(driveAuthProvider);
+    SyncSettings? connected;
     try {
-      final settings = await connectDrive(ref);
+      final settings = connected = await connectDrive(ref);
       // Kasa bu arada kilitlendiyse ekran gitmiştir; klasöre bakılmaz.
       if (settings == null || !mounted) return;
       final folder = await ref
@@ -180,6 +182,16 @@ class _SyncSetupFormState extends ConsumerState<SyncSetupForm> {
       }
     } finally {
       if (mounted && _busy) setState(() => _busy = false);
+      // Masaüstünde izin "Bağlan"da saklanır. Senkron açılmadan bırakıldıysa
+      // (karışık klasör, katılmaktan vazgeçme, klasör hatası) bu cihazda
+      // kalmasın; kapatma düğmesi senkron kapalıyken yok. Yeni telefonda izin
+      // kasa kurulana dek yalnızca bellekte, ona dokunulmaz.
+      if (connected is DriveSyncSettings && !widget.newPhone && mounted) {
+        final now = ref.read(settingsControllerProvider)?.sync;
+        if (now is! DriveSyncSettings || now.account != connected.account) {
+          await driveAuth.forget(connected.account);
+        }
+      }
     }
   }
 
