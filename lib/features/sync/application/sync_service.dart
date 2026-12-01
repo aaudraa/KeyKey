@@ -206,7 +206,15 @@ class SyncService {
       final etag = remote.etag;
       if (etag != null && memory._etags[remote.name] == etag) continue;
       final device = _deviceOf(remote.name);
-      final bytes = await transport.read(remote.name);
+      final Uint8List bytes;
+      try {
+        bytes = await transport.read(remote.name);
+      } on SyncTransportException catch (error) {
+        // Listeyle okuma arasında silindi (o telefon senkronu kapattı ya da
+        // kaldırıldı); tur bu yüzden düşmez.
+        if (error.kind == SyncFailureKind.notFound) continue;
+        rethrow;
+      }
       try {
         downloaded.add((remote, _codec.parse(bytes)));
       } on NewerBackupException {
