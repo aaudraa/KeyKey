@@ -134,6 +134,37 @@ void main() {
     expect(find.byKey(KkSplitView.emptyDetailKey), findsOneWidget);
   });
 
+  /// Tab'a [limit] kez basar; odak "Posta" satırına gelirse true.
+  Future<bool> tabToPosta(WidgetTester tester, {int limit = 12}) async {
+    for (var i = 0; i < limit; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      final focused = FocusManager.instance.primaryFocus;
+      final context = focused?.context;
+      if (focused is FocusScopeNode || context == null) continue;
+      final row = find.descendant(
+        of: find.byElementPredicate((element) => element == context),
+        matching: find.text('Posta'),
+      );
+      if (row.evaluate().isNotEmpty) return true;
+    }
+    return false;
+  }
+
+  testWidgets('kayıt seçili değilken Tab listede geziyor', (tester) async {
+    // Ekran Okuyucusu kullanan biri kasayı fareyle değil Tab'la gezer.
+    await pump(tester);
+    expect(await tabToPosta(tester), isTrue);
+  });
+
+  testWidgets('kayıt kapatılınca Tab yine listede geziyor', (tester) async {
+    await pump(tester);
+    await openPosta(tester);
+    await press(tester, LogicalKeyboardKey.escape, control: false);
+    expect(find.byKey(KkSplitView.emptyDetailKey), findsOneWidget);
+    expect(await tabToPosta(tester), isTrue);
+  });
+
   testWidgets('Android kısayolları yok', (tester) async {
     await pump(tester, capabilities: PlatformCapabilities.android);
     await press(tester, LogicalKeyboardKey.keyL);

@@ -30,7 +30,7 @@ Future<void> kkOpenItem(BuildContext context, String location) async {
 /// Geniş pencerede liste solda, ayrıntı ([detail], sekmenin iç gezgini)
 /// sağda. Dar pencerede yalnızca [detail]: liste orada ilk sayfadır
 /// ([KkListPage]). Tasarım: resources/docs/windows.md, "Geniş pencere".
-class KkSplitView extends StatelessWidget {
+class KkSplitView extends StatefulWidget {
   const new({required this.list, required this.detail, super.key});
 
   final Widget list;
@@ -43,24 +43,87 @@ class KkSplitView extends StatelessWidget {
   static const double listWidth = 380;
 
   @override
+  State<KkSplitView> createState() => _KkSplitViewState();
+}
+
+class _KkSplitViewState extends State<KkSplitView> {
+  final _listNode = FocusNode(
+    debugLabel: 'kk-split-list',
+    skipTraversal: true,
+    canRequestFocus: false,
+  );
+
+  @override
+  void dispose() {
+    _listNode.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    if (!kkIsWide(context)) return detail;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SizedBox(
-          width: listWidth,
-          // Liste ile ayrıntı aynı sayfada; aynı kaydın avatarı iki yerde
-          // olduğundan listedeki Hero kapalı.
-          child: HeroMode(
-            enabled: false,
-            child: FocusTraversalGroup(child: list),
-          ),
+    if (!kkIsWide(context)) return widget.detail;
+    return Actions(
+      actions: {
+        NextFocusIntent: _PaneTraversal<NextFocusIntent>(
+          _listNode,
+          forward: true,
         ),
-        const VerticalDivider(width: 1),
-        Expanded(child: FocusTraversalGroup(child: detail)),
-      ],
+        PreviousFocusIntent: _PaneTraversal<PreviousFocusIntent>(
+          _listNode,
+          forward: false,
+        ),
+      },
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: KkSplitView.listWidth,
+            // Liste ile ayrıntı aynı sayfada; aynı kaydın avatarı iki yerde
+            // olduğundan listedeki Hero kapalı.
+            child: HeroMode(
+              enabled: false,
+              child: Focus(
+                focusNode: _listNode,
+                child: FocusTraversalGroup(child: widget.list),
+              ),
+            ),
+          ),
+          const VerticalDivider(width: 1),
+          Expanded(child: FocusTraversalGroup(child: widget.detail)),
+        ],
+      ),
     );
+  }
+}
+
+/// Tab ve Shift+Tab. Kayıt seçili değilken odak ayrıntı gezgininin boş
+/// sayfasında kalır; Flutter Tab'ı oradan üst kapsama yollar, üst kapsam
+/// yine bu boş sayfaya döndürür ve Tab hiçbir yere gitmez. Odak boş bir
+/// kapsamdaysa Tab listeye geçer.
+final class _PaneTraversal<T extends Intent> extends Action<T> {
+  new(this.listNode, {required this.forward});
+
+  final FocusNode listNode;
+  final bool forward;
+
+  static bool _stuck(FocusNode? node) =>
+      node is FocusScopeNode && node.traversalDescendants.isEmpty;
+
+  @override
+  Object? invoke(T intent) {
+    final current = FocusManager.instance.primaryFocus;
+    if (current != null && !_stuck(current)) {
+      forward ? current.nextFocus() : current.previousFocus();
+    }
+    if (_stuck(FocusManager.instance.primaryFocus)) {
+      final targets = listNode.traversalDescendants
+          .where((node) => node is! FocusScopeNode)
+          .toList();
+      if (targets.isNotEmpty) {
+        (forward ? targets.first : targets.last).requestFocus();
+      }
+    }
+    return null;
   }
 }
 
