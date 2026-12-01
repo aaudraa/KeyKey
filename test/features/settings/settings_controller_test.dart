@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -75,6 +76,29 @@ void main() {
       isNull,
     );
     expect(repository.settings.autoBackupFolder, isNull);
+  });
+
+  // Geçici bir okuma hatası (meşgul veritabanı) ayarları kilit açıkken
+  // hiç yüklenmemiş bırakmamalı: senkron kapalı görünür, ayar yazılamazdı.
+  test('okuma geçici olarak başarısızsa yeniden deneniyor', () async {
+    final service = FakeVaultService(sodium);
+    final repository = FakeSettingsRepository()
+      ..loadErrors.add(const FileSystemException('meşgul'));
+    final container = ProviderContainer(
+      overrides: [
+        vaultServiceProvider.overrideWithValue(service),
+        initialVaultStatusProvider.overrideWithValue(
+          VaultOpen(service.newSession()),
+        ),
+        settingsRepositoryFactoryProvider.overrideWithValue((_) => repository),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(settingsControllerProvider, (_, _) {});
+
+    await Future<void>.delayed(const Duration(seconds: 1));
+
+    expect(container.read(settingsControllerProvider), isNotNull);
   });
 
   test('peş peşe iki değişiklik birbirini ezmiyor', () async {

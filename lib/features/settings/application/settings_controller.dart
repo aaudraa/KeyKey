@@ -58,16 +58,34 @@ class SettingsController extends Notifier<AppSettings?> {
     state = null;
   }
 
+  /// Geçici okuma hatasında (meşgul veritabanı, giriş/çıkış hatası) birkaç
+  /// kez bekleyip yeniden dener: ayarlar yüklenmezse kilit açıkken senkron
+  /// kapalı görünür ve hiçbir ayar yazılamaz. Varsayılanlara düşülmez; sonra
+  /// kaydedilirse diskteki ayarları ezerdi.
   Future<void> _load(SettingsRepository repository, int generation) async {
-    final AppSettings settings;
-    try {
-      settings = await repository.load();
-    } on VaultLockedException {
-      if (generation == _generation) rethrow;
+    for (var attempt = 0; ; attempt++) {
+      final AppSettings settings;
+      try {
+        settings = await repository.load();
+      } on VaultLockedException {
+        if (generation == _generation) rethrow;
+        return;
+      } on Exception {
+        if (attempt >= _loadRetries.length) return;
+        await Future<void>.delayed(_loadRetries[attempt]);
+        if (generation != _generation) return;
+        continue;
+      }
+      if (generation == _generation) state = settings;
       return;
     }
-    if (generation == _generation) state = settings;
   }
+
+  static const _loadRetries = [
+    Duration(milliseconds: 200),
+    Duration(milliseconds: 800),
+    Duration(seconds: 3),
+  ];
 
   Future<void> setOtpRequireAuth({required bool value}) =>
       _update((current) => current.copyWith(otpRequireAuth: value));

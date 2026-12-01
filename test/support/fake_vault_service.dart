@@ -575,8 +575,14 @@ class FakeSettingsRepository implements SettingsRepository {
   /// Doluysa kaydetme bu hatayı fırlatır (dolu disk, meşgul veritabanı).
   Exception? saveError;
 
+  /// Doluysa sıradaki okumalar bunları sırayla fırlatır.
+  final loadErrors = <Exception>[];
+
   @override
-  Future<AppSettings> load() async => settings;
+  Future<AppSettings> load() async {
+    if (loadErrors.isNotEmpty) throw loadErrors.removeAt(0);
+    return settings;
+  }
 
   @override
   Future<void> save(AppSettings settings) async {
