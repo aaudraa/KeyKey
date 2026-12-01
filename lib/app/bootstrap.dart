@@ -41,6 +41,7 @@ import 'package:keykey/features/sync/application/sync_service.dart';
 import 'package:keykey/features/sync/application/sync_transports.dart';
 import 'package:keykey/features/vault/application/logins_controller.dart';
 import 'package:keykey/features/vault/application/records_controller.dart';
+import 'package:keykey/features/vault/application/vault_transaction.dart';
 import 'package:keykey/features/vault/data/login_repository.dart';
 import 'package:keykey/features/vault/data/vault_record_repository.dart';
 import 'package:path_provider/path_provider.dart';
@@ -138,6 +139,7 @@ Future<List<Override>> bootstrap() async {
     aesGcmProvider.overrideWithValue(platform.aesGcm),
     kdbxKdfProvider.overrideWithValue(platform.kdbxKdf),
     vaultServiceProvider.overrideWithValue(service),
+    vaultTransactionProvider.overrideWithValue(store.transaction),
     loginRepositoryFactoryProvider.overrideWithValue(
       (session) =>
           LoginRepository(store: store, session: session, sodium: sodium),

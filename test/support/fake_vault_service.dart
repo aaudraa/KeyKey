@@ -919,8 +919,12 @@ class FakeOtpRepository implements OtpRepository {
     return LoadedOtps(items: [...items], unreadableCount: unreadableCount);
   }
 
+  /// Doluysa sıradaki eklemeler bunları sırayla fırlatır.
+  final addErrors = <Exception>[];
+
   @override
   Future<OtpItem> add(OtpContent content) async {
+    if (addErrors.isNotEmpty) throw addErrors.removeAt(0);
     final created = OtpItem(
       id: Uint8List(16)
         ..[0] = 201

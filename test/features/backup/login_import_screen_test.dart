@@ -4,11 +4,13 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keykey/core/platform/document_files.dart';
 import 'package:keykey/features/lock/application/external_activity_gate.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/vault/application/logins_controller.dart';
+import 'package:keykey/features/vault/application/vault_transaction.dart';
 import 'package:keykey/features/vault/data/card_content.dart';
 import 'package:keykey/features/vault/data/login_content.dart';
 import 'package:keykey/features/vault/data/login_repository.dart';
@@ -43,9 +45,13 @@ void main() {
   Uint8List fixture(String name) =>
       File('test/fixtures/import/logins/$name').readAsBytesSync();
 
-  Future<void> openImport(WidgetTester tester) async {
+  Future<void> openImport(
+    WidgetTester tester, {
+    List<Override> overrides = const [],
+  }) async {
     await pumpKeyKey(
       tester,
+      extraOverrides: overrides,
       status: VaultOpen(service.newSession()),
       service: service,
       logins: logins,
@@ -108,6 +114,65 @@ void main() {
     expect(otp.content.issuer, 'Sirket');
     expect(otp.content.parameters.digits, 8);
     expect(listEquals(otp.content.loginId, company.id), isTrue);
+  });
+
+  // Seçilenler tek işlemde yazılır: yarıda kalırsa hiçbiri kalmaz. Yoksa
+  // yeniden denemede yazılmış girişler yinelenen çıkar, 2FA'ları eklenmezdi.
+  testWidgets('yazma hata verirse hiçbiri kalmıyor, yeniden denenebiliyor', (
+    tester,
+  ) async {
+    var transactions = 0;
+    Future<T> transaction<T>(Future<T> Function() action) async {
+      transactions++;
+      final saved = (
+        [...logins.items],
+        [...otps.items],
+        [...cards.items],
+        [...notes.items],
+      );
+      try {
+        return await action();
+      } on Exception {
+        // Veritabanı gibi geri alır.
+        logins.items
+          ..clear()
+          ..addAll(saved.$1);
+        otps.items
+          ..clear()
+          ..addAll(saved.$2);
+        cards.items
+          ..clear()
+          ..addAll(saved.$3);
+        notes.items
+          ..clear()
+          ..addAll(saved.$4);
+        rethrow;
+      }
+    }
+
+    documents.nextOpen = DocumentOpened(fixture('bitwarden.json'));
+    otps.addErrors.add(const FileSystemException('disk dolu'));
+    await openImport(
+      tester,
+      overrides: [vaultTransactionProvider.overrideWithValue(transaction)],
+    );
+
+    await tester.tap(find.text('4 kaydı ekle'));
+    await tester.pumpAndSettle();
+
+    expect(transactions, 1);
+    expect(find.text('Kayıt kaydedilemedi.'), findsOneWidget);
+    expect(logins.items, isEmpty);
+
+    await tester.tap(find.text('4 kaydı ekle'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tamam'));
+    await tester.pumpAndSettle();
+
+    expect(logins.items.map((item) => item.content.name), ['Şirket', 'Basit']);
+    expect(otps.items, hasLength(1));
+    expect(cards.items, hasLength(1));
+    expect(notes.items, hasLength(1));
   });
 
   testWidgets("passkey'ler önizlemede sayılıp kayıtla ekleniyor", (
