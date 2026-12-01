@@ -111,6 +111,35 @@ void main() {
       expect(check.select('PRAGMA user_version').single.values.single, 3);
     });
 
+    // Eski sürümler göçü işlem dışında yapıyordu: süreç göç ortasında
+    // ölürse sütun eklenmiş ama sürüm 1 kalmış olabilir. Göç yeniden
+    // çalışınca "duplicate column" verip kasayı açılmaz bırakmamalı.
+    test('yarıda kalmış sürüm 1 göçü tamamlanıyor', () async {
+      sqlite.sqlite3.open(file.path)
+        ..execute(fixtureV1)
+        ..execute('PRAGMA user_version = 1')
+        ..execute(
+          "INSERT INTO vault_meta (id, header) VALUES (1, 'eski üst bilgi')",
+        )
+        ..execute(
+          'CREATE TABLE "tombstones" ("id" BLOB NOT NULL '
+          'CHECK (length(id) = 16), "deleted_at" INTEGER NOT NULL, '
+          'PRIMARY KEY ("id")) WITHOUT ROWID',
+        )
+        ..execute(
+          'ALTER TABLE "vault_meta" ADD COLUMN '
+          '"password_changed_at" INTEGER NULL',
+        )
+        ..close();
+
+      final database = VaultDatabase.openFile(file);
+      addTearDown(database.close);
+      final row = await database.select(database.vaultMeta).getSingle();
+
+      expect(row.header, 'eski üst bilgi');
+      expect(await readSchema(database), fixture);
+    });
+
     test('sürüm 2 dosyası verisiyle birlikte sürüm 3e geçiyor', () async {
       sqlite.sqlite3.open(file.path)
         ..execute(fixtureV2)

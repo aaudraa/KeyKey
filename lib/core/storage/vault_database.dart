@@ -178,6 +178,11 @@ final class VaultDatabase extends _$VaultDatabase {
     }
   }
 
+  Future<Set<String>> _columnsOf(String table) async {
+    final rows = await customSelect('PRAGMA table_info("$table")').get();
+    return {for (final row in rows) row.read<String>('name')};
+  }
+
   static const _busyLimit = Duration(seconds: 5);
 
   @override
@@ -189,12 +194,24 @@ final class VaultDatabase extends _$VaultDatabase {
       if (from < 1 || to != currentSchemaVersion || from >= to) {
         throw UnsupportedSchemaException(from: from, to: to);
       }
-      if (from < 2) {
-        await migrator.createTable(tombstones);
-        await migrator.addColumn(vaultMeta, vaultMeta.passwordChangedAt);
-        await migrator.addColumn(vaultMeta, vaultMeta.recoveryChangedAt);
-      }
-      if (from < 3) await migrator.createTable(deviceSecrets);
+      // Tek işlemde ve tekrar çalıştırılabilir: drift göçü işleme sarmıyor,
+      // sürümü sonra ayrıca yazıyor. Eski sürümler arada ölünce sütunu
+      // eklenmiş ama sürümü eski bir dosya bırakmış olabilir.
+      await transaction(() async {
+        if (from < 2) {
+          await migrator.createTable(tombstones);
+          final existing = await _columnsOf(vaultMeta.actualTableName);
+          for (final column in [
+            vaultMeta.passwordChangedAt,
+            vaultMeta.recoveryChangedAt,
+          ]) {
+            if (!existing.contains(column.name)) {
+              await migrator.addColumn(vaultMeta, column);
+            }
+          }
+        }
+        if (from < 3) await migrator.createTable(deviceSecrets);
+      });
     },
   );
 }
