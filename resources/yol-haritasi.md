@@ -233,7 +233,7 @@ Kasanın şifreli kopyasının kullanıcının Google Drive'ında, uygulamanın 
 - [x] Cihazda ve gerçek Drive ile deneme: Android 17, 16 ve 11 emülatörlerinde senkrondan kurma, iki yönde eşitleme, silme, parola değişikliği, izni kaldırıp yeniden bağlanma; bellek ve günlük taraması
 - [x] Taze bir alt ajanla bütün dalın son incelemesi ve bulguların düzeltilmesi
 - [x] `play-services-auth` kapalı kaynak: GPL-3.0'a [ek izin](LISANS-EK-IZNI.md) (proje sahibinin kararı)
-- [ ] Play imza anahtarının istemcisi (proje sahibi, Play Console açılınca) ve Play'den kurulan sürümle telefonda deneme
+- [x] Play imza anahtarının istemcisi (proje sahibi, Play Console açılınca) ve Play'den kurulan sürümle telefonda deneme (2026-12-01: Play'in imzaladığı 1.15.0 iç testten telefona kuruldu, Google Drive'a bağlandı; Windows aynı hesaptan "Senkrondan kur" ile katıldı, ekleme ve silme iki yönde geçti)
 
 **Bitti sayılması için:** Play'den kurulan 1.14.0 iki cihazda Google Drive üzerinden eşitleniyor.
 
