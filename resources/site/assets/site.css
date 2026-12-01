@@ -161,7 +161,7 @@ img { max-width: 100%; height: auto; }
 
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(3, 1fr);
   gap: 16px;
   margin: 0 0 64px;
 }
@@ -188,7 +188,12 @@ img { max-width: 100%; height: auto; }
 .trust p { margin: 0 0 12px; max-width: 46em; }
 .trust p:last-child { margin: 0; }
 
+@media (max-width: 1000px) {
+  .cards { grid-template-columns: repeat(2, 1fr); }
+}
+
 @media (max-width: 820px) {
+  .cards { grid-template-columns: 1fr; }
   .hero { grid-template-columns: 1fr; padding-top: 8px; }
   .doc { padding: 28px 20px; border-radius: 0; }
   .bar { padding: 16px; }
