@@ -143,6 +143,21 @@ void main() {
       expect(find.text(vaultText), findsNothing);
     });
 
+    testWidgets('"KeyKey kilitli" ekran okuyucuya başlık olarak bildiriliyor', (
+      tester,
+    ) async {
+      // Windows Ekran Okuyucusu'nda H ile başlıklar arasında gezilir; Tab
+      // yalnızca düğmelerde ve kutuda durur.
+      final semantics = tester.ensureSemantics();
+      await pumpLocked(tester);
+
+      expect(
+        tester.getSemantics(find.text(lockedTitle)).flagsCollection.isHeader,
+        isTrue,
+      );
+      semantics.dispose();
+    });
+
     testWidgets('kilit ekranında logo ve tek parola kutusu var', (
       tester,
     ) async {

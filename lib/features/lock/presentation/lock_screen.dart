@@ -204,11 +204,15 @@ class _LockScreenState extends ConsumerState<LockScreen> {
           child: _LogoIntro(child: ambient ? _FloatingLogo(child: logo) : logo),
         ),
         const SizedBox(height: 16),
-        Text(
-          l10n.lockTitle,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w800,
+        // Ekran okuyucuda başlık: Windows'ta H ile bulunur.
+        Semantics(
+          header: true,
+          child: Text(
+            l10n.lockTitle,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
           ),
         ),
         if (widget.subtitle != null) ...[
