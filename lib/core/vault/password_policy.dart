@@ -67,11 +67,20 @@ abstract final class PasswordPolicy {
 
   /// Desenler düşüldükten sonra kalan yaklaşık bit sayısı.
   static double estimateBits(String password) {
-    final runes = password.runes.toList();
+    var runes = password.runes.toList();
     if (runes.isEmpty) return 0;
-    final effective = _effectiveLength(password);
+    // Tekrar arama karesel-kübik; içe aktarılan binlerce karakterlik bir
+    // değer (sertifika) arayüzü dondurmasın. Bu uzunluk zaten güçlüdür.
+    var analyzed = password;
+    if (runes.length > _maxAnalyzed) {
+      runes = runes.sublist(0, _maxAnalyzed);
+      analyzed = String.fromCharCodes(runes);
+    }
+    final effective = _effectiveLength(analyzed);
     return effective * (log(_alphabetSize(runes)) / ln2);
   }
+
+  static const _maxAnalyzed = 256;
 
   static int _alphabetSize(List<int> runes) {
     var hasLower = false;

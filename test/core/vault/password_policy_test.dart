@@ -107,4 +107,13 @@ void main() {
       expect(PasswordPolicy.isAcceptable('1234567890'), isTrue);
     });
   });
+
+  // KeePass'ten gelen parola alanında sertifika gibi binlerce karakter
+  // olabilir; parola raporu ve güç ölçer arayüzü dondurmamalı.
+  test('çok uzun parola hızla değerlendiriliyor', () {
+    final watch = Stopwatch()..start();
+    PasswordPolicy.strengthOf('abcd' * 1000);
+    PasswordPolicy.strengthOf('x7Qp!' * 800);
+    expect(watch.elapsed, lessThan(const Duration(milliseconds: 500)));
+  });
 }
