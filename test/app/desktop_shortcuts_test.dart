@@ -146,6 +146,21 @@ void main() {
     expect(find.widgetWithText(TextField, 'Posta (iş)'), findsOneWidget);
   });
 
+  // Geniş ve dar düzende liste ayrı yerlerde kurulur; pencere eşiği
+  // geçince arama ve süzgeç kaybolmamalı.
+  testWidgets('pencere daralınca arama kalıyor', (tester) async {
+    await pump(tester);
+    await press(tester, LogicalKeyboardKey.keyF);
+    tester.testTextInput.enterText('pos');
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextField, 'pos'), findsOneWidget);
+
+    tester.view.physicalSize = const Size(600, 900);
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(TextField, 'pos'), findsOneWidget);
+  });
+
   testWidgets('Esc ayrıntıyı kapatıyor', (tester) async {
     await pump(tester);
     await openPosta(tester);
