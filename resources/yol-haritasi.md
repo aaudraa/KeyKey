@@ -216,7 +216,7 @@ Emülatör testleri `flutter test integration_test -d <emülatör>` ile çalış
 - [x] İngilizce mağaza ekran görüntüleri; iki dilin görüntüleri de güncel arayüzden
 - [x] Yükleme anahtarı (proje sahibi, [`yukleme-anahtari-olustur.sh`](scripts/yukleme-anahtari-olustur.sh))
 - [x] `v1.13.0` etiketi, dağıtım onayı, taslakta AAB
-- [ ] Play Console: kişisel geliştirici hesabı, uygulama, Play App Signing, formlar, iç test (proje sahibi)
+- [x] Play Console: kişisel geliştirici hesabı, uygulama, Play App Signing, formlar, iç test (proje sahibi, 2026-12-01; 1.13.0 iç testte, telefona Play'den kuruldu)
 - [ ] Kapalı test: 12 test kullanıcısı, kesintisiz 14 gün (proje sahibi)
 - [ ] Üretime erişim başvurusu ve yayın
 
@@ -247,7 +247,7 @@ Telefondaki kasanın bilgisayarda da açılması ve iki yönlü eşitlenmesi (Fa
 - [x] Geniş pencere düzeni, klavye kısayolları, panodan QR
 - [x] MSIX, kurucu, yayın denetimi ve CI'da Windows işi
 - [x] Güvenlik tasarımı, gizlilik bildirimi, kullanım koşulları 6, Store metinleri
-- [ ] Android ve Windows arasında gerçek Drive denemesi, MSIX kurulum denemesi, Store ekran görüntüleri, son inceleme
+- [x] Android ve Windows arasında gerçek Drive denemesi, MSIX kurulum denemesi, Store ekran görüntüleri, son inceleme, Ekran Okuyucusu denetimi (2026-12-01)
 - [ ] Partner Center hesabı ve Store'a gönderme (proje sahibi); PR Faz 2'den sonra
 
 ## Riskler
