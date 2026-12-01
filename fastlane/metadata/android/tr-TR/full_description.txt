@@ -25,4 +25,4 @@ KİLİT, YEDEK VE SENKRON
 
 Kasadaki veriler XChaCha20-Poly1305 ile şifrelenir, ana parola Argon2id ile güçlendirilir (libsodium). Kaynak kodu açık (GPL-3.0).
 
-KeyKey'in kodunun büyük kısmı bir yapay zekâ kodlama asistanıyla yazıldı. Proje kendi güvenlik denetiminden geçti, ama bağımsız bir denetimden geçmedi. Kasanın şifreli yedeğini düzenli al.
+Proje kendi güvenlik denetiminden geçti, ama bağımsız bir denetimden geçmedi. Kasanın şifreli yedeğini düzenli al.

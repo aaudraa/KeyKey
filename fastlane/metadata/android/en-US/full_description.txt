@@ -25,4 +25,4 @@ LOCK, BACKUP AND SYNC
 
 Vault data is encrypted with XChaCha20-Poly1305 and the master password is strengthened with Argon2id (libsodium). The source code is open (GPL-3.0).
 
-Most of KeyKey's code was written with an AI coding assistant. The project audited itself, but it has not had an independent security audit. Back up your encrypted vault regularly.
+The project audited itself, but it has not had an independent security audit. Back up your encrypted vault regularly.
