@@ -2,6 +2,7 @@
 title: Terms of use
 lang: en
 permalink: /terms/
+other: C:/Program Files/Git/kosullar/
 ---
 
 # Terms of use

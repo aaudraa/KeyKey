@@ -2,6 +2,7 @@
 title: Kullanım koşulları
 lang: tr
 permalink: /kosullar/
+other: C:/Program Files/Git/terms/
 ---
 
 # Kullanım koşulları
