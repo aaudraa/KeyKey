@@ -53,6 +53,11 @@ class _AppShellState extends ConsumerState<AppShell>
     reverseDuration: KkMotion.panelClose,
   )..addStatusListener((_) => setState(() {}));
 
+  /// Geniş penceredeki kabuğun odak düğümü. Yan menüye fareyle basılınca
+  /// odak buraya alınır: Tab baştan başlar, gizlenen ya da dönülen sekmede
+  /// kalınan yerden devam etmez.
+  final _shellFocus = FocusNode(debugLabel: 'kk-shell', skipTraversal: true);
+
   late final AnimationController _tabFade = AnimationController(
     vsync: this,
     duration: KkMotion.fast,
@@ -69,6 +74,7 @@ class _AppShellState extends ConsumerState<AppShell>
     _releaseBack();
     _panel.dispose();
     _tabFade.dispose();
+    _shellFocus.dispose();
     super.dispose();
   }
 
@@ -257,20 +263,27 @@ class _AppShellState extends ConsumerState<AppShell>
             ? ColoredBox(
                 key: AppShell.wideGroundKey,
                 color: KkGlass.of(context).ground,
-                child: Row(
-                  children: [
-                    _WideRail(
-                      items: items,
-                      selectedIndex: widget.navigationShell.currentIndex,
-                      onSelected: _selectTab,
-                      addOpen: _open,
-                      addLabel: l10n.vaultAdd,
-                      closeLabel: l10n.addClose,
-                      onAdd: _open ? _closePanel : _openPanel,
-                    ),
-                    const VerticalDivider(width: 1),
-                    Expanded(child: content),
-                  ],
+                child: Focus(
+                  focusNode: _shellFocus,
+                  child: Row(
+                    children: [
+                      Listener(
+                        behavior: HitTestBehavior.translucent,
+                        onPointerDown: (_) => _shellFocus.requestFocus(),
+                        child: _WideRail(
+                          items: items,
+                          selectedIndex: widget.navigationShell.currentIndex,
+                          onSelected: _selectTab,
+                          addOpen: _open,
+                          addLabel: l10n.vaultAdd,
+                          closeLabel: l10n.addClose,
+                          onAdd: _open ? _closePanel : _openPanel,
+                        ),
+                      ),
+                      const VerticalDivider(width: 1),
+                      Expanded(child: content),
+                    ],
+                  ),
                 ),
               )
             : content,

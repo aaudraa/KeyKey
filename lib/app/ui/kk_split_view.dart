@@ -47,17 +47,37 @@ class KkSplitView extends StatefulWidget {
 }
 
 class _KkSplitViewState extends State<KkSplitView> {
-  final _listNode = FocusNode(
-    debugLabel: 'kk-split-list',
+  final _listNode = FocusNode(debugLabel: 'kk-split-list', skipTraversal: true);
+  final _detailNode = FocusNode(
+    debugLabel: 'kk-split-detail',
     skipTraversal: true,
-    canRequestFocus: false,
   );
 
   @override
   void dispose() {
     _listNode.dispose();
+    _detailNode.dispose();
     super.dispose();
   }
+
+  /// Fareyle bir bölmeye basılınca klavye odağı başka bölmedeyse bu bölmeye
+  /// geçer; Tab buradan, baştan ilerler. Masaüstünde düğmeye ya da satıra
+  /// tıklamak odağı taşımadığından Tab görünmez bir yerden devam ediyordu.
+  void _claim(FocusNode pane) {
+    final focused = FocusManager.instance.primaryFocus;
+    if (focused == pane) return;
+    if (focused != null && focused.ancestors.contains(pane)) return;
+    pane.requestFocus();
+  }
+
+  Widget _pane(FocusNode node, Widget child) => Listener(
+    behavior: HitTestBehavior.translucent,
+    onPointerDown: (_) => _claim(node),
+    child: Focus(
+      focusNode: node,
+      child: FocusTraversalGroup(child: child),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -66,10 +86,12 @@ class _KkSplitViewState extends State<KkSplitView> {
       actions: {
         NextFocusIntent: _PaneTraversal<NextFocusIntent>(
           _listNode,
+          _detailNode,
           forward: true,
         ),
         PreviousFocusIntent: _PaneTraversal<PreviousFocusIntent>(
           _listNode,
+          _detailNode,
           forward: false,
         ),
       },
@@ -82,14 +104,11 @@ class _KkSplitViewState extends State<KkSplitView> {
             // olduğundan listedeki Hero kapalı.
             child: HeroMode(
               enabled: false,
-              child: Focus(
-                focusNode: _listNode,
-                child: FocusTraversalGroup(child: widget.list),
-              ),
+              child: _pane(_listNode, widget.list),
             ),
           ),
           const VerticalDivider(width: 1),
-          Expanded(child: FocusTraversalGroup(child: widget.detail)),
+          Expanded(child: _pane(_detailNode, widget.detail)),
         ],
       ),
     );
@@ -99,30 +118,37 @@ class _KkSplitViewState extends State<KkSplitView> {
 /// Tab ve Shift+Tab. Kayıt seçili değilken odak ayrıntı gezgininin boş
 /// sayfasında kalır; Flutter Tab'ı oradan üst kapsama yollar, üst kapsam
 /// yine bu boş sayfaya döndürür ve Tab hiçbir yere gitmez. Odak boş bir
-/// kapsamdaysa Tab listeye geçer.
+/// kapsamdaysa Tab listeye geçer. Fareyle tıklanan bölmenin kendisi
+/// odaktaysa Tab o bölmenin ilk (Shift+Tab'da son) öğesine gider.
 final class _PaneTraversal<T extends Intent> extends Action<T> {
-  new(this.listNode, {required this.forward});
+  new(this.listNode, this.detailNode, {required this.forward});
 
   final FocusNode listNode;
+  final FocusNode detailNode;
   final bool forward;
 
   static bool _stuck(FocusNode? node) =>
       node is FocusScopeNode && node.traversalDescendants.isEmpty;
 
+  bool _enter(FocusNode pane) {
+    final targets = pane.traversalDescendants
+        .where((node) => node is! FocusScopeNode)
+        .toList();
+    if (targets.isEmpty) return false;
+    (forward ? targets.first : targets.last).requestFocus();
+    return true;
+  }
+
   @override
   Object? invoke(T intent) {
     final current = FocusManager.instance.primaryFocus;
+    if ((current == listNode || current == detailNode) && _enter(current!)) {
+      return null;
+    }
     if (current != null && !_stuck(current)) {
       forward ? current.nextFocus() : current.previousFocus();
     }
-    if (_stuck(FocusManager.instance.primaryFocus)) {
-      final targets = listNode.traversalDescendants
-          .where((node) => node is! FocusScopeNode)
-          .toList();
-      if (targets.isNotEmpty) {
-        (forward ? targets.first : targets.last).requestFocus();
-      }
-    }
+    if (_stuck(FocusManager.instance.primaryFocus)) _enter(listNode);
     return null;
   }
 }

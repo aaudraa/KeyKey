@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -97,7 +99,7 @@ class DesktopShortcuts extends ConsumerWidget {
           ),
           _Lock: _LockAction(ref),
           _NewItem: _NewItemAction(ref),
-          _Back: _BackAction(),
+          _Back: _BackAction(ref),
         },
         child: child,
       ),
@@ -211,14 +213,27 @@ final class _NewItemAction extends Action<_NewItem> {
 }
 
 /// Esc: odaktaki sayfanın gezgininde bir geri (kaydedilmemiş değişiklik
-/// varsa sayfa sorar).
+/// varsa sayfa sorar). Odak geri gidemeyen bir yerdeyse (geniş pencerede
+/// liste ya da yan menü) görünen en içteki gezgin geri gider: ayrıntı
+/// bölmesi kapanır.
 final class _BackAction extends Action<_Back> {
+  new(this._ref);
+
+  final WidgetRef _ref;
+
+  bool get _focusedCanPop => _navigator()?.canPop() ?? false;
+
   @override
-  bool isEnabled(_Back intent) => _navigator()?.canPop() ?? false;
+  bool isEnabled(_Back intent) =>
+      _focusedCanPop || _ref.read(routerProvider).canPop();
 
   @override
   Object? invoke(_Back intent) {
-    _navigator()?.maybePop();
+    if (_focusedCanPop) {
+      _navigator()?.maybePop();
+    } else {
+      unawaited(_ref.read(routerProvider).routerDelegate.popRoute());
+    }
     return null;
   }
 

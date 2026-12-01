@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +12,7 @@ import 'package:keykey/features/vault/data/login_content.dart';
 import 'package:keykey/features/vault/presentation/login_detail_screen.dart';
 import 'package:keykey/features/vault/presentation/login_edit_screen.dart';
 import 'package:keykey/features/vault/presentation/login_ids.dart';
+import 'package:keykey/features/vault/presentation/vault_screen.dart';
 import 'package:sodium/sodium_sumo.dart';
 
 import '../support/fake_vault_service.dart';
@@ -185,6 +187,113 @@ void main() {
     }
     return false;
   }
+
+  // Fareyle başka sekmeye geçince odak gizlenen sekmede kalıyordu: Tab
+  // görünmeyen satırlarda dolaşıyor, Esc yanlış gezgine gidiyordu.
+  testWidgets('sekme değişince odak gizlenen sekmede kalmıyor', (tester) async {
+    await pump(tester);
+    expect(await tabToPosta(tester), isTrue);
+
+    await tester.tap(find.text('Kartlar'));
+    await tester.pumpAndSettle();
+
+    final context = FocusManager.instance.primaryFocus?.context;
+    final inPasswords =
+        context != null &&
+        find
+            .ancestor(
+              of: find.byElementPredicate((element) => element == context),
+              matching: find.byType(VaultScreen),
+            )
+            .evaluate()
+            .isNotEmpty;
+    expect(inPasswords, isFalse);
+  });
+
+  // Masaüstünde fareyle bir bölmeye tıklayınca klavye odağı da oraya
+  // geçmeli; yoksa Tab eski yerden devam ediyordu.
+  testWidgets('ayrıntıya tıklayınca Tab ayrıntıda ilerliyor', (tester) async {
+    await pump(tester);
+    await openPosta(tester);
+    // Listeye tıklanınca odak listeye geçer (ayrıntı açılınca oradaydı).
+    await tester.tap(find.text('Posta').first);
+    await tester.pumpAndSettle();
+    expect(await tabToPosta(tester), isTrue);
+
+    await tester.tap(find.text('ali@example.com').last);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+
+    final context = FocusManager.instance.primaryFocus?.context;
+    final inDetail =
+        context != null &&
+        find
+            .ancestor(
+              of: find.byElementPredicate((element) => element == context),
+              matching: find.byType(LoginDetailScreen),
+            )
+            .evaluate()
+            .isNotEmpty;
+    expect(inDetail, isTrue);
+  });
+
+  testWidgets(
+    'yan menüye fareyle basınca odak eski sekme düğmesinde kalmıyor',
+    (tester) async {
+      await pump(tester);
+      // Klavyeyle 2FA düğmesine gelinmiş gibi.
+      final otpTab = Focus.of(tester.element(find.text('2FA')))..requestFocus();
+      await tester.pumpAndSettle();
+      expect(otpTab.hasPrimaryFocus, isTrue);
+
+      await tester.tap(find.text('Kartlar'));
+      await tester.pumpAndSettle();
+      expect(otpTab.hasPrimaryFocus, isFalse);
+    },
+  );
+
+  // Fareyle sekme değiştirip dönünce Tab listede kalınan yerden devam
+  // ediyordu; yan menüye basmak odağı en başa almalı.
+  testWidgets('fareyle sekme değişince Tab baştan başlıyor', (tester) async {
+    await pump(tester);
+    expect(await tabToPosta(tester), isTrue);
+
+    await tester.tap(find.text('Kartlar'), kind: PointerDeviceKind.mouse);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Parolalar'), kind: PointerDeviceKind.mouse);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+
+    // Odak yan menüden başlar (basılan sekme), listedeki eski yerden değil.
+    final context = FocusManager.instance.primaryFocus?.context;
+    final inList =
+        context != null &&
+        find
+            .ancestor(
+              of: find.byElementPredicate((element) => element == context),
+              matching: find.byType(VaultScreen),
+            )
+            .evaluate()
+            .isNotEmpty;
+    expect(context, isNotNull);
+    expect(inList, isFalse);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
+  testWidgets('odak listedeyken de Esc ayrıntıyı kapatıyor', (tester) async {
+    await pump(tester);
+    await openPosta(tester);
+    await tester.tap(find.text('Kartlar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Parolalar'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginDetailScreen), findsOneWidget);
+
+    await press(tester, LogicalKeyboardKey.escape, control: false);
+    expect(find.byType(LoginDetailScreen), findsNothing);
+    expect(find.byKey(KkSplitView.emptyDetailKey), findsOneWidget);
+  });
 
   testWidgets('kayıt seçili değilken Tab listede geziyor', (tester) async {
     // Ekran Okuyucusu kullanan biri kasayı fareyle değil Tab'la gezer.
