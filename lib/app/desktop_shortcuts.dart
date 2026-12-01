@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:keykey/app/router.dart';
+import 'package:keykey/app/ui/kk_motion.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 
 /// Bir ekranın klavyeden çağrılabilen komutları.
@@ -101,10 +102,57 @@ class DesktopShortcuts extends ConsumerWidget {
           _NewItem: _NewItemAction(ref),
           _Back: _BackAction(ref),
         },
-        child: child,
+        child: _FocusFollower(child: child),
       ),
     );
   }
+}
+
+/// Klavyeyle gezilirken odaktaki öğe ekranda görünür kalır. Flutter ileri
+/// giderken yalnızca öğenin alt ucuna bakıyor; Tab sayfanın sonundan başa
+/// dönünce ekran aşağıda kalıyor, odak görünmüyordu. En az kaydırmayla
+/// gösterir: görünen öğede ekran oynamaz.
+class _FocusFollower extends StatefulWidget {
+  const new({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_FocusFollower> createState() => _FocusFollowerState();
+}
+
+class _FocusFollowerState extends State<_FocusFollower> {
+  @override
+  void initState() {
+    super.initState();
+    FocusManager.instance.addListener(_follow);
+  }
+
+  @override
+  void dispose() {
+    FocusManager.instance.removeListener(_follow);
+    super.dispose();
+  }
+
+  void _follow() {
+    if (FocusManager.instance.highlightMode != FocusHighlightMode.traditional) {
+      return;
+    }
+    final node = FocusManager.instance.primaryFocus;
+    if (node == null || node is FocusScopeNode) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || node.context == null || !node.hasPrimaryFocus) return;
+      final box = node.context!.findRenderObject();
+      if (box == null || !box.attached) return;
+      box.showOnScreen(
+        duration: KkMotion.of(context, KkMotion.fast),
+        curve: Curves.easeOutCubic,
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 final class _Search extends Intent {

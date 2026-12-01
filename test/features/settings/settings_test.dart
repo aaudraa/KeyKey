@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keykey/app/ui/glass_nav_bar.dart';
@@ -60,6 +61,72 @@ void main() {
       find.text('Ana parolayı değiştir', skipOffstage: false),
       findsOneWidget,
     );
+  });
+
+  testWidgets('anahtar Boşluk ile değişince odak satırda kalıyor', (
+    tester,
+  ) async {
+    await pumpSettings(tester);
+    final title = find.text('2FA kodlarını göstermeden önce doğrula');
+    await tester.ensureVisible(title);
+    final row = Focus.of(tester.element(title))..requestFocus();
+    await tester.pumpAndSettle();
+    expect(row.hasPrimaryFocus, isTrue);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await tester.pumpAndSettle();
+
+    expect(
+      tester
+          .widget<KkSwitchTile>(
+            find.ancestor(of: title, matching: find.byType(KkSwitchTile)),
+          )
+          .value,
+      isTrue,
+    );
+    expect(
+      FocusManager.instance.primaryFocus,
+      row,
+      reason: '${FocusManager.instance.primaryFocus}',
+    );
+  });
+
+  // Yalnızca klavyeyle gezen biri Tab ile sayfanın başına dönünce ekran da
+  // oraya kaymalı; ileri giderken Flutter yukarıdaki öğeyi göstermiyordu.
+  testWidgets('odak yukarıdaki satıra geçince ekran oraya kayıyor', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(400, 700)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpKeyKey(
+      tester,
+      status: VaultOpen(service.newSession()),
+      service: service,
+      extraOverrides: [
+        platformCapabilitiesProvider.overrideWithValue(
+          PlatformCapabilities.windows,
+        ),
+      ],
+    );
+    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(Scrollable).last, const Offset(0, -6000));
+    await tester.pumpAndSettle();
+    final title = find.text('Ana parolayı değiştir', skipOffstage: false);
+    expect(tester.getRect(title).bottom, lessThan(0));
+
+    FocusManager.instance.highlightStrategy =
+        FocusHighlightStrategy.alwaysTraditional;
+    addTearDown(
+      () => FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.automatic,
+    );
+    Focus.of(tester.element(title)).requestFocus();
+    await tester.pumpAndSettle();
+
+    expect(tester.getRect(title).top, greaterThanOrEqualTo(0));
   });
 
   Future<void> openChangePassword(WidgetTester tester) async {
