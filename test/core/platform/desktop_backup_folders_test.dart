@@ -60,6 +60,25 @@ void main() {
     expect(await folders.list(uri), isEmpty);
   });
 
+  // Yarım ya da doğrulanmamış dosya geçerli yedek adıyla kalırsa budama
+  // onu yedek sayıp son iyi yedeği silebilir (Android'deki gibi ara dosya).
+  test('ara dosyaya yazar; yazılamazsa son adla dosya kalmıyor', () async {
+    final folders = DesktopBackupFolders(chooseDirectory: () async => null);
+    final uri = uriOf(root);
+    final sep = Platform.pathSeparator;
+    Directory('${root.path}${sep}keykey-2.keykey.part').createSync();
+
+    expect(await folders.write(uri, 'keykey-2.keykey', Uint8List(3)), isFalse);
+    expect(File('${root.path}${sep}keykey-2.keykey').existsSync(), isFalse);
+
+    expect(await folders.write(uri, 'keykey-3.keykey', Uint8List(3)), isTrue);
+    expect(File('${root.path}${sep}keykey-3.keykey').existsSync(), isTrue);
+    expect(
+      File('${root.path}${sep}keykey-3.keykey.part').existsSync(),
+      isFalse,
+    );
+  });
+
   test('ad yol ayıracı içeremez', () async {
     final folders = DesktopBackupFolders(chooseDirectory: () async => null);
     final uri = uriOf(root);

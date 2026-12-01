@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
 import 'package:keykey/core/platform/backup_folders.dart';
+import 'package:keykey/features/backup/application/auto_backup_files.dart';
 
 /// Bilgisayarda otomatik yedek klasörü: Windows'un klasör seçicisi ve düz
 /// dosya işlemleri. Klasör `file:///` adresiyle saklanır; Android'deki gibi
@@ -70,15 +71,32 @@ final class DesktopBackupFolders implements BackupFolders {
     try {
       final directory = _directory(uri);
       if (directory == null || !_isPlainName(name)) return false;
-      final file = File(_join(directory, name));
+      // Android'deki gibi önce ara dosyaya yazılıp doğrulanır: yarım ya da
+      // bozuk bir dosya geçerli yedek adıyla kalırsa budama onu yedek sayıp
+      // son iyi yedeği silebilirdi.
+      final part = File(_join(directory, AutoBackupFiles.partName(name)));
       try {
-        file.writeAsBytesSync(bytes, flush: true);
-        return listEquals(file.readAsBytesSync(), bytes);
+        part.writeAsBytesSync(bytes, flush: true);
+        if (!listEquals(part.readAsBytesSync(), bytes)) {
+          _deleteQuietly(part);
+          return false;
+        }
+        part.renameSync(_join(directory, name));
+        return true;
       } on FileSystemException {
+        _deleteQuietly(part);
         return false;
       }
     } finally {
       bytes.fillRange(0, bytes.length, 0);
+    }
+  }
+
+  static void _deleteQuietly(File file) {
+    try {
+      if (file.existsSync()) file.deleteSync();
+    } on FileSystemException {
+      // Kalan ara dosyayı bir sonraki budama siler.
     }
   }
 
