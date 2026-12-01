@@ -1,1 +1,6 @@
-Windows version: KeyKey is now on Windows 11 too. The same vault syncs between your phone and computer through Google Drive or your own server. Terms of use version 6: the app asks once for the new terms.
+What's new
+• Sync with Google Drive: pick your Google account and your vault stays encrypted in your own Drive.
+• Windows version: open the same vault on your computer.
+• Many fixes in autofill, import and sync.
+
+When you open the app, you'll be asked once to accept the updated terms of use.
