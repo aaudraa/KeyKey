@@ -325,8 +325,13 @@ class _WideRail extends StatelessWidget {
   final String closeLabel;
   final VoidCallback onAdd;
 
+  // Tab yukarıdan aşağı: "+" ve sekmeler sırayla. Okuma sırası etiket
+  // yüksekliklerine göre Ayarlar'ı araya sokuyor, "+"yı sona atıyordu.
   @override
-  Widget build(BuildContext context) => NavigationRail(
+  Widget build(BuildContext context) =>
+      FocusTraversalGroup(policy: WidgetOrderTraversalPolicy(), child: _rail());
+
+  Widget _rail() => NavigationRail(
     backgroundColor: Colors.transparent,
     selectedIndex: selectedIndex,
     onDestinationSelected: onSelected,

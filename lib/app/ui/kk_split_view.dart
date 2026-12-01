@@ -130,13 +130,28 @@ final class _PaneTraversal<T extends Intent> extends Action<T> {
   static bool _stuck(FocusNode? node) =>
       node is FocusScopeNode && node.traversalDescendants.isEmpty;
 
+  /// Ekranda görünen bir öğe mi: gizli sekmelerin (zamanlayıcıları durur)
+  /// ve boyutsuz öğelerin üstünden geçilir.
+  static bool _visible(FocusNode node) {
+    final context = node.context;
+    return context != null &&
+        context.mounted &&
+        TickerMode.valuesOf(context).enabled &&
+        !node.rect.isEmpty;
+  }
+
   /// Bölmenin ilk (geriye giderken son) öğesine geçer. Ağaç sırası değil
   /// ekran sırası: üst çubuk (arama, Diğer işlemler) ağaçta listeden sonra
   /// geldiği için Tab onları hiç görmüyordu.
-  bool _enter(FocusNode pane) {
+  bool _enter(FocusNode pane, {double? leftOf}) {
     final targets =
         pane.traversalDescendants
-            .where((node) => node is! FocusScopeNode)
+            .where(
+              (node) =>
+                  node is! FocusScopeNode &&
+                  _visible(node) &&
+                  (leftOf == null || node.rect.right <= leftOf + 1),
+            )
             .toList()
           ..sort((a, b) {
             final byRow = a.rect.top.round().compareTo(b.rect.top.round());
@@ -153,11 +168,35 @@ final class _PaneTraversal<T extends Intent> extends Action<T> {
     if ((current == listNode || current == detailNode) && _enter(current!)) {
       return null;
     }
+    final fromList = current != null && current.ancestors.contains(listNode);
     if (current != null && !_stuck(current)) {
       forward ? current.nextFocus() : current.previousFocus();
+      // Odak değişikliği sonraki mikro görevde uygulanır; boş bölmeye
+      // gelinip gelinmediği hemen bilinmeli.
+      FocusManager.instance.applyFocusChangesIfNeeded();
     }
-    if (_stuck(FocusManager.instance.primaryFocus)) _enter(listNode);
+    if (_stuck(FocusManager.instance.primaryFocus)) {
+      // Listenin sonundan ileri gidilince boş bölme pencerenin sonu: Tab
+      // başa, listenin solundaki yan menünün en üstüne döner. Başka yerden
+      // gelindiyse listeye girer.
+      final wrapped =
+          forward &&
+          fromList &&
+          _enter(_window(listNode), leftOf: listNode.rect.left);
+      if (!wrapped) _enter(listNode);
+    }
     return null;
+  }
+
+  /// Bölmeyi içeren en dış kapsam: yan menü ve sekmenin içeriği.
+  static FocusNode _window(FocusNode node) {
+    final root = FocusManager.instance.rootScope;
+    var outer = node;
+    for (final ancestor in node.ancestors) {
+      if (ancestor == root) break;
+      if (ancestor is FocusScopeNode) outer = ancestor;
+    }
+    return outer;
   }
 }
 

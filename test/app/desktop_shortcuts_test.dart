@@ -374,6 +374,36 @@ void main() {
     expect(await tabToPosta(tester), isTrue);
   });
 
+  // Liste bitince Tab başa, soldaki menüye dönmeli; arama ile Diğer
+  // işlemler arasında dönüp durmamalı.
+  for (final tab in const ['Parolalar', 'Kartlar']) {
+    testWidgets('$tab: liste bitince Tab yan menüye dönüyor', (tester) async {
+      await pump(tester);
+      await tester.tap(find.text(tab));
+      await tester.pumpAndSettle();
+      final rail = find.byType(NavigationRail);
+      var reachedRail = false;
+      var leftRail = false;
+      for (var i = 0; i < 30 && !reachedRail; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+        final context = FocusManager.instance.primaryFocus?.context;
+        final inRail =
+            context != null &&
+            find
+                .ancestor(
+                  of: find.byElementPredicate((element) => element == context),
+                  matching: rail,
+                )
+                .evaluate()
+                .isNotEmpty;
+        if (!inRail) leftRail = true;
+        if (inRail && leftRail) reachedRail = true;
+      }
+      expect(reachedRail, isTrue);
+    });
+  }
+
   testWidgets('Android kısayolları yok', (tester) async {
     await pump(tester, capabilities: PlatformCapabilities.android);
     await press(tester, LogicalKeyboardKey.keyL);
