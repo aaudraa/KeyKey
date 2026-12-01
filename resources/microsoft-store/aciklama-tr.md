@@ -42,7 +42,7 @@ KULLANIM
 
 Kasadaki veriler XChaCha20-Poly1305 ile şifrelenir, ana parola Argon2id ile güçlendirilir (libsodium). Kaynak kodu açık (GPL-3.0). Otomatik doldurma ve passkey yalnızca Android sürümünde.
 
-KeyKey'in kodunun büyük kısmı bir yapay zekâ kodlama asistanıyla yazıldı. Proje kendi güvenlik denetiminden geçti, ama bağımsız bir denetimden geçmedi. Kasanın şifreli yedeğini düzenli al.
+KeyKey kendi güvenlik denetiminden geçti, ama bağımsız bir denetimden geçmedi. Kasanın şifreli yedeğini düzenli al.
 ```
 
 ## Ürün özellikleri (her biri en çok 200 karakter, en çok 20)

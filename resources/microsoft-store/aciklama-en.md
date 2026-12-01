@@ -42,7 +42,7 @@ USING IT
 
 Vault data is encrypted with XChaCha20-Poly1305 and the master password is strengthened with Argon2id (libsodium). Open source (GPL-3.0). Autofill and passkeys are available in the Android version only.
 
-Most of KeyKey's code was written with an AI coding assistant. The project has had its own security review, but no independent audit. Take encrypted backups of your vault regularly.
+KeyKey has had its own security review, but no independent audit. Take encrypted backups of your vault regularly.
 ```
 
 ## Product features (up to 200 characters each, up to 20)
