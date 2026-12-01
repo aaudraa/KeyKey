@@ -28,6 +28,8 @@ final class RecoveryKeyCodec {
     if (key.length != keyLength) {
       throw ArgumentError.value(key.length, 'key', 'Geçersiz uzunluk');
     }
+    // Anahtarın ara kopyaları kullanıldıktan sonra sıfırlanır; metin hali
+    // (String) sıfırlanamaz, bilinen sınır.
     final payload = Uint8List(keyLength + _checksumLength)
       ..setAll(0, key)
       ..setAll(keyLength, _checksum(key));
@@ -35,16 +37,20 @@ final class RecoveryKeyCodec {
     final text = StringBuffer();
     var buffer = 0;
     var bits = 0;
-    for (final byte in payload) {
-      buffer = (buffer << 8) | byte;
-      bits += 8;
-      while (bits >= 5) {
-        bits -= 5;
-        text.write(_alphabet[(buffer >> bits) & 31]);
+    try {
+      for (final byte in payload) {
+        buffer = (buffer << 8) | byte;
+        bits += 8;
+        while (bits >= 5) {
+          bits -= 5;
+          text.write(_alphabet[(buffer >> bits) & 31]);
+        }
+        buffer &= (1 << bits) - 1;
       }
-      buffer &= (1 << bits) - 1;
+      if (bits > 0) text.write(_alphabet[(buffer << (5 - bits)) & 31]);
+    } finally {
+      payload.fillRange(0, payload.length, 0);
     }
-    if (bits > 0) text.write(_alphabet[(buffer << (5 - bits)) & 31]);
 
     final encoded = text.toString();
     return [
@@ -62,6 +68,14 @@ final class RecoveryKeyCodec {
 
   Uint8List decode(String text) {
     final symbols = <int>[];
+    try {
+      return _decodeSymbols(text, symbols);
+    } finally {
+      symbols.fillRange(0, symbols.length, 0);
+    }
+  }
+
+  Uint8List _decodeSymbols(String text, List<int> symbols) {
     for (final rune in text.runes) {
       final character = String.fromCharCode(rune);
       if (character == ' ' || character == '-') continue;
@@ -76,37 +90,47 @@ final class RecoveryKeyCodec {
     }
 
     final payload = Uint8List(keyLength + _checksumLength);
-    var buffer = 0;
-    var bits = 0;
-    var index = 0;
-    for (final symbol in symbols) {
-      buffer = (buffer << 5) | symbol;
-      bits += 5;
-      if (bits >= 8) {
-        bits -= 8;
-        payload[index++] = (buffer >> bits) & 255;
-        buffer &= (1 << bits) - 1;
+    try {
+      var buffer = 0;
+      var bits = 0;
+      var index = 0;
+      for (final symbol in symbols) {
+        buffer = (buffer << 5) | symbol;
+        bits += 5;
+        if (bits >= 8) {
+          bits -= 8;
+          payload[index++] = (buffer >> bits) & 255;
+          buffer &= (1 << bits) - 1;
+        }
       }
-    }
-    // Kullanılmayan son bitler sıfır olmalı, aksi halde metin kanonik değildir.
-    if (buffer != 0) {
-      throw const InvalidRecoveryKeyException('Geçersiz metin.');
-    }
+      // Kullanılmayan son bitler sıfır olmalı, aksi halde metin kanonik
+      // değildir.
+      if (buffer != 0) {
+        throw const InvalidRecoveryKeyException('Geçersiz metin.');
+      }
 
-    final key = Uint8List.sublistView(payload, 0, keyLength);
-    final checksum = Uint8List.sublistView(payload, keyLength);
-    if (!_sodium.memcmp(checksum, _checksum(key))) {
-      throw const InvalidRecoveryKeyException('Sağlama tutmuyor.');
+      final key = Uint8List.sublistView(payload, 0, keyLength);
+      final checksum = Uint8List.sublistView(payload, keyLength);
+      if (!_sodium.memcmp(checksum, _checksum(key))) {
+        throw const InvalidRecoveryKeyException('Sağlama tutmuyor.');
+      }
+      return Uint8List.fromList(key);
+    } finally {
+      payload.fillRange(0, payload.length, 0);
     }
-    return Uint8List.fromList(key);
   }
 
   Uint8List _checksum(Uint8List key) {
-    final hash = _sodium.crypto.genericHash(
-      message: Uint8List.fromList([...utf8.encode(_checksumLabel), ...key]),
-      outLen: 32,
-    );
-    return Uint8List.sublistView(hash, 0, _checksumLength);
+    final label = utf8.encode(_checksumLabel);
+    final message = Uint8List(label.length + key.length)
+      ..setAll(0, label)
+      ..setAll(label.length, key);
+    try {
+      final hash = _sodium.crypto.genericHash(message: message, outLen: 32);
+      return Uint8List.sublistView(hash, 0, _checksumLength);
+    } finally {
+      message.fillRange(0, message.length, 0);
+    }
   }
 
   /// Yazılan karakteri alfabedeki karşılığına çevirir: küçük harfler büyür,

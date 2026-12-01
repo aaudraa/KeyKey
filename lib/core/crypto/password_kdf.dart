@@ -17,8 +17,15 @@ final class PasswordKdf {
   final SodiumSumo _sodium;
 
   /// Parolayı UTF-8 baytlarına çevirir. Sonuç işten sonra sıfırlanmalıdır.
-  static Int8List encodePassword(String password) =>
-      Int8List.fromList(utf8.encode(password));
+  static Int8List encodePassword(String password) {
+    final bytes = utf8.encode(password);
+    try {
+      return Int8List.fromList(bytes);
+    } finally {
+      // Ara kopya da sıfırlanır; yalnızca dönen dizi çağıranın sorumluluğunda.
+      bytes.fillRange(0, bytes.length, 0);
+    }
+  }
 
   /// Tabandaki bellekle ve yeni rastgele tuzla parametre üretir.
   KdfParams newParams({int opsLimit = KdfParams.minOpsLimit}) => KdfParams(
