@@ -173,7 +173,8 @@ Uygulamada verilen kararlar (Görev 10):
 - **Düzenleme ve yeni kayıt formları bütün pencereyi kaplar** (Android'deki gibi), sağ bölmeye açılmaz. Sağ bölmede açılsalardı listeden başka bir kayda tıklamak kaydedilmemiş değişiklikleri sormadan atardı. Form açıkken pencere daralıp genişlese de yazılanlar kalır.
 - **2FA sekmesi tek bölme:** 2FA'da ayrıntı sayfası yok, kodlar zaten listede görünüyor.
 - **Pencere geometrisi:** `%APPDATA%\aaudraa\KeyKey\window_geometry` (MSIX'te kasa nereye düşüyorsa oraya, Doğrulanacaklar 5) dosyasında dört tamsayı: pencerenin büyütülmemiş hâlinin sol, üst, sağ ve alt kenarı (ekran pikseli). Dosya bozuksa ya da başlık çubuğu artık hiçbir ekranda görünmüyorsa (ekran çıkarıldıysa) varsayılan boyut ve konum kullanılır. Bu bilgisayarda denendi: konum yeniden açılışta korunuyor, ekran dışı ve bozuk kayıt varsayılana dönüyor, pencere 360 × 600'ün altına küçülmüyor.
-- **Klavye:** Tab sırası ray, liste, sonra ayrıntı. Ekran Okuyucusu ile gezinti Görev 13'teki elle denetimde.
+- **Klavye:** Tab sırası ray (yukarıdan aşağı: "+", sekmeler, Ayarlar), liste, sonra ayrıntı; listenin sonundan Tab başa, rayın "+" düğmesine döner. Fareyle bir bölmeye ya da raya basmak klavye odağını oraya taşır. Esc, odak nerede olursa olsun açık ayrıntıyı kapatır. Klavyeyle gezilirken odaktaki öğe ekranda tutulur.
+- **Ekran Okuyucusu** (2026-12-01, proje sahibiyle denendi): kilit ekranı, liste, ayrıntı, ray ve Ayarlar okunuyor; anahtarlar "onay kutusu, işaretli/işaretsiz" diye okunuyor ve Boşluk'la değişiyor. Bilinen sınır: Flutter'ın Windows motoru `header` işaretini başlık olarak değil "özel yer işareti" olarak iletiyor, başlık düzeyini hiç iletmiyor; başlıklar tarama modunda H ile bulunmuyor, oklarla gezerken "başlık, özel" diye okunuyor. Uygulama kodundan düzeltilemez (motor: `accessibility_bridge.cc`, `kHeader` → UIA grup).
 
 ### QR ile 2FA ekleme
 
