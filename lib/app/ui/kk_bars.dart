@@ -39,24 +39,9 @@ class KkCircleButton extends StatelessWidget {
   }
 }
 
-/// Ekran başlıklarının yazı tipi: Barlow Condensed ExtraBold Italic
-/// (SIL OFL 1.1, `resources/assets/fonts`).
-const kkTitleFont = 'BarlowCondensed';
-
-/// Başlığın büyük harfli hali. Dart'ın `toUpperCase`'i dile bakmaz;
-/// Türkçede "i" noktalı "İ" olmalı.
-String kkUpperTitle(String text, Locale locale) {
-  final dotted = switch (locale.languageCode) {
-    'tr' || 'az' => text.replaceAll('i', 'İ'),
-    _ => text,
-  };
-  return dotted.toUpperCase();
-}
-
 /// Kök ekranlardaki üst çubuk: solda başlık. Başlık sabittir; kaydırınca
-/// büyüyüp küçülmez (telefon denemesi 5). Proje sahibinin isteğiyle spor
-/// başlıkları gibi: dar, eğik, çok kalın, büyük harf, hafif aralıklı.
-/// Ekran okuyucu başlığı düz yazılışıyla okur.
+/// büyüyüp küçülmez (telefon denemesi 5). Cümle düzeninde, 32/40, w700
+/// (tasarım belgesi, "Yazı").
 PreferredSizeWidget kkRootAppBar(
   BuildContext context, {
   required String title,
@@ -69,19 +54,17 @@ PreferredSizeWidget kkRootAppBar(
     titleSpacing: 20,
     title: Semantics(
       header: true,
-      // Uzun başlık (ör. "YENİ ANA PAROLA") sığmazsa küçülür, taşmaz.
+      // Uzun başlık (ör. "Yeni ana parola") sığmazsa küçülür, taşmaz.
       child: FittedBox(
         fit: BoxFit.scaleDown,
         alignment: AlignmentDirectional.centerStart,
         child: Text(
-          kkUpperTitle(title, Localizations.localeOf(context)),
-          semanticsLabel: title,
+          title,
           style: theme.textTheme.headlineMedium?.copyWith(
-            fontFamily: kkTitleFont,
             fontSize: KkMetrics.rootTitle,
-            fontWeight: FontWeight.w800,
-            fontStyle: FontStyle.italic,
-            letterSpacing: 1.2,
+            height: 40 / KkMetrics.rootTitle,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.4,
             color: theme.colorScheme.onSurface,
           ),
         ),

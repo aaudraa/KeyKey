@@ -133,13 +133,14 @@ abstract final class AppTheme {
     );
 
     const cardRadius = BorderRadius.all(Radius.circular(KkMetrics.cardRadius));
-    final base = ThemeData(brightness: brightness);
+    final base = ThemeData(brightness: brightness, fontFamily: 'Figtree');
     final labelStyle = base.textTheme.labelLarge?.copyWith(
       fontSize: 16,
       fontWeight: FontWeight.w700,
     );
     Color disabledInk() => ink.withValues(alpha: 0.38);
     return ThemeData(
+      fontFamily: 'Figtree',
       colorScheme: scheme,
       extensions: [glass],
       scaffoldBackgroundColor: Colors.transparent,

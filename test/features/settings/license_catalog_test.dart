@@ -155,15 +155,11 @@ void main() {
       final catalog = await LicenseCatalog.fromRegistry(
         entries([
           (['zlib'], _mit),
-          (['Barlow Condensed'], 'SIL OPEN FONT LICENSE'),
+          (['Figtree'], 'SIL OPEN FONT LICENSE'),
           (['async'], _bsd3),
         ]),
       );
-      expect(catalog.packages.map((p) => p.name), [
-        'async',
-        'Barlow Condensed',
-        'zlib',
-      ]);
+      expect(catalog.packages.map((p) => p.name), ['async', 'Figtree', 'zlib']);
     });
 
     test('bozuk başlıklı metinler adsız grupta, kaybolmaz', () async {

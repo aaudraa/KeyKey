@@ -39,7 +39,7 @@ void main() {
   testWidgets('kilitlenince açık bildirim kapanır', (tester) async {
     await pumpApp(tester, locale: const Locale('tr'));
     final context = tester.element(find.byType(KeyKeyApp));
-    showKkSnack(tester.element(find.text('PAROLALAR').first), 'Çöpe taşındı');
+    showKkSnack(tester.element(find.text('Parolalar').first), 'Çöpe taşındı');
     await tester.pumpAndSettle();
     expect(find.byType(KkSnack), findsOneWidget);
 

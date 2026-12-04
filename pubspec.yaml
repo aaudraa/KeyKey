@@ -48,15 +48,22 @@ flutter:
     - resources/assets/licenses/stb-image.txt
     - resources/assets/licenses/apache-2.0.txt
     - resources/assets/autofill/public_suffix_list.dat
-    - resources/assets/licenses/barlow-ofl.txt
+    - resources/assets/licenses/figtree-ofl.txt
     - resources/assets/licenses/argon2.txt
-  # Ekran başlıkları (kkRootAppBar): dar, eğik, çok kalın. SIL OFL 1.1.
+  # Uygulamanın yazı tipi; gömülü, internetten indirilmez. SIL OFL 1.1.
   fonts:
-    - family: BarlowCondensed
+    - family: Figtree
       fonts:
-        - asset: resources/assets/fonts/BarlowCondensed-ExtraBoldItalic.ttf
+        - asset: resources/assets/fonts/Figtree-Regular.ttf
+          weight: 400
+        - asset: resources/assets/fonts/Figtree-Medium.ttf
+          weight: 500
+        - asset: resources/assets/fonts/Figtree-SemiBold.ttf
+          weight: 600
+        - asset: resources/assets/fonts/Figtree-Bold.ttf
+          weight: 700
+        - asset: resources/assets/fonts/Figtree-ExtraBold.ttf
           weight: 800
-          style: italic
   generate: true
 
 # Uygulamadaki SQLite hazır kütüphane olarak indirilmez, repodaki kaynaktan

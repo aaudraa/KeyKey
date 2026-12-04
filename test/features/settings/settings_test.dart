@@ -198,7 +198,7 @@ void main() {
       final screen = find.byType(SettingsScreen);
       final bar = find.descendant(
         of: find.descendant(of: screen, matching: find.byType(AppBar)),
-        matching: find.text('AYARLAR'),
+        matching: find.text('Ayarlar'),
       );
       expect(bar, findsOneWidget);
       final before = tester.getRect(bar);

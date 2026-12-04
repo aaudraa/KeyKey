@@ -35,7 +35,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('KASA'), findsOneWidget);
+    expect(find.text('Kasa'), findsOneWidget);
     expect(find.byTooltip('Back'), findsNothing);
 
     await tester.tap(find.text('aç'));
@@ -174,10 +174,10 @@ void main() {
         ),
       ),
     );
-    final before = tester.getRect(find.text('KURULUM'));
+    final before = tester.getRect(find.text('Kurulum'));
     await tester.drag(find.byType(ListView), const Offset(0, -200));
     await tester.pumpAndSettle();
-    expect(tester.getRect(find.text('KURULUM')), before);
+    expect(tester.getRect(find.text('Kurulum')), before);
   });
 
   // Telefon denemesi 5: arama kutusu kayıp gidince üst çubukta, üç
@@ -269,18 +269,9 @@ void main() {
     expect(dy(), closeTo(0, 0.01));
   });
 
-  // Proje sahibinin isteği (2026-11-16): ekran başlıkları spor
-  // başlıkları gibi; dar, eğik, çok kalın, büyük harf, hafif aralıklı.
+  // Faz 4 yeni tasarım: başlıklar Figtree, cümle düzeninde, 32/40, w700.
   group('kök başlık', () {
-    test('büyük harf Türkçede noktalı İ ile', () {
-      expect(
-        kkUpperTitle('Kimlik ayarları', const Locale('tr')),
-        'KİMLİK AYARLARI',
-      );
-      expect(kkUpperTitle('Settings', const Locale('en')), 'SETTINGS');
-    });
-
-    testWidgets('Barlow Condensed, eğik, büyük harf; ekran okuyucu düz okur', (
+    testWidgets('cümle düzeninde, 32 punto, kalın; ekran okuyucu başlık okur', (
       tester,
     ) async {
       final handle = tester.ensureSemantics();
@@ -295,12 +286,18 @@ void main() {
           ),
         ),
       );
-      final text = tester.widget<Text>(find.text('AYARLAR'));
-      expect(text.style?.fontFamily, kkTitleFont);
-      expect(text.style?.fontStyle, FontStyle.italic);
-      expect(text.style?.fontWeight, FontWeight.w800);
-      expect(text.style!.letterSpacing, greaterThan(0));
-      expect(find.bySemanticsLabel('Ayarlar'), findsOneWidget);
+      expect(find.text('AYARLAR'), findsNothing);
+      final text = tester.widget<Text>(find.text('Ayarlar'));
+      expect(text.style?.fontFamily, 'Figtree');
+      expect(text.style?.fontSize, 32);
+      expect(text.style?.height, 40 / 32);
+      expect(text.style?.fontWeight, FontWeight.w700);
+      expect(text.style?.fontStyle, isNot(FontStyle.italic));
+      expect(text.style?.letterSpacing, -0.4);
+      expect(
+        tester.getSemantics(find.text('Ayarlar')),
+        matchesSemantics(label: 'Ayarlar', isHeader: true),
+      );
       handle.dispose();
     });
 
@@ -328,7 +325,7 @@ void main() {
         ),
       );
       expect(tester.takeException(), isNull);
-      final title = tester.getRect(find.text('NEW MASTER PASSWORD'));
+      final title = tester.getRect(find.text('New master password'));
       expect(title.right, lessThanOrEqualTo(320 - 48));
     });
   });

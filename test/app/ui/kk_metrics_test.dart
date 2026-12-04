@@ -128,12 +128,12 @@ void main() {
       ),
     );
     expect(
-      tester.widget<Text>(find.text('KASA')).style?.fontSize,
+      tester.widget<Text>(find.text('Kasa')).style?.fontSize,
       KkMetrics.rootTitle,
     );
     expect(
-      tester.widget<Text>(find.text('KASA')).style?.fontWeight,
-      FontWeight.w800,
+      tester.widget<Text>(find.text('Kasa')).style?.fontWeight,
+      FontWeight.w700,
     );
 
     await tester.pumpWidget(

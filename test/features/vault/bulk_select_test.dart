@@ -101,7 +101,7 @@ void main() {
     await tapRow(tester, 'Banka');
     // Son seçim bırakılınca mod kapanır.
     expect(find.textContaining('seçildi'), findsNothing);
-    expect(find.text('PAROLALAR'), findsOneWidget);
+    expect(find.text('Parolalar'), findsOneWidget);
   });
 
   testWidgets('kapat düğmesi seçimi bırakıyor', (tester) async {

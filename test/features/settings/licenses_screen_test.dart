@@ -121,7 +121,7 @@ void main() {
     expect(find.text('Şifreleme · BSD-3-Clause, ISC'), findsOneWidget);
     expect(find.text('Android kütüphaneleri'), findsOneWidget);
     // Katalogda olmayan yazı tipi gösterilmez.
-    expect(find.text('Barlow Condensed'), findsNothing);
+    expect(find.text('Figtree'), findsNothing);
 
     await tester.tap(find.text('libsodium'));
     await tester.pumpAndSettle();

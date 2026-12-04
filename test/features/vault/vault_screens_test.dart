@@ -444,7 +444,7 @@ void main() {
       await pumpVault(tester);
       final bar = find.descendant(
         of: find.byType(AppBar),
-        matching: find.text('PAROLALAR'),
+        matching: find.text('Parolalar'),
       );
       final searchIcon = find.descendant(
         of: find.byType(VaultScreen),

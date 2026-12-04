@@ -21,7 +21,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "resources" / "design" / "magaza-ham"
 OUT = ROOT / "fastlane" / "metadata" / "android"
-FONT = ROOT / "resources" / "assets" / "fonts" / "BarlowCondensed-ExtraBoldItalic.ttf"
+FONT = ROOT / "resources" / "assets" / "fonts" / "Figtree-ExtraBold.ttf"
 
 ORANGE = (0xF2, 0x6B, 0x1D)
 GROUND = (0xEC, 0xE9, 0xDF)

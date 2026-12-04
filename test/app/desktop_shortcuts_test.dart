@@ -279,7 +279,7 @@ void main() {
 
     await tester.tap(find.text('Kartlar'), kind: PointerDeviceKind.mouse);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Parolalar'), kind: PointerDeviceKind.mouse);
+    await tester.tap(_railLabel('Parolalar'), kind: PointerDeviceKind.mouse);
     await tester.pumpAndSettle();
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pumpAndSettle();
@@ -336,7 +336,7 @@ void main() {
       tester,
     ) async {
       await pump(tester);
-      await tester.tap(find.text(tab));
+      await tester.tap(_railLabel(tab));
       await tester.pumpAndSettle();
       expect(await tabReachesMenu(tester), isTrue, reason: 'liste');
 
@@ -351,7 +351,7 @@ void main() {
     await openPosta(tester);
     await tester.tap(find.text('Kartlar'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Parolalar'));
+    await tester.tap(_railLabel('Parolalar'));
     await tester.pumpAndSettle();
     expect(find.byType(LoginDetailScreen), findsOneWidget);
 
@@ -379,7 +379,7 @@ void main() {
   for (final tab in const ['Parolalar', 'Kartlar']) {
     testWidgets('$tab: liste bitince Tab yan menüye dönüyor', (tester) async {
       await pump(tester);
-      await tester.tap(find.text(tab));
+      await tester.tap(_railLabel(tab));
       await tester.pumpAndSettle();
       final rail = find.byType(NavigationRail);
       var reachedRail = false;
@@ -410,3 +410,9 @@ void main() {
     expect(find.byType(LockScreen), findsNothing);
   });
 }
+
+/// Yan menüdeki sekme adı; ekranın başlığı da aynı adı taşıyor.
+Finder _railLabel(String label) => find.descendant(
+  of: find.byType(NavigationRail),
+  matching: find.text(label),
+);

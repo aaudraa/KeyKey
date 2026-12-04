@@ -905,9 +905,9 @@
   "@licensesPurposeCamera": {
     "description": "Purpose of the camera plugin."
   },
-  "licensesPurposeFont": "Title typeface",
+  "licensesPurposeFont": "Typeface",
   "@licensesPurposeFont": {
-    "description": "Purpose of Barlow Condensed."
+    "description": "Purpose of the Figtree typeface."
   },
   "licensesPurposePassphrase": "Passphrase words",
   "@licensesPurposePassphrase": {

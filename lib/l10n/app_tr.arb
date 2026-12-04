@@ -212,7 +212,7 @@
   "licensesPurposeUi": "Arayüz",
   "licensesPurposeQr": "QR kod okuma",
   "licensesPurposeCamera": "Kamera",
-  "licensesPurposeFont": "Başlık yazı tipi",
+  "licensesPurposeFont": "Yazı tipi",
   "licensesPurposePassphrase": "Parola cümlesi sözcükleri",
   "licensesPurposeCommon": "Yaygın parola uyarısı",
   "licensesPurposeDomains": "Otomatik doldurmada site eşleştirme",
