@@ -480,11 +480,11 @@ Kurallar:
   - Bir parolaya bağlı 2FA kodunu kopyalamak, ayrıntıdan ya da otomatik doldurmanın ardından. Bu durumda hem parola hem 2FA hesabı kullanılmış sayılır.
 - **Liste:** en yeni kullanım en başta durur ve aynı kayıt bir kez yer alır. Parolalar, kartlar ve notlardan en çok 20, 2FA hesaplarından ayrıca en çok 10 kayıt tutulur; böylece sık kopyalanan kodlar parolaları listeden itmez. Kaydın türü kaydın kendisinden okunur. Çöp kutusundaki ve silinmiş kayıtlar gösterilmez.
 - **Saklama:**
-  - Yalnızca bu cihazda, kasanın içinde şifreli durur: veritabanında yeni bir tablonun tek satırında.
-  - İçerik kayıt kimlikleri ve kullanım zamanlarıdır. Kayıt anahtarıyla şifrelenir (XChaCha20-Poly1305). Ek doğrulama verisinde amacını belirten sabit bir etiket bulunur, böylece başka bir verinin yerine konamaz.
+  - Yalnızca bu cihazda, kasanın içinde şifreli durur: yalnızca bu cihaza ait sırların tutulduğu var olan tabloda (`device_secrets`), `son-kullanilanlar` adlı tek satırda. Masaüstündeki Drive yenileme belirteci de bu tabloda duruyor.
+  - İçerik kayıt kimlikleri ve kullanım zamanlarıdır. Kasa anahtarından türetilen cihaz sırrı anahtarıyla şifrelenir (`DeviceSecretCipher`, XChaCha20-Poly1305). Ek doğrulama verisinde kasa kimliği ve satırın adı bulunur, böylece başka bir verinin ya da başka bir kasanın yerine konamaz.
 - **Yedek, senkron ve ayar kaydı dışında kalır.** Ayar kaydına konmamasının iki nedeni var: her kopyalama ayar kaydını değiştirir ve otomatik yedeği tetiklerdi; ayrıca yedek biçimi değişmek zorunda kalırdı.
 - **Silinme:** kasa yedekten ya da senkrondan değiştirildiğinde ya da kasa silindiğinde liste de silinir. İçerik çözülemezse liste boş sayılır ve üstüne yazılır.
-- **Şema:** veritabanının şema sürümü bir artar. Göç testi eski veritabanının bozulmadan açıldığını denetler.
+- **Şema:** değişmez; tablo şema 3'ten beri var.
 - **Ayar:** ilk sürümde listeyi kapatma ayarı yoktur.
 
 ### Kasa sağlığı
@@ -547,7 +547,7 @@ Planı yazacak olana yol göstermek için:
 - **Ekranlar:** `lib/features/*/presentation/` altındaki bütün ekranlar. Otomatik doldurma ve passkey pencerelerinin kendi uygulama kökleri de yeni temayı almalı.
 - **Yeni parçalar:**
   - Ana sayfa ekranı.
-  - Son kullanılanların deposu ve göçü: `lib/core/storage/vault_database.dart`, `application` katmanında bir denetleyici.
+  - Son kullanılanların deposu (`device_secrets`, `VaultStore.readDeviceSecret`/`writeDeviceSecret`) ve `application` katmanında bir denetleyici.
   - Kopyalama, doldurma ve ayrıntı açma noktalarında kullanım kaydı.
 - **Yazı tipi:** `pubspec.yaml`, `resources/assets/fonts/`, `lib/app/licenses.dart`, lisans ekranı.
 
@@ -560,14 +560,14 @@ Planı yazacak olana yol göstermek için:
   - Ek onay kapalıyken görünen kodlar bugün 2FA sekmesinde de görünen kodlardır; yeni bir açık değildir.
 - **Cam:** bulanıklık yalnızca uygulamanın kendi içeriğine uygulanır, dışarıya bir şey sızdırmaz.
 - **Kilit kadranı:** dönüşü yalnızca yazılan karakter sayısını yansıtır. Parola kutusundaki noktalar bunu zaten gösteriyor, yeni bir bilgi sızmaz.
-- **Güvenlik tasarımı belgesi:** [güvenlik tasarımı](guvenlik-tasarimi.md) belgesine son kullanılanlar tablosu eklenir. İçerik şifrelidir; şifresiz kalanlar yalnızca satırın var olup olmadığı ve dosyanın en son ne zaman yazıldığıdır.
+- **Güvenlik tasarımı belgesi:** [güvenlik tasarımı](guvenlik-tasarimi.md) belgesinin Depolama bölümüne `son-kullanilanlar` cihaz sırrı eklenir. İçerik şifrelidir; şifresiz kalanlar yalnızca satırın var olup olmadığı ve dosyanın en son ne zaman yazıldığıdır.
 
 ## Sürüm
 
 - **Sürüm numarası:** 1.16.0, Android'de ve Windows'ta.
 - **Yayın sırası:** 1.16.0 hazır olunca Play'in kapalı test kanalına ve Microsoft Store'a çıkar. Play'in herkese açılması bu sürümü beklemez, bu sürüm yüzünden ertelenmez de; açıldığı gün hangi sürüm güncelse o yayına girer. Faz PR'larının sırası değişmez: Play herkese açıldıktan sonra 1 → 2 → 3 → 4.
 - **Uyumluluk:** yedek ve senkron biçimi değişmez. Eski sürümler yeni yedekleri açmaya devam eder; biri 1.15, öteki 1.16 kullanan iki cihaz eşitlenmeyi sürdürür.
-- **Veritabanı:** şema sürümü son kullanılanlar tablosu için bir artar. Şema geri dönmediği için 1.16'dan 1.15'e inmek desteklenmez; önceki şema artışlarında da böyleydi.
+- **Veritabanı:** şema değişmez (3). 1.15'e dönülürse son kullanılanlar satırı kullanılmadan durur.
 
 ## Testler
 
@@ -587,7 +587,6 @@ Planı yazacak olana yol göstermek için:
     - Silinen ve çöpteki kayıtların gizlenmesi.
     - Kasa değişince listenin silinmesi.
     - Yedekte ve senkron dosyasında bulunmaması.
-    - Göç.
   - **Ana sayfa:** selamlamanın saat sınırları, kasa satırı, sağlık puanı ve eşikleri, 2FA seçim kuralı, boş kasa, yalnızca 2FA hesabı olan kasa, ek onay.
   - **Arama:** sonuçların türlere göre gruplanması.
   - **Yazı tipi:** Türkçe harflerin Figtree ile kutu olmadan çizilmesi.
@@ -627,6 +626,7 @@ Proje sahibinin seçtikleri yukarıda kendi sözleriyle geçiyor: A yönü, yüz
 - Okunamayan kayıt uyarısı parolalar listesinden Kasa sekmesine geçer.
 - Uygulama her açılışta ana sayfayla açılır.
 - 1.16.0 hazır olunca Play'in kapalı test kanalına ve Microsoft Store'a çıkar; Play'in herkese açılması onu beklemez.
+- Son kullanılanlar yeni bir tabloya değil, var olan cihaz sırları tablosuna yazılır; şema artmaz (plan yazılırken verildi).
 
 ## Uygulayana kalanlar
 

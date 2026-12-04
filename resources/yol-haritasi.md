@@ -11,7 +11,7 @@ KeyKey, Android için hesapsız, sunucusuz ve açık kaynak bir parola yönetici
 | 1 | Google Play | M | `faz/1-google-play` | Sürüyor (kapalı test, 2026-12-04'ten beri) |
 | 2 | Google Drive senkronu | L | `faz/2-google-drive` | Kod ve deneme bitti; PR Faz 1'den sonra |
 | 3 | Windows sürümü | XL | `faz/3-windows` | [Microsoft Store'da yayında](https://apps.microsoft.com/detail/9N6RL9152D21) (2026-12-03); Store sürümüyle telefon denemesi ve PR kaldı |
-| 4 | Yeni tasarım | XL | `faz/4-yeni-tasarim` | Tasarım belgesi yazıldı, proje sahibinin onayında |
+| 4 | Yeni tasarım | XL | `faz/4-yeni-tasarim` | Tasarım onaylandı, plan yazıldı; uygulama sürüyor |
 
 Büyüklük göreli iş miktarını gösterir, takvim sözü değildir. Dal adları faz başlayınca kesinleşir. İlerlemeyi [milestone'lardan](https://github.com/aaudraa/KeyKey/milestones) da izleyebilirsin.
 
@@ -258,8 +258,8 @@ Telefondaki kasanın bilgisayarda da açılması ve iki yönlü eşitlenmesi (Fa
 Arayüzün görünüşünün ve kullanımının baştan tasarlanması: ana sayfa, tek bir Kasa sekmesi, yüzen cam hap menü, renkli kayıtlar, Figtree yazı tipi. Sürüm 1.16.0. Tasarım: [Yeni tasarım](docs/yeni-tasarim.md); çizimler: [`design/yeni-tasarim/`](design/yeni-tasarim/); takip: #14. Faz 1-3'ün PR'ları Play'in herkese açılmasını beklediği için dal `main`'den değil `faz/3-windows`'tan açıldı; PR'lar 1 → 2 → 3 → 4 sırasıyla birleşir.
 
 - [x] Yön seçimi ve çizimler (2026-12-04: A yönü; proje sahibinin şartları: yüzen hap menü, ekranların üstünde çip sırası yok, menüde ad yok ve "+" menünün içinde, kilit ekranının üstü boş değil)
-- [ ] Tasarım belgesinin onayı (proje sahibi)
-- [ ] Plan
+- [x] Tasarım belgesinin onayı (proje sahibi, 2026-12-04)
+- [x] Plan ([`planlar/2026-12-04-faz-4-yeni-tasarim.md`](planlar/2026-12-04-faz-4-yeni-tasarim.md); proje sahibinin isteğiyle uygulama alt ajansız, ana oturumda)
 - [ ] Görsel dil: renkler, yazı tipi, ortak bileşenler
 - [ ] Kabuk ve gezinme: dört sekme, cam hap menü, + paneli, geniş pencere
 - [ ] Ana sayfa, son kullanılanlar, kasa sağlığı, arama
