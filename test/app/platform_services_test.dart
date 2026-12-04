@@ -62,4 +62,25 @@ void main() {
       expect(desktopGoogleAuth(PigeonWebLinks(), clientSecret: 'y'), isNull);
     },
   );
+
+  test('masaüstü Google istemcisi: kimlikteki görünmez karakterler atılır', () {
+    // 1.15.0'da GitHub sırlarının başında U+FEFF (BOM) vardı; Google bu
+    // kimliği tanımadı ve Store sürümü Drive'a bağlanamadı.
+    final bom = String.fromCharCode(0xFEFF);
+    final auth = desktopGoogleAuth(
+      PigeonWebLinks(),
+      clientId: '${bom}1-abc.apps.googleusercontent.com\r\n',
+      clientSecret: '${bom}GOCSPX-sir \n',
+    );
+    expect(auth!.clientId, '1-abc.apps.googleusercontent.com');
+    expect(auth.clientSecret, 'GOCSPX-sir');
+    expect(
+      desktopGoogleAuth(
+        PigeonWebLinks(),
+        clientId: '$bom \n',
+        clientSecret: 'y',
+      ),
+      isNull,
+    );
+  });
 }

@@ -1,0 +1,4 @@
+In this version
+• Fixed the Google Drive connection on Windows, so your computer can sync with your phone again.
+
+Nothing changes on your phone; your vault stays as it is.

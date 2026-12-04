@@ -131,14 +131,22 @@ const _desktopClientSecret = String.fromEnvironment(
 
 /// İstemci kimliği olmadan derlenen sürümde `null`: Drive "Bu derlemede
 /// Google Drive yok" ile kapalı görünür.
+///
+/// Baştaki ve sondaki boşluk ile U+FEFF (BOM) atılır: 1.15.0'da sırlar
+/// BOM'la girilmişti ve Google kimliği tanımadı. Yayın zinciri de böyle bir
+/// sırla derlemeyi durdurur.
 GoogleDesktopAuth? desktopGoogleAuth(
   WebLinks links, {
   String clientId = _desktopClientId,
   String clientSecret = _desktopClientSecret,
-}) => clientId.isEmpty || clientSecret.isEmpty
-    ? null
-    : GoogleDesktopAuth(
-        clientId: clientId,
-        clientSecret: clientSecret,
-        openBrowser: links.open,
-      );
+}) {
+  final id = clientId.trim();
+  final secret = clientSecret.trim();
+  return id.isEmpty || secret.isEmpty
+      ? null
+      : GoogleDesktopAuth(
+          clientId: id,
+          clientSecret: secret,
+          openBrowser: links.open,
+        );
+}

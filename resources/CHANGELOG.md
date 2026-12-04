@@ -2,6 +2,12 @@
 
 KeyKey'deki kullanıcıya görünen değişiklikler. Sürüm numaraları [anlamsal sürümlemeye](https://semver.org/lang/tr/) uyar. Yayımlanmamış değişiklikler "Yayımlanmamış" başlığı altında birikir; yayında başlık sürümün adını alır ([yayın](docs/yayin.md)).
 
+## 1.15.1
+
+### Düzeltilenler
+
+- **Windows:** Microsoft Store'dan ya da GitHub'daki kurucuyla kurulan 1.15.0 Google Drive'a bağlanamıyordu; Google girişi kabul etmiyordu. Derlemeye giren Google istemci kimliğinin başında görünmez bir karakter vardı. Android'de değişen bir şey yok.
+
 ## 1.15.0
 
 ### Yeni

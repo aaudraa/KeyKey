@@ -255,10 +255,24 @@ jobs:
           CLIENT_SECRET: ${{ secrets.GOOGLE_DESKTOP_CLIENT_SECRET }}
         run: |
           $defines = @()
-          if ($env:CLIENT_ID -and $env:CLIENT_SECRET) {
+          # 1.15.0'da sırların başında görünmeyen U+FEFF (BOM) vardı; Google
+          # kimliği tanımadı. Baştaki ve sondaki BOM ve boşluk atılır; biçim
+          # yine tutmuyorsa derleme durur.
+          $trim = [char[]]@([char]0xFEFF, ' ', "`t", "`r", "`n")
+          $id = "$env:CLIENT_ID".Trim($trim)
+          $secret = "$env:CLIENT_SECRET".Trim($trim)
+          if ($id -and $id -cnotmatch '^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com\z') {
+            Write-Error 'HATA: GOOGLE_DESKTOP_CLIENT_ID biçimi tutmuyor.'
+            exit 1
+          }
+          if ($secret -and $secret -cnotmatch '^[A-Za-z0-9_-]+\z') {
+            Write-Error 'HATA: GOOGLE_DESKTOP_CLIENT_SECRET biçimi tutmuyor.'
+            exit 1
+          }
+          if ($id -and $secret) {
             $defines = @(
-              "--dart-define=KEYKEY_GOOGLE_DESKTOP_CLIENT_ID=$env:CLIENT_ID",
-              "--dart-define=KEYKEY_GOOGLE_DESKTOP_CLIENT_SECRET=$env:CLIENT_SECRET")
+              "--dart-define=KEYKEY_GOOGLE_DESKTOP_CLIENT_ID=$id",
+              "--dart-define=KEYKEY_GOOGLE_DESKTOP_CLIENT_SECRET=$secret")
           } elseif ($env:PROVA -ne 'true') {
             Write-Error 'HATA: GOOGLE_DESKTOP_CLIENT_ID ya da GOOGLE_DESKTOP_CLIENT_SECRET yok.'
             exit 1

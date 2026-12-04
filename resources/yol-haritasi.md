@@ -249,7 +249,8 @@ Telefondaki kasanın bilgisayarda da açılması ve iki yönlü eşitlenmesi (Fa
 - [x] Güvenlik tasarımı, gizlilik bildirimi, kullanım koşulları 6, Store metinleri
 - [x] Android ve Windows arasında gerçek Drive denemesi, MSIX kurulum denemesi, Store ekran görüntüleri, son inceleme, Ekran Okuyucusu denetimi (2026-12-01)
 - [x] Partner Center hesabı ve Store'a gönderme (proje sahibi): 2026-12-01'de gönderildi, sertifikadan geçti, 2026-12-03'ten beri [Store'da yayında](https://apps.microsoft.com/detail/9N6RL9152D21) (Store kimliği `9N6RL9152D21`)
-- [ ] Store'dan kurulan sürümle proje sahibinin telefonu arasında Drive denemesi; PR Faz 2'den sonra
+- [x] 2026-12-04: Store'daki 1.15.0 Google Drive'a bağlanamıyordu (GitHub sırlarının başında görünmez BOM); 1.15.1 düzeltiyor, zincir artık sırları denetliyor
+- [ ] Store'dan kurulan 1.15.1 ile proje sahibinin telefonu arasında Drive denemesi; PR Faz 2'den sonra
 
 ## Riskler
 
