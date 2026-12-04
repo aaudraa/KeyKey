@@ -25,6 +25,7 @@ import 'package:keykey/features/onboarding/application/terms_controller.dart';
 import 'package:keykey/features/settings/application/settings_controller.dart';
 import 'package:keykey/features/settings/data/app_settings.dart';
 import 'package:keykey/features/vault/application/logins_controller.dart';
+import 'package:keykey/features/vault/application/recent_records_controller.dart';
 import 'package:keykey/features/vault/application/records_controller.dart';
 import 'package:keykey/features/vault/data/card_content.dart';
 import 'package:keykey/features/vault/data/card_number.dart';
@@ -126,6 +127,7 @@ void main() {
   late FakeRecordRepository<CardContent> cards;
   late FakeOtpRepository otps;
   late FakeSettingsRepository settings;
+  late FakeRecentRecordsStore recents;
   late RecordingClipboard clipboard;
   late PublicSuffixList psl;
   final now = DateTime.utc(2026, 11, 7, 9);
@@ -148,6 +150,7 @@ void main() {
     service = FakeVaultService(sodium);
     otps = FakeOtpRepository();
     settings = FakeSettingsRepository();
+    recents = FakeRecentRecordsStore();
     clipboard = RecordingClipboard();
     cards = FakeRecordRepository<CardContent>(
       items: [
@@ -261,6 +264,7 @@ void main() {
           initialVaultStatusProvider.overrideWithValue(status),
           loginRepositoryFactoryProvider.overrideWithValue((_) => logins),
           cardRepositoryFactoryProvider.overrideWithValue((_) => cards),
+          recentRecordsStoreFactoryProvider.overrideWithValue((_) => recents),
           settingsRepositoryFactoryProvider.overrideWithValue((_) => settings),
           otpRepositoryFactoryProvider.overrideWithValue((_) => otps),
           sensitiveClipboardProvider.overrideWithValue(clipboard),
@@ -361,6 +365,8 @@ void main() {
       tester.element(find.byType(AutofillHome)),
     );
     expect(container.read(vaultControllerProvider), isA<VaultLocked>());
+    // Seçilen kayıt kilitten önce son kullanılanlara yazıldı.
+    expect([for (final use in recents.saved.vault) use.id[15]], [3]);
     // Ekran kapanırken kilit ekranı ve parmak izi penceresi yeniden açılmaz.
     expect(find.text('KeyKey kilitli'), findsNothing);
     expect(find.text('Örnek hesap'), findsNothing);
@@ -1674,6 +1680,7 @@ void main() {
       expect(bridge.filled, isNull);
       expect(bridge.fillCount, 1);
       expect(vaultStatus(tester), isA<VaultLocked>());
+      expect(recents.saved.vault, hasLength(1));
       // Kart doldurmada panoya hiçbir şey kopyalanmaz.
       expect(clipboard.copied, isEmpty);
     });

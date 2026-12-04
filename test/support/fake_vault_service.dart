@@ -44,11 +44,14 @@ import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/settings/application/settings_controller.dart';
 import 'package:keykey/features/settings/data/app_settings.dart';
 import 'package:keykey/features/vault/application/logins_controller.dart';
+import 'package:keykey/features/vault/application/recent_records.dart';
+import 'package:keykey/features/vault/application/recent_records_controller.dart';
 import 'package:keykey/features/vault/application/records_controller.dart';
 import 'package:keykey/features/vault/data/card_content.dart';
 import 'package:keykey/features/vault/data/login_content.dart';
 import 'package:keykey/features/vault/data/login_repository.dart';
 import 'package:keykey/features/vault/data/note_content.dart';
+import 'package:keykey/features/vault/data/recent_records_store.dart';
 import 'package:keykey/features/vault/data/record_content.dart';
 import 'package:keykey/features/vault/data/vault_record_repository.dart';
 import 'package:sodium/sodium_sumo.dart';
@@ -597,6 +600,17 @@ class FakeSettingsRepository implements SettingsRepository {
   }
 }
 
+/// Bellekte duran son kullanılanlar.
+class FakeRecentRecordsStore implements RecentRecordsStore {
+  RecentRecords saved = RecentRecords.empty;
+
+  @override
+  Future<RecentRecords> load() async => saved;
+
+  @override
+  Future<void> save(RecentRecords value) async => saved = value;
+}
+
 /// Belge seçicinin yerine: kaydedilen baytları tutar, açmada [nextOpen] döner.
 class FakeDocumentFiles implements DocumentFiles {
   DocumentSaveResult nextSave = DocumentSaveResult.saved;
@@ -1019,6 +1033,7 @@ Future<void> pumpKeyKey(
   FakeQrCamera? camera,
   FakeExportFilePicker? files,
   FakeSettingsRepository? settings,
+  FakeRecentRecordsStore? recents,
   RecordingClipboard? clipboard,
   FakeAutofillSetup? autofillSetup,
   FakeDocumentFiles? documents,
@@ -1039,6 +1054,7 @@ Future<void> pumpKeyKey(
   final otpRepository = otps ?? FakeOtpRepository();
   final cardRepository = cards ?? FakeRecordRepository<CardContent>();
   final noteRepository = notes ?? FakeRecordRepository<NoteContent>();
+  final recentsStore = recents ?? FakeRecentRecordsStore();
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -1055,8 +1071,12 @@ Future<void> pumpKeyKey(
         settingsRepositoryFactoryProvider.overrideWithValue(
           (_) => settings ?? FakeSettingsRepository(),
         ),
+        recentRecordsStoreFactoryProvider.overrideWithValue(
+          (_) => recentsStore,
+        ),
         if (clock != null) otpClockProvider.overrideWithValue(clock),
         if (clock != null) backupClockProvider.overrideWithValue(clock),
+        if (clock != null) recentRecordsClockProvider.overrideWithValue(clock),
         documentFilesProvider.overrideWithValue(
           documents ?? FakeDocumentFiles(),
         ),

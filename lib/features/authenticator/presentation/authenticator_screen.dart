@@ -32,6 +32,7 @@ import 'package:keykey/features/authenticator/presentation/otp_display.dart';
 import 'package:keykey/features/authenticator/presentation/otp_gate.dart';
 import 'package:keykey/features/authenticator/presentation/scanned_code_handler.dart';
 import 'package:keykey/features/vault/application/logins_controller.dart';
+import 'package:keykey/features/vault/application/recent_records_controller.dart';
 import 'package:keykey/features/vault/presentation/login_ids.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
 
@@ -302,7 +303,10 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen> {
                       loginIdHex(loginId),
                     )?.content,
               hotpCode: _hotpCodeOf(item),
-              onCopy: _copy,
+              onCopy: (code) {
+                markUsed(ref, item.id, otp: true);
+                unawaited(_copy(code));
+              },
               onGenerate: () => unawaited(_generate(item)),
               onAction: (action) => unawaited(_onAction(item, action)),
             );

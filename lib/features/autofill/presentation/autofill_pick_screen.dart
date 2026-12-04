@@ -19,6 +19,7 @@ import 'package:keykey/features/autofill/presentation/fill_confirm.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/vault/application/login_search.dart';
 import 'package:keykey/features/vault/application/logins_controller.dart';
+import 'package:keykey/features/vault/application/recent_records_controller.dart';
 import 'package:keykey/features/vault/data/login_content.dart';
 import 'package:keykey/features/vault/data/login_repository.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
@@ -212,7 +213,10 @@ class _AutofillPickScreenState extends ConsumerState<AutofillPickScreen> {
     final vault = ref.read(vaultControllerProvider.notifier);
     final clipboard = ref.read(sensitiveClipboardProvider);
     final bridge = ref.read(autofillBridgeProvider);
+    // Seçilen kayıt kilitten önce son kullanılanlara yazılır.
+    final recorded = markUsedBeforeLock(ref, item.id);
     final code = await _linkedOtpCode(item);
+    await recorded;
     done.markDone();
     vault.lock();
     if (code != null) {

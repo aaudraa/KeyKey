@@ -8,6 +8,7 @@ import 'package:keykey/app/ui/kk_glass.dart';
 import 'package:keykey/app/ui/kk_snack.dart';
 import 'package:keykey/app/ui/kk_split_view.dart';
 import 'package:keykey/app/ui/record_avatar.dart';
+import 'package:keykey/features/vault/application/recent_records_controller.dart';
 import 'package:keykey/features/vault/data/card_content.dart';
 import 'package:keykey/features/vault/data/card_number.dart';
 import 'package:keykey/features/vault/data/login_repository.dart';
@@ -115,7 +116,10 @@ class LoginTile extends ConsumerWidget {
           : KkCopyIcon(
               tooltip: l10n.vaultCopyPassword,
               color: glass.accent,
-              onCopy: () => copySensitive(context, ref, content.password),
+              onCopy: () {
+                markUsed(ref, item.id);
+                return copySensitive(context, ref, content.password);
+              },
             ),
       onTap: selection != null
           ? selection.onToggle
@@ -206,7 +210,10 @@ class CardTile extends ConsumerWidget {
           : KkCopyIcon(
               tooltip: l10n.cardCopyNumber,
               color: glass.accent,
-              onCopy: () => copySensitive(context, ref, content.number),
+              onCopy: () {
+                markUsed(ref, item.id);
+                return copySensitive(context, ref, content.number);
+              },
             ),
       onTap: selection != null
           ? selection.onToggle

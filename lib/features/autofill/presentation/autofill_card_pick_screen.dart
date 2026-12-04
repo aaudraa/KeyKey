@@ -11,6 +11,7 @@ import 'package:keykey/features/autofill/presentation/autofill_app.dart';
 import 'package:keykey/features/autofill/presentation/autofill_sheet_frame.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/vault/application/login_search.dart';
+import 'package:keykey/features/vault/application/recent_records_controller.dart';
 import 'package:keykey/features/vault/application/records_controller.dart';
 import 'package:keykey/features/vault/application/vault_entries.dart';
 import 'package:keykey/features/vault/data/card_content.dart';
@@ -81,8 +82,12 @@ class _AutofillCardPickScreenState
       // markDone ekranı bir sonraki karede kapatır; kapanmış ekranda `ref`
       // kullanılamaz. Gerekenler önceden alınır.
       final bridge = ref.read(autofillBridgeProvider);
-      ref.read(autofillDoneProvider.notifier).markDone();
-      ref.read(vaultControllerProvider.notifier).lock();
+      final done = ref.read(autofillDoneProvider.notifier);
+      final vault = ref.read(vaultControllerProvider.notifier);
+      // Seçilen kart kilitten önce son kullanılanlara yazılır.
+      await markUsedBeforeLock(ref, item.id);
+      done.markDone();
+      vault.lock();
       await bridge.fillCard(card: card, notice: notice);
     } finally {
       _busy = false;

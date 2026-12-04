@@ -11,6 +11,8 @@ import 'package:keykey/core/vault/vault_service.dart';
 import 'package:keykey/core/vault/vault_session.dart';
 import 'package:keykey/features/backup/application/backup_service.dart';
 import 'package:keykey/features/settings/data/app_settings.dart';
+import 'package:keykey/features/vault/application/recent_records.dart';
+import 'package:keykey/features/vault/data/recent_records_store.dart';
 import 'package:sodium/sodium_sumo.dart';
 
 void main() {
@@ -114,6 +116,36 @@ void main() {
     for (final record in contents.records) {
       expect(record.blob, isNot(secret));
     }
+  });
+
+  test('son kullanılanlar yedeğe girmiyor', () async {
+    await putLogin(1);
+    await RecentRecordsStore(
+      store: store,
+      session: session,
+      sodium: sodium,
+    ).save(
+      RecentRecords.empty.touch(
+        (await store.allRecords()).single.id,
+        otp: false,
+        at: DateTime.utc(2026, 12, 5),
+      ),
+    );
+    final blob = await store.readDeviceSecret(RecentRecordsStore.secretName);
+
+    final bytes = await BackupService(
+      sodium: sodium,
+      store: store,
+    ).create(session, DateTime.utc(2026, 12, 5));
+    final codec = BackupCodec(sodium);
+    final file = codec.parse(bytes);
+    final key = await VaultCrypto(sodium)
+        .unlockWithPassword(file.header, password);
+    final contents = await codec.open(file, key);
+    key.dispose();
+
+    expect(contents.records, hasLength(1));
+    expect(contents.records.single.blob, isNot(blob));
   });
 
   test('kurtarma anahtarıyla da açılıyor', () async {

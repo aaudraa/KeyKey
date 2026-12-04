@@ -23,6 +23,7 @@ import 'package:keykey/features/vault/data/login_passkey.dart';
 import 'package:keykey/features/vault/data/login_repository.dart';
 import 'package:keykey/features/vault/presentation/detail_fields.dart';
 import 'package:keykey/features/vault/presentation/login_ids.dart';
+import 'package:keykey/features/vault/presentation/mark_used_on_open.dart';
 import 'package:keykey/features/vault/presentation/vault_screen.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
 
@@ -137,98 +138,103 @@ class LoginDetailScreen extends ConsumerWidget {
         ),
     ];
 
-    return KkScaffold(
-      appBar: kkAppBar(
-        context,
-        actions: [
-          KkCircleButton(
-            icon: Icons.edit_rounded,
-            tooltip: l10n.loginEdit,
-            onPressed: () => context.push(AppRoutes.vaultItemEdit(idHex)),
-          ),
-          KkMenuButton<_DetailAction>(
-            tooltip: l10n.screenMore,
-            onSelected: (action) => switch (action) {
-              _DetailAction.favorite => unawaited(
-                runRecordAction(
-                  context,
-                  () =>
-                      controller.setFavorite(item, favorite: !content.favorite),
+    return MarkUsedOnOpen(
+      id: item.id,
+      child: KkScaffold(
+        appBar: kkAppBar(
+          context,
+          actions: [
+            KkCircleButton(
+              icon: Icons.edit_rounded,
+              tooltip: l10n.loginEdit,
+              onPressed: () => context.push(AppRoutes.vaultItemEdit(idHex)),
+            ),
+            KkMenuButton<_DetailAction>(
+              tooltip: l10n.screenMore,
+              onSelected: (action) => switch (action) {
+                _DetailAction.favorite => unawaited(
+                  runRecordAction(
+                    context,
+                    () => controller.setFavorite(
+                      item,
+                      favorite: !content.favorite,
+                    ),
+                  ),
+                ),
+                _DetailAction.trash => unawaited(
+                  _moveToTrash(context, controller, item, l10n),
+                ),
+              },
+              items: [
+                KkMenuItem(
+                  value: _DetailAction.favorite,
+                  label: content.favorite
+                      ? l10n.loginUnfavorite
+                      : l10n.loginFavorite,
+                  icon: content.favorite
+                      ? Icons.star_rounded
+                      : Icons.star_outline_rounded,
+                ),
+                KkMenuItem(
+                  value: _DetailAction.trash,
+                  label: l10n.loginMoveToTrash,
+                  icon: Icons.delete_outline_rounded,
+                ),
+              ],
+            ),
+          ],
+        ),
+        body: ListView(
+          padding: EdgeInsets.fromLTRB(16, 4, 16, navClearance(context)),
+          children: [
+            Center(
+              child: Hero(
+                tag: loginAvatarHeroTag(idHex),
+                child: RecordAvatar(
+                  id: item.id,
+                  login: content,
+                  name: content.name,
+                  size: 72,
                 ),
               ),
-              _DetailAction.trash => unawaited(
-                _moveToTrash(context, controller, item, l10n),
-              ),
-            },
-            items: [
-              KkMenuItem(
-                value: _DetailAction.favorite,
-                label: content.favorite
-                    ? l10n.loginUnfavorite
-                    : l10n.loginFavorite,
-                icon: content.favorite
-                    ? Icons.star_rounded
-                    : Icons.star_outline_rounded,
-              ),
-              KkMenuItem(
-                value: _DetailAction.trash,
-                label: l10n.loginMoveToTrash,
-                icon: Icons.delete_outline_rounded,
-              ),
-            ],
-          ),
-        ],
-      ),
-      body: ListView(
-        padding: EdgeInsets.fromLTRB(16, 4, 16, navClearance(context)),
-        children: [
-          Center(
-            child: Hero(
-              tag: loginAvatarHeroTag(idHex),
-              child: RecordAvatar(
-                id: item.id,
-                login: content,
-                name: content.name,
-                size: 72,
-              ),
             ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            name.isEmpty ? '—' : name,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          if (content.urls.isNotEmpty)
+            const SizedBox(height: 12),
             Text(
-              content.urls.first,
+              name.isEmpty ? '—' : name,
               textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodyMedium?.copyWith(
+              style: theme.textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            if (content.urls.isNotEmpty)
+              Text(
+                content.urls.first,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            const SizedBox(height: 20),
+            for (final rows in [access, extra, history])
+              if (rows.isNotEmpty) ...[
+                DetailFieldGroup(rows: rows),
+                const SizedBox(height: 12),
+              ],
+            const SizedBox(height: 6),
+            Text(
+              l10n.loginLastChanged(
+                MaterialLocalizations.of(context)
+                    .formatMediumDate(item.updatedAt.toLocal()),
+              ),
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
-          const SizedBox(height: 20),
-          for (final rows in [access, extra, history])
-            if (rows.isNotEmpty) ...[
-              DetailFieldGroup(rows: rows),
-              const SizedBox(height: 12),
-            ],
-          const SizedBox(height: 6),
-          Text(
-            l10n.loginLastChanged(
-              MaterialLocalizations.of(context)
-                  .formatMediumDate(item.updatedAt.toLocal()),
-            ),
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
