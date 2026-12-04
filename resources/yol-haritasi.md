@@ -257,7 +257,7 @@ Telefondaki kasanın bilgisayarda da açılması ve iki yönlü eşitlenmesi (Fa
 
 Arayüzün görünüşünün ve kullanımının baştan tasarlanması: ana sayfa, tek bir Kasa sekmesi, yüzen cam hap menü, renkli kayıtlar, Figtree yazı tipi. Sürüm 1.16.0. Tasarım: [Yeni tasarım](docs/yeni-tasarim.md); çizimler: [`design/yeni-tasarim/`](design/yeni-tasarim/); takip: #14. Faz 1-3'ün PR'ları Play'in herkese açılmasını beklediği için dal `main`'den değil `faz/3-windows`'tan açıldı; PR'lar 1 → 2 → 3 → 4 sırasıyla birleşir.
 
-- [x] Yön seçimi ve çizimler (2026-12-04: A yönü; proje sahibinin şartları: yüzen hap menü, ekranların üstünde çip sırası yok)
+- [x] Yön seçimi ve çizimler (2026-12-04: A yönü; proje sahibinin şartları: yüzen hap menü, ekranların üstünde çip sırası yok, menüde ad yok ve "+" menünün içinde, kilit ekranının üstü boş değil)
 - [ ] Tasarım belgesinin onayı (proje sahibi)
 - [ ] Plan
 - [ ] Görsel dil: renkler, yazı tipi, ortak bileşenler

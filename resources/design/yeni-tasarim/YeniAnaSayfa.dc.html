@@ -12,8 +12,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&amp;display=swap">
 <style>
 body{margin:0}
-.kk{--ground:#121214;--s1:#1C1C1F;--s2:#26262A;--ink:#F2F2F3;--muted:#A6A6AD;--line:rgba(255,255,255,.08);--sel:rgba(255,255,255,.14);--brand:#FF8A4C;--onbrand:#1A0D05;--glow:rgba(255,138,76,.30);--good:#8EDDB4;--good1:rgba(90,210,160,.22);--good2:rgba(90,210,160,.04);--bar:rgba(255,255,255,.12);--warn:#FFC46B;--glass:rgba(40,40,44,.58);--lens:rgba(255,255,255,.16);--glassShadow:inset 0 1px 0 rgba(255,255,255,.14), inset 0 0 0 1px rgba(255,255,255,.08), 0 12px 32px rgba(0,0,0,.5);--plusShadow:inset 0 1px 0 rgba(255,255,255,.35), 0 10px 26px rgba(0,0,0,.45);--fade:rgba(18,18,20,.85)}
-.kk.light{--ground:#F7F6F3;--s1:#FFFFFF;--s2:#ECEBE7;--ink:#161616;--muted:#5E5E62;--line:rgba(0,0,0,.08);--sel:rgba(0,0,0,.08);--brand:#F26B1D;--glow:rgba(242,107,29,.18);--good:#1E7A4C;--good1:rgba(40,160,110,.16);--good2:rgba(40,160,110,.03);--bar:rgba(0,0,0,.08);--warn:#E59A1A;--glass:rgba(255,255,255,.66);--lens:rgba(0,0,0,.07);--glassShadow:inset 0 1px 0 rgba(255,255,255,.9), inset 0 0 0 1px rgba(0,0,0,.06), 0 10px 30px rgba(0,0,0,.14);--plusShadow:inset 0 1px 0 rgba(255,255,255,.4), 0 10px 24px rgba(242,107,29,.3);--fade:rgba(247,246,243,.85)}
+.kk{--ground:#121214;--s1:#1C1C1F;--s2:#26262A;--ink:#F2F2F3;--muted:#A6A6AD;--line:rgba(255,255,255,.08);--sel:rgba(255,255,255,.14);--brand:#FF8A4C;--onbrand:#1A0D05;--glow:rgba(255,138,76,.30);--good:#8EDDB4;--good1:rgba(90,210,160,.22);--good2:rgba(90,210,160,.04);--bar:rgba(255,255,255,.12);--warn:#FFC46B;--glass:rgba(40,40,44,.58);--lens:rgba(255,255,255,.16);--glassShadow:inset 0 1px 0 rgba(255,255,255,.14), inset 0 0 0 1px rgba(255,255,255,.08), 0 12px 32px rgba(0,0,0,.5);--plusShadow:inset 0 1px 0 rgba(255,255,255,.35), 0 10px 26px rgba(0,0,0,.45);--fade:rgba(18,18,20,.85);--plusDisc:inset 0 1px 0 rgba(255,255,255,.35), 0 4px 12px rgba(0,0,0,.35)}
+.kk.light{--ground:#F7F6F3;--s1:#FFFFFF;--s2:#ECEBE7;--ink:#161616;--muted:#5E5E62;--line:rgba(0,0,0,.08);--sel:rgba(0,0,0,.08);--brand:#F26B1D;--glow:rgba(242,107,29,.18);--good:#1E7A4C;--good1:rgba(40,160,110,.16);--good2:rgba(40,160,110,.03);--bar:rgba(0,0,0,.08);--warn:#E59A1A;--glass:rgba(255,255,255,.66);--lens:rgba(0,0,0,.07);--glassShadow:inset 0 1px 0 rgba(255,255,255,.9), inset 0 0 0 1px rgba(0,0,0,.06), 0 10px 30px rgba(0,0,0,.14);--plusShadow:inset 0 1px 0 rgba(255,255,255,.4), 0 10px 24px rgba(242,107,29,.3);--fade:rgba(247,246,243,.85);--plusDisc:inset 0 1px 0 rgba(255,255,255,.4), 0 4px 12px rgba(242,107,29,.28)}
 .kk button,.kk input{font-family:inherit;color:inherit}
 .kk button{cursor:pointer}
 .kk input::placeholder{color:var(--muted)}
@@ -69,21 +69,17 @@ body{margin:0}
 </div>
 </div>
 <div aria-hidden="true" style="position:absolute;left:0;right:0;bottom:0;height:130px;background:linear-gradient(to top, var(--fade) 0%, rgba(0,0,0,0) 100%);pointer-events:none"></div>
-<nav aria-label="Bölümler" style="position:absolute;left:16px;right:16px;bottom:24px;height:64px;display:flex;align-items:center;gap:10px">
-<div style="flex:1;min-width:0;height:64px;box-sizing:border-box;padding:4px;border-radius:999px;background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);box-shadow:var(--glassShadow);display:grid;grid-template-columns:repeat(4, minmax(0, 1fr))">
-<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
-<button type="button" aria-label="{{t.label}}" aria-current="{{t.current}}" style="height:56px;padding:0;border:0;border-radius:999px;background:{{t.bg}};color:{{t.fg}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px"><svg class="{{t.cls}}" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:{{t.sw}}"><path d="{{t.icon}}"></path></svg><span style="display:{{t.lab}};font-size:11px;line-height:14px;font-weight:{{t.weight}}">{{t.label}}</span></button>
+<nav aria-label="Bölümler" style="position:absolute;left:50%;bottom:24px;transform:translateX(-50%);height:60px;box-sizing:border-box;padding:6px;border-radius:999px;background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);box-shadow:var(--glassShadow);display:flex;align-items:center">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="5">
+<button type="button" aria-label="{{t.label}}" aria-current="{{t.current}}" title="{{t.label}}" style="width:56px;height:48px;flex:none;padding:0;border:0;border-radius:999px;background:{{t.bg}};color:{{t.fg}};display:flex;align-items:center;justify-content:center"><span style="width:{{t.disc}};height:{{t.disc}};border-radius:50%;background:{{t.discBg}};box-shadow:{{t.discShadow}};display:flex;align-items:center;justify-content:center"><svg class="{{t.cls}}" width="{{t.size}}" height="{{t.size}}" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:{{t.sw}}"><path d="{{t.icon}}"></path></svg></span></button>
 </sc-for>
-</div>
-<button type="button" aria-label="Ekle" style="width:64px;height:64px;flex:none;padding:0;border:0;border-radius:50%;background:var(--brand);color:var(--onbrand);box-shadow:var(--plusShadow);display:flex;align-items:center;justify-content:center"><svg class="i" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.4"><path d="{{ic.plus}}"></path></svg></button>
 </nav>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"koyuTema":{"editor":"boolean","default":true},"simgeAdlari":{"editor":"boolean","default":true},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"koyuTema":{"editor":"boolean","default":true},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   renderVals() {
     const dark = this.props.koyuTema ?? true;
-    const labels = this.props.simgeAdlari ?? true;
     const P = dark
       ? { blue: ['#1B2A3F', '#9CC3FF'], green: ['#1C3326', '#8EDDA6'], purple: ['#2D2342', '#C7A8FF'], teal: ['#183236', '#8FE0E6'] }
       : { blue: ['#DCE8FF', '#1D4E9E'], green: ['#D9F2E1', '#1E6B39'], purple: ['#EBE0FF', '#5B3A9E'], teal: ['#D6F2F4', '#146A70'] };
@@ -100,18 +96,22 @@ class Component extends DCLogic {
       plus: 'M12 5v14 M5 12h14'
     };
     const active = 0;
-    const tabs = [['Ana sayfa', IC.home], ['Kasa', IC.key], ['2FA', IC.timer], ['Ayarlar', IC.gear]].map(([label, icon], i) => {
-      const on = i === active;
+    const tabs = [['Ana sayfa', IC.home], ['Kasa', IC.key], ['Ekle', IC.plus], ['2FA', IC.timer], ['Ayarlar', IC.gear]].map(([label, icon], i) => {
+      const plus = i === 2;
+      const tab = i < 2 ? i : i - 1;
+      const on = !plus && tab === active;
       return {
         label,
         icon,
         current: on ? 'page' : 'false',
         bg: on ? 'var(--lens)' : 'transparent',
-        fg: on ? 'var(--ink)' : 'var(--muted)',
-        cls: on && i === 0 ? 'f' : 'i',
-        sw: on ? '2.3' : '2',
-        weight: on ? '700' : '600',
-        lab: labels ? 'block' : 'none'
+        fg: plus ? 'var(--onbrand)' : on ? 'var(--ink)' : 'var(--muted)',
+        disc: plus ? '44px' : 'auto',
+        discBg: plus ? 'var(--brand)' : 'transparent',
+        discShadow: plus ? 'var(--plusDisc)' : 'none',
+        cls: on && tab === 0 ? 'f' : 'i',
+        sw: plus ? '2.4' : on ? '2.3' : '2',
+        size: plus ? '22' : '26'
       };
     });
     return {

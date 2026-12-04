@@ -16,7 +16,7 @@ Bugünkü arayüzde gözün tutunacağı bir yer yok:
 
 - Her ekran, aynı kartlardan oluşan tek bir liste. Baş harfler hep aynı çerçeveli dairenin içinde.
 - 44 puntoluk, eğik ve büyük harfli ekran başlığı içerikle yarışıyor.
-- Alt menüde yalnızca simgeler var. Hangi sekmede olunduğu zor anlaşılıyor.
+- Alt menüde hangi sekmede olunduğu zor seçiliyor.
 - Listelerin üstünde süzgeç çipleri (Favoriler, İş, Kişisel) sıra sıra duruyor.
 - Ana düğme turuncu ve alçak. İkincil düğmeler çerçeveli. Hepsi aynı ağırlıkta görünüyor.
 
@@ -25,7 +25,7 @@ Bugünkü arayüzde gözün tutunacağı bir yer yok:
 1. **Her ekranda tek odak.** Açılan ekran nereye bakılacağını söyler: ana sayfada selamlama ve durum kartı, öteki ekranlarda başlıklı bölümler.
 2. **Sık yapılan işler başparmağın altında.** Kopyalama, ekleme ve kilidi açma düğmeleri ekranın altındadır.
 3. **Kayıtlar bir bakışta ayırt edilir.** Her kaydın kendine ait bir rengi vardır.
-4. **Nerede olunduğu her an belli.** Yüzen cam hap menüde simgelerin altında adları yazar.
+4. **Nerede olunduğu her an belli.** Etkin sekme menüde merceğiyle, ekranda büyük başlığıyla belli olur.
 5. **Bugünkü özelliklerin hepsi yerinde kalır.** Hiçbiri kaybolmaz, hiçbirine ulaşmak zorlaşmaz.
 6. **Tek görsel dil.** Açık ve koyu temada, Android'de ve Windows'ta aynı görünüm.
 
@@ -42,6 +42,7 @@ Bugünkü arayüzde gözün tutunacağı bir yer yok:
 Aşağıdakilerden biri olursa uygulama çalışsa bile tasarım başarısız sayılır:
 
 - **Ekranın üstünde yan yana hap ya da çip sırası.** "Tümü, Parolalar, Kartlar, Notlar" ya da "Favoriler, İş, Kişisel" gibi süzgeçler hiçbir ekranda üstte sıralanmaz. Proje sahibinin sözü: "asla istemiyorum".
+- **Menüde yazı ya da menünün dışında yüzen bir düğme.** Proje sahibi menüyü tek parça ve yalnızca simgeli istedi: "her şey navbarın içine dahil edilsin", "isimlere gerek yok".
 - Bugünkü bir özelliğe ulaşılamaması: çöp kutusu, parola raporu, klasörler, sıralama, toplu seçim, içe ve dışa aktarma.
 - Erişilebilirliğin gerilemesi: 48 dp dokunma alanı, AA kontrast, TalkBack ve Ekran Okuyucusu sırası, büyük yazıda taşma.
 - Turuncunun yayılması. Turuncu, arayüz öğesi olarak yalnızca üç yerde kullanılır: K logosu, "+" düğmesi ve 2FA halkası.
@@ -67,6 +68,11 @@ Proje sahibinin A'ya eklediği iki şart:
 
 - Alt menü yüzen bir cam hap olacak, iOS'taki Instagram'daki gibi.
 - Ekranların üstünde hap biçimli süzgeç sırası olmayacak.
+
+Çizimleri gördükten sonra eklediği iki şart:
+
+- Menü daha sade olacak: simgelerin altında ad yazmayacak, "+" de menünün dışında değil içinde duracak.
+- Kilit ekranının üstü boş kalmayacak. İlk çizimde odak alttaydı, üstte ilgi çekici bir şey yoktu.
 
 ## Tasarım
 
@@ -137,7 +143,6 @@ Kayıt renkleri sekiz tanedir. Her biri bir kutucuk zemini ve bir harf renginden
 | Satır başlığı | 16 | 600 (ayarlarda 500) | "Banka" |
 | Gövde | 15-16 | 400 | |
 | Alt satır, etiket | 13-13.5 | 400-500 | "furkan@posta.example" |
-| Menü adı | 11 / 14 | 600, etkin sekmede 700 | "Ana sayfa" |
 | 2FA kodu | Ana sayfada 22, 2FA sekmesinde 26, ayrıntıda 28 | 700; rakamlar eşit genişlikte; harf aralığı 1.5; üçlü gruplar | "213 296" |
 
 Başlıklar cümle düzeninde yazılır, yani yalnızca ilk harf büyüktür. En küçük yazı boyu 11'dir; bugünkü `KkMetrics.minFont` kuralı sürer.
@@ -157,29 +162,24 @@ Başlıklar cümle düzeninde yazılır, yani yalnızca ilk harf büyüktür. En
 
 #### Alt menü: yüzen cam hap
 
-- **Konum:** ekranın iki yanından 16, altından 24 artı sistem çubuğu kadar yukarıda. Yükseklik 64, iç boşluk 4.
-- **Sekmeler:** dört sekme eşit genişlikte. Her birinde 24'lük simge, altında 11'lik ad.
-- **Etkin sekme:**
-  - Arkasında mercek denen açık renkli bir hap durur.
-  - Sekme değişince mercek yeni sekmeye kayar: yay eğrisiyle, yaklaşık 300 ms. Animasyonlar kapalıysa kaymadan anında yer değiştirir.
-  - Simgesi dolu ve mürekkep renginde, adı 700 ağırlıkta.
-  - Öteki sekmelerin simgesi çizgi, rengi soluk, adı 600 ağırlıktadır.
-- **"+" düğmesi:**
-  - Hapın sağında, 10 aralıkla ayrı bir daire: 64'lük, marka renginde dolgu.
-  - İçinde marka üstü renginde 28'lik artı. Üstte ince bir parlaklık, altta gölge.
-  - Panel açıkken çarpıya döner ve "Kapat" diye okunur (bugünkü gibi).
-- **İçerik:** hapın altından kayarak geçer. Hapın arkasında, zeminden saydama giden 130 yüksekliğinde bir geçiş durur, böylece hapın altındaki yazı okunur kalır.
-- **Simge adları:** her zaman görünür. Instagram'da ad yazmaz, ama adlar "nereye bakıyorum" sorununa iyi gelir. Proje sahibi yalnız simge isterse kolayca kaldırılır.
-- **Dar ekran ve büyük yazı:** dört sekme ve "+" 48 dp'lik dokunma alanlarıyla sığmazsa adlar gizlenir, simgeler kalır. Ekran okuyucu adları yine okur.
+- **Biçim:** tek parça bir cam hap. İçinde yalnızca simgeler var, ad yazmaz; sekmenin adı ekranın büyük başlığında zaten yazıyor.
+- **Konum ve ölçü:** ekranın ortasında, altından 24 artı sistem çubuğu kadar yukarıda yüzer. Ekranı boydan boya kaplamaz, içeriği kadar geniştir: beş yuva, her biri 56 × 48, iç boşluk 6. Toplam yaklaşık 292 × 60.
+- **Sıra:** Ana sayfa, Kasa, "+", 2FA, Ayarlar. "+" ortadadır, YouTube'daki gibi.
+- **Sekmeler:** 26'lık simgeler. Etkin sekmenin simgesi dolu ve mürekkep renginde; arkasında mercek denen, 56 × 48 boyunda açık renkli bir hap durur. Öteki sekmelerin simgesi çizgi, rengi soluktur.
+- **Mercek:** sekme değişince yeni sekmeye kayar: yay eğrisiyle, yaklaşık 300 ms. Animasyonlar kapalıysa kaymadan anında yer değiştirir.
+- **"+" düğmesi:** ortadaki yuvada, 44'lük marka renginde bir daire; içinde marka üstü renginde 22'lik artı. Menünün bir parçasıdır, ayrı yüzmez.
+- **Adlar:** her simgenin bir ipucu vardır. Android'de uzun basınca, Windows'ta üzerine gelince adı görünür. Ekran okuyucu adları okur.
+- **İçerik:** hapın altından kayarak geçer. Hapın arkasında, zeminden saydama giden 130 yüksekliğinde bir geçiş durur; böylece hapın altındaki yazı okunur kalır.
 - **Kaydırma:** hap aşağı kaydırınca küçülmez. Instagram'ınki küçülüyor ve kullanıcılar bu yüzden yanlış yere dokunduklarından yakınıyor.
 - **Klavye açıkken:** menü bugünkü gibi davranır.
+- **Ayrıntı ekranlarında:** telefonda menü gizlenir, yerini ekranın eylem çubuğu alır.
 - **Sürükleme (isteğe bağlı):** hapın üstünde yatay sürükleyerek sekme değiştirme. Yapılıp yapılmayacağı uygulayana kalır.
 
 #### + paneli
 
 - **Açılış:**
   - "+"ya dokununca ekran kararır ve alttan cam bir pencere açılır.
-  - Pencere kenarlardan 8 içeride durur, köşeleri 36'dır; panel dolgusu ve sigma 30 bulanıklık taşır.
+  - Pencere kenarlardan 8 içeride durur, köşeleri 36'dır; panel dolgusu ve sigma 30 bulanıklık taşır. Menünün üstüne açılır ve onu örter.
   - "+"dan büyüyerek, yay eğrisiyle açılır. Kapanışı hızlıdır.
 - **Üst kısım:** tutamak, "Ne eklemek istiyorsun?" başlığı (22/700) ve kapat düğmesi.
 - **Kutular:** 2×2 büyük kutu.
@@ -201,7 +201,7 @@ Başlıklar cümle düzeninde yazılır, yani yalnızca ilk harf büyüktür. En
   - Dosyadan içe aktar
 
   Geri düğmesi ilk sayfaya döner. Bu iki adımlı akış bugün de var.
-- **Kurallar:** kayıtlar yüklenmeden kutular etkisizdir. Geri tuşu paneli kapatır. İkisi de bugünkü gibi.
+- **Kurallar:** kayıtlar yüklenmeden kutular etkisizdir (bugünkü gibi). Geri tuşu, kapat düğmesi ve karartılmış alana dokunmak paneli kapatır.
 
 #### Üst çubuk
 
@@ -322,7 +322,16 @@ Başlıklar cümle düzeninde yazılır, yani yalnızca ilk harf büyüktür. En
 
 #### Kilit ekranı
 
-- **Üst ve orta:** sıcak ışık ortada, simgenin arkasında durur. Üstte 96'lık yuvarlak bir karenin içinde K logosu (yüzey, gölgeli). Altında "Tekrar hoş geldin" (30/38) ve soluk bir açıklama.
+- **Üst yarı, kasa kadranı:** ekranın üst yarısını bir kasa kapağını andıran kadran doldurur.
+  - 248'lik bir halka; çevresinde 72 çentik, her altıncısı uzun ve daha belirgin. Halkanın tepesinde mürekkep renginde küçük bir işaret.
+  - Ortada 168'lik bir topuz: yüzey renginde, hafif kabarık ve gölgeli, kenarında ince tırtıklar. Topuzun ortasında turuncu K logosu, arkasında hafif bir ışık.
+  - Sıcak ışık kadranın arkasında durur.
+- **Kadranın altında:** "Tekrar hoş geldin" (30/38) ve soluk bir açıklama.
+- **Kadranın hareketi:**
+  - Parola yazıldıkça dış halka her karakterde bir çentik döner, kasanın şifresi çevriliyormuş gibi. Karakter silinince geri döner.
+  - Kilit açılınca halka hızla döner, topuz büyüyerek ana sayfaya geçer.
+  - Yanlış parolada halka başa sarar ve hafifçe sallanır.
+  - "Animasyonları kaldır" açıkken kadran kıpırdamaz.
 - **Alt kısım** (başparmağın yetiştiği yer):
   - Ana parola kutusu: hap biçiminde, 56 yüksekliğinde, gösterme düğmesiyle.
   - Altında parmak izi dairesi (56, yüzey 2; yalnızca parmak izi açıksa görünür) ve yanında geniş "Kasayı aç" ana düğmesi.
@@ -331,7 +340,8 @@ Başlıklar cümle düzeninde yazılır, yani yalnızca ilk harf büyüktür. En
   - Parmak izi açıksa ekran açılınca istem kendiliğinden gelir (bugünkü gibi).
   - Windows'ta parmak izinin yerinde Windows Hello simgesi ve adı durur.
   - Yanlış denemelerden sonra bekleme süresi açıklamanın yerinde yazar.
-  - Klavye açılınca alt kısım klavyenin üstüne çıkar, logo küçülür ya da yukarı kayar.
+  - Klavye açılınca alt kısım klavyenin üstüne çıkar. Yer kalmazsa kadran küçülür ve açıklama gizlenir.
+  - Geniş pencerede (Windows) ekran ortada, en çok 420 genişliğinde tek sütundur.
 
 #### Ana sayfa
 
@@ -455,7 +465,7 @@ Kurallar:
 
 #### Geniş pencere (Windows)
 
-- **Menü:** alt menünün yerinde, solda dikey ve yüzen bir cam hap durur. Kenardan 16 içeride; en üstte "+" dairesi, altında dört sekme (simge ve ad). Etkin sekmenin arkasında mercek vardır.
+- **Menü:** alt menünün yerinde, solda dikey ve yüzen bir cam hap durur: kenardan 16 içeride, dikeyde ortada. Sıra ve görünüm telefondakiyle aynıdır: yalnızca simgeler, ortada "+", etkin sekmenin arkasında mercek. Adlar fareyle üzerine gelince ipucu olarak görünür.
 - **Kasa:** liste ile ayrıntı bugünkü gibi yan yana durur. Solda Kasa ekranı ya da açılan tür listesi, sağda ayrıntı.
 - **Ana sayfa:** ortada, en çok 720 genişliğinde tek sütun. İki sütun denemek uygulayana kalır.
 - **Klavye kısayolları** bugünkü gibi çalışır. Örneğin Ctrl+F arama kutusuna gider.
@@ -508,6 +518,7 @@ Kurallar:
   - Merceğin sekmeler arasında kayması.
   - + panelinin "+"dan büyüyerek açılması.
   - Bölümlerin ekrana girerken sırayla belirmesi (`KkEntrance`).
+  - Kilit ekranındaki kadranın dönüşü (bkz. [Kilit ekranı](#kilit-ekranı)).
 - "Animasyonları kaldır" açıkken bunların hepsi anında olur.
 
 ### Erişilebilirlik
@@ -516,10 +527,11 @@ Kurallar:
 - **Kontrast:** bütün renk çiftlerinde AA düzeyi: yazıda 4.5:1, öğede 3:1. Kayıt renkleri ve durum renkleri de dahildir; bir testle denetlenir.
 - **Okunan adlar:**
   - Simge düğmelerinin hepsinin bir adı vardır.
-  - Menü sekmeleri "sekme, 1/4, seçili" gibi okunur.
+  - Menü sekmeleri "sekme, 1/4, seçili" gibi okunur. Menüde yazı olmadığı için her simgenin bir ipucu vardır: Android'de uzun basınca, Windows'ta üzerine gelince adı görünür.
+  - Kilit ekranındaki kadran süstür; ekran okuyucu onu atlar.
   - Karolar ve kart yüzleri tam adlarıyla okunur.
   - 2FA satırının okunuşu bugünkü gibi kalır.
-- **Büyük yazı (%200):** hiçbir yerde taşma olmaz. Karolar uzar, satırlar yükselir; menü adları sığmazsa gizlenir.
+- **Büyük yazı (%200):** hiçbir yerde taşma olmaz. Karolar uzar, satırlar yükselir. Menüde yazı olmadığı için menü büyük yazıdan etkilenmez.
 - **Okuma sırası:** TalkBack ve Ekran Okuyucusu önce üst çubuğu, sonra içeriği, en son menüyü okur.
 
 ### Dokunulacak yerler
@@ -547,6 +559,7 @@ Planı yazacak olana yol göstermek için:
   - Ek onay açıksa kodlar gizli gelir.
   - Ek onay kapalıyken görünen kodlar bugün 2FA sekmesinde de görünen kodlardır; yeni bir açık değildir.
 - **Cam:** bulanıklık yalnızca uygulamanın kendi içeriğine uygulanır, dışarıya bir şey sızdırmaz.
+- **Kilit kadranı:** dönüşü yalnızca yazılan karakter sayısını yansıtır. Parola kutusundaki noktalar bunu zaten gösteriyor, yeni bir bilgi sızmaz.
 - **Güvenlik tasarımı belgesi:** [güvenlik tasarımı](guvenlik-tasarimi.md) belgesine son kullanılanlar tablosu eklenir. İçerik şifrelidir; şifresiz kalanlar yalnızca satırın var olup olmadığı ve dosyanın en son ne zaman yazıldığıdır.
 
 ## Sürüm
@@ -566,6 +579,7 @@ Planı yazacak olana yol göstermek için:
   - Uçtan uca testlerin bulucuları.
 - **Yeni testler:**
   - **Çip yasağı:** `lib/` içinde `FilterChip`, `ChoiceChip` ve `InputChip` kullanılmaz.
+  - **Menü:** beş yuva, ortada "+"; görünür yazı yok; her simgenin ipucu ve ekran okuyucu adı var.
   - **Cam sınırı:** `BackdropFilter` yalnızca alt menünün, + panelinin ve onların ortak cam bileşeninin dosyalarında bulunur.
   - **Son kullanılanlar:**
     - Şifreleme.
@@ -594,10 +608,12 @@ Planı yazacak olana yol göstermek için:
 
 ## Proje sahibine sorulmadan verilen kararlar
 
-Proje sahibinin seçtikleri yukarıda kendi sözleriyle geçiyor: A yönü, yüzen hap menü, üstte çip sırası olmaması, mürekkep renginde ana düğme. Aşağıdakiler belge yazılırken ona sorulmadan verildi; her biri değiştirilebilir.
+Proje sahibinin seçtikleri yukarıda kendi sözleriyle geçiyor: A yönü, yüzen hap menü, üstte çip sırası olmaması, mürekkep renginde ana düğme, adsız ve "+"yı içine alan menü, üstü boş kalmayan kilit ekranı. Aşağıdakiler belge yazılırken ona sorulmadan verildi; her biri değiştirilebilir.
 
-- Alt menüde simgelerin altında adlar her zaman yazar; hap aşağı kaydırınca küçülmez.
-- "+" hapın içinde değil, yanında ayrı bir turuncu dairedir.
+- Menü ekranı boydan boya kaplamaz, içeriği kadar geniştir; aşağı kaydırınca küçülmez.
+- "+" menünün ortasında, YouTube'daki gibi; küçük turuncu bir daire olarak durur.
+- Kilit ekranının üstünü bir kasa kadranı doldurur ve parola yazıldıkça döner. Parola kutusu başparmak için altta kalır.
+- Telefonda ayrıntı ekranlarında menü gizlenir, yerini eylem çubuğu alır.
 - Kasa sağlığı kartının rengi duruma göre değişir: yeşil, sarı ya da kırmızı. Turuncu logoya, "+" düğmesine ve 2FA halkasına kalır.
 - Açık temanın zemini sıcak bir kırık beyazdır (`#F7F6F3`).
 - Yazı tipi Figtree olur; Barlow Condensed ve eğik, büyük harfli başlıklar kalkar.
