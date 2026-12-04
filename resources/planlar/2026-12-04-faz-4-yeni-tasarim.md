@@ -36,7 +36,7 @@ Tasarımın ima ettiği, testlerin kendiliğinden yakalamayacağı ve en çok ca
 
 ---
 
-### Görev 0: Planın ve tasarım düzeltmesinin işlenmesi
+### Task 0: Planın ve tasarım düzeltmesinin işlenmesi
 
 **Dosyalar:**
 - Değiştir: `resources/docs/yeni-tasarim.md` ("Son kullanılanlar" → "Saklama", "Şema"; "Sürüm" → "Veritabanı"; "Güvenlik tasarımı belgesi" satırı; "Testler"de "Göç"; "Dokunulacak yerler"de `vault_database.dart`)
@@ -46,7 +46,7 @@ Tasarımın ima ettiği, testlerin kendiliğinden yakalamayacağı ve en çok ca
 - [ ] **Adım 2:** Yol haritası ve #14 güncellenir.
 - [ ] **Adım 3:** Commit: `belge(tasarım): uygulama planı; son kullanılanlar cihaz sırlarında`.
 
-### Görev 1: Renkler, ölçüler ve tema
+### Task 1: Renkler, ölçüler ve tema
 
 **Dosyalar:**
 - Değiştir: `lib/app/theme.dart` (`KkColors` yeni değerler; `AppTheme._build`: düğmeler, kutular, anahtar, alt pencere, bildirim, ayraç)
@@ -65,7 +65,7 @@ Tasarımın ima ettiği, testlerin kendiliğinden yakalamayacağı ve en çok ca
 - [ ] **Adım 4:** Bütün testler çalıştırılır; kaldırılan alanları kullanan yerler (`kk_backdrop.dart`'taki lekeler dahil) derlenir hâle getirilir. Lekeler Görev 4'e kadar düz zemine düşer.
 - [ ] **Adım 5:** Commit: `özellik(tema): yeni renkler, ölçüler ve düğmeler`.
 
-### Görev 2: Figtree
+### Task 2: Figtree
 
 **Dosyalar:**
 - Oluştur: `resources/assets/fonts/Figtree-{Regular,Medium,SemiBold,Bold,ExtraBold}.ttf`, `resources/assets/fonts/Figtree-OFL.txt`
@@ -78,7 +78,7 @@ Tasarımın ima ettiği, testlerin kendiliğinden yakalamayacağı ve en çok ca
 - [ ] **Adım 3:** Uygulanır; testler YEŞİL.
 - [ ] **Adım 4:** Commit: `özellik(tema): Figtree yazı tipi, Barlow kaldırıldı`.
 
-### Görev 3: Kayıt renkleri ve kutucuk avatar
+### Task 3: Kayıt renkleri ve kutucuk avatar
 
 **Dosyalar:**
 - Oluştur: `lib/app/ui/kk_palette.dart`
@@ -95,7 +95,7 @@ Tasarımın ima ettiği, testlerin kendiliğinden yakalamayacağı ve en çok ca
 - [ ] **Adım 3:** YEŞİL; liste, ayrıntı ve çöp ekranlarının yeni avatarla bozulmadığı `flutter test` ile görülür.
 - [ ] **Adım 4:** Commit: `özellik(arayüz): kayıt renkleri ve kutucuk avatar`.
 
-### Görev 4: Zemin, ortak parçalar ve çip yasağı
+### Task 4: Zemin, ortak parçalar ve çip yasağı
 
 **Dosyalar:**
 - Değiştir: `lib/app/ui/kk_backdrop.dart` (`KkScaffold(glow: Color?)`: düz zemin + tepede radyal ışık; lekeler ve kayma saati kalkar; `glow: null` ışıksız)
@@ -116,7 +116,7 @@ Tasarımın ima ettiği, testlerin kendiliğinden yakalamayacağı ve en çok ca
 - [ ] **Adım 3:** Parçalar ve yeniden çizimler uygulanır. Ekranların görünümü emülatörde iki temada denetlenir.
 - [ ] **Adım 4:** YEŞİL. Commit: `özellik(arayüz): yeni zemin ve ortak parçalar, üstte çip yok`.
 
-### Görev 5: Yalnızca simgeli cam hap menü
+### Task 5: Yalnızca simgeli cam hap menü
 
 **Dosyalar:**
 - Değiştir: `lib/app/ui/glass_nav_bar.dart` (baştan)
@@ -132,7 +132,7 @@ Tasarımın ima ettiği, testlerin kendiliğinden yakalamayacağı ve en çok ca
 - [ ] **Adım 2:** KIRMIZI → uygulama → YEŞİL.
 - [ ] **Adım 3:** Commit: `özellik(menü): yalnızca simgeli tek parça cam hap`.
 
-### Görev 6: Dört sekme ve yönlendirme
+### Task 6: Dört sekme ve yönlendirme
 
 **Dosyalar:**
 - Değiştir: `lib/app/router.dart`, `lib/app/app_shell.dart`, `lib/app/desktop_shortcuts.dart`, `lib/app/ui/kk_split_view.dart` (`KkListPage` metni), `lib/features/backup/presentation/restore_screen.dart` (`go(AppRoutes.home)`)
@@ -151,7 +151,7 @@ Tasarımın ima ettiği, testlerin kendiliğinden yakalamayacağı ve en çok ca
 - [ ] **Adım 2:** KIRMIZI → uygulama → YEŞİL. Uçtan uca testlerdeki bulucular yeni sekme sırasına göre düzeltilir (`integration_test/vault_flow_test.dart`, `card_note_test.dart`, `otp_flow_test.dart` ve öteki sekme geçişleri).
 - [ ] **Adım 3:** Commit: `özellik(gezinme): dört sekme, ana sayfa ve tek Kasa sekmesi`.
 
-### Görev 7: Son kullanılanlar
+### Task 7: Son kullanılanlar
 
 **Dosyalar:**
 - Oluştur: `lib/features/vault/application/recent_records.dart` (saf model), `lib/features/vault/data/recent_records_store.dart`, `lib/features/vault/application/recent_records_controller.dart`
@@ -170,7 +170,7 @@ Tasarımın ima ettiği, testlerin kendiliğinden yakalamayacağı ve en çok ca
 - [ ] **Adım 3:** KIRMIZI → uygulama → YEŞİL; kullanım noktaları bağlanır, her birine bir widget testi (ayrıntı açılınca, kopyalayınca, siteyi açınca kayıt başa gelir).
 - [ ] **Adım 4:** Güvenlik tasarımı belgesi güncellenir. Commit: `özellik(kasa): son kullanılanlar, yalnızca bu cihazda şifreli`.
 
-### Görev 8: Kasa özeti, arama, klasör ve favoriler; tür listeleri
+### Task 8: Kasa özeti, arama, klasör ve favoriler; tür listeleri
 
 **Dosyalar:**
 - Değiştir: `lib/features/vault/presentation/kasa_screen.dart` (yer tutucudan son hâle)
@@ -187,7 +187,7 @@ Tasarımın ima ettiği, testlerin kendiliğinden yakalamayacağı ve en çok ca
 - [ ] **Adım 1: Testler.** Kasa: bölümler yalnızca kaydı varsa görünür; favori 11 olunca 10 karo ve başlıkta "›" → favoriler ekranı; arama yazınca bölümler yerine gruplu sonuçlar, temizleyince geri; klasör satırı klasör ekranını açar; çöp kutusu satırı sayıyla görünür ve türün çöpünü açar; okunamayan kayıtta uyarı kartı. Tür listesi: üstte çip yok; ⋮ → Klasör seç → klasör adı ve temizleme düğmesi; klasör boşalınca süzgeç kalkar; uzun basınca toplu seçim. Çöpe giden kayıt favorilerden ve klasörden hemen düşer (inceleme odağı 2).
 - [ ] **Adım 2:** KIRMIZI → uygulama → YEŞİL. Commit: `özellik(kasa): Kasa özeti, gruplu arama, klasör ve favori ekranları`.
 
-### Görev 9: Ana sayfa ve kasa sağlığı
+### Task 9: Ana sayfa ve kasa sağlığı
 
 **Dosyalar:**
 - Değiştir: `lib/features/home/presentation/home_screen.dart`
@@ -204,7 +204,7 @@ Tasarımın ima ettiği, testlerin kendiliğinden yakalamayacağı ve en çok ca
 - [ ] **Adım 1: Testler.** `greetingAt` sınırları (04:59 gece, 05:00 günaydın, 11:59, 12:00, 17:59, 18:00, 22:59, 23:00). `vaultHealth`: 0 parola → null; 10 parola 2 zayıf 1 tekrar (2 kayıt) → 60 ve orta; aynı kayıt hem zayıf hem tekrar → bir kez sayılır; eşikler 80 ve 50. `homeOtps`: son kullanılan önce, 3 sınır, çöptekiler yok. Ana sayfa: kayıt satırı "Kasanda 12 kayıt ve 8 2FA kodu var" ve tek tür hâlleri; boş kasada hoş geldin kartı; yalnızca 2FA hesaplı kasada hoş geldin kartı yok, 2FA bölümü var, sağlık kartı yok; ek onay açıkken kodlar gizli ve "Göster" kimlik doğrulama ister; sağlık kartına dokununca rapor açılır; ana sayfa sızıntı kontrolünü çağırmaz (`breachCheckProvider` sahte, çağrı sayısı 0); silinen kayıt karolardan düşer (inceleme odağı 2); 320 dp ve %200 yazıda taşma yok (inceleme odağı 3, 5).
 - [ ] **Adım 2:** KIRMIZI → uygulama → YEŞİL. Commit: `özellik(ana-sayfa): selamlama, kasa sağlığı, son kullanılanlar ve 2FA kodları`.
 
-### Görev 10: Kayıt ayrıntıları
+### Task 10: Kayıt ayrıntıları
 
 **Dosyalar:**
 - Değiştir: `lib/features/vault/presentation/login_detail_screen.dart`, `card_detail_screen.dart`, `note_detail_screen.dart`, `detail_fields.dart`, `lib/features/authenticator/presentation/linked_otp_tile.dart`
@@ -219,7 +219,7 @@ Tasarımın ima ettiği, testlerin kendiliğinden yakalamayacağı ve en çok ca
 - [ ] **Adım 1: Testler.** Üç ayrıntı ekranında başlık, yuvarlak eylemler ve eylem çubuğu; favori düğmesi açıp kapatır ve okunuşu değişir; kopyalama son kullanılanlara yazar; kayıt başka yerden silinince ekran bugünkü gibi "kayıt artık yok"a döner; uzun ad başlıkta iki satırda kesilir.
 - [ ] **Adım 2:** KIRMIZI → uygulama → YEŞİL. Commit: `özellik(kasa): yeni kayıt ayrıntıları`.
 
-### Görev 11: 2FA ve Ayarlar
+### Task 11: 2FA ve Ayarlar
 
 **Dosyalar:**
 - Değiştir: `lib/features/authenticator/presentation/authenticator_screen.dart`, `otp_code_tile.dart`, `otp_gate.dart`, `otp_ring.dart` (36'lık halka)
@@ -229,7 +229,7 @@ Tasarımın ima ettiği, testlerin kendiliğinden yakalamayacağı ve en çok ca
 - [ ] **Adım 1: Testler.** 2FA: satır 72, kod 26 punto eşit genişlikli rakamlar, üçlü gruplar; dokununca kopyalar ve son kullanılanlara (2FA listesine) yazar; ipucu metni; ek onay açıkken "Kodları göster" durum kartı; okunamayan hesap uyarısı. Ayarlar: durum kartı başlıkları ("Kasan yedekli", "Henüz yedek almadın", hata başlığı) ve tonları; senkron kapalıyken "Senkron kapalı"; hiçbir ayar satırı kaybolmadı (bugünkü testlerin bulucuları geçer).
 - [ ] **Adım 2:** KIRMIZI → uygulama → YEŞİL. Commit: `özellik(arayüz): yeni 2FA ve Ayarlar ekranları`.
 
-### Görev 12: Kilit ekranı ve + paneli
+### Task 12: Kilit ekranı ve + paneli
 
 **Dosyalar:**
 - Oluştur: `lib/features/lock/presentation/lock_dial.dart` (`LockDial`)
@@ -244,7 +244,7 @@ Tasarımın ima ettiği, testlerin kendiliğinden yakalamayacağı ve en çok ca
 - [ ] **Adım 1: Testler.** `LockDial`: `turns: 3` → halka 15° döner; animasyonlar kapalıyken `opening` tek karede biter; ekran okuyucu kadranı görmez. Kilit ekranı: yazdıkça `turns` artar, silince azalır; yanlış parolada `rejected`; parmak izi düğmesi yalnızca açıkken; 320×568 ekranda klavye açıkken taşma yok. + paneli: dört kutu ve üretici düğmesi; üretici parola üretip kopyalatır; 2FA kutusu ikinci sayfayı açar, geri ilk sayfaya döner; kayıtlar yüklenmeden kutular etkisiz; karartılmış alana dokunmak kapatır.
 - [ ] **Adım 2:** KIRMIZI → uygulama → YEŞİL. Commit: `özellik(kilit): kasa kadranı; yeni + paneli`.
 
-### Görev 13: Çizilmeyen ekranlar ve uçtan uca testler
+### Task 13: Çizilmeyen ekranlar ve uçtan uca testler
 
 **Dosyalar:**
 - Değiştir: tanıtım (`intro_art.dart`, `intro_screen.dart`, `terms_screen.dart`), kurulum ve kurtarma (`onboarding_screen.dart`, `new_password_screen.dart`, `recovery_screen.dart`, `recovery_key_steps.dart`, `unavailable_screen.dart`), formlar (`login_edit_screen.dart`, `card_edit_screen.dart`, `note_edit_screen.dart`, `otp_edit_screen.dart`), `password_report_screen.dart`, çöp ekranları, içe aktarma ekranları, `qr_scan_screen.dart`, `generator_sheet.dart`, senkron ekranları, lisanslar, `autofill_app.dart` ve `passkey_app.dart` kökleri (yeni tema ve Figtree), `autofill_sheet_frame.dart`, `RecoveryWarningCard` (kötü tonlu durum kartı)
@@ -254,7 +254,7 @@ Tasarımın ima ettiği, testlerin kendiliğinden yakalamayacağı ve en çok ca
 - [ ] **Adım 2:** `flutter test` ve `flutter test integration_test -d <emülatör>` bütünüyle; Windows'ta `flutter test integration_test -d windows` (geniş pencere, kısayollar, Hello sahte).
 - [ ] **Adım 3:** Commit: `özellik(arayüz): kalan ekranlar yeni görünümde`.
 
-### Görev 14: Belgeler, görseller, sürüm ve yayın
+### Task 14: Belgeler, görseller, sürüm ve yayın
 
 **Dosyalar:**
 - Değiştir: `pubspec.yaml` (`1.16.0+24`), `CHANGELOG.md` (ya da `resources/` altındaki değişiklik günlüğü), `resources/docs/kullanim.md` (sekmeler), `README.md` görselleri, `resources/design/kilavuz/`, Play ekran görüntüleri (Türkçe ve İngilizce yedişer), Microsoft Store ekran görüntüleri, `resources/yol-haritasi.md`, #14

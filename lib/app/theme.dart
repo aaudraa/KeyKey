@@ -169,7 +169,7 @@ abstract final class AppTheme {
       // Etiket kutunun içinde durur, yazmaya başlayınca yukarı kayar; odakta
       // 2 px mürekkep çerçeve (tasarım belgesi, "Metin kutuları").
       inputDecorationTheme: InputDecorationTheme(
-        contentPadding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+        contentPadding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
         filled: true,
         fillColor: surface2,
         border: const KkFieldBorder(),
