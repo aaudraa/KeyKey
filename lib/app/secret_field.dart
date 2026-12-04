@@ -242,18 +242,29 @@ class _SecretFieldState extends ConsumerState<SecretField> {
         labelText: widget.search ? null : widget.label,
         hintText: widget.search ? widget.label : null,
         prefixIcon: widget.search ? const Icon(Icons.search_rounded) : null,
+        // Arama: 52 boyunda, ikinci yüzeyde çerçevesiz hap; odakta 2 px
+        // yazı rengi çizgi.
+        filled: widget.search ? true : null,
+        fillColor: widget.search ? KkGlass.of(context).surface2 : null,
+        isDense: widget.search ? true : null,
+        contentPadding: widget.search
+            ? const EdgeInsets.symmetric(horizontal: 16, vertical: 16)
+            : null,
+        constraints: widget.search
+            ? const BoxConstraints(minHeight: 52, maxHeight: 52)
+            : null,
         enabledBorder: widget.search
             ? const OutlineInputBorder(
-                borderRadius: BorderRadius.all(Radius.circular(28)),
+                borderRadius: BorderRadius.all(Radius.circular(26)),
                 borderSide: BorderSide.none,
               )
             : null,
         focusedBorder: widget.search
             ? OutlineInputBorder(
-                borderRadius: const BorderRadius.all(Radius.circular(28)),
+                borderRadius: const BorderRadius.all(Radius.circular(26)),
                 borderSide: BorderSide(
-                  color: KkGlass.of(context).accent,
-                  width: 1.5,
+                  color: Theme.of(context).colorScheme.onSurface,
+                  width: 2,
                 ),
               )
             : null,

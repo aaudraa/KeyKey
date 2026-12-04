@@ -165,7 +165,12 @@ class _KkSnackState extends State<KkSnack> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final ink = theme.colorScheme.onSurface;
+    final dark = theme.brightness == Brightness.dark;
+    // Koyu temada bir ton açık yüzey; açık temada mürekkep zeminde beyaz.
+    final background = dark
+        ? KkGlass.of(context).raised
+        : theme.colorScheme.onSurface;
+    final ink = dark ? theme.colorScheme.onSurface : Colors.white;
     final textStyle = theme.textTheme.bodyLarge?.copyWith(
       fontSize: 16,
       fontWeight: FontWeight.w700,
@@ -174,8 +179,8 @@ class _KkSnackState extends State<KkSnack> with SingleTickerProviderStateMixin {
     final action = widget.action;
     final pill = GlassSurface(
       key: KkSnack.pillKey,
-      fill: KkGlass.of(context).raised,
-      borderRadius: const BorderRadius.all(Radius.circular(28)),
+      fill: background,
+      borderRadius: const BorderRadius.all(Radius.circular(20)),
       padding: EdgeInsets.only(
         left: 20,
         right: action == null ? 20 : 8,

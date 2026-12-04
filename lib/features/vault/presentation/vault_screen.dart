@@ -35,12 +35,15 @@ import 'package:keykey/l10n/generated/app_localizations.dart';
 /// yerinden yeni yerine taşınır.
 String loginAvatarHeroTag(String idHex) => 'login-avatar-$idHex';
 
-enum _VaultAction { sortName, sortRecent, report, trash }
+enum _VaultAction { sortName, sortRecent, favorites, folder, report, trash }
 
 /// Bir kayıt türünün listesi: Parolalar, Kartlar ya da Notlar sekmesi.
 /// Arama, favoriler, klasörler, sıralama ve çöp kutusu o türe ait.
 class VaultScreen extends ConsumerStatefulWidget {
   const new({this.kind = VaultKind.login, super.key});
+
+  /// Etkin süzgecin satırı (testler için).
+  static const Key filterKey = ValueKey('vault-filter-line');
 
   final VaultKind kind;
 
@@ -239,12 +242,54 @@ class _VaultScreenState extends ConsumerState<VaultScreen> {
         _setSort(LoginSort.name);
       case _VaultAction.sortRecent:
         _setSort(LoginSort.recentlyUpdated);
+      case _VaultAction.favorites:
+        setState(
+          () =>
+              _filter = _filter.copyWith(favoritesOnly: !_filter.favoritesOnly),
+        );
+      case _VaultAction.folder:
+        unawaited(_pickFolder());
       case _VaultAction.report:
         unawaited(context.push(AppRoutes.vaultReport));
       case _VaultAction.trash:
         unawaited(context.push(AppRoutes.trashOf(widget.kind)));
     }
   }
+
+  /// Klasör süzgecini alttan açılan listeden seçer. Ekranın üstünde çip
+  /// sırası yok (proje sahibi, 2026-12-04).
+  Future<void> _pickFolder() async {
+    final folders = _folders;
+    final current = _filter.folder;
+    final l10n = AppLocalizations.of(context);
+    final choice = await showKkSheet<String>(
+      context,
+      builder: (context) => KkSheetContent(
+        title: l10n.vaultPickFolder,
+        actions: const [],
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final folder in folders)
+              ListTile(
+                leading: const Icon(Icons.folder_outlined),
+                title: Text(folder),
+                trailing: folder == current
+                    ? const Icon(Icons.check_rounded)
+                    : null,
+                selected: folder == current,
+                onTap: () => Navigator.pop(context, folder),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (choice == null || !mounted) return;
+    setState(() => _filter = _filter.copyWith(folder: choice));
+  }
+
+  /// Ekrandaki türün klasörleri; menüyü ve seçimi bunlar besler.
+  List<String> _folders = const [];
 
   /// Seçim kasadaki ayara yazılır; kilitten sonra da kalır.
   void _setSort(LoginSort sort) {
@@ -287,6 +332,7 @@ class _VaultScreenState extends ConsumerState<VaultScreen> {
         if (!didPop) _clearSelection();
       },
       child: KkScaffold(
+        glow: KkGlass.of(context).glow,
         appBar: _selecting
             ? _selectionBar(context, l10n, view?.folders ?? const [])
             : kkRootAppBar(
@@ -318,6 +364,19 @@ class _VaultScreenState extends ConsumerState<VaultScreen> {
                         icon: Icons.history_rounded,
                         checked: _filter.sort == LoginSort.recentlyUpdated,
                       ),
+                      if (view?.hasFavorites ?? false)
+                        KkMenuItem(
+                          value: _VaultAction.favorites,
+                          label: l10n.vaultFavorites,
+                          icon: Icons.star_outline_rounded,
+                          checked: _filter.favoritesOnly,
+                        ),
+                      if (view?.folders.isNotEmpty ?? false)
+                        KkMenuItem(
+                          value: _VaultAction.folder,
+                          label: l10n.vaultPickFolder,
+                          icon: Icons.folder_outlined,
+                        ),
                       if (kind == VaultKind.login)
                         KkMenuItem(
                           value: _VaultAction.report,
@@ -355,6 +414,7 @@ class _VaultScreenState extends ConsumerState<VaultScreen> {
     final active = ofKind.where((entry) => !entry.isTrashed);
     final hasFavorites = active.any((entry) => entry.favorite);
     final folders = foldersOfEntries(ofKind);
+    _folders = folders;
     // Süzgecin dayanağı kalmadıysa (son favori kalktı, klasör boşaldı)
     // bütün kayıtlar yeniden görünür.
     if (_filter.favoritesOnly && !hasFavorites) {
@@ -383,7 +443,6 @@ class _VaultScreenState extends ConsumerState<VaultScreen> {
   ) {
     final kind = widget.kind;
     final (:count, :hasFavorites, :folders, :visible) = view;
-    final glass = KkGlass.of(context);
 
     final header = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -411,36 +470,22 @@ class _VaultScreenState extends ConsumerState<VaultScreen> {
         // Yedek hatırlatıcısı ve okunamayan kayıt uyarısı bütün kasa için;
         // açılıştaki sekmede, Parolalar'da bir kez görünür.
         if (kind == VaultKind.login) const BackupReminderBanner(),
-        if (hasFavorites || folders.isNotEmpty)
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-            child: Row(
-              children: [
-                if (hasFavorites)
-                  FilterChip(
-                    label: Text(l10n.vaultFavorites),
-                    avatar: Icon(Icons.star_rounded, color: glass.accent),
-                    selected: _filter.favoritesOnly,
-                    onSelected: (selected) => setState(
-                      () => _filter = _filter.copyWith(favoritesOnly: selected),
-                    ),
-                  ),
-                for (final folder in folders) ...[
-                  if (hasFavorites || folder != folders.first)
-                    const SizedBox(width: 8),
-                  FilterChip(
-                    label: Text(folder),
-                    avatar: Icon(Icons.folder_outlined, color: glass.accent),
-                    selected: _filter.folder == folder,
-                    onSelected: (selected) => setState(
-                      () => _filter = selected
-                          ? _filter.copyWith(folder: folder)
-                          : _filter.copyWith(clearFolder: true),
-                    ),
-                  ),
-                ],
-              ],
+        if (_filter.favoritesOnly || _filter.folder != null)
+          _FilterLine(
+            key: VaultScreen.filterKey,
+            label: [
+              if (_filter.favoritesOnly) l10n.vaultFavorites,
+              ?_filter.folder,
+            ].join(' · '),
+            icon: _filter.folder != null
+                ? Icons.folder_outlined
+                : Icons.star_outline_rounded,
+            clearLabel: l10n.vaultClearFilter,
+            onClear: () => setState(
+              () => _filter = _filter.copyWith(
+                favoritesOnly: false,
+                clearFolder: true,
+              ),
             ),
           ),
         if (kind == VaultKind.login && state.unreadableCount > 0)
@@ -666,6 +711,52 @@ class _EmptyVault extends ConsumerWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+/// Etkin süzgeç: tek satır, simge, ad ve kaldırma düğmesi. Çip değil.
+class _FilterLine extends StatelessWidget {
+  const new({
+    required this.label,
+    required this.icon,
+    required this.clearLabel,
+    required this.onClear,
+    super.key,
+  });
+
+  final String label;
+  final IconData icon;
+  final String clearLabel;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(24, 6, 8, 0),
+      child: Row(
+        children: [
+          Icon(icon, size: 18, color: muted),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: clearLabel,
+            onPressed: onClear,
+            icon: Icon(Icons.close_rounded, size: 20, color: muted),
+          ),
+        ],
+      ),
     );
   }
 }

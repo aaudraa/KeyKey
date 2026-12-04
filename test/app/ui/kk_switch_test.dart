@@ -17,10 +17,10 @@ Widget _host(Widget child) => MaterialApp(
 
 void main() {
   group('KkSwitch', () {
-    testWidgets('36×21 görünür, 48×48 dokunulur', (tester) async {
+    testWidgets('52×32 görünür, en az 48 dokunulur', (tester) async {
       await tester.pumpWidget(_host(KkSwitch(value: true, onChanged: (_) {})));
-      expect(tester.getSize(find.byType(KkSwitch)), const Size(48, 48));
-      expect(tester.getSize(find.byKey(KkSwitch.trackKey)), const Size(36, 21));
+      expect(tester.getSize(find.byType(KkSwitch)), const Size(52, 48));
+      expect(tester.getSize(find.byKey(KkSwitch.trackKey)), const Size(52, 32));
     });
 
     testWidgets('dokununca değer çevrilir, açıkken iz yazı renginde', (

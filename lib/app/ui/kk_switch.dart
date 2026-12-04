@@ -4,16 +4,17 @@ import 'package:keykey/app/ui/kk_metrics.dart';
 import 'package:keykey/app/ui/kk_motion.dart';
 import 'package:keykey/app/ui/kk_section.dart';
 
-/// Küçük anahtar: 36×21 görünür, 48×48 dokunulur. Açıkken iz yazı
-/// renginde, topuz zemin renginde; topuz yaylanarak kayar (madde 1.7).
+/// Anahtar: 52×32 görünür, 48 boyunda dokunulur. Açıkken iz yazı renginde,
+/// topuz zemin renginde; kapalıyken iz ikinci yüzeyde, topuz soluk.
+/// Topuz yaylanarak kayar (madde 1.7).
 class KkSwitch extends StatelessWidget {
   const new({required this.value, required this.onChanged, super.key});
 
   /// Testler için izin anahtarı.
   static const trackKey = Key('kk-switch-track');
 
-  static const Size _track = Size(36, 21);
-  static const double _thumb = 15;
+  static const Size _track = Size(52, 32);
+  static const double _thumb = 24;
 
   final bool value;
   final ValueChanged<bool>? onChanged;
@@ -32,8 +33,9 @@ class KkSwitch extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: enabled ? () => onChanged!(!value) : null,
-        child: SizedBox.square(
-          dimension: KkMetrics.minTouch,
+        child: SizedBox(
+          width: _track.width,
+          height: KkMetrics.minTouch,
           child: Center(
             child: Opacity(
               opacity: enabled ? 1 : 0.38,
@@ -43,13 +45,10 @@ class KkSwitch extends StatelessWidget {
                 curve: Curves.easeOutCubic,
                 width: _track.width,
                 height: _track.height,
-                padding: const EdgeInsets.all(3),
+                padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
-                  color: value ? scheme.onSurface : glass.fill,
+                  color: value ? scheme.onSurface : glass.surface2,
                   borderRadius: BorderRadius.circular(_track.height / 2),
-                  border: Border.all(
-                    color: value ? scheme.onSurface : scheme.onSurfaceVariant,
-                  ),
                 ),
                 child: AnimatedAlign(
                   duration: duration,
@@ -58,8 +57,8 @@ class KkSwitch extends StatelessWidget {
                       ? AlignmentDirectional.centerEnd
                       : AlignmentDirectional.centerStart,
                   child: Container(
-                    width: _thumb - 2,
-                    height: _thumb - 2,
+                    width: _thumb,
+                    height: _thumb,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: value ? glass.ground : scheme.onSurfaceVariant,

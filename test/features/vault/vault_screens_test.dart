@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 import 'package:keykey/app/router.dart';
 import 'package:keykey/app/ui/glass_nav_bar.dart';
 import 'package:keykey/app/ui/kk_animated_items.dart';
+import 'package:keykey/app/ui/kk_backdrop.dart';
 import 'package:keykey/app/ui/kk_card.dart';
 import 'package:keykey/app/ui/kk_done_mark.dart';
 import 'package:keykey/app/ui/kk_form.dart';
@@ -273,7 +274,9 @@ void main() {
         ],
       );
       await pumpVault(tester);
-      expect(find.byType(FilterChip), findsNothing);
+      await openVaultMenu(tester);
+      expect(find.text('Favoriler'), findsNothing);
+      await closeVaultMenu(tester);
 
       final container = ProviderScope.containerOf(
         tester.element(find.byType(VaultScreen)),
@@ -282,14 +285,15 @@ void main() {
           .read(loginsControllerProvider.notifier)
           .setFavorite(logins.items.first, favorite: true);
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(FilterChip, 'Favoriler'), findsOneWidget);
+      await openVaultMenu(tester);
+      expect(find.text('Favoriler'), findsOneWidget);
     });
 
     testWidgets('son favori kalkınca süzgeç sıfırlanıyor', (tester) async {
       await pumpVault(tester);
-      await tester.tap(find.widgetWithText(FilterChip, 'Favoriler'));
-      await tester.pumpAndSettle();
+      await vaultMenuTap(tester, 'Favoriler');
       expect(visibleNames(tester), ['İş Bankası']);
+      expect(find.byKey(VaultScreen.filterKey), findsOneWidget);
 
       final container = ProviderScope.containerOf(
         tester.element(find.byType(VaultScreen)),
@@ -298,8 +302,14 @@ void main() {
           .read(loginsControllerProvider.notifier)
           .setFavorite(logins.items[1], favorite: false);
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(FilterChip, 'Favoriler'), findsNothing);
+      expect(find.byKey(VaultScreen.filterKey), findsNothing);
       expect(visibleNames(tester), ['İş Bankası', 'Posta', 'Zeka Oyunu']);
+    });
+
+    testWidgets('kök ekranın tepesinde sıcak ışık var', (tester) async {
+      await pumpVault(tester);
+      final backdrop = tester.widget<KkBackdrop>(find.byType(KkBackdrop).last);
+      expect(backdrop.glow, isNotNull);
     });
 
     testWidgets('sıralama ve ekranlar üç nokta menüsünde', (tester) async {
@@ -405,14 +415,24 @@ void main() {
     testWidgets('favoriler ve klasörler süzülüyor', (tester) async {
       await pumpVault(tester);
 
-      await tester.tap(find.widgetWithText(FilterChip, 'Favoriler'));
-      await tester.pumpAndSettle();
+      await vaultMenuTap(tester, 'Favoriler');
       expect(visibleNames(tester), ['İş Bankası']);
 
-      await tester.tap(find.widgetWithText(FilterChip, 'Favoriler'));
-      await tester.tap(find.widgetWithText(FilterChip, 'Kişisel'));
+      await tester.tap(find.byTooltip('Süzgeci kaldır'));
+      await tester.pumpAndSettle();
+      expect(visibleNames(tester), ['İş Bankası', 'Posta', 'Zeka Oyunu']);
+
+      await vaultMenuTap(tester, 'Klasör seç');
+      await tester.tap(find.text('Kişisel').last);
       await tester.pumpAndSettle();
       expect(visibleNames(tester), ['Posta']);
+      expect(
+        find.descendant(
+          of: find.byKey(VaultScreen.filterKey),
+          matching: find.text('Kişisel'),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('kayıt kartları aynı boyda, kullanıcı adı olmasa da', (
@@ -1360,7 +1380,7 @@ void main() {
       await openDetail(tester);
       await tapDelete(tester, 'github.com');
 
-      await tester.tap(find.widgetWithText(OutlinedButton, 'Vazgeç'));
+      await tester.tap(find.widgetWithText(TextButton, 'Vazgeç'));
       await tester.pumpAndSettle();
 
       expect(logins.items.first.content.passkeys, hasLength(2));
@@ -1638,8 +1658,6 @@ void main() {
       clipboard: clipboard,
     );
 
-    Finder chip(String label) => find.widgetWithText(FilterChip, label);
-
     testWidgets('parola formu kart ve not klasörlerini de öneriyor', (
       tester,
     ) async {
@@ -1682,15 +1700,12 @@ void main() {
     Future<void> openNotes(WidgetTester tester) =>
         openTab(tester, Icons.sticky_note_2_outlined);
 
-    testWidgets('tür çipi yok; Parolalar yalnızca parolaları gösterir', (
+    testWidgets('üstte çip yok; Parolalar yalnızca parolaları gösterir', (
       tester,
     ) async {
       await pumpMixed(tester);
 
-      expect(find.byType(FilterChip).hitTestable(), findsNWidgets(3));
-      expect(chip('Parolalar'), findsNothing);
-      expect(chip('Kartlar'), findsNothing);
-      expect(chip('Notlar'), findsNothing);
+      expect(find.byType(FilterChip), findsNothing);
       expect(visibleNames(tester), ['İş Bankası', 'Posta', 'Zeka Oyunu']);
       expect(find.text('3 parolada ara'), findsOneWidget);
     });
@@ -1741,7 +1756,8 @@ void main() {
       );
       await pumpMixed(tester);
       await openCards(tester);
-      await tester.tap(chip('Cüzdan'));
+      await vaultMenuTap(tester, 'Klasör seç');
+      await tester.tap(find.text('Cüzdan').last);
       await tester.pumpAndSettle();
       expect(visibleNames(tester), ['Yol']);
 
@@ -1752,7 +1768,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(CardDetailScreen), findsNothing);
-      expect(chip('Cüzdan'), findsNothing);
+      expect(find.byKey(VaultScreen.filterKey), findsNothing);
       expect(visibleNames(tester), ['Eski', 'Maaş kartı']);
     });
 
@@ -1770,7 +1786,7 @@ void main() {
       expect(find.text('Ada göre sırala'), findsOneWidget);
     });
 
-    testWidgets('klasör çipleri sekmenin türünden', (tester) async {
+    testWidgets('klasör seçenekleri sekmenin türünden', (tester) async {
       cardRepo.items.add(
         FakeRecordRepository.item(
           CardContent(name: 'Yol', folder: 'Cüzdan', favorite: true),
@@ -1778,14 +1794,19 @@ void main() {
         ),
       );
       await pumpMixed(tester);
-      expect(chip('Cüzdan'), findsNothing);
+      await vaultMenuTap(tester, 'Klasör seç');
+      expect(find.text('Cüzdan'), findsNothing);
+      await closeVaultMenu(tester);
 
       await openCards(tester);
-      expect(chip('Cüzdan'), findsOneWidget);
-      expect(chip('Favoriler'), findsOneWidget);
-      expect(chip('Banka'), findsNothing);
+      await openVaultMenu(tester);
+      expect(find.text('Favoriler'), findsOneWidget);
+      await tester.tap(find.text('Klasör seç').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Cüzdan'), findsOneWidget);
+      expect(find.text('Banka'), findsNothing);
 
-      await tester.tap(chip('Cüzdan'));
+      await tester.tap(find.text('Cüzdan'));
       await tester.pumpAndSettle();
       expect(visibleNames(tester), ['Yol']);
     });
@@ -1974,4 +1995,23 @@ void main() {
       expect(cardRepo.items, hasLength(1));
     });
   });
+}
+
+/// Liste ekranının ⋮ menüsünü açar.
+Future<void> openVaultMenu(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('Diğer işlemler').first);
+  await tester.pumpAndSettle();
+}
+
+/// Açık menüyü kapatır.
+Future<void> closeVaultMenu(WidgetTester tester) async {
+  await tester.tapAt(const Offset(4, 4));
+  await tester.pumpAndSettle();
+}
+
+/// ⋮ menüsünden bir işi seçer.
+Future<void> vaultMenuTap(WidgetTester tester, String label) async {
+  await openVaultMenu(tester);
+  await tester.tap(find.text(label).last);
+  await tester.pumpAndSettle();
 }

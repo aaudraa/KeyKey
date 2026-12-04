@@ -475,6 +475,14 @@
   "@vaultAdd": {
     "description": "Button to add a password."
   },
+  "vaultPickFolder": "Choose folder",
+  "@vaultPickFolder": {
+    "description": "List menu item that opens the folder filter."
+  },
+  "vaultClearFilter": "Clear filter",
+  "@vaultClearFilter": {
+    "description": "Tooltip of the button that removes the active list filter."
+  },
   "vaultFavorites": "Favorites",
   "@vaultFavorites": {
     "description": "Filter chip."

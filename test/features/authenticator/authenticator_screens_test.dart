@@ -1128,7 +1128,13 @@ void main() {
       );
       await tapVisible(tester, find.text('Daha fazla seçenek'));
       await tapVisible(tester, find.widgetWithText(ActionChip, 'Gelişmiş'));
-      await tapVisible(tester, find.text('Steam Guard'));
+      // Tür tek parça segment denetiminde; çip yok.
+      final type = find.byType(SegmentedButton<OtpKind>);
+      expect(type, findsOneWidget);
+      await tapVisible(
+        tester,
+        find.descendant(of: type, matching: find.text('Steam Guard')),
+      );
 
       expect(find.text('SHA512'), findsNothing);
       expect(find.widgetWithText(TextField, '30'), findsNothing);

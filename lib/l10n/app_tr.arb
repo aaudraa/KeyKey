@@ -112,6 +112,8 @@
   "vaultSortRecent": "Son değişene göre sırala",
   "vaultAdd": "Ekle",
   "vaultFavorites": "Favoriler",
+  "vaultPickFolder": "Klasör seç",
+  "vaultClearFilter": "Süzgeci kaldır",
   "vaultEmpty": "Henüz parola yok. Eklemek için alttaki + düğmesine dokun.",
   "cardsEmpty": "Henüz kart yok. Banka kartı eklemek için alttaki + düğmesine dokun.",
   "notesEmpty": "Henüz not yok. Güvenli not eklemek için alttaki + düğmesine dokun.",

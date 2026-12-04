@@ -158,12 +158,13 @@ class _GlassMenuEntryState<T> extends State<_GlassMenuEntry<T>> {
   }
 }
 
-/// Cam daire düğmenin görünüşü; `KkCircleButton` ve menü düğmesi paylaşır.
+/// Üst çubuktaki daire düğmenin görünüşü: hafif örtü dolgusu, çerçevesiz;
+/// `KkCircleButton` ve menü düğmesi paylaşır.
 ButtonStyle kkCircleButtonStyle(KkGlass glass, double size) => ButtonStyle(
   fixedSize: WidgetStatePropertyAll(Size.square(size)),
   minimumSize: WidgetStatePropertyAll(Size.square(size)),
   tapTargetSize: MaterialTapTargetSize.padded,
-  backgroundColor: WidgetStatePropertyAll(glass.fill),
-  side: WidgetStatePropertyAll(BorderSide(color: glass.hairline)),
+  backgroundColor: WidgetStatePropertyAll(glass.tint),
+  side: const WidgetStatePropertyAll(BorderSide.none),
   shape: const WidgetStatePropertyAll(CircleBorder()),
 );

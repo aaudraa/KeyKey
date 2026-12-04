@@ -3,11 +3,14 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:keykey/app/ui/kk_glass.dart';
+import 'package:keykey/app/ui/kk_group.dart';
 import 'package:keykey/app/ui/kk_metrics.dart';
 import 'package:keykey/app/ui/kk_motion.dart';
 import 'package:keykey/app/ui/kk_pressable.dart';
 
-/// Listelerdeki cam kart. Normal yazı boyutunda hepsi aynı boydadır:
+/// Listelerdeki kayıt satırı. Tek başına yüzey renginde, köşesi 24 olan
+/// bir kutu çizer; [KkGroup] içindeyse kutuyu grup çizer, satır yalnızca
+/// içeriği taşır. Normal yazı boyutunda hepsi aynı boydadır:
 /// başlık ve alt yazı tek satırda kesilir. Telefonun yazı boyutu büyüyünce
 /// kart da büyür, yoksa metin kesilir (erişilebilirlik). Arkasını
 /// bulanıklaştırmaz; liste takılmadan kayar.
@@ -179,40 +182,41 @@ class _KkCardState extends State<KkCard> with SingleTickerProviderStateMixin {
     final selectedTint = widget.selected ?? false
         ? KkGlass.of(context).accent.withValues(alpha: 0.14)
         : null;
-    final Widget card = GlassSurface(
-      child: AnimatedBuilder(
-        animation: _flash ?? kAlwaysDismissedAnimation,
-        builder: (context, child) => DecoratedBox(
-          key: KkCard.flashKey,
-          decoration: BoxDecoration(
-            color: selectedTint == null
-                ? ink.withValues(alpha: _flashAlpha)
-                : Color.alphaBlend(
-                    ink.withValues(alpha: _flashAlpha),
-                    selectedTint,
-                  ),
-            borderRadius: _radius,
-          ),
-          child: child,
+    final grouped = KkGroup.contains(context);
+    final radius = grouped ? BorderRadius.zero : _radius;
+    final Widget body = AnimatedBuilder(
+      animation: _flash ?? kAlwaysDismissedAnimation,
+      builder: (context, child) => DecoratedBox(
+        key: KkCard.flashKey,
+        decoration: BoxDecoration(
+          color: selectedTint == null
+              ? ink.withValues(alpha: _flashAlpha)
+              : Color.alphaBlend(
+                  ink.withValues(alpha: _flashAlpha),
+                  selectedTint,
+                ),
+          borderRadius: radius,
         ),
-        child: Material(
-          type: MaterialType.transparency,
-          child: Semantics(
-            customSemanticsActions: widget.customSemanticsActions,
-            onLongPressHint: widget.longPressHint,
-            child: InkWell(
-              borderRadius: _radius,
-              onTap: widget.onTap,
-              onLongPress: widget.onLongPress,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: widget.minHeight),
-                child: content,
-              ),
+        child: child,
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: Semantics(
+          customSemanticsActions: widget.customSemanticsActions,
+          onLongPressHint: widget.longPressHint,
+          child: InkWell(
+            borderRadius: radius,
+            onTap: widget.onTap,
+            onLongPress: widget.onLongPress,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: widget.minHeight),
+              child: content,
             ),
           ),
         ),
       ),
     );
+    final card = grouped ? body : GlassSurface(child: body);
     return Semantics(
       label: widget.semanticLabel,
       container: widget.semanticLabel != null || widget.selected != null,

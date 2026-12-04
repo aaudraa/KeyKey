@@ -276,7 +276,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
       );
     }
     return KkScaffold(
-      livelyBackdrop: true,
+      glow: KkGlass.of(context).glow,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(

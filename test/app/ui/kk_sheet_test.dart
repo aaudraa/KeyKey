@@ -95,6 +95,9 @@ void main() {
       ).then((value) => result = value),
     );
     await tester.pumpAndSettle();
+    // Onay tam genişlikte ana düğme, altında "Vazgeç" metin düğmesi.
+    expect(find.widgetWithText(TextButton, 'Vazgeç'), findsOneWidget);
+    expect(tester.widget<Text>(find.text('Silinsin mi?')).style?.fontSize, 20);
     await tester.tap(find.text('Vazgeç'));
     await tester.pumpAndSettle();
     expect(result, isFalse);

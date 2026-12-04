@@ -4,7 +4,9 @@ import 'package:keykey/app/ui/kk_metrics.dart';
 import 'package:keykey/app/ui/kk_motion.dart';
 
 /// Pencerenin üst köşeleri.
-const _sheetRadius = BorderRadius.vertical(top: Radius.circular(24));
+const _sheetRadius = BorderRadius.vertical(
+  top: Radius.circular(KkMetrics.sheetRadius),
+);
 
 /// Alttan açılan dolu pencere (cam yalnızca alt menüde). Yaylanarak
 /// açılır, aşağı çekince parmağı izler. [expandable] ise kullanıcı
@@ -132,7 +134,7 @@ class KkSheetContent extends StatelessWidget {
             child: Text(
               title,
               style: theme.textTheme.titleLarge?.copyWith(
-                fontSize: KkMetrics.subTitle,
+                fontSize: 20,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -177,7 +179,7 @@ Future<bool> showKkConfirm(
               child: Text(
                 title,
                 style: theme.textTheme.titleLarge?.copyWith(
-                  fontSize: KkMetrics.subTitle,
+                  fontSize: 20,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -193,7 +195,7 @@ Future<bool> showKkConfirm(
               child: Text(confirmLabel),
             ),
             const SizedBox(height: 8),
-            OutlinedButton(
+            TextButton(
               onPressed: () => Navigator.of(context).pop(false),
               child: Text(cancelLabel),
             ),

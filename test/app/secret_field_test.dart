@@ -5,12 +5,44 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keykey/app/secret_field.dart';
+import 'package:keykey/app/theme.dart';
+import 'package:keykey/app/ui/kk_glass.dart';
 import 'package:keykey/core/platform/sensitive_clipboard.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
 
 import '../support/fake_vault_service.dart';
 
 void main() {
+  testWidgets('arama kutusu 52 boyunda, ikinci yüzeyde hap', (tester) async {
+    final search = TextEditingController();
+    addTearDown(search.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          theme: AppTheme.light,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Center(
+              child: SecretField(
+                controller: search,
+                label: 'Ara',
+                obscure: false,
+                search: true,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final decoration = tester
+        .widget<TextField>(find.byType(TextField))
+        .decoration!;
+    expect(decoration.filled, isTrue);
+    expect(decoration.fillColor, AppTheme.light.extension<KkGlass>()!.surface2);
+    expect(tester.getSize(find.byType(TextField)).height, 52);
+  });
+
   late RecordingClipboard clipboard;
   late List<MethodCall> platformCalls;
   late TextEditingController controller;

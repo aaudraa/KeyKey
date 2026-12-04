@@ -4,10 +4,12 @@ import 'package:keykey/app/theme.dart';
 import 'package:keykey/app/ui/kk_backdrop.dart';
 import 'package:keykey/app/ui/kk_bars.dart';
 import 'package:keykey/app/ui/kk_done_mark.dart';
+import 'package:keykey/app/ui/kk_glass.dart';
 import 'package:keykey/app/ui/kk_motion.dart';
 import 'package:keykey/app/ui/kk_pressable.dart';
 
 void main() {
+  _circleButtonSpec();
   testWidgets('kök ekranda geri düğmesi yok, itilmiş ekranda var ve döner', (
     tester,
   ) async {
@@ -329,4 +331,33 @@ void main() {
       expect(title.right, lessThanOrEqualTo(320 - 48));
     });
   });
+}
+
+void _circleButtonSpec() {
+  testWidgets(
+    'üst çubuk düğmesi 44lük daire, seçim örtüsü dolgulu, çerçevesiz',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.dark,
+          home: Scaffold(
+            body: Center(
+              child: KkCircleButton(
+                icon: Icons.lock_outline,
+                tooltip: 'Kilitle',
+                onPressed: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      final style = tester.widget<IconButton>(find.byType(IconButton)).style!;
+      expect(
+        style.backgroundColor?.resolve({}),
+        AppTheme.dark.extension<KkGlass>()!.tint,
+      );
+      expect(style.side?.resolve({}), BorderSide.none);
+      expect(style.fixedSize?.resolve({}), const Size.square(44));
+    },
+  );
 }

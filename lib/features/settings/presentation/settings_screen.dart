@@ -302,6 +302,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final version = ref.watch(appVersionProvider).value;
     final themeMode = ref.watch(themeModeProvider);
     return KkScaffold(
+      glow: KkGlass.of(context).glow,
       appBar: kkRootAppBar(context, title: l10n.navSettings),
       body: KkEntranceScope(
         // Tembel liste değil: ekrandan çıkan üst satırlar atılırsa yalnızca

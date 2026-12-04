@@ -151,6 +151,7 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen> {
     if (state is! OtpsLoaded) _hotpCodes.clear();
 
     final screen = KkScaffold(
+      glow: KkGlass.of(context).glow,
       appBar: kkRootAppBar(
         context,
         title: l10n.navAuthenticator,
