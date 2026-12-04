@@ -1,1 +1,1 @@
-Parolaların ve 2FA kodların tek bir şifreli kasada. Hesap yok, reklam yok.
+Parolaların ve 2FA kodların şifreli kasanda. Hesap yok, reklam yok, takip yok.
