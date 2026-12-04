@@ -90,15 +90,18 @@ class TrashScreen extends ConsumerWidget {
                 itemBuilder: (context, entry, index) => KkCard(
                   leading: switch (entry) {
                     LoginEntry(:final item) => RecordAvatar(
+                      id: item.id,
                       login: item.content,
                       name: item.content.name,
                     ),
                     CardEntry() => RecordAvatar(
+                      id: entry.id,
                       login: null,
                       name: entry.name,
                       icon: Icons.credit_card_rounded,
                     ),
                     NoteEntry() => RecordAvatar(
+                      id: entry.id,
                       login: null,
                       name: entry.name,
                       icon: Icons.sticky_note_2_outlined,

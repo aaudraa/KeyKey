@@ -283,6 +283,7 @@ class _LoginEditScreenState extends ConsumerState<LoginEditScreen> {
               child: ListenableBuilder(
                 listenable: _name,
                 builder: (context, _) => RecordAvatar(
+                  id: _original?.id,
                   login: LoginContent(name: _name.text, apps: _apps),
                   name: _name.text,
                   size: 36,

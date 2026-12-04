@@ -124,7 +124,7 @@ class CardDetailScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 16),
-          CardFace(content: content, now: DateTime.now()),
+          CardFace(id: item.id, content: content, now: DateTime.now()),
           const SizedBox(height: 20),
           for (final rows in [secrets, extra])
             if (rows.isNotEmpty) ...[

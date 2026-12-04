@@ -394,7 +394,11 @@ class _AutofillPickScreenState extends ConsumerState<AutofillPickScreen> {
       subtitle: item.content.username.isEmpty
           ? null
           : Text(item.content.username),
-      leading: RecordAvatar(login: item.content, name: item.content.name),
+      leading: RecordAvatar(
+        id: item.id,
+        login: item.content,
+        name: item.content.name,
+      ),
       onTap: () => unawaited(_pick(item, matches)),
     ),
   );

@@ -185,7 +185,12 @@ class LoginDetailScreen extends ConsumerWidget {
           Center(
             child: Hero(
               tag: loginAvatarHeroTag(idHex),
-              child: RecordAvatar(login: content, name: content.name, size: 72),
+              child: RecordAvatar(
+                id: item.id,
+                login: content,
+                name: content.name,
+                size: 72,
+              ),
             ),
           ),
           const SizedBox(height: 12),

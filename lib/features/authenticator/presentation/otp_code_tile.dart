@@ -236,7 +236,7 @@ class OtpCodeTile extends StatelessWidget {
       minHeight: height,
       title: heading,
       subtitle: codeLine,
-      leading: RecordAvatar(login: linkedLogin, name: title),
+      leading: RecordAvatar(id: item.id, login: linkedLogin, name: title),
       onTap: code == null ? null : () => onCopy(code!),
       onLongPress: () => _showActions(context),
       customSemanticsActions: {

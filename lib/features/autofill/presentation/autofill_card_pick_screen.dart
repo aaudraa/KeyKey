@@ -207,6 +207,7 @@ class _AutofillCardPickScreenState
         title: Text(cardTitle(content)),
         subtitle: summary.isEmpty ? null : Text(summary),
         leading: RecordAvatar(
+          id: item.id,
           login: null,
           name: content.name,
           icon: Icons.credit_card_rounded,

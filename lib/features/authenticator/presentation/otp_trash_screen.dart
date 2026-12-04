@@ -76,6 +76,7 @@ class OtpTrashScreen extends ConsumerWidget {
                 empty: Text(l10n.trashEmpty, textAlign: TextAlign.center),
                 itemBuilder: (context, item, index) => KkCard(
                   leading: RecordAvatar(
+                    id: item.id,
                     login: null,
                     name: otpTitle(item.content, l10n),
                   ),

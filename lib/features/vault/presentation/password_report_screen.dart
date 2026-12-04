@@ -281,7 +281,11 @@ class _LoginTile extends StatelessWidget {
     final subtitle = [?detail, if (username.isNotEmpty) username].join(' · ');
     return ListTile(
       minTileHeight: 64,
-      leading: RecordAvatar(login: item.content, name: item.content.name),
+      leading: RecordAvatar(
+        id: item.id,
+        login: item.content,
+        name: item.content.name,
+      ),
       title: Text(item.content.name),
       subtitle: subtitle.isEmpty ? null : Text(subtitle),
       trailing: const Icon(Icons.chevron_right_rounded),

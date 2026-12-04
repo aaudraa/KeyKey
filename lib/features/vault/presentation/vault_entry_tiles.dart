@@ -104,7 +104,11 @@ class LoginTile extends ConsumerWidget {
           ? _SelectMark(selected: selection.selected)
           : Hero(
               tag: loginAvatarHeroTag(idHex),
-              child: RecordAvatar(login: content, name: content.name),
+              child: RecordAvatar(
+                id: item.id,
+                login: content,
+                name: content.name,
+              ),
             ),
       trailing: content.password.isEmpty || selection != null
           ? null
@@ -192,6 +196,7 @@ class CardTile extends ConsumerWidget {
       leading: selection != null
           ? _SelectMark(selected: selection.selected)
           : RecordAvatar(
+              id: item.id,
               login: null,
               name: content.name,
               icon: Icons.credit_card_rounded,
@@ -240,6 +245,7 @@ class NoteTile extends ConsumerWidget {
       leading: selection != null
           ? _SelectMark(selected: selection.selected)
           : RecordAvatar(
+              id: item.id,
               login: null,
               name: content.name,
               icon: Icons.sticky_note_2_outlined,
