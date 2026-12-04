@@ -130,7 +130,7 @@ void main() {
       await pump(tester);
       expect(find.text(neverText), findsOneWidget);
 
-      await tester.tap(find.text('Sonra'));
+      await tester.tap(find.byTooltip('Sonra'));
       await tester.pumpAndSettle();
 
       expect(

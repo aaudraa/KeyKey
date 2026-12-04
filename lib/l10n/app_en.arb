@@ -508,6 +508,73 @@
     "description": "Empty Notes tab."
   },
   "vaultNoResults": "Nothing matches.",
+  "greetingMorning": "Good morning",
+  "greetingDay": "Good afternoon",
+  "greetingEvening": "Good evening",
+  "greetingNight": "Good night",
+  "homeRecordCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@homeRecordCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeCodeCount": "{count, plural, =1{1 2FA code} other{{count} 2FA codes}}",
+  "@homeCodeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeSummary": "You have {contents} in your vault",
+  "@homeSummary": {
+    "placeholders": {
+      "contents": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSummaryAnd": "{first} and {second}",
+  "@homeSummaryAnd": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSummaryEmpty": "Your vault is empty",
+  "homeRecent": "Recently used",
+  "homeOtps": "2FA codes",
+  "homeOtpReveal": "Show",
+  "homeWelcomeTitle": "Welcome to KeyKey",
+  "homeWelcomeBody": "Add your first password or import from another app.",
+  "homeWelcomeImport": "Import from another app",
+  "healthGood": "Vault health is good",
+  "healthFair": "Vault health is fair",
+  "healthPoor": "Vault health is poor",
+  "healthWeak": "{count} weak",
+  "@healthWeak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthReused": "{count} reused",
+  "@healthReused": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthClean": "No issues",
+  "backupReminderTitle": "Time for a backup",
   "vaultSearchAll": "Search vault",
   "vaultSearchAllCount": "{count, plural, =1{Search 1 item} other{Search {count} items}}",
   "@vaultSearchAllCount": {

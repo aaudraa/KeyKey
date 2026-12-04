@@ -1,9 +1,20 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:keykey/app/router.dart';
 import 'package:keykey/app/ui/kk_group.dart';
+import 'package:keykey/app/ui/kk_split_view.dart';
+import 'package:keykey/app/ui/kk_tile.dart';
+import 'package:keykey/features/authenticator/application/otp_search.dart';
+import 'package:keykey/features/authenticator/application/otps_controller.dart';
+import 'package:keykey/features/authenticator/data/otp_repository.dart';
+import 'package:keykey/features/home/presentation/home_otp_section.dart';
 import 'package:keykey/features/settings/application/settings_controller.dart';
 import 'package:keykey/features/vault/application/login_search.dart';
 import 'package:keykey/features/vault/application/vault_entries.dart';
+import 'package:keykey/features/vault/data/card_number.dart';
+import 'package:keykey/features/vault/presentation/login_ids.dart';
 import 'package:keykey/features/vault/presentation/vault_entry_tiles.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
 
@@ -67,6 +78,59 @@ class VaultEntrySections extends StatelessWidget {
   }
 }
 
+/// Kaydın ayrıntısının Kasa sekmesindeki adresi.
+String vaultEntryLocation(VaultEntry entry) {
+  final idHex = loginIdHex(entry.id);
+  return switch (entry) {
+    LoginEntry() => AppRoutes.vaultItem(idHex),
+    CardEntry() => AppRoutes.cardItem(idHex),
+    NoteEntry() => AppRoutes.noteItem(idHex),
+  };
+}
+
+/// Kaydın ayrıntısının Ana sayfa sekmesindeki adresi (telefonda ana
+/// sayfadan açılınca geri ana sayfaya dönülür).
+String homeEntryLocation(VaultEntry entry) {
+  final idHex = loginIdHex(entry.id);
+  return switch (entry) {
+    LoginEntry() => AppRoutes.homeLogin(idHex),
+    CardEntry() => AppRoutes.homeCard(idHex),
+    NoteEntry() => AppRoutes.homeNote(idHex),
+  };
+}
+
+/// Bir kaydın karosu (favoriler, son kullanılanlar): parolada kullanıcı
+/// adı, kartta son dört hane alt satırda; kart ve notta türün simgesi.
+class VaultEntryKkTile extends StatelessWidget {
+  const new({required this.entry, required this.location, super.key});
+
+  final VaultEntry entry;
+
+  /// Dokununca açılan adres.
+  final String location;
+
+  @override
+  Widget build(BuildContext context) {
+    final (subtitle, icon) = switch (entry) {
+      LoginEntry(:final item) => (item.content.username, null),
+      CardEntry(:final item) => (
+        item.content.number.isEmpty
+            ? ''
+            : '•••• ${lastFour(item.content.number)}',
+        Icons.credit_card_rounded,
+      ),
+      NoteEntry() => ('', Icons.sticky_note_2_rounded),
+    };
+    return KkTile(
+      id: entry.id,
+      name: entry.title,
+      subtitle: subtitle.isEmpty ? null : subtitle,
+      icon: icon,
+      onTap: () => unawaited(kkOpenItem(context, location)),
+    );
+  }
+}
+
 /// Kasa aramasının sonuçları: bütün türlerde, türlere göre gruplu
 /// (tasarım belgesi, "Arama"). Eşleştirme listelerdeki aramayla aynıdır;
 /// sır taşıyan alanlara bakılmaz, çöp kutusundakiler çıkmaz.
@@ -75,17 +139,32 @@ class VaultSearchResults extends ConsumerWidget {
 
   final String query;
 
-  /// Ana sayfada 2FA hesapları da aranır (Görev 9).
+  /// Ana sayfada 2FA hesapları da aranır.
   final bool includeOtps;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final state = ref.watch(vaultEntriesProvider);
     if (state is! VaultEntriesLoaded) return const SizedBox.shrink();
     final matches = filterEntries(
       state.indexed,
       LoginFilter(query: query, sort: watchVaultSort(ref)),
     );
-    return VaultEntrySections(entries: matches);
+    final otps = includeOtps
+        ? switch (ref.watch(otpsControllerProvider)) {
+            OtpsLoaded(:final items) => visibleOtps(items, query),
+            OtpsLoading() || OtpsFailed() => const <OtpItem>[],
+          }
+        : const <OtpItem>[];
+    if (otps.isEmpty) return VaultEntrySections(entries: matches);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (matches.isNotEmpty) VaultEntrySections(entries: matches),
+        KkSectionHeader(title: l10n.homeOtps, count: otps.length),
+        OtpRowsGroup(items: otps),
+      ],
+    );
   }
 }

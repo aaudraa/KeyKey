@@ -120,6 +120,73 @@
   "cardsEmpty": "Henüz kart yok. Banka kartı eklemek için alttaki + düğmesine dokun.",
   "notesEmpty": "Henüz not yok. Güvenli not eklemek için alttaki + düğmesine dokun.",
   "vaultNoResults": "Eşleşen kayıt yok.",
+  "greetingMorning": "Günaydın",
+  "greetingDay": "İyi günler",
+  "greetingEvening": "İyi akşamlar",
+  "greetingNight": "İyi geceler",
+  "homeRecordCount": "{count, plural, other{{count} kayıt}}",
+  "@homeRecordCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeCodeCount": "{count, plural, other{{count} 2FA kodu}}",
+  "@homeCodeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeSummary": "Kasanda {contents} var",
+  "@homeSummary": {
+    "placeholders": {
+      "contents": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSummaryAnd": "{first} ve {second}",
+  "@homeSummaryAnd": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSummaryEmpty": "Kasan henüz boş",
+  "homeRecent": "Son kullanılanlar",
+  "homeOtps": "2FA kodları",
+  "homeOtpReveal": "Göster",
+  "homeWelcomeTitle": "KeyKey'e hoş geldin",
+  "homeWelcomeBody": "İlk parolanı ekle ya da başka bir uygulamadan aktar.",
+  "homeWelcomeImport": "Başka bir uygulamadan aktar",
+  "healthGood": "Kasa sağlığı iyi",
+  "healthFair": "Kasa sağlığı orta",
+  "healthPoor": "Kasa sağlığı zayıf",
+  "healthWeak": "{count, plural, other{{count} zayıf}}",
+  "@healthWeak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthReused": "{count, plural, other{{count} tekrar eden}}",
+  "@healthReused": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthClean": "Sorun yok",
+  "backupReminderTitle": "Yedek alma zamanı",
   "vaultSearchAll": "Kasada ara",
   "vaultSearchAllCount": "{count, plural, other{{count} kayıtta ara}}",
   "@vaultSearchAllCount": {

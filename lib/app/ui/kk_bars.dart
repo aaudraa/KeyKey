@@ -46,8 +46,19 @@ PreferredSizeWidget kkRootAppBar(
   BuildContext context, {
   required String title,
   List<Widget> actions = const [],
+  Widget? logo,
 }) {
   final theme = Theme.of(context);
+  final text = Text(
+    title,
+    style: theme.textTheme.headlineMedium?.copyWith(
+      fontSize: KkMetrics.rootTitle,
+      height: 40 / KkMetrics.rootTitle,
+      fontWeight: FontWeight.w700,
+      letterSpacing: -0.4,
+      color: theme.colorScheme.onSurface,
+    ),
+  );
   return AppBar(
     automaticallyImplyLeading: false,
     toolbarHeight: KkMetrics.rootBarHeight,
@@ -58,16 +69,13 @@ PreferredSizeWidget kkRootAppBar(
       child: FittedBox(
         fit: BoxFit.scaleDown,
         alignment: AlignmentDirectional.centerStart,
-        child: Text(
-          title,
-          style: theme.textTheme.headlineMedium?.copyWith(
-            fontSize: KkMetrics.rootTitle,
-            height: 40 / KkMetrics.rootTitle,
-            fontWeight: FontWeight.w700,
-            letterSpacing: -0.4,
-            color: theme.colorScheme.onSurface,
-          ),
-        ),
+        // Ana sayfada başlığın önünde K logosu.
+        child: logo == null
+            ? text
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [logo, const SizedBox(width: 10), text],
+              ),
       ),
     ),
     actions: [...actions, const SizedBox(width: 8)],

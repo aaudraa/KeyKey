@@ -16,11 +16,8 @@ import 'package:keykey/app/ui/kk_menu.dart';
 import 'package:keykey/app/ui/kk_section.dart';
 import 'package:keykey/app/ui/kk_split_view.dart';
 import 'package:keykey/app/ui/kk_status_card.dart';
-import 'package:keykey/app/ui/kk_tile.dart';
 import 'package:keykey/features/vault/application/logins_controller.dart';
 import 'package:keykey/features/vault/application/vault_entries.dart';
-import 'package:keykey/features/vault/data/card_number.dart';
-import 'package:keykey/features/vault/presentation/login_ids.dart';
 import 'package:keykey/features/vault/presentation/vault_search_results.dart';
 import 'package:keykey/features/vault/presentation/wallet_card.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
@@ -210,7 +207,10 @@ class _KasaScreenState extends ConsumerState<KasaScreen> {
               for (final (i, entry)
                   in favorites.take(KasaScreen.favoriteLimit).indexed) ...[
                 if (i > 0) const SizedBox(width: 12),
-                _FavoriteTile(entry: entry, onOpen: _open),
+                VaultEntryKkTile(
+                  entry: entry,
+                  location: vaultEntryLocation(entry),
+                ),
               ],
             ],
           ),
@@ -307,45 +307,6 @@ class _KasaScreenState extends ConsumerState<KasaScreen> {
         ),
       ],
     ];
-  }
-}
-
-/// Favori karosu: kaydın renginde, baş harf ya da türün simgesi.
-class _FavoriteTile extends StatelessWidget {
-  const new({required this.entry, required this.onOpen});
-
-  final VaultEntry entry;
-  final void Function(String location) onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    final idHex = loginIdHex(entry.id);
-    final (subtitle, icon, location) = switch (entry) {
-      LoginEntry(:final item) => (
-        item.content.username,
-        null,
-        AppRoutes.vaultItem(idHex),
-      ),
-      CardEntry(:final item) => (
-        item.content.number.isEmpty
-            ? ''
-            : '•••• ${lastFour(item.content.number)}',
-        Icons.credit_card_rounded,
-        AppRoutes.cardItem(idHex),
-      ),
-      NoteEntry() => (
-        '',
-        Icons.sticky_note_2_rounded,
-        AppRoutes.noteItem(idHex),
-      ),
-    };
-    return KkTile(
-      id: entry.id,
-      name: entry.title,
-      subtitle: subtitle.isEmpty ? null : subtitle,
-      icon: icon,
-      onTap: () => onOpen(location),
-    );
   }
 }
 
