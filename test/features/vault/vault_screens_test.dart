@@ -265,43 +265,76 @@ void main() {
       );
     });
 
-    testWidgets('favori ve klasör yoksa süzgeç satırı yok', (tester) async {
+    testWidgets('⋮: sıralama, Seç ve çöp; favori süzgeci yok', (tester) async {
       logins = FakeLoginRepository(
         items: [
           FakeLoginRepository.item(
-            const LoginContent(name: 'Posta', password: 'p'),
+            const LoginContent(name: 'Posta', password: 'p', favorite: true),
             id: 1,
           ),
         ],
       );
       await pumpVault(tester);
       await openVaultMenu(tester);
+      for (final label in [
+        'Ada göre sırala',
+        'Son değişene göre sırala',
+        'Seç',
+        'Parola raporu',
+        'Çöp kutusu',
+      ]) {
+        expect(find.text(label), findsOneWidget, reason: label);
+      }
+      // Favoriler Kasa'nın kendi bölümünde; klasör yoksa seçilecek klasör yok.
       expect(find.text('Favoriler'), findsNothing);
+      expect(find.text('Klasör seç'), findsNothing);
       await closeVaultMenu(tester);
-
-      final container = ProviderScope.containerOf(
-        tester.element(find.byType(VaultScreen)),
-      );
-      await container
-          .read(loginsControllerProvider.notifier)
-          .setFavorite(logins.items.first, favorite: true);
-      await tester.pumpAndSettle();
-      await openVaultMenu(tester);
-      expect(find.text('Favoriler'), findsOneWidget);
     });
 
-    testWidgets('son favori kalkınca süzgeç sıfırlanıyor', (tester) async {
+    testWidgets('Seç toplu seçimi açar; kapatınca biter', (tester) async {
       await pumpVault(tester);
-      await vaultMenuTap(tester, 'Favoriler');
+      await vaultMenuTap(tester, 'Seç');
+      expect(find.text('0 seçildi'), findsOneWidget);
+      await tester.tap(find.text('Posta'));
+      await tester.pumpAndSettle();
+      expect(find.text('1 seçildi'), findsOneWidget);
+      await tester.tap(find.byTooltip('Seçimi kapat'));
+      await tester.pumpAndSettle();
+      expect(find.text('1 seçildi'), findsNothing);
+      expect(find.byTooltip('Diğer işlemler'), findsOneWidget);
+    });
+
+    testWidgets(
+      'satırlar tek grup kutusunda; yedek ve okunamayan uyarısı yok',
+      (tester) async {
+        logins = FakeLoginRepository(items: logins.items, unreadableCount: 2);
+        await pumpVault(tester);
+        expect(
+          find.descendant(
+            of: find.byType(VaultScreen),
+            matching: find.byKey(KkItemsView.groupKey),
+          ),
+          findsOneWidget,
+        );
+        expect(find.textContaining('okunamadı'), findsNothing);
+      },
+    );
+
+    testWidgets('klasör boşalınca süzgeç kalkıyor', (tester) async {
+      await pumpVault(tester);
+      await vaultMenuTap(tester, 'Klasör seç');
+      await tester.tap(find.text('Banka').last);
+      await tester.pumpAndSettle();
       expect(visibleNames(tester), ['İş Bankası']);
       expect(find.byKey(VaultScreen.filterKey), findsOneWidget);
 
       final container = ProviderScope.containerOf(
         tester.element(find.byType(VaultScreen)),
       );
+      final item = logins.items[1];
       await container
           .read(loginsControllerProvider.notifier)
-          .setFavorite(logins.items[1], favorite: false);
+          .update(item, item.content.copyWith(folder: null));
       await tester.pumpAndSettle();
       expect(find.byKey(VaultScreen.filterKey), findsNothing);
       expect(visibleNames(tester), ['İş Bankası', 'Posta', 'Zeka Oyunu']);
@@ -413,15 +446,8 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('favoriler ve klasörler süzülüyor', (tester) async {
+    testWidgets('klasörler süzülüyor, süzgeç kaldırılıyor', (tester) async {
       await pumpVault(tester);
-
-      await vaultMenuTap(tester, 'Favoriler');
-      expect(visibleNames(tester), ['İş Bankası']);
-
-      await tester.tap(find.byTooltip('Süzgeci kaldır'));
-      await tester.pumpAndSettle();
-      expect(visibleNames(tester), ['İş Bankası', 'Posta', 'Zeka Oyunu']);
 
       await vaultMenuTap(tester, 'Klasör seç');
       await tester.tap(find.text('Kişisel').last);
@@ -434,6 +460,10 @@ void main() {
         ),
         findsOneWidget,
       );
+
+      await tester.tap(find.byTooltip('Süzgeci kaldır'));
+      await tester.pumpAndSettle();
+      expect(visibleNames(tester), ['İş Bankası', 'Posta', 'Zeka Oyunu']);
     });
 
     testWidgets('kayıt kartları aynı boyda, kullanıcı adı olmasa da', (
@@ -507,13 +537,6 @@ void main() {
         ),
       );
       expect(list.padding.bottom, greaterThanOrEqualTo(kNavClearance));
-    });
-
-    testWidgets('okunamayan kayıt sayısı gösteriliyor', (tester) async {
-      logins = FakeLoginRepository(unreadableCount: 2);
-      await pumpVault(tester);
-
-      expect(find.textContaining('2 kayıt okunamadı'), findsOneWidget);
     });
   });
 
@@ -1798,7 +1821,6 @@ void main() {
 
       await openCards(tester);
       await openVaultMenu(tester);
-      expect(find.text('Favoriler'), findsOneWidget);
       await tester.tap(find.text('Klasör seç').last);
       await tester.pumpAndSettle();
       expect(find.text('Cüzdan'), findsOneWidget);

@@ -120,6 +120,31 @@
   "cardsEmpty": "Henüz kart yok. Banka kartı eklemek için alttaki + düğmesine dokun.",
   "notesEmpty": "Henüz not yok. Güvenli not eklemek için alttaki + düğmesine dokun.",
   "vaultNoResults": "Eşleşen kayıt yok.",
+  "vaultSearchAll": "Kasada ara",
+  "vaultSearchAllCount": "{count, plural, other{{count} kayıtta ara}}",
+  "@vaultSearchAllCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultSeeAll": "Tümünü gör",
+  "vaultFolders": "Klasörler",
+  "vaultFolderCount": "{count, plural, other{{count} kayıt}}",
+  "@vaultFolderCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultTrashLogins": "Silinen parolalar",
+  "vaultTrashCards": "Silinen kartlar",
+  "vaultTrashNotes": "Silinen notlar",
+  "vaultEmptyTitle": "İlk kaydını ekle",
+  "vaultEmptyBody": "Parolalar, kartlar ve notlar burada bir arada durur.",
+  "vaultAddPassword": "Parola ekle",
   "vaultUnreadable": "{count, plural, other{{count} kayıt okunamadı. Bu kayıtlara dokunulmadı.}}",
   "loginNotFound": "Bu kayıt artık yok.",
   "loginFavorite": "Favorilere ekle",

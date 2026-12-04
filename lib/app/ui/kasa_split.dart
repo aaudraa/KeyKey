@@ -2,63 +2,79 @@ import 'package:flutter/material.dart';
 import 'package:keykey/app/router.dart';
 import 'package:keykey/app/ui/kk_split_view.dart';
 import 'package:keykey/features/vault/application/vault_entries.dart';
+import 'package:keykey/features/vault/presentation/favorites_screen.dart';
+import 'package:keykey/features/vault/presentation/folder_screen.dart';
 import 'package:keykey/features/vault/presentation/kasa_screen.dart';
 import 'package:keykey/features/vault/presentation/vault_screen.dart';
 
 /// Masaüstünde Kasa sekmesi: solda bulunulan liste (Kasa özeti, parolalar,
-/// kartlar ya da notlar), sağda ayrıntı. Liste olmayan adreslerde
-/// (ayrıntı, çöp, rapor) son liste kalır.
+/// kartlar, notlar, favoriler ya da bir klasör), sağda ayrıntı. Liste
+/// olmayan adreslerde (ayrıntı, çöp, rapor) son liste kalır.
 class KasaSplit extends StatefulWidget {
   const new({required this.location, required this.detail, super.key});
 
-  /// Bulunulan adresin yolu.
-  final String location;
+  /// Bulunulan adres; klasör adı sorguda.
+  final Uri location;
   final Widget detail;
 
   @override
   State<KasaSplit> createState() => _KasaSplitState();
 }
 
-/// Soldaki listenin türü.
-enum _KasaList { overview, logins, cards, notes }
+/// Soldaki liste: türü ve klasörse adı.
+typedef _KasaList = ({String kind, String? folder});
 
 class _KasaSplitState extends State<KasaSplit> {
   _KasaList? _last;
 
   /// Adresin kendi listesi; liste değilse `null`.
-  static _KasaList? _listOf(String path) => switch (path) {
-    AppRoutes.vault => _KasaList.overview,
-    AppRoutes.logins => _KasaList.logins,
-    AppRoutes.cards => _KasaList.cards,
-    AppRoutes.notes => _KasaList.notes,
+  static _KasaList? _listOf(Uri uri) => switch (uri.path) {
+    AppRoutes.vault => (kind: 'overview', folder: null),
+    AppRoutes.logins => (kind: 'logins', folder: null),
+    AppRoutes.cards => (kind: 'cards', folder: null),
+    AppRoutes.notes => (kind: 'notes', folder: null),
+    AppRoutes.favorites => (kind: 'favorites', folder: null),
+    '${AppRoutes.vault}/klasor' => (
+      kind: 'folder',
+      folder: uri.queryParameters['ad'] ?? '',
+    ),
     _ => null,
   };
 
   /// Liste olmayan adresin, önceden liste yoksa varsayılan listesi.
   static _KasaList _ownerOf(String path) {
-    if (path.startsWith('${AppRoutes.cards}/')) return _KasaList.cards;
-    if (path.startsWith('${AppRoutes.notes}/')) return _KasaList.notes;
-    return _KasaList.logins;
+    if (path.startsWith('${AppRoutes.cards}/')) {
+      return (kind: 'cards', folder: null);
+    }
+    if (path.startsWith('${AppRoutes.notes}/')) {
+      return (kind: 'notes', folder: null);
+    }
+    return (kind: 'logins', folder: null);
   }
 
   @override
   Widget build(BuildContext context) {
-    final path = widget.location;
-    final list = _listOf(path) ?? _last ?? _ownerOf(path);
+    final uri = widget.location;
+    final list = _listOf(uri) ?? _last ?? _ownerOf(uri.path);
     _last = list;
     return KkSplitView(
       list: switch (list) {
         // Türler ayrı anahtarla: liste değişince arama ve seçim taşınmaz.
-        _KasaList.overview => const KasaScreen(),
-        _KasaList.logins => const VaultScreen(key: ValueKey('logins')),
-        _KasaList.cards => const VaultScreen(
+        (kind: 'overview', folder: _) => const KasaScreen(),
+        (kind: 'cards', folder: _) => const VaultScreen(
           kind: VaultKind.card,
           key: ValueKey('cards'),
         ),
-        _KasaList.notes => const VaultScreen(
+        (kind: 'notes', folder: _) => const VaultScreen(
           kind: VaultKind.note,
           key: ValueKey('notes'),
         ),
+        (kind: 'favorites', folder: _) => const FavoritesScreen(),
+        (kind: 'folder', :final folder?) => FolderScreen(
+          name: folder,
+          key: ValueKey('folder:$folder'),
+        ),
+        _ => const VaultScreen(key: ValueKey('logins')),
       },
       detail: widget.detail,
     );

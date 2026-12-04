@@ -206,12 +206,13 @@ void main() {
         );
         await settle(tester);
       }
-      await tester.tap(
-        find.descendant(
-          of: find.byType(KasaScreen),
-          matching: find.text(label),
-        ),
-      );
+      // Bölüm başlığı özetin aşağısında kalabilir.
+      final header = find
+          .descendant(of: find.byType(KasaScreen), matching: find.text(label))
+          .first;
+      await tester.ensureVisible(header);
+      await settle(tester);
+      await tester.tap(header);
       await settle(tester);
     }
 

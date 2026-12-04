@@ -176,7 +176,12 @@ void main() {
     expect(find.text('Başka uygulamadan aktar'), findsOneWidget);
     expect(find.text('Parola'), findsNothing);
 
-    await tester.tap(find.byTooltip('Geri'));
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(AddPanel.boxKey),
+        matching: find.byTooltip('Geri'),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Parola'), findsOneWidget);
     expect(find.text('QR kodu tara'), findsNothing);

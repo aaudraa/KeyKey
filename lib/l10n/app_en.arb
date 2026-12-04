@@ -508,6 +508,31 @@
     "description": "Empty Notes tab."
   },
   "vaultNoResults": "Nothing matches.",
+  "vaultSearchAll": "Search vault",
+  "vaultSearchAllCount": "{count, plural, =1{Search 1 item} other{Search {count} items}}",
+  "@vaultSearchAllCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultSeeAll": "See all",
+  "vaultFolders": "Folders",
+  "vaultFolderCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@vaultFolderCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultTrashLogins": "Deleted passwords",
+  "vaultTrashCards": "Deleted cards",
+  "vaultTrashNotes": "Deleted notes",
+  "vaultEmptyTitle": "Add your first item",
+  "vaultEmptyBody": "Passwords, cards and notes live here together.",
+  "vaultAddPassword": "Add password",
   "@vaultNoResults": {
     "description": "No search results."
   },

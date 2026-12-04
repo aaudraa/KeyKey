@@ -17,7 +17,6 @@ import 'package:keykey/app/ui/kk_menu.dart';
 import 'package:keykey/app/ui/kk_sheet.dart';
 import 'package:keykey/app/ui/kk_snack.dart';
 import 'package:keykey/core/vault/vault_session.dart';
-import 'package:keykey/features/backup/presentation/backup_reminder_banner.dart';
 import 'package:keykey/features/backup/presentation/login_import_screen.dart';
 import 'package:keykey/features/backup/presentation/restore_screen.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
@@ -35,10 +34,11 @@ import 'package:keykey/l10n/generated/app_localizations.dart';
 /// yerinden yeni yerine taşınır.
 String loginAvatarHeroTag(String idHex) => 'login-avatar-$idHex';
 
-enum _VaultAction { sortName, sortRecent, favorites, folder, report, trash }
+enum _VaultAction { sortName, sortRecent, folder, select, report, trash }
 
-/// Bir kayıt türünün listesi: Parolalar, Kartlar ya da Notlar sekmesi.
-/// Arama, favoriler, klasörler, sıralama ve çöp kutusu o türe ait.
+/// Bir kayıt türünün tam listesi: Parolalar, Kartlar ya da Notlar (Kasa
+/// özetindeki "›"). Arama, klasör süzgeci, sıralama, toplu seçim ve çöp
+/// kutusu o türe ait (tasarım belgesi, "Tür listeleri").
 class VaultScreen extends ConsumerStatefulWidget {
   const new({this.kind = VaultKind.login, super.key});
 
@@ -62,8 +62,11 @@ final class VaultListMemory {
   /// Bu açılışta seçilen sıralama; ayara yazılana kadar ekranda bu görünür.
   LoginSort? sort;
 
-  /// Toplu seçimdeki kayıtların kimlikleri; boşsa seçim kapalı.
+  /// Toplu seçimdeki kayıtların kimlikleri.
   final Set<String> selected = {};
+
+  /// ⋮ → Seç ile açılan seçim; hiç kayıt seçilmemişken de açık kalır.
+  bool selecting = false;
 }
 
 final ProviderFamily<VaultListMemory, VaultKind> vaultListMemoryProvider =
@@ -94,21 +97,27 @@ class _VaultScreenState extends ConsumerState<VaultScreen> {
   /// Son çizimde görünen, süzülmüş kayıtlar. Seçim çubuğu bunlarla çalışır.
   List<VaultEntry> _visible = const [];
 
-  bool get _selecting => _selected.isNotEmpty;
+  bool get _selecting => _memory.selecting || _selected.isNotEmpty;
+
+  /// Seçimi kapatır; seçilenler bırakılır.
+  void _endSelection() {
+    _selected.clear();
+    _memory.selecting = false;
+  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     // Başka sekmeye geçilince bu sekme görünmez ve zamanlayıcıları durur;
     // seçim bırakılır.
-    if (!TickerMode.valuesOf(context).enabled) _selected.clear();
+    if (!TickerMode.valuesOf(context).enabled) _endSelection();
   }
 
   void _toggle(String idHex) => setState(() {
     if (!_selected.remove(idHex)) _selected.add(idHex);
   });
 
-  void _clearSelection() => setState(_selected.clear);
+  void _clearSelection() => setState(_endSelection);
 
   List<VaultEntry> get _selectedEntries => [
     for (final entry in _visible)
@@ -120,7 +129,7 @@ class _VaultScreenState extends ConsumerState<VaultScreen> {
     final rootContext = Navigator.of(context, rootNavigator: true).context;
     final entries = _selectedEntries;
     final bulk = BulkVault(ref);
-    setState(_selected.clear);
+    setState(_endSelection);
     final int failed;
     try {
       failed = await bulk.moveToTrash(entries, DateTime.now().toUtc());
@@ -166,9 +175,9 @@ class _VaultScreenState extends ConsumerState<VaultScreen> {
     // Pencere bu arada daralıp genişlediyse ekran yeniden kuruldu; seçim
     // ortak durumda, taşıma yine yapılır (denetleyiciler önceden alındı).
     if (mounted) {
-      setState(_selected.clear);
+      setState(_endSelection);
     } else {
-      _selected.clear();
+      _endSelection();
     }
     try {
       final failed = await bulk.moveToFolder(entries, choice.folder);
@@ -242,13 +251,10 @@ class _VaultScreenState extends ConsumerState<VaultScreen> {
         _setSort(LoginSort.name);
       case _VaultAction.sortRecent:
         _setSort(LoginSort.recentlyUpdated);
-      case _VaultAction.favorites:
-        setState(
-          () =>
-              _filter = _filter.copyWith(favoritesOnly: !_filter.favoritesOnly),
-        );
       case _VaultAction.folder:
         unawaited(_pickFolder());
+      case _VaultAction.select:
+        setState(() => _memory.selecting = true);
       case _VaultAction.report:
         unawaited(context.push(AppRoutes.vaultReport));
       case _VaultAction.trash:
@@ -335,7 +341,7 @@ class _VaultScreenState extends ConsumerState<VaultScreen> {
         glow: KkGlass.of(context).glow,
         appBar: _selecting
             ? _selectionBar(context, l10n, view?.folders ?? const [])
-            : kkRootAppBar(
+            : kkAppBar(
                 context,
                 title: switch (kind) {
                   VaultKind.login => l10n.navPasswords,
@@ -364,18 +370,17 @@ class _VaultScreenState extends ConsumerState<VaultScreen> {
                         icon: Icons.history_rounded,
                         checked: _filter.sort == LoginSort.recentlyUpdated,
                       ),
-                      if (view?.hasFavorites ?? false)
-                        KkMenuItem(
-                          value: _VaultAction.favorites,
-                          label: l10n.vaultFavorites,
-                          icon: Icons.star_outline_rounded,
-                          checked: _filter.favoritesOnly,
-                        ),
                       if (view?.folders.isNotEmpty ?? false)
                         KkMenuItem(
                           value: _VaultAction.folder,
                           label: l10n.vaultPickFolder,
                           icon: Icons.folder_outlined,
+                        ),
+                      if (view?.visible.isNotEmpty ?? false)
+                        KkMenuItem(
+                          value: _VaultAction.select,
+                          label: l10n.selectHint,
+                          icon: Icons.checklist_rounded,
                         ),
                       if (kind == VaultKind.login)
                         KkMenuItem(
@@ -412,14 +417,9 @@ class _VaultScreenState extends ConsumerState<VaultScreen> {
     final kind = widget.kind;
     final ofKind = state.entries.where((entry) => entry.kind == kind);
     final active = ofKind.where((entry) => !entry.isTrashed);
-    final hasFavorites = active.any((entry) => entry.favorite);
     final folders = foldersOfEntries(ofKind);
     _folders = folders;
-    // Süzgecin dayanağı kalmadıysa (son favori kalktı, klasör boşaldı)
-    // bütün kayıtlar yeniden görünür.
-    if (_filter.favoritesOnly && !hasFavorites) {
-      _filter = _filter.copyWith(favoritesOnly: false);
-    }
+    // Klasör boşaldıysa süzgeç kalkar, bütün kayıtlar yeniden görünür.
     if (_filter.folder != null && !folders.contains(_filter.folder)) {
       _filter = _filter.copyWith(clearFolder: true);
     }
@@ -427,12 +427,7 @@ class _VaultScreenState extends ConsumerState<VaultScreen> {
     _visible = visible;
     final visibleIds = {for (final entry in visible) loginIdHex(entry.id)};
     _selected.retainWhere(visibleIds.contains);
-    return (
-      count: active.length,
-      hasFavorites: hasFavorites,
-      folders: folders,
-      visible: visible,
-    );
+    return (count: active.length, folders: folders, visible: visible);
   }
 
   Widget _loaded(
@@ -442,7 +437,7 @@ class _VaultScreenState extends ConsumerState<VaultScreen> {
     _VaultView view,
   ) {
     final kind = widget.kind;
-    final (:count, :hasFavorites, :folders, :visible) = view;
+    final (:count, :folders, :visible) = view;
 
     final header = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -467,45 +462,16 @@ class _VaultScreenState extends ConsumerState<VaultScreen> {
                 setState(() => _filter = _filter.copyWith(query: query)),
           ),
         ),
-        // Yedek hatırlatıcısı ve okunamayan kayıt uyarısı bütün kasa için;
-        // açılıştaki sekmede, Parolalar'da bir kez görünür.
-        if (kind == VaultKind.login) const BackupReminderBanner(),
-        if (_filter.favoritesOnly || _filter.folder != null)
+        // Yedek hatırlatması Ana sayfada, okunamayan kayıt uyarısı Kasa
+        // özetinde.
+        if (_filter.folder case final folder?)
           _FilterLine(
             key: VaultScreen.filterKey,
-            label: [
-              if (_filter.favoritesOnly) l10n.vaultFavorites,
-              ?_filter.folder,
-            ].join(' · '),
-            icon: _filter.folder != null
-                ? Icons.folder_outlined
-                : Icons.star_outline_rounded,
+            label: folder,
+            icon: Icons.folder_outlined,
             clearLabel: l10n.vaultClearFilter,
-            onClear: () => setState(
-              () => _filter = _filter.copyWith(
-                favoritesOnly: false,
-                clearFolder: true,
-              ),
-            ),
-          ),
-        if (kind == VaultKind.login && state.unreadableCount > 0)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-            child: GlassSurface(
-              padding: const EdgeInsets.all(14),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.warning_amber_rounded,
-                    color: Theme.of(context).colorScheme.error,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(l10n.vaultUnreadable(state.unreadableCount)),
-                  ),
-                ],
-              ),
-            ),
+            onClear: () =>
+                setState(() => _filter = _filter.copyWith(clearFolder: true)),
           ),
         const SizedBox(height: 8),
       ],
@@ -514,6 +480,7 @@ class _VaultScreenState extends ConsumerState<VaultScreen> {
     return KkItemsView<VaultEntry>(
       header: header,
       controller: _scroll,
+      grouped: true,
       items: visible,
       keyOf: (entry) => switch (entry) {
         LoginEntry() => loginIdHex(entry.id),
@@ -568,7 +535,6 @@ class _VaultScreenState extends ConsumerState<VaultScreen> {
 
 typedef _VaultView = ({
   int count,
-  bool hasFavorites,
   List<String> folders,
   List<VaultEntry> visible,
 });

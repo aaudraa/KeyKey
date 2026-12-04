@@ -9,7 +9,7 @@ class KkGroup extends StatelessWidget {
   const new({
     required this.children,
     this.margin = const EdgeInsets.symmetric(horizontal: 16),
-    this.dividerIndent = 72,
+    this.dividerIndent = defaultIndent,
     super.key,
   });
 
@@ -21,6 +21,13 @@ class KkGroup extends StatelessWidget {
 
   /// Ayracın soldan boşluğu: 16 kenar + 44 avatar + 12 ara.
   final double dividerIndent;
+
+  /// Ayracın varsayılan boşluğu: 16 kenar + 44 avatar + 12 ara.
+  static const double defaultIndent = 72;
+
+  /// [child] satırları grup kutusundaymış gibi çizilir (kutuyu başkası,
+  /// örneğin gruplu bir liste çiziyor).
+  static Widget scope({required Widget child}) => _KkGroupScope(child: child);
 
   /// [context] bir grup kutusunun içinde mi?
   static bool contains(BuildContext context) =>

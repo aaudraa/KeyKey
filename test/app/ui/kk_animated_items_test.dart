@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keykey/app/theme.dart';
 import 'package:keykey/app/ui/kk_animated_items.dart';
+import 'package:keykey/app/ui/kk_group.dart';
 import 'package:keykey/app/ui/kk_motion.dart';
 
 /// Öğe: 40 dp yüksekliğinde bir yazı.
@@ -160,5 +161,35 @@ void main() {
     await tester.pumpWidget(_host(['a', 'b', 'c'], disableAnimations: true));
     await tester.pump();
     expect(_slotHeight(tester, 'b'), 40 + KkAnimatedItems.gap);
+  });
+
+  testWidgets('gruplu listede satırlar tek kutuda, aralarında ayraç', (
+    tester,
+  ) async {
+    late bool grouped;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: KkItemsView<String>(
+            items: const ['a', 'b', 'c'],
+            keyOf: (item) => item,
+            padding: EdgeInsets.zero,
+            grouped: true,
+            empty: const Text('boş'),
+            itemBuilder: (context, item, index) {
+              grouped = KkGroup.contains(context);
+              return _Row(item);
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(KkItemsView.groupKey), findsOneWidget);
+    expect(grouped, isTrue);
+    // Satırlar arasında boşluk yok, iki ayraç var.
+    expect(find.byType(Divider), findsNWidgets(2));
+    expect(_slotHeight(tester, 'c'), 40 + 1);
   });
 }

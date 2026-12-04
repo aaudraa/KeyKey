@@ -40,6 +40,8 @@ import 'package:keykey/features/sync/presentation/sync_setup_form.dart';
 import 'package:keykey/features/vault/application/vault_entries.dart';
 import 'package:keykey/features/vault/presentation/card_detail_screen.dart';
 import 'package:keykey/features/vault/presentation/card_edit_screen.dart';
+import 'package:keykey/features/vault/presentation/favorites_screen.dart';
+import 'package:keykey/features/vault/presentation/folder_screen.dart';
 import 'package:keykey/features/vault/presentation/kasa_screen.dart';
 import 'package:keykey/features/vault/presentation/login_detail_screen.dart';
 import 'package:keykey/features/vault/presentation/login_edit_screen.dart';
@@ -380,6 +382,21 @@ final routerProvider = Provider<GoRouter>((ref) {
                       ],
                     ),
                     kkRoute(
+                      path: 'favoriler',
+                      builder: (context, state) => desktop
+                          ? const KkListPage(child: FavoritesScreen())
+                          : const FavoritesScreen(),
+                    ),
+                    kkRoute(
+                      path: 'klasor',
+                      builder: (context, state) {
+                        final screen = FolderScreen(
+                          name: state.uri.queryParameters['ad'] ?? '',
+                        );
+                        return desktop ? KkListPage(child: screen) : screen;
+                      },
+                    ),
+                    kkRoute(
                       path: 'cop',
                       builder: (context, state) => const TrashScreen(),
                     ),
@@ -698,7 +715,7 @@ List<RouteBase> _kasaSplit({
         ShellRoute(
           navigatorKey: navigatorKey,
           builder: (context, state, child) =>
-              KasaSplit(location: state.uri.path, detail: child),
+              KasaSplit(location: state.uri, detail: child),
           routes: routes,
         ),
       ]

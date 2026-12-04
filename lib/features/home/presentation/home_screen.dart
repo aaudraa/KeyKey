@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:keykey/app/ui/kk_backdrop.dart';
 import 'package:keykey/app/ui/kk_bars.dart';
 import 'package:keykey/app/ui/kk_glass.dart';
+import 'package:keykey/features/backup/presentation/backup_reminder_banner.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
 
 /// Ana sayfa: son kullanılanlar, favoriler ve kasa sağlığı (tasarım
@@ -15,7 +16,9 @@ class HomeScreen extends StatelessWidget {
     return KkScaffold(
       glow: KkGlass.of(context).glow,
       appBar: kkRootAppBar(context, title: l10n.navHome),
-      body: const SizedBox.expand(),
+      // Yedek hatırlatması parolalar listesinden buraya taşındı; Ana
+      // sayfanın geri kalanı Görev 9'da.
+      body: ListView(children: const [BackupReminderBanner()]),
     );
   }
 }
