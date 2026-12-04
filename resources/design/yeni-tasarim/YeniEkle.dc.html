@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Ekle paneli</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+.kk{--ground:#121214;--s1:#1C1C1F;--s2:#26262A;--ink:#F2F2F3;--muted:#A6A6AD;--sel:rgba(255,255,255,.14);--brand:#FF8A4C;--glow:rgba(255,138,76,.30);--good:#8EDDB4;--good1:rgba(90,210,160,.22);--good2:rgba(90,210,160,.04);--bar:rgba(255,255,255,.12);--warn:#FFC46B;--scrim:rgba(0,0,0,.5);--sheet:rgba(34,34,38,.72);--tileBg:rgba(255,255,255,.07);--handle:rgba(255,255,255,.25);--sheetShadow:inset 0 1px 0 rgba(255,255,255,.12), 0 -10px 40px rgba(0,0,0,.5)}
+.kk.light{--ground:#F7F6F3;--s1:#FFFFFF;--s2:#ECEBE7;--ink:#161616;--muted:#5E5E62;--sel:rgba(0,0,0,.08);--brand:#F26B1D;--glow:rgba(242,107,29,.18);--good:#1E7A4C;--good1:rgba(40,160,110,.16);--good2:rgba(40,160,110,.03);--bar:rgba(0,0,0,.08);--warn:#E59A1A;--scrim:rgba(0,0,0,.25);--sheet:rgba(255,255,255,.74);--tileBg:rgba(0,0,0,.045);--handle:rgba(0,0,0,.2);--sheetShadow:inset 0 1px 0 rgba(255,255,255,.9), 0 -10px 40px rgba(0,0,0,.15)}
+.kk button,.kk input{font-family:inherit;color:inherit}
+.kk button{cursor:pointer}
+.kk input::placeholder{color:var(--muted)}
+.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+</style>
+</helmet>
+<div class="kk {{mode}}" style="position:relative;width:390px;height:844px;overflow:hidden;background:var(--ground);color:var(--ink);font-family:Figtree,Roboto,system-ui,sans-serif">
+<div aria-hidden="true" style="position:absolute;inset:0">
+<div style="position:absolute;left:0;top:0;right:0;height:420px;background:radial-gradient(130% 75% at 50% -8%, var(--glow) 0%, rgba(0,0,0,0) 72%)"></div>
+<div style="position:relative;display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:52px 16px 0 20px">
+<span style="display:flex;align-items:center;gap:8px;font-size:19px;font-weight:800;letter-spacing:-.2px"><svg width="26" height="26" viewBox="0 0 100 100" style="fill:var(--brand)"><path d="M24 14h16v30l28-30h20L57 47l33 39H69L46 58l-6 6v22H24z"></path></svg>KeyKey</span>
+<span style="width:44px;height:44px;border-radius:50%;background:var(--sel)"></span>
+</div>
+<div style="margin:20px 20px 0;font-size:32px;line-height:40px;font-weight:700;letter-spacing:-.4px">İyi akşamlar</div>
+<div style="margin:2px 20px 0;font-size:15px;line-height:20px;color:var(--muted)">Kasanda 12 kayıt ve 8 2FA kodu var</div>
+<div style="margin:16px 16px 0;height:52px;border-radius:999px;background:var(--s2)"></div>
+<div style="margin:16px 16px 0;height:90px;border-radius:24px;background:linear-gradient(135deg, var(--good1), var(--good2)), var(--s1)"></div>
+<div style="margin:28px 20px 16px;font-size:20px;line-height:26px;font-weight:700">Son kullanılanlar</div>
+<div style="display:flex;gap:12px;padding:0 16px">
+<sc-for list="{{tiles}}" as="t" hint-placeholder-count="4">
+<span style="width:104px;height:88px;flex:none;border-radius:20px;background:{{t.bg}};color:{{t.fg}};display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800">{{t.letter}}</span>
+</sc-for>
+</div>
+</div>
+</div>
+<div aria-hidden="true" style="position:absolute;inset:0;background:var(--scrim)"></div>
+<div role="dialog" aria-label="Ne eklemek istiyorsun?" style="position:absolute;left:8px;right:8px;bottom:8px;box-sizing:border-box;padding:10px 16px 24px;border-radius:36px;background:var(--sheet);-webkit-backdrop-filter:blur(30px) saturate(170%);backdrop-filter:blur(30px) saturate(170%);box-shadow:var(--sheetShadow);display:flex;flex-direction:column">
+<span aria-hidden="true" style="align-self:center;width:36px;height:5px;border-radius:3px;background:var(--handle)"></span>
+<div style="display:flex;align-items:center;justify-content:space-between;margin:8px 0 12px 6px">
+<h2 style="margin:0;font-size:22px;line-height:28px;font-weight:700">Ne eklemek istiyorsun?</h2>
+<button type="button" aria-label="Kapat" style="width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--tileBg);display:flex;align-items:center;justify-content:center"><svg class="i" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ic.close}}"></path></svg></button>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<sc-for list="{{kinds}}" as="k" hint-placeholder-count="4">
+<button type="button" style="height:116px;box-sizing:border-box;padding:14px;border:0;border-radius:24px;background:var(--tileBg);text-align:left;display:flex;flex-direction:column;justify-content:space-between">
+<span style="width:40px;height:40px;border-radius:50%;background:{{k.bg}};color:{{k.fg}};display:flex;align-items:center;justify-content:center"><svg class="i" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="{{k.icon}}"></path></svg></span>
+<span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:700">{{k.title}}</span><span style="font-size:13px;color:var(--muted)">{{k.sub}}</span></span>
+</button>
+</sc-for>
+</div>
+<button type="button" style="margin-top:10px;height:56px;border:0;border-radius:999px;background:var(--tileBg);display:flex;align-items:center;justify-content:center;gap:10px;font-size:15.5px;font-weight:700"><svg class="i" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ic.wand}}"></path></svg>Güçlü parola üret</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"koyuTema":{"editor":"boolean","default":true},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dark = this.props.koyuTema ?? true;
+    const P = dark
+      ? { blue: ['#1B2A3F', '#9CC3FF'], green: ['#1C3326', '#8EDDA6'], purple: ['#2D2342', '#C7A8FF'], teal: ['#183236', '#8FE0E6'], yellow: ['#36301A', '#FFE08A'] }
+      : { blue: ['#DCE8FF', '#1D4E9E'], green: ['#D9F2E1', '#1E6B39'], purple: ['#EBE0FF', '#5B3A9E'], teal: ['#D6F2F4', '#146A70'], yellow: ['#FFF1C7', '#7A5A00'] };
+    const kind = (title, sub, icon, color) => ({ title, sub, icon, bg: P[color][0], fg: P[color][1] });
+    return {
+      mode: dark ? 'dark' : 'light',
+      tiles: [['E', 'blue'], ['B', 'green'], ['K', 'purple'], ['B', 'teal']].map(([letter, c]) => ({ letter, bg: P[c][0], fg: P[c][1] })),
+      kinds: [
+        kind('Parola', 'Site ya da uygulama girişi', 'M8 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M12 12h9 M18 12v3 M15.5 12v2', 'blue'),
+        kind('2FA kodu', 'QR kodu tara', 'M4 8V5a1 1 0 0 1 1-1h3 M16 4h3a1 1 0 0 1 1 1v3 M20 16v3a1 1 0 0 1-1 1h-3 M8 20H5a1 1 0 0 1-1-1v-3 M8 12h8', 'green'),
+        kind('Kart', 'Banka ya da kredi kartı', 'M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M3 10h18 M7 15h4', 'purple'),
+        kind('Not', 'Güvenli not', 'M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M14 3v5h5 M8.5 12.5h7 M8.5 16.5h5', 'yellow')
+      ],
+      ic: {
+        close: 'M6 6l12 12 M18 6L6 18',
+        wand: 'M15 4V2 M15 16v-2 M8 9h2 M20 9h2 M17.8 11.8L19 13 M17.8 6.2L19 5 M12.2 6.2L11 5 M3 21l9-9'
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

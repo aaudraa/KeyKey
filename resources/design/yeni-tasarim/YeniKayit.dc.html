@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Kayıt ayrıntısı</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+.kk{--ground:#121214;--s1:#1C1C1F;--s2:#26262A;--ink:#F2F2F3;--muted:#A6A6AD;--line:rgba(255,255,255,.08);--sel:rgba(255,255,255,.14);--brand:#FF8A4C;--bar:rgba(255,255,255,.12);--pri:#F2F2F3;--onpri:#121214;--glow:rgba(120,170,255,.30);--abg:#1B2A3F;--afg:#9CC3FF}
+.kk.light{--ground:#F7F6F3;--s1:#FFFFFF;--s2:#ECEBE7;--ink:#161616;--muted:#5E5E62;--line:rgba(0,0,0,.08);--sel:rgba(0,0,0,.08);--brand:#F26B1D;--bar:rgba(0,0,0,.08);--pri:#161616;--onpri:#FFFFFF;--glow:rgba(60,120,230,.18);--abg:#DCE8FF;--afg:#1D4E9E}
+.kk button{font-family:inherit;color:inherit;cursor:pointer}
+.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.f{fill:currentColor;stroke:none;flex:none}
+</style>
+</helmet>
+<div class="kk {{mode}}" style="position:relative;width:390px;height:844px;overflow:hidden;background:var(--ground);color:var(--ink);font-family:Figtree,Roboto,system-ui,sans-serif">
+<div aria-hidden="true" style="position:absolute;left:0;top:0;right:0;height:440px;background:radial-gradient(120% 70% at 50% 0%, var(--glow) 0%, rgba(0,0,0,0) 72%);pointer-events:none"></div>
+<div style="position:relative;display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:52px 16px 0">
+<button type="button" aria-label="Geri" style="width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--sel);display:flex;align-items:center;justify-content:center"><svg class="i" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ic.back}}"></path></svg></button>
+<button type="button" aria-label="Diğer" style="width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--sel);display:flex;align-items:center;justify-content:center"><svg class="f" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ic.more}}"></path></svg></button>
+</div>
+<span style="margin-top:8px;align-self:center;width:88px;height:88px;border-radius:28px;background:var(--abg);color:var(--afg);display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:800">E</span>
+<h1 style="margin:12px 0 0;text-align:center;font-size:28px;line-height:36px;font-weight:700;letter-spacing:-.3px">E-posta</h1>
+<p style="margin:2px 0 0;text-align:center;font-size:15px;line-height:20px;color:var(--muted)">posta.example</p>
+<div style="margin-top:16px;display:flex;justify-content:center;gap:20px;font-size:12.5px;font-weight:600">
+<button type="button" style="width:72px;padding:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px"><span style="width:52px;height:52px;border-radius:50%;background:var(--s2);display:flex;align-items:center;justify-content:center"><svg class="i" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ic.edit}}"></path></svg></span>Düzenle</button>
+<button type="button" aria-pressed="true" style="width:72px;padding:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px"><span style="width:52px;height:52px;border-radius:50%;background:var(--s2);display:flex;align-items:center;justify-content:center"><svg class="f" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ic.star}}"></path></svg></span>Favori</button>
+<button type="button" style="width:72px;padding:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px"><span style="width:52px;height:52px;border-radius:50%;background:var(--s2);display:flex;align-items:center;justify-content:center"><svg class="i" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ic.ext}}"></path></svg></span>Siteyi aç</button>
+</div>
+<div style="margin:20px 16px 0;border-radius:24px;background:var(--s1);display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;padding:12px 8px 12px 18px">
+<span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500;color:var(--muted)">Kullanıcı adı</span><span style="font-size:16px">furkan@posta.example</span></span>
+<button type="button" aria-label="Kullanıcı adını kopyala" style="width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;display:flex;align-items:center;justify-content:center"><svg class="i" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ic.copy}}"></path></svg></button>
+</div>
+<div style="height:1px;margin-left:18px;background:var(--line)"></div>
+<div style="display:flex;align-items:center;padding:12px 8px 12px 18px">
+<span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500;color:var(--muted)">Parola</span><span style="font-size:16px;letter-spacing:2px">••••••••••</span></span>
+<button type="button" aria-label="Parolayı göster" style="width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;display:flex;align-items:center;justify-content:center"><svg class="i" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ic.eye}}"></path></svg></button>
+</div>
+<div style="height:1px;margin-left:18px;background:var(--line)"></div>
+<div style="display:flex;align-items:center;padding:12px 8px 12px 18px">
+<span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:500;color:var(--muted)">2FA kodu</span><span style="font-size:28px;line-height:36px;font-weight:700;letter-spacing:1.5px;font-variant-numeric:tabular-nums">007 114</span></span>
+<span role="img" aria-label="8 saniye kaldı" style="position:relative;width:34px;height:34px;margin-right:6px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" style="position:absolute;left:0;top:0;transform:rotate(-90deg)"><circle cx="17" cy="17" r="14" style="fill:none;stroke:var(--bar);stroke-width:3"></circle><circle cx="17" cy="17" r="14" style="fill:none;stroke:var(--brand);stroke-width:3;stroke-linecap:round;stroke-dasharray:23.5 88"></circle></svg>8</span>
+<button type="button" aria-label="2FA kodunu kopyala" style="width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;display:flex;align-items:center;justify-content:center"><svg class="i" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ic.copy}}"></path></svg></button>
+</div>
+</div>
+<p style="margin:14px 0 0;text-align:center;font-size:13px;color:var(--muted)">Kişisel klasöründe · 29 Kasım'da değişti</p>
+</div>
+<div style="position:absolute;left:0;right:0;bottom:0;padding:16px 16px 28px;display:flex;gap:10px;background:linear-gradient(to top, var(--ground) 72%, rgba(0,0,0,0))">
+<button type="button" style="flex:1;height:56px;border:0;border-radius:999px;background:var(--s2);font-size:15px;font-weight:700">Kullanıcı adı</button>
+<button type="button" style="flex:1.5;height:56px;border:0;border-radius:999px;background:var(--pri);color:var(--onpri);font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px"><svg class="i" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ic.copy}}"></path></svg>Parolayı kopyala</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"koyuTema":{"editor":"boolean","default":true},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dark = this.props.koyuTema ?? true;
+    return {
+      mode: dark ? 'dark' : 'light',
+      ic: {
+        back: 'M20 12H5 M11 5l-7 7 7 7',
+        more: 'M12 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4z M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z M12 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
+        edit: 'M4 20h4.5L19 9.5 14.5 5 4 15.5z M12.5 7l4.5 4.5',
+        star: 'M12 2.8l2.75 5.6 6.15.9-4.45 4.35 1.05 6.1L12 16.85l-5.5 2.9 1.05-6.1L3.1 9.3l6.15-.9z',
+        ext: 'M14 4h6v6 M20 4l-9.5 9.5 M18.5 14v4.5A1.5 1.5 0 0 1 17 20H5.5A1.5 1.5 0 0 1 4 18.5V7A1.5 1.5 0 0 1 5.5 5.5H10',
+        copy: 'M9 8h10a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z M5 16V4a1 1 0 0 1 1-1h10',
+        eye: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z M12 9.25a2.75 2.75 0 1 0 0 5.5 2.75 2.75 0 0 0 0-5.5z'
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

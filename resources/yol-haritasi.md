@@ -2,7 +2,7 @@
 
 KeyKey, Android için hesapsız, sunucusuz ve açık kaynak bir parola yöneticisi ve 2FA uygulaması. Google Play'de, Windows sürümü Microsoft Store'da dağıtılır. Bu belge neyi, hangi sırayla ve neden yaptığımızın tek kaynağıdır; her faz bittiğinde güncellenir.
 
-**Son güncelleme:** 2026-12-04 · **Şu anki faz:** 1, Google Play (`1.15.0` kapalı testte, 2026-12-04'ten beri); Faz 2 bitti, Faz 3 Microsoft Store'da yayında (2026-12-03); ikisinin PR'ı Play'in herkese açılmasını bekliyor
+**Son güncelleme:** 2026-12-04 · **Şu anki faz:** 1, Google Play (`1.15.0` kapalı testte, 2026-12-04'ten beri); Faz 2 bitti, Faz 3 Microsoft Store'da yayında (2026-12-03); ikisinin PR'ı Play'in herkese açılmasını bekliyor; Faz 4 (yeni tasarım) 2026-12-04'te başladı
 
 ## Durum
 
@@ -11,6 +11,7 @@ KeyKey, Android için hesapsız, sunucusuz ve açık kaynak bir parola yönetici
 | 1 | Google Play | M | `faz/1-google-play` | Sürüyor (kapalı test, 2026-12-04'ten beri) |
 | 2 | Google Drive senkronu | L | `faz/2-google-drive` | Kod ve deneme bitti; PR Faz 1'den sonra |
 | 3 | Windows sürümü | XL | `faz/3-windows` | [Microsoft Store'da yayında](https://apps.microsoft.com/detail/9N6RL9152D21) (2026-12-03); Store sürümüyle telefon denemesi ve PR kaldı |
+| 4 | Yeni tasarım | XL | `faz/4-yeni-tasarim` | Tasarım belgesi yazıldı, proje sahibinin onayında |
 
 Büyüklük göreli iş miktarını gösterir, takvim sözü değildir. Dal adları faz başlayınca kesinleşir. İlerlemeyi [milestone'lardan](https://github.com/aaudraa/KeyKey/milestones) da izleyebilirsin.
 
@@ -252,6 +253,23 @@ Telefondaki kasanın bilgisayarda da açılması ve iki yönlü eşitlenmesi (Fa
 - [x] 2026-12-04: Store'daki 1.15.0 Google Drive'a bağlanamıyordu (GitHub sırlarının başında görünmez BOM); 1.15.1 düzeltiyor, zincir artık sırları denetliyor; 1.15.1 aynı gün Store'a gönderildi, sertifikada
 - [ ] Store'dan kurulan 1.15.1 ile proje sahibinin telefonu arasında Drive denemesi; PR Faz 2'den sonra
 
+### Faz 4 — Yeni tasarım
+
+Arayüzün görünüşünün ve kullanımının baştan tasarlanması: ana sayfa, tek bir Kasa sekmesi, yüzen cam hap menü, renkli kayıtlar, Figtree yazı tipi. Sürüm 1.16.0. Tasarım: [Yeni tasarım](docs/yeni-tasarim.md); çizimler: [`design/yeni-tasarim/`](design/yeni-tasarim/); takip: #14. Faz 1-3'ün PR'ları Play'in herkese açılmasını beklediği için dal `main`'den değil `faz/3-windows`'tan açıldı; PR'lar 1 → 2 → 3 → 4 sırasıyla birleşir.
+
+- [x] Yön seçimi ve çizimler (2026-12-04: A yönü; proje sahibinin şartları: yüzen hap menü, ekranların üstünde çip sırası yok)
+- [ ] Tasarım belgesinin onayı (proje sahibi)
+- [ ] Plan
+- [ ] Görsel dil: renkler, yazı tipi, ortak bileşenler
+- [ ] Kabuk ve gezinme: dört sekme, cam hap menü, + paneli, geniş pencere
+- [ ] Ana sayfa, son kullanılanlar, kasa sağlığı, arama
+- [ ] Bütün ekranların yeni görünüme geçmesi
+- [ ] Testler; emülatörlerde ve Windows'ta deneme; taze bir alt ajanla son inceleme
+- [ ] Mağaza ve kılavuz görselleri, belgeler
+- [ ] Proje sahibinin telefonunda deneme ve 1.16.0 yayını
+
+**Bitti sayılması için:** 1.16.0 Play'in test kanalında ve Microsoft Store'da; her ekran yeni görünümde; bugünkü bütün özelliklere ulaşılıyor; kontroller ve CI yeşil.
+
 ## Riskler
 
 | Risk | Etki | Önlem |
@@ -262,4 +280,5 @@ Telefondaki kasanın bilgisayarda da açılması ve iki yönlü eşitlenmesi (Fa
 | Zayıf ana parola | Yedek ya da senkron dosyası ele geçerse kırılabilir | Güç ölçer, kurulumda uyarı, Argon2id. |
 | Simgesi olmayan bir uygulamada ilk kaydın uygulamaya bağlanmaması | İlk doldurmada bir dokunuş fazla | Bilinen sınır olarak yazılı; uygulama ilk doldurmada bağlanır. |
 | libsodium'un Windows'ta Android için derlenmesi kırılgan | Derleme bozulur | Gereken araçlar belgeli; CI Linux'ta derler; proje yolu kısa. |
+| Yeni tasarımın aynı anda çok sayıda ekranı ve testi değiştirmesi | Bir özellik kaybolur ya da bozulur, faz uzar | Önce görsel dil ve ortak bileşenler, sonra ekranlar küçük adımlarla; her adımda bütün testler; taze bir alt ajanla son inceleme. |
 | GitHub'daki Windows kurucusunun imzasız olması | SmartScreen uyarısı kullanıcıyı korkutur ya da sahte kurucu yayılır | Store sürümü önerilir; yayın notunda SHA-256 özeti ve "Yine de çalıştır" adımı. |
