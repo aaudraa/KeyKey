@@ -1,35 +1,37 @@
-Your passwords, 2FA codes, cards and notes in one place: an encrypted vault on your phone. No account to create, no KeyKey server, no ads and no tracking. Only your master password opens the vault.
+Your passwords, 2FA codes, cards and notes in one place: an encrypted vault on your phone. 🔐
 
-WHY KEYKEY
-• No account: install, set your master password, done.
+There's no account to create. KeyKey has no server, no ads and no tracking. Only your master password opens your vault.
+
+✨ WHY KEYKEY
+• No account: install, set your master password and you're ready.
 • Your data stays with you: the vault lives on your phone. If you want to sync, you pick your own Google Drive or your own server, and the file travels there encrypted too.
 • Open source: anyone can read the code (GPL-3.0).
 
-SIGNING IN GETS EASIER
-• Fills your username and password in apps and browsers, and offers to save new logins.
-• Fills card details in payment forms.
+🔑 EFFORTLESS SIGN-INS
+• Fills in your username and password in apps and browsers for you, and offers to save new logins.
+• Fills in card details on payment pages.
 • On Android 14 and newer, creates passkeys and signs you in with them.
 • Warns you if a fake app or site asks for your password: apps are matched by their signing certificate.
 
-YOUR 2FA CODES TOO
+🔢 YOUR 2FA CODES TOO
 • TOTP, HOTP and Steam Guard codes.
-• Add them by scanning a QR code or from a screenshot.
-• Move everything over from Google Authenticator, Aegis or 2FAS in one go.
+• Scan a QR code or add one from a screenshot.
+• Bring your codes over from Google Authenticator, Aegis or 2FAS in one go.
 
-SEE HOW YOUR PASSWORDS ARE DOING
-• Generate strong passwords and see their strength right away.
-• Find weak and reused passwords in the report.
-• Optionally check whether your passwords appear in known data breaches (Have I Been Pwned). Your password is never sent; only the first 5 characters of its hash are.
+🛡️ SEE HOW YOUR PASSWORDS ARE DOING
+• Generate strong passwords and see how strong they are right away.
+• Find your weak and reused passwords in the report.
+• Optionally check whether your passwords appear in known data breaches (Have I Been Pwned). For this check your password itself is never sent; only the first 5 characters of its hash are sent.
 
-PHONE AND COMPUTER
+💻 PHONE AND COMPUTER
 • Sync your vault between your phones and your computer through Google Drive or your own WebDAV server (Nextcloud, ownCloud).
 • Open the same vault on your computer with the Windows version.
 
-LOCK AND BACKUP
+🔒 LOCK AND BACKUP
 • Unlock with your master password or fingerprint; the vault locks itself after the time you choose.
 • Forgot your master password? Your recovery key gets you back in.
 • Make encrypted backups to a folder you choose, or turn on automatic backups.
 • Import from Bitwarden, KeePass, KeePassXC, Chrome and Firefox; export and leave whenever you like.
 
 SECURITY
-The vault is encrypted with XChaCha20-Poly1305 and your master password is strengthened with Argon2id (libsodium). The project audited itself, but it has not had an independent security audit, so we recommend backing up your encrypted vault regularly.
+The vault is encrypted with XChaCha20-Poly1305 and your master password is strengthened with Argon2id (libsodium). KeyKey has had its own security review but no independent audit yet, so we recommend backing up your encrypted vault regularly.
