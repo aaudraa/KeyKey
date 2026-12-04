@@ -4,85 +4,97 @@ import 'package:flutter/material.dart';
 import 'package:keykey/app/theme.dart';
 import 'package:keykey/app/ui/kk_metrics.dart';
 
-/// Cam yüzeylerin ve zeminin renkleri.
+/// Yüzeylerin, camın ve zeminin renkleri (tasarım belgesi, "Renkler").
 @immutable
 class KkGlass extends ThemeExtension<KkGlass> {
   const new({
+    required this.ground,
     required this.fill,
-    required this.fillStrong,
+    required this.surface2,
     required this.raised,
-    required this.navFill,
-    required this.border,
+    required this.accent,
+    required this.muted,
     required this.hairline,
+    required this.border,
     required this.highlight,
     required this.shadow,
     required this.scrim,
-    required this.accent,
     required this.tint,
+    required this.lens,
+    required this.navFill,
+    required this.panelFill,
     required this.brand,
     required this.onBrand,
     required this.brandStroke,
-    required this.ground,
-    required this.blobs,
-    required this.blobAlpha,
+    required this.glow,
+    required this.good,
+    required this.warn,
   });
 
-  /// Kartların dolu (saydam olmayan) dolgusu: telefon denemesi 4'te buzlu
-  /// cam kartların okunurluğu düşürdüğü görüldü.
+  /// Zeminin düz rengi: ekranın arkası.
+  final Color ground;
+
+  /// Yüzey: grup kutusu, durum kartı ve düz alt pencereler. Saydam değil.
   final Color fill;
 
-  /// "+" kutusu gibi bulanık yüzeylerin dolgusu.
-  final Color fillStrong;
+  /// Yüzey 2: arama ve metin kutusu, ikincil düğme, yuvarlak eylem.
+  final Color surface2;
 
-  /// Ekranın üstüne açılan dolu yüzeyler: alttan açılan pencere, ⋮ menüsü,
-  /// üst bildirim. Saydam değil; cam yalnızca alt menüde ve "+" kutusunda
-  /// (proje sahibi, 2026-11-17). Koyu temada karttan bir ton açık, altındaki
-  /// kartlardan ayrılsın.
+  /// Ekranın üstüne açılan dolu yüzeyler: ⋮ menüsü, bildirim. Koyu temada
+  /// yüzeyden bir ton açık, altındaki gruplardan ayrılsın.
   final Color raised;
 
-  /// Alt menünün dolgusu: kartlardan saydam, altından kayan içerik bulanık
-  /// ve canlı görünsün.
-  final Color navFill;
-
-  /// Kartın kenarı.
-  final Color border;
-
-  /// Satır arası çizgiler, ayraçlar, çip ve düğme kenarları. Koyu temada
-  /// kart kenarından belirgin: kartın üstünde seçilmeli.
-  final Color hairline;
-
-  /// Cam yüzeyin üst kenarındaki ince parlak çizgi.
-  final Color highlight;
-  final Color shadow;
-
-  /// Açılan kutuların arkasındaki karartma.
-  final Color scrim;
-
-  /// Simge ve çizimler: siyah-beyaz temada yazı rengiyle aynı.
+  /// Mürekkep: yazı, simge ve ana düğmenin dolgusu.
   final Color accent;
 
-  /// Seçili ya da basılı zemin (seçili sekme, "Üret" düğmesi).
+  /// Soluk: alt satır, etiket, etkin olmayan sekme.
+  final Color muted;
+
+  /// Satır ayracı.
+  final Color hairline;
+
+  /// Cam yüzeyin 1 px iç çizgisi.
+  final Color border;
+
+  /// Cam yüzeyin üst kenarındaki 1 px parlaklık.
+  final Color highlight;
+
+  /// Cam yüzeyin gölgesi.
+  final Color shadow;
+
+  /// + paneli ve alt pencerelerin arkasındaki karartma.
+  final Color scrim;
+
+  /// Seçim örtüsü: üst çubuk düğmeleri, basılı zemin.
   final Color tint;
 
-  /// Turuncu. Yalnızca "+" düğmesinde ve ekranın ana düğmesinde dolgu
-  /// olarak kullanılır.
+  /// Alt menüde etkin sekmenin arkasındaki mercek.
+  final Color lens;
+
+  /// Alt menünün cam dolgusu.
+  final Color navFill;
+
+  /// + panelinin cam dolgusu.
+  final Color panelFill;
+
+  /// Marka turuncusu: yalnızca K logosu, "+" ve 2FA halkası.
   final Color brand;
 
-  /// Turuncunun üstündeki yazı ve simge.
+  /// Turuncunun üstündeki simge.
   final Color onBrand;
 
   /// İnce turuncu çizgi (2FA halkası): zeminde 3:1 görünsün diye açık
   /// temada daha koyu.
   final Color brandStroke;
 
-  /// Zeminin düz rengi.
-  final Color ground;
+  /// Kök ekranların tepesindeki sıcak ışık; zeminin parçası.
+  final Color glow;
 
-  /// Renksiz ışık lekeleri.
-  final List<Color> blobs;
+  /// Durum kartında "iyi" rengi.
+  final Color good;
 
-  /// Lekenin merkezindeki görünürlük.
-  final double blobAlpha;
+  /// Durum kartında ve uyarılarda "dikkat" rengi.
+  final Color warn;
 
   /// Temada yoksa (ör. temasız test uygulaması) parlaklığa uyan KeyKey
   /// değerleri.
@@ -93,14 +105,6 @@ class KkGlass extends ThemeExtension<KkGlass> {
             .extension<KkGlass>()!;
   }
 
-  /// Zemin ve her lekenin en koyu (koyu temada en açık) noktası. Kontrast bu
-  /// renklere göre ölçülür.
-  List<Color> worstGrounds() => [
-    ground,
-    for (final blob in blobs)
-      Color.alphaBlend(blob.withValues(alpha: blobAlpha), ground),
-  ];
-
   @override
   KkGlass copyWith() => this;
 
@@ -109,25 +113,27 @@ class KkGlass extends ThemeExtension<KkGlass> {
     if (other == null) return this;
     Color c(Color a, Color b) => Color.lerp(a, b, t)!;
     return KkGlass(
+      ground: c(ground, other.ground),
       fill: c(fill, other.fill),
-      fillStrong: c(fillStrong, other.fillStrong),
+      surface2: c(surface2, other.surface2),
       raised: c(raised, other.raised),
-      navFill: c(navFill, other.navFill),
-      border: c(border, other.border),
+      accent: c(accent, other.accent),
+      muted: c(muted, other.muted),
       hairline: c(hairline, other.hairline),
+      border: c(border, other.border),
       highlight: c(highlight, other.highlight),
       shadow: c(shadow, other.shadow),
       scrim: c(scrim, other.scrim),
-      accent: c(accent, other.accent),
       tint: c(tint, other.tint),
+      lens: c(lens, other.lens),
+      navFill: c(navFill, other.navFill),
+      panelFill: c(panelFill, other.panelFill),
       brand: c(brand, other.brand),
       onBrand: c(onBrand, other.onBrand),
       brandStroke: c(brandStroke, other.brandStroke),
-      ground: c(ground, other.ground),
-      blobs: [
-        for (var i = 0; i < blobs.length; i++) c(blobs[i], other.blobs[i]),
-      ],
-      blobAlpha: ui.lerpDouble(blobAlpha, other.blobAlpha, t)!,
+      glow: c(glow, other.glow),
+      good: c(good, other.good),
+      warn: c(warn, other.warn),
     );
   }
 }
@@ -186,7 +192,7 @@ class GlassSurface extends StatelessWidget {
     final glass = KkGlass.of(context);
     Widget surface = DecoratedBox(
       decoration: BoxDecoration(
-        color: fill ?? (strong ? glass.fillStrong : glass.fill),
+        color: fill ?? (strong ? glass.panelFill : glass.fill),
         borderRadius: borderRadius,
         border: Border.all(color: glass.border),
       ),

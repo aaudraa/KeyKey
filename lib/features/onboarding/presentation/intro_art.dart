@@ -391,7 +391,7 @@ class _TourPill extends StatelessWidget {
       ),
     );
     return GlassSurface(
-      fill: glass.fillStrong,
+      fill: glass.panelFill,
       borderRadius: const BorderRadius.all(Radius.circular(32)),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -584,9 +584,8 @@ class _Autofill extends AnimatedWidget {
                     child: GlassSurface(
                       fill: Color.alphaBlend(
                         glass.tint.withValues(alpha: glass.tint.a * pressed),
-                        glass.fillStrong,
+                        glass.panelFill,
                       ),
-                      borderRadius: const BorderRadius.all(Radius.circular(24)),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,
                         vertical: 10,

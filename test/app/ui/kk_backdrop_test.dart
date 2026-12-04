@@ -47,9 +47,7 @@ void main() {
     ('açık', AppTheme.light),
     ('koyu', AppTheme.dark),
   ]) {
-    testWidgets('$name temada lekeler en kötü zemin noktasını aşmaz', (
-      tester,
-    ) async {
+    testWidgets('$name temada zemin düz renk, leke yok', (tester) async {
       tester.view.physicalSize = const Size(360, 800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -58,11 +56,8 @@ void main() {
         _host(theme, RepaintBoundary(key: key, child: const KkBackdrop())),
       );
 
-      final glass = theme.extension<KkGlass>()!;
-      final lums = glass.worstGrounds().map(_colorLuminance).toList();
-      final lo = lums.reduce(math.min) - 0.01;
-      final hi = lums.reduce(math.max) + 0.01;
-
+      final ground = theme.extension<KkGlass>()!.ground;
+      final want = _colorLuminance(ground);
       final bytes = await tester.runAsync(() async {
         final boundary =
             key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
@@ -71,20 +66,14 @@ void main() {
         image.dispose();
         return data!;
       });
-      var tinted = 0;
-      for (var i = 0; i < bytes!.lengthInBytes; i += 4) {
+      for (var i = 0; i < bytes!.lengthInBytes; i += 4 * 97) {
         final l = _luminance(
           bytes.getUint8(i),
           bytes.getUint8(i + 1),
           bytes.getUint8(i + 2),
         );
-        expect(l, inInclusiveRange(lo, hi), reason: 'piksel ${i ~/ 4}');
-        // Renksiz lekeler koyu zeminde çok hafif (telefon denemesi 6):
-        // eşik küçük.
-        if ((l - lums.first).abs() > 0.001) tinted++;
+        expect(l, closeTo(want, 0.003), reason: 'piksel ${i ~/ 4}');
       }
-      // Lekeler gerçekten çizilmiş olmalı.
-      expect(tinted, greaterThan(10000));
     });
   }
 

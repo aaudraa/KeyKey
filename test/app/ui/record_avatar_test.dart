@@ -111,7 +111,7 @@ void main() {
     await _pump(tester, _FakePackages({}), null, 'GitHub');
     expect(find.text('G'), findsOneWidget);
     expect(find.bySemanticsLabel('G'), findsNothing);
-    expect(tester.getSize(find.byType(RecordAvatar)), const Size(40, 40));
+    expect(tester.getSize(find.byType(RecordAvatar)), const Size(44, 44));
     handle.dispose();
   });
 

@@ -220,7 +220,8 @@ class _BackupStatusCardState extends ConsumerState<BackupStatusCard>
                   ),
                 ];
                 // Dar pencerede ve büyük yazıda düğme alta iner.
-                if (constraints.maxWidth < 300) {
+                final scale = MediaQuery.textScalerOf(context).scale(1);
+                if (constraints.maxWidth < 300 * scale) {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [

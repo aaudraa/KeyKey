@@ -109,12 +109,9 @@ class KkBackdropState extends State<KkBackdrop> {
     final glass = KkGlass.of(context);
     return RepaintBoundary(
       child: CustomPaint(
-        painter: _BlobPainter(
-          glass.ground,
-          glass.blobs,
-          glass.blobAlpha,
-          drift: _drift,
-        ),
+        // Lekeler yeni tasarımda kalktı; tepedeki sıcak ışık Görev 4'te
+        // gelir. O zamana kadar zemin düz.
+        painter: _BlobPainter(glass.ground, const [], 0, drift: _drift),
         child: const SizedBox.expand(),
       ),
     );

@@ -59,20 +59,27 @@ Widget _card() => const Scaffold(
 
 void main() {
   test('ölçü değerleri belgedeki gibi', () {
-    expect(KkMetrics.rootTitle, 44);
-    expect(KkMetrics.rootBarHeight, 72);
-    expect(KkMetrics.subTitle, 19);
-    expect(KkMetrics.cardHeight, 64);
-    expect(KkMetrics.cardTitle, 15);
-    expect(KkMetrics.cardSubtitle, 12.5);
+    expect(KkMetrics.rootTitle, 32);
+    expect(KkMetrics.detailTitle, 28);
+    expect(KkMetrics.sectionTitle, 20);
     expect(KkMetrics.rowHeight, 56);
-    expect(KkMetrics.rowTitle, 14.5);
-    expect(KkMetrics.avatar, 40);
-    expect(KkMetrics.buttonHeight, 44);
-    expect(KkMetrics.buttonRadius, 14);
-    expect(KkMetrics.cardRadius, 16);
-    expect(KkMetrics.navHeight, 52);
-    expect(KkMetrics.addSize, 40);
+    expect(KkMetrics.recordRowHeight, 64);
+    expect(KkMetrics.otpRowHeight, 72);
+    expect(KkMetrics.avatar, 44);
+    expect(KkMetrics.avatarRadius, 14);
+    expect(KkMetrics.buttonHeight, 56);
+    expect(KkMetrics.buttonHeightCard, 48);
+    expect(KkMetrics.buttonHeightSmall, 44);
+    expect(KkMetrics.cardRadius, 24);
+    expect(KkMetrics.tileRadius, 20);
+    expect(KkMetrics.fieldRadius, 16);
+    expect(KkMetrics.sheetRadius, 28);
+    expect(KkMetrics.panelRadius, 36);
+    expect(KkMetrics.navHeight, 60);
+    expect(KkMetrics.navSlotWidth, 56);
+    expect(KkMetrics.navSlotHeight, 48);
+    expect(KkMetrics.navPlus, 44);
+    expect(KkMetrics.navBottomGap, 24);
     expect(KkMetrics.minTouch, 48);
     expect(KkMetrics.minFont, greaterThanOrEqualTo(11));
   });
@@ -109,7 +116,7 @@ void main() {
   });
 
   // Telefon denemesi 5: başlıklar sabit, biraz büyük ve daha kalın.
-  testWidgets('başlıklar 44 ve 19, kalın', (tester) async {
+  testWidgets('başlıklar büyük ve 19, kalın', (tester) async {
     await tester.pumpWidget(
       _host(
         Builder(
@@ -120,7 +127,10 @@ void main() {
         ),
       ),
     );
-    expect(tester.widget<Text>(find.text('KASA')).style?.fontSize, 44);
+    expect(
+      tester.widget<Text>(find.text('KASA')).style?.fontSize,
+      KkMetrics.rootTitle,
+    );
     expect(
       tester.widget<Text>(find.text('KASA')).style?.fontWeight,
       FontWeight.w800,
@@ -143,7 +153,7 @@ void main() {
     );
   });
 
-  testWidgets('ana düğme 44 dp görünür, 48 dp dokunulur', (tester) async {
+  testWidgets('ana düğme 56 dp hap', (tester) async {
     await tester.pumpWidget(
       _host(
         Scaffold(
@@ -160,12 +170,12 @@ void main() {
       of: button,
       matching: find.byType(Material),
     );
-    expect(tester.getSize(visible.first).height, 44);
+    expect(tester.getSize(visible.first).height, 56);
     expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
   });
 
-  testWidgets('alt menü 52 dp, "+" 40 dp görünür, 48 dp dokunulur', (
+  testWidgets('alt menü hap boyunda, "+" 40 dp görünür, 48 dp dokunulur', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -195,7 +205,10 @@ void main() {
         ),
       ),
     );
-    expect(tester.getSize(find.byKey(GlassNavBar.pillKey)).height, 52);
+    expect(
+      tester.getSize(find.byKey(GlassNavBar.pillKey)).height,
+      KkMetrics.navHeight,
+    );
     expect(tester.getSize(find.byKey(GlassNavBar.addKey)), const Size(48, 48));
     final circle = find.descendant(
       of: find.byKey(GlassNavBar.addKey),

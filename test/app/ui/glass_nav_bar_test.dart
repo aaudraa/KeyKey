@@ -6,6 +6,7 @@ import 'package:keykey/app/theme.dart';
 import 'package:keykey/app/ui/glass_nav_bar.dart';
 import 'package:keykey/app/ui/kk_backdrop.dart';
 import 'package:keykey/app/ui/kk_glass.dart';
+import 'package:keykey/app/ui/kk_metrics.dart';
 import 'package:keykey/app/ui/kk_motion.dart';
 
 const _items = [
@@ -221,7 +222,7 @@ void main() {
     final screen = tester.getRect(find.byType(Scaffold));
     final pill = tester.getRect(find.byKey(GlassNavBar.pillKey));
     expect(pill.height, GlassNavBar.height);
-    expect(GlassNavBar.height, 52);
+    expect(GlassNavBar.height, KkMetrics.navHeight);
     expect(screen.bottom - pill.bottom, GlassNavBar.bottomGap);
     expect(tester.getSize(find.byKey(GlassNavBar.addKey)).width, 48);
 
@@ -298,8 +299,8 @@ void main() {
         .whereType<BoxDecoration>()
         .toList();
     expect(decorations.map((d) => d.color), contains(glass.navFill));
-    // Arkadaki içerik seçilsin: dolgu çok saydam.
-    expect(glass.navFill.a, lessThanOrEqualTo(0.06));
+    // Arkadaki içerik seçilsin: dolgu yarı saydam (tasarım belgesi).
+    expect(glass.navFill.a, lessThan(0.7));
     // Üstten aşağı sönen beyaz parıltı.
     final sheen = decorations
         .map((d) => d.gradient)

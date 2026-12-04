@@ -1,58 +1,43 @@
 import 'package:flutter/material.dart';
+import 'package:keykey/app/ui/kk_field_border.dart';
 import 'package:keykey/app/ui/kk_glass.dart';
 import 'package:keykey/app/ui/kk_metrics.dart';
 
-/// KeyKey'in renkleri: açık temada krem, koyu temada gri; turuncu yalnızca
-/// dört yerde.
-/// Zemin tek renk olmadığı için her yazı rengi zeminin en kötü
-/// noktasına göre seçildi.
+/// KeyKey'in renkleri (tasarım belgesi, "Renkler"). Turuncu yalnızca K
+/// logosunda, "+"da ve 2FA halkasında; ana düğme mürekkep renginde.
 abstract final class KkColors {
-  /// Simgedeki ve logodaki turuncu; açık temada dolgu turuncusu da budur.
+  /// Simgedeki ve logodaki turuncu; açık temanın marka rengi.
   static const brandOrange = Color(0xFFF26B1D);
 
-  /// Açık tema krem: zemin, kart ve yazılar sıcak tonlu (telefon
-  /// denemesi 6, kullanıcı Claude uygulamasındaki kremi istedi).
-  static const ground = Color(0xFFECE9DF);
-  static const ink = Color(0xFF141413);
-  static const inkMuted = Color(0xFF57564F);
-  static const error = Color(0xFFA1201A);
-  static const surface = Color(0xFFFAF9F5);
-
-  /// Açık temada kartların dolu rengi: saf beyaz değil açık krem.
-  static const card = Color(0xFFFAF9F5);
+  // Açık tema.
+  static const ground = Color(0xFFF7F6F3);
+  static const surface = Color(0xFFFFFFFF);
+  static const surface2 = Color(0xFFECEBE7);
+  static const ink = Color(0xFF161616);
+  static const inkMuted = Color(0xFF5E5E62);
+  static const error = Color(0xFFC9302C);
+  static const good = Color(0xFF1E7A4C);
+  static const warn = Color(0xFF9A6400);
 
   /// Açık temada ince turuncu çizgi: `brandOrange` zeminde 3:1 tutmuyor.
   static const brandStroke = Color(0xFFC2470C);
-  static const blobsLight = [
-    Color(0xFFFAF9F5),
-    Color(0xFFC9C3B1),
-    Color(0xFFFAF9F5),
-  ];
 
-  /// Koyu temada zemin tam siyah değil, yazı saf beyaz değil, kartlar
-  /// zeminden belirgin açık: tam siyah üstünde parlak yazı ve zeminden
-  /// zor ayrılan kartlar gözü yoruyor, ekran karışık görünüyordu
-  /// (telefon denemesi 6).
+  // Koyu tema.
   static const darkGround = Color(0xFF121214);
-  static const darkInk = Color(0xFFE6E6E8);
-  static const darkInkMuted = Color(0xFFA2A2A8);
-  static const darkError = Color(0xFFFFB4AB);
-  static const darkSurface = Color(0xFF242427);
+  static const darkSurface = Color(0xFF1C1C1F);
+  static const darkSurface2 = Color(0xFF26262A);
+  static const darkInk = Color(0xFFF2F2F3);
+  static const darkInkMuted = Color(0xFFA6A6AD);
+  static const darkError = Color(0xFFFF7B72);
+  static const darkOnError = Color(0xFF2A0A08);
+  static const darkGood = Color(0xFF8EDDB4);
+  static const darkWarn = Color(0xFFFFC46B);
 
-  /// Koyu temada kartların dolu rengi (telefon denemesi 4: buzlu cam değil).
-  static const darkCard = Color(0xFF2E2E32);
-
-  /// Koyu temada açılan pencere, menü ve bildirimin dolu rengi: karttan bir
-  /// ton açık, altındaki kartlardan ayrılsın.
-  static const darkRaised = Color(0xFF36363A);
+  /// Koyu temada ⋮ menüsü ve bildirimin dolu rengi.
+  static const darkRaised = Color(0xFF2E2E33);
   static const darkBrand = Color(0xFFFF8A4C);
-  static const blobsDark = [
-    Color(0xFF5A5A5E),
-    Color(0xFF3A3A3E),
-    Color(0xFF4A4A4E),
-  ];
 
-  /// Turuncunun üstündeki yazı ve simge (iki temada).
+  /// Turuncunun üstündeki simge (iki temada).
   static const onBrand = Color(0xFF1A0D05);
 }
 
@@ -64,81 +49,96 @@ abstract final class AppTheme {
     final isDark = brightness == Brightness.dark;
     final ground = isDark ? KkColors.darkGround : KkColors.ground;
     final surface = isDark ? KkColors.darkSurface : KkColors.surface;
+    final surface2 = isDark ? KkColors.darkSurface2 : KkColors.surface2;
     final ink = isDark ? KkColors.darkInk : KkColors.ink;
+    final onInk = isDark ? KkColors.darkGround : Colors.white;
     final muted = isDark ? KkColors.darkInkMuted : KkColors.inkMuted;
     final error = isDark ? KkColors.darkError : KkColors.error;
+    final onError = isDark ? KkColors.darkOnError : Colors.white;
     final brand = isDark ? KkColors.darkBrand : KkColors.brandOrange;
 
     final glass = KkGlass(
-      fill: isDark ? KkColors.darkCard : KkColors.card,
-      fillStrong: isDark
-          ? Colors.white.withValues(alpha: 0.12)
-          : KkColors.card.withValues(alpha: 0.92),
-      raised: isDark ? KkColors.darkRaised : KkColors.card,
-      navFill: Colors.white.withValues(alpha: isDark ? 0.03 : 0.05),
-      // Kartın tepesindeki parlak beyaz şerit ve beyaz çerçeve koyu
-      // temada siyahın, açık temada kremin üstünde göze batıyordu
-      // (telefon denemesi 6). Açık temada kartı ince sıcak bir çizgi
-      // çevreler.
-      border: isDark
-          ? Colors.white.withValues(alpha: 0.04)
-          : KkColors.ink.withValues(alpha: 0.07),
-      // Satır çizgileri koyu temada kart kenarından belirgin (inceleme,
-      // 2026-11-16); açık temada kenarla aynı.
-      hairline: isDark
-          ? Colors.white.withValues(alpha: 0.14)
-          : KkColors.ink.withValues(alpha: 0.07),
-      highlight: Colors.white.withValues(alpha: isDark ? 0.28 : 0.95),
-      shadow: Colors.black.withValues(alpha: isDark ? 0.35 : 0.08),
-      scrim: Colors.black.withValues(alpha: isDark ? 0.40 : 0.18),
+      ground: ground,
+      fill: surface,
+      surface2: surface2,
+      raised: isDark ? KkColors.darkRaised : surface,
       accent: ink,
+      muted: muted,
+      hairline: isDark
+          ? const Color.fromRGBO(255, 255, 255, 0.08)
+          : const Color.fromRGBO(0, 0, 0, 0.08),
+      border: isDark
+          ? const Color.fromRGBO(255, 255, 255, 0.08)
+          : const Color.fromRGBO(0, 0, 0, 0.06),
+      highlight: isDark
+          ? const Color.fromRGBO(255, 255, 255, 0.14)
+          : const Color.fromRGBO(255, 255, 255, 0.9),
+      shadow: isDark
+          ? const Color.fromRGBO(0, 0, 0, 0.5)
+          : const Color.fromRGBO(0, 0, 0, 0.14),
+      scrim: isDark
+          ? const Color.fromRGBO(0, 0, 0, 0.5)
+          : const Color.fromRGBO(0, 0, 0, 0.25),
       tint: isDark
-          ? Colors.white.withValues(alpha: 0.09)
-          : Colors.black.withValues(alpha: 0.06),
+          ? const Color.fromRGBO(255, 255, 255, 0.14)
+          : const Color.fromRGBO(0, 0, 0, 0.08),
+      lens: isDark
+          ? const Color.fromRGBO(255, 255, 255, 0.16)
+          : const Color.fromRGBO(0, 0, 0, 0.07),
+      navFill: isDark
+          ? const Color.fromRGBO(40, 40, 44, 0.58)
+          : const Color.fromRGBO(255, 255, 255, 0.66),
+      panelFill: isDark
+          ? const Color.fromRGBO(34, 34, 38, 0.72)
+          : const Color.fromRGBO(255, 255, 255, 0.74),
       brand: brand,
       onBrand: KkColors.onBrand,
       brandStroke: isDark ? KkColors.darkBrand : KkColors.brandStroke,
-      ground: ground,
-      blobs: isDark ? KkColors.blobsDark : KkColors.blobsLight,
-      blobAlpha: isDark ? 0.12 : 0.45,
+      glow: isDark
+          ? const Color.fromRGBO(255, 138, 76, 0.30)
+          : const Color.fromRGBO(242, 107, 29, 0.18),
+      good: isDark ? KkColors.darkGood : KkColors.good,
+      warn: isDark ? KkColors.darkWarn : KkColors.warn,
     );
 
     final scheme = ColorScheme(
       brightness: brightness,
       primary: ink,
-      onPrimary: ground,
+      onPrimary: onInk,
       primaryContainer: glass.tint,
       onPrimaryContainer: ink,
       secondary: ink,
-      onSecondary: ground,
-      tertiary: ink,
-      onTertiary: ground,
-      secondaryContainer: glass.fill,
+      onSecondary: onInk,
+      secondaryContainer: surface2,
       onSecondaryContainer: ink,
+      tertiary: ink,
+      onTertiary: onInk,
       error: error,
-      onError: isDark ? KkColors.ink : Colors.white,
+      onError: onError,
       surface: surface,
       onSurface: ink,
       onSurfaceVariant: muted,
       surfaceContainerLowest: surface,
       surfaceContainerLow: surface,
       surfaceContainer: surface,
-      surfaceContainerHigh: surface,
-      surfaceContainerHighest: surface,
+      surfaceContainerHigh: surface2,
+      surfaceContainerHighest: surface2,
       outline: muted,
       outlineVariant: glass.hairline,
       inverseSurface: ink,
-      onInverseSurface: ground,
+      onInverseSurface: onInk,
       inversePrimary: isDark ? KkColors.ink : KkColors.darkInk,
       shadow: Colors.black,
       scrim: Colors.black,
     );
 
     const cardRadius = BorderRadius.all(Radius.circular(KkMetrics.cardRadius));
-    const buttonShape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.all(Radius.circular(KkMetrics.buttonRadius)),
-    );
     final base = ThemeData(brightness: brightness);
+    final labelStyle = base.textTheme.labelLarge?.copyWith(
+      fontSize: 16,
+      fontWeight: FontWeight.w700,
+    );
+    Color disabledInk() => ink.withValues(alpha: 0.38);
     return ThemeData(
       colorScheme: scheme,
       extensions: [glass],
@@ -160,45 +160,29 @@ abstract final class AppTheme {
         ),
       ),
       cardTheme: CardThemeData(
-        color: glass.fill,
+        color: surface,
         elevation: 0,
         margin: EdgeInsets.zero,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: cardRadius,
-          side: BorderSide(color: glass.border),
-        ),
+        shape: const RoundedRectangleBorder(borderRadius: cardRadius),
       ),
-      // Etiket çerçeve çizgisine değil, kutunun içine oturur: alanlar cam
-      // kartın içinde durduğu için çizgideki etiketin yarısı kesiliyordu
-      // (telefon denemesi 5). Odak ve hata alt çizgiyle gösterilir.
+      // Etiket kutunun içinde durur, yazmaya başlayınca yukarı kayar; odakta
+      // 2 px mürekkep çerçeve (tasarım belgesi, "Metin kutuları").
       inputDecorationTheme: InputDecorationTheme(
-        contentPadding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+        contentPadding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
         filled: true,
-        fillColor: glass.fill,
-        border: const UnderlineInputBorder(
-          borderRadius: cardRadius,
-          borderSide: BorderSide.none,
+        fillColor: surface2,
+        border: const KkFieldBorder(),
+        enabledBorder: const KkFieldBorder(),
+        disabledBorder: const KkFieldBorder(),
+        focusedBorder: KkFieldBorder(
+          borderSide: BorderSide(color: ink, width: 2),
         ),
-        enabledBorder: const UnderlineInputBorder(
-          borderRadius: cardRadius,
-          borderSide: BorderSide.none,
-        ),
-        disabledBorder: const UnderlineInputBorder(
-          borderRadius: cardRadius,
-          borderSide: BorderSide.none,
-        ),
-        focusedBorder: UnderlineInputBorder(
-          borderRadius: cardRadius,
-          borderSide: BorderSide(color: ink, width: 1.5),
-        ),
-        errorBorder: UnderlineInputBorder(
-          borderRadius: cardRadius,
-          borderSide: BorderSide(color: error),
-        ),
-        focusedErrorBorder: UnderlineInputBorder(
-          borderRadius: cardRadius,
+        errorBorder: KkFieldBorder(
           borderSide: BorderSide(color: error, width: 1.5),
+        ),
+        focusedErrorBorder: KkFieldBorder(
+          borderSide: BorderSide(color: error, width: 2),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
@@ -206,59 +190,99 @@ abstract final class AppTheme {
           minimumSize: const WidgetStatePropertyAll(
             Size(64, KkMetrics.buttonHeight),
           ),
-          shape: const WidgetStatePropertyAll(buttonShape),
+          padding: const WidgetStatePropertyAll(
+            EdgeInsets.symmetric(horizontal: 24),
+          ),
+          shape: const WidgetStatePropertyAll(StadiumBorder()),
           elevation: const WidgetStatePropertyAll(0),
           backgroundColor: WidgetStateProperty.resolveWith(
-            (states) =>
-                states.contains(WidgetState.disabled) ? glass.fill : brand,
+            (states) => states.contains(WidgetState.disabled) ? surface2 : ink,
           ),
           foregroundColor: WidgetStateProperty.resolveWith(
-            (states) => states.contains(WidgetState.disabled)
-                ? ink.withValues(alpha: 0.38)
-                : KkColors.onBrand,
+            (states) =>
+                states.contains(WidgetState.disabled) ? disabledInk() : onInk,
           ),
           iconColor: WidgetStateProperty.resolveWith(
-            (states) => states.contains(WidgetState.disabled)
-                ? ink.withValues(alpha: 0.38)
-                : KkColors.onBrand,
+            (states) =>
+                states.contains(WidgetState.disabled) ? disabledInk() : onInk,
           ),
-          overlayColor: WidgetStatePropertyAll(
-            KkColors.onBrand.withValues(alpha: 0.10),
+          overlayColor: WidgetStatePropertyAll(onInk.withValues(alpha: 0.10)),
+          textStyle: WidgetStatePropertyAll(labelStyle),
+        ),
+      ),
+      // Çerçeveli düğme artık kullanılmaz: OutlinedButton ikincil düğmedir.
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: ButtonStyle(
+          minimumSize: const WidgetStatePropertyAll(
+            Size(64, KkMetrics.buttonHeight),
           ),
-          textStyle: WidgetStatePropertyAll(
-            base.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+          padding: const WidgetStatePropertyAll(
+            EdgeInsets.symmetric(horizontal: 24),
+          ),
+          shape: const WidgetStatePropertyAll(StadiumBorder()),
+          side: const WidgetStatePropertyAll(BorderSide.none),
+          elevation: const WidgetStatePropertyAll(0),
+          backgroundColor: WidgetStatePropertyAll(surface2),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) =>
+                states.contains(WidgetState.disabled) ? disabledInk() : ink,
+          ),
+          iconColor: WidgetStateProperty.resolveWith(
+            (states) =>
+                states.contains(WidgetState.disabled) ? disabledInk() : ink,
+          ),
+          overlayColor: WidgetStatePropertyAll(glass.tint),
+          textStyle: WidgetStatePropertyAll(labelStyle),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          minimumSize: const Size(48, KkMetrics.buttonHeightSmall),
+          shape: const StadiumBorder(),
+          foregroundColor: ink,
+          textStyle: base.textTheme.labelLarge?.copyWith(
+            fontSize: 14.5,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),
-      outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          minimumSize: const Size(64, KkMetrics.buttonHeight),
-          shape: buttonShape,
-          foregroundColor: ink,
-          backgroundColor: glass.fill,
-          side: BorderSide(color: glass.hairline),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (states) =>
+                states.contains(WidgetState.selected) ? surface : surface2,
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected) ? ink : muted,
+          ),
+          side: WidgetStatePropertyAll(BorderSide(color: surface2, width: 3)),
+          shape: const WidgetStatePropertyAll(StadiumBorder()),
+          textStyle: WidgetStatePropertyAll(
+            base.textTheme.labelLarge?.copyWith(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: glass.fill,
+        backgroundColor: surface2,
         selectedColor: glass.tint,
-        side: BorderSide(color: glass.hairline),
+        side: BorderSide.none,
         shape: const StadiumBorder(),
         checkmarkColor: ink,
         labelStyle: TextStyle(color: ink),
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected) ? ground : muted,
+          (states) => states.contains(WidgetState.selected) ? onInk : muted,
         ),
         trackColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected) ? ink : glass.fill,
+          (states) => states.contains(WidgetState.selected) ? ink : surface2,
         ),
-        trackOutlineColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected) ? ink : muted,
-        ),
+        trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
       ),
-      // Pencerenin camını showKkSheet çizer.
+      // Pencerenin yüzeyini showKkSheet çizer.
       bottomSheetTheme: const BottomSheetThemeData(
         backgroundColor: Colors.transparent,
         modalBackgroundColor: Colors.transparent,
@@ -270,6 +294,11 @@ abstract final class AppTheme {
       dialogTheme: DialogThemeData(
         backgroundColor: surface,
         surfaceTintColor: Colors.transparent,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(
+            Radius.circular(KkMetrics.sheetRadius),
+          ),
+        ),
       ),
       popupMenuTheme: const PopupMenuThemeData(
         color: Colors.transparent,
