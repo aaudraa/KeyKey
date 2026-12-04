@@ -278,7 +278,7 @@ KeyKey 1.15.0'dan itibaren Windows 11'de (x64) de çalışır. Kasa, parolalar, 
 
 **Kurulum.** İki yol var:
 
-- **Microsoft Store** (önerilen): Store'da "KeyKey" diye ara, **Yükle**. Paketi Microsoft imzalar, güncellemeler kendiliğinden gelir.
+- **Microsoft Store** (önerilen): [Store sayfasını](https://apps.microsoft.com/detail/9N6RL9152D21) aç ya da Store'da "KeyKey" diye ara, **Yükle**. Paketi Microsoft imzalar, güncellemeler kendiliğinden gelir.
 - **GitHub'daki kurucu:** [yayınlar](https://github.com/aaudraa/KeyKey/releases) sayfasından `KeyKey-<sürüm>-windows-x64-kurulum.exe`. Yönetici izni istemez, kendi kullanıcı klasörüne kurar. Kurucu imzasız olduğu için Windows SmartScreen "Windows bilgisayarınızı korudu" der: **Ek bilgi** → **Yine de çalıştır**. Önce dosyanın yayın notundaki SHA-256 özetiyle aynı olduğunu denetle: PowerShell'de `Get-FileHash .\KeyKey-<sürüm>-windows-x64-kurulum.exe`. Güncellemeler kendiliğinden gelmez; yeni sürümün kurucusunu çalıştırınca eskisinin üstüne kurulur.
 
 **Telefondaki kasayı bilgisayara almak.** Telefonda senkronu aç (Google Drive ya da kendi sunucun). Bilgisayarda KeyKey'i ilk açışta **Senkrondan kur**'u seç, aynı yeri seç ve ana parolanla aç. Google Drive'da Google'a giriş tarayıcında açılır; izin verince KeyKey'e dön. Bu girişi bir kez yaparsın, sonraki eşitlemeler tarayıcı açmadan olur.

@@ -1,16 +1,16 @@
 # KeyKey yol haritası
 
-KeyKey, Android için hesapsız, sunucusuz ve açık kaynak bir parola yöneticisi ve 2FA uygulaması. Google Play'de dağıtılır. Bu belge neyi, hangi sırayla ve neden yaptığımızın tek kaynağıdır; her faz bittiğinde güncellenir.
+KeyKey, Android için hesapsız, sunucusuz ve açık kaynak bir parola yöneticisi ve 2FA uygulaması. Google Play'de, Windows sürümü Microsoft Store'da dağıtılır. Bu belge neyi, hangi sırayla ve neden yaptığımızın tek kaynağıdır; her faz bittiğinde güncellenir.
 
-**Son güncelleme:** 2026-11-30 · **Şu anki faz:** 1, Google Play (`1.13.0` Play'e hazırlanıyor); Faz 2 (`1.14.0`, Google Drive) kodu bitti, Play adımlarını bekliyor
+**Son güncelleme:** 2026-12-04 · **Şu anki faz:** 1, Google Play (`1.15.0` kapalı testte, 2026-12-04'ten beri); Faz 2 bitti, Faz 3 Microsoft Store'da yayında (2026-12-03); ikisinin PR'ı Play'in herkese açılmasını bekliyor
 
 ## Durum
 
 | Faz | Konu | Büyüklük | Branch | Durum |
 |---|---|---|---|---|
-| 1 | Google Play | M | `faz/1-google-play` | Sürüyor |
-| 2 | Google Drive senkronu | L | `faz/2-google-drive` | Sürüyor (Faz 1'in Play adımlarını beklerken, proje sahibinin onayıyla) |
-| 3 | Windows sürümü | XL | `faz/3-windows` | Sürüyor (Faz 1 ve 2'nin Play adımlarını beklerken, proje sahibinin onayıyla) |
+| 1 | Google Play | M | `faz/1-google-play` | Sürüyor (kapalı test, 2026-12-04'ten beri) |
+| 2 | Google Drive senkronu | L | `faz/2-google-drive` | Kod ve deneme bitti; PR Faz 1'den sonra |
+| 3 | Windows sürümü | XL | `faz/3-windows` | [Microsoft Store'da yayında](https://apps.microsoft.com/detail/9N6RL9152D21) (2026-12-03); Store sürümüyle telefon denemesi ve PR kaldı |
 
 Büyüklük göreli iş miktarını gösterir, takvim sözü değildir. Dal adları faz başlayınca kesinleşir. İlerlemeyi [milestone'lardan](https://github.com/aaudraa/KeyKey/milestones) da izleyebilirsin.
 
@@ -217,7 +217,7 @@ Emülatör testleri `flutter test integration_test -d <emülatör>` ile çalış
 - [x] Yükleme anahtarı (proje sahibi, [`yukleme-anahtari-olustur.sh`](scripts/yukleme-anahtari-olustur.sh))
 - [x] `v1.13.0` etiketi, dağıtım onayı, taslakta AAB
 - [x] Play Console: kişisel geliştirici hesabı, uygulama, Play App Signing, formlar, iç test (proje sahibi, 2026-12-01; 1.13.0 iç testte, telefona Play'den kuruldu)
-- [ ] Kapalı test: 12 test kullanıcısı, kesintisiz 14 gün (proje sahibi)
+- [ ] Kapalı test: 12 test kullanıcısı, kesintisiz 14 gün (proje sahibi; 2026-12-04'te Play'de erken erişim olarak açıldı, 10 kişi davet edildi, davetler sürüyor)
 - [ ] Üretime erişim başvurusu ve yayın
 
 **Bitti sayılması için:** KeyKey Play'de herkese açık; Play'den kurulan uygulama emülatörde ve proje sahibinin telefonunda kasa kuruyor, dolduruyor ve passkey oluşturuyor.
@@ -248,7 +248,8 @@ Telefondaki kasanın bilgisayarda da açılması ve iki yönlü eşitlenmesi (Fa
 - [x] MSIX, kurucu, yayın denetimi ve CI'da Windows işi
 - [x] Güvenlik tasarımı, gizlilik bildirimi, kullanım koşulları 6, Store metinleri
 - [x] Android ve Windows arasında gerçek Drive denemesi, MSIX kurulum denemesi, Store ekran görüntüleri, son inceleme, Ekran Okuyucusu denetimi (2026-12-01)
-- [ ] Partner Center hesabı ve Store'a gönderme (proje sahibi); PR Faz 2'den sonra
+- [x] Partner Center hesabı ve Store'a gönderme (proje sahibi): 2026-12-01'de gönderildi, sertifikadan geçti, 2026-12-03'ten beri [Store'da yayında](https://apps.microsoft.com/detail/9N6RL9152D21) (Store kimliği `9N6RL9152D21`)
+- [ ] Store'dan kurulan sürümle proje sahibinin telefonu arasında Drive denemesi; PR Faz 2'den sonra
 
 ## Riskler
 
@@ -261,4 +262,3 @@ Telefondaki kasanın bilgisayarda da açılması ve iki yönlü eşitlenmesi (Fa
 | Simgesi olmayan bir uygulamada ilk kaydın uygulamaya bağlanmaması | İlk doldurmada bir dokunuş fazla | Bilinen sınır olarak yazılı; uygulama ilk doldurmada bağlanır. |
 | libsodium'un Windows'ta Android için derlenmesi kırılgan | Derleme bozulur | Gereken araçlar belgeli; CI Linux'ta derler; proje yolu kısa. |
 | GitHub'daki Windows kurucusunun imzasız olması | SmartScreen uyarısı kullanıcıyı korkutur ya da sahte kurucu yayılır | Store sürümü önerilir; yayın notunda SHA-256 özeti ve "Yine de çalıştır" adımı. |
-| "KeyKey" adının Microsoft Store'da alınmış olması | Store sayfası başka adla açılır | Partner Center'da ad ilk adımda ayrılır; alınmışsa yeni ad proje sahibiyle seçilir. |

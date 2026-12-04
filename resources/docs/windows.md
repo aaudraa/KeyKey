@@ -233,7 +233,7 @@ Her biri zamanı gelince komutları ve ekran adlarıyla ayrıca anlatılır.
 1. **Google Cloud:** "Desktop app" türünde `KeyKey Windows` istemcisi (ya da mevcut `KeyKey masaüstü deneme` istemcisinin adı değiştirilir) ve JSON dosyasının bilgisayardaki yeri. Sır GitHub'a CI tarafından `gh secret set` ile girilir.
 2. **Microsoft Partner Center:** bireysel geliştirici hesabı ve "KeyKey" adının ayrılması. Ad alınmışsa yeni ad o gün birlikte seçilir.
 3. **Bu bilgisayarda Windows Hello** (PIN ya da yüz/parmak izi) kurulu olmalı; denemeler için.
-4. **Store'a gönderme:** MSIX'in yüklenmesi ve sayfanın doldurulması.
+4. **Store'a gönderme:** MSIX'in yüklenmesi ve sayfanın doldurulması. 2026-12-01'de gönderildi; sertifikadan geçti ve 2026-12-03'te [yayına girdi](https://apps.microsoft.com/detail/9N6RL9152D21).
 
 ## Doğrulanacaklar
 
