@@ -21,7 +21,7 @@ There's no account to create. KeyKey has no server, no ads and no tracking. Only
 🛡️ SEE HOW YOUR PASSWORDS ARE DOING
 • Generate strong passwords and see how strong they are right away.
 • Find your weak and reused passwords in the report.
-• Optionally check whether your passwords appear in known data breaches (Have I Been Pwned). For this check your password itself is never sent; only the first 5 characters of its hash are sent.
+• Optionally check whether your passwords appear in known data breaches (Have I Been Pwned). For this check your password itself is never sent; only the first 5 characters of its hash go out.
 
 💻 PHONE AND COMPUTER
 • Sync your vault between your phones and your computer through Google Drive or your own WebDAV server (Nextcloud, ownCloud).
