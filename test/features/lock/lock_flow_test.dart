@@ -14,6 +14,7 @@ import 'package:keykey/app/ui/kk_motion.dart';
 import 'package:keykey/core/platform/document_files.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/core/vault/biometric_bridge.dart';
+import 'package:keykey/features/home/presentation/home_screen.dart';
 import 'package:keykey/features/lock/application/external_activity_gate.dart';
 import 'package:keykey/features/lock/application/lock_clock.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
@@ -27,6 +28,7 @@ import 'package:sodium/sodium_sumo.dart';
 
 import '../../support/fake_sync_service.dart';
 import '../../support/fake_vault_service.dart';
+import '../../support/kasa_nav.dart';
 
 void main() {
   late SodiumSumo sodium;
@@ -98,9 +100,9 @@ void main() {
       expect(resumeLocationFor(AppRoutes.vault), AppRoutes.vault);
       expect(resumeLocationFor('/kasa/kayit/0a1b'), '/kasa/kayit/0a1b');
       // Formlar ve tek seferlik ekranlar geri açılmaz, sekmenin köküne dönülür.
-      expect(resumeLocationFor('/kasa/kayit/0a1b/duzenle'), AppRoutes.vault);
-      expect(resumeLocationFor(AppRoutes.vaultNew), AppRoutes.vault);
-      expect(resumeLocationFor(AppRoutes.vaultTrash), AppRoutes.vault);
+      expect(resumeLocationFor('/kasa/kayit/0a1b/duzenle'), AppRoutes.logins);
+      expect(resumeLocationFor(AppRoutes.vaultNew), AppRoutes.logins);
+      expect(resumeLocationFor(AppRoutes.vaultTrash), AppRoutes.logins);
       // Kart ve notun ayrıntısına kendi sekmesinde dönülür; formlara ve
       // çöp kutusuna dönülmez, sekmenin listesine dönülür.
       expect(resumeLocationFor('/kartlar/0a1b'), '/kartlar/0a1b');
@@ -121,15 +123,15 @@ void main() {
       );
       expect(resumeLocationFor(AppRoutes.settings), AppRoutes.settings);
       expect(resumeLocationFor(AppRoutes.changePassword), AppRoutes.settings);
-      expect(resumeLocationFor(AppRoutes.lock), AppRoutes.vault);
+      expect(resumeLocationFor(AppRoutes.lock), AppRoutes.home);
     });
 
     test('kasa açıkken kilit ekranları kasaya dönüyor', () {
       final session = FakeVaultService(sodium).newSession();
       addTearDown(session.dispose);
       final status = VaultOpen(session);
-      expect(vaultRedirect(status, AppRoutes.lock), AppRoutes.vault);
-      expect(vaultRedirect(status, AppRoutes.setup), AppRoutes.vault);
+      expect(vaultRedirect(status, AppRoutes.lock), AppRoutes.home);
+      expect(vaultRedirect(status, AppRoutes.setup), AppRoutes.home);
       expect(vaultRedirect(status, AppRoutes.vault), isNull);
       expect(vaultRedirect(status, AppRoutes.changePassword), isNull);
     });
@@ -172,7 +174,7 @@ void main() {
 
       await enterPassword(tester, FakeVaultService.correctPassword);
 
-      expect(find.text(vaultText), findsOneWidget);
+      expect(find.byType(HomeScreen), findsOneWidget);
     });
 
     testWidgets('yanlış parola içeri almıyor ve kutuyu temizliyor', (
@@ -429,7 +431,7 @@ void main() {
       await tester.pump();
       expect(find.byKey(AppShell.revealKey), findsNothing);
       await tester.pumpAndSettle();
-      expect(find.text(vaultText), findsOneWidget);
+      expect(find.byType(HomeScreen), findsOneWidget);
     });
 
     // Proje sahibinin bildirdiği hata (2026-11-16): "+" menüsü açılınca
@@ -505,7 +507,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(service.changedPassword, 'yepyeni-Ana-Parola-58');
-      expect(find.text(vaultText), findsOneWidget);
+      expect(find.byType(HomeScreen), findsOneWidget);
     });
 
     testWidgets('anahtar dosyadan okunabiliyor', (tester) async {
@@ -714,8 +716,7 @@ void main() {
           ],
         ),
       );
-      await tester.tap(find.byIcon(Icons.credit_card_outlined));
-      await tester.pumpAndSettle();
+      await openKasaList(tester, 'Kartlar');
       await tester.tap(find.text('Maaş kartı'));
       await tester.pumpAndSettle();
       expect(find.byType(CardDetailScreen), findsOneWidget);
@@ -727,11 +728,11 @@ void main() {
 
       await enterPassword(tester, FakeVaultService.correctPassword);
       expect(find.byType(CardDetailScreen), findsOneWidget);
-      // Kartlar sekmesi seçili; geri gelince kart listesi.
-      expect(find.byIcon(Icons.credit_card), findsOneWidget);
+      // Geri gelince kart listesi; Kasa sekmesi seçili.
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.text('1 kartta ara'), findsOneWidget);
+      expect(find.byIcon(Icons.wallet_rounded), findsOneWidget);
     });
 
     group("KeyKey'in açtığı dosya seçicisi", () {
@@ -1266,7 +1267,7 @@ void main() {
       service.nextBiometric = const BiometricSuccess(null);
       await pumpLocked(tester);
 
-      expect(find.text(vaultText), findsOneWidget);
+      expect(find.byType(HomeScreen), findsOneWidget);
     });
 
     testWidgets('vazgeçince ana parolayla devam ediliyor', (tester) async {
@@ -1275,7 +1276,7 @@ void main() {
 
       expect(find.text(lockedTitle), findsOneWidget);
       await enterPassword(tester, FakeVaultService.correctPassword);
-      expect(find.text(vaultText), findsOneWidget);
+      expect(find.byType(HomeScreen), findsOneWidget);
     });
 
     testWidgets('düğme pencereyi yeniden açıyor', (tester) async {
@@ -1287,7 +1288,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(service.biometricPrompts, 2);
-      expect(find.text(vaultText), findsOneWidget);
+      expect(find.byType(HomeScreen), findsOneWidget);
     });
 
     testWidgets('anahtar geçersizse düğme gidiyor ve açıklama çıkıyor', (

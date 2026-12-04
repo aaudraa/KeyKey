@@ -9,7 +9,13 @@ import 'package:keykey/features/lock/application/vault_controller.dart';
 
 /// Bir ekranın klavyeden çağrılabilen komutları.
 final class DesktopCommands {
-  const new({this.search, this.copyPassword, this.copyUsername});
+  const new({
+    this.search,
+    this.copyPassword,
+    this.copyUsername,
+    this.add,
+    this.dismiss,
+  });
 
   /// Ctrl+F: arama kutusuna odaklan.
   final VoidCallback? search;
@@ -19,6 +25,12 @@ final class DesktopCommands {
 
   /// Ctrl+B: seçili kaydın kullanıcı adını korunan panoya kopyala.
   final VoidCallback? copyUsername;
+
+  /// Ctrl+N, Ana sayfa ve Kasa özetinde: "+" panelini aç.
+  final VoidCallback? add;
+
+  /// Esc, gezginden önce: açık "+" panelini kapat.
+  final VoidCallback? dismiss;
 }
 
 /// Ekranın komutlarını kaydeder. Kısayol, görünen ekranlardan (gizli
@@ -221,12 +233,15 @@ final class _LockAction extends Action<_Lock> {
   }
 }
 
-/// Bulunulan sekmenin yeni kaydı. Ayarlar sekmesinde, bir form açıkken ve
-/// kasa kapalıyken yok.
+/// Bulunulan listenin yeni kaydı; Ana sayfa ve Kasa özetinde "+" paneli.
+/// Ayarlar'da, bir form açıkken ve kasa kapalıyken yok.
 final class _NewItemAction extends Action<_NewItem> {
   new(this._ref);
 
   final WidgetRef _ref;
+
+  /// Gidilecek form adresi; panel açılacaksa [_panel].
+  static const _panel = '+';
 
   String? _target() {
     if (_ref.read(vaultControllerProvider) is! VaultOpen) return null;
@@ -236,26 +251,39 @@ final class _NewItemAction extends Action<_NewItem> {
     // Açık bir form varken `go` formun "değişiklikler atılsın mı" sorusunu
     // atlar; yazılanlar sessizce giderdi.
     if (path.endsWith('/yeni') || path.endsWith('/duzenle')) return null;
+    bool under(String root) => path == root || path.startsWith('$root/');
+    if (under(AppRoutes.home) || path == AppRoutes.vault) return _panel;
+    for (final sub in const ['parolalar', 'cop', 'rapor', 'kayit']) {
+      if (under('${AppRoutes.vault}/$sub')) return AppRoutes.vaultNew;
+    }
+    if (under(AppRoutes.vault)) return _panel;
     for (final (tab, target) in const [
-      (AppRoutes.vault, AppRoutes.vaultNew),
       (AppRoutes.cards, AppRoutes.cardNew),
       (AppRoutes.notes, AppRoutes.noteNew),
       (AppRoutes.authenticator, AppRoutes.authenticatorNew),
     ]) {
-      if (path == tab || path.startsWith('$tab/')) {
-        return path == target ? null : target;
-      }
+      if (under(tab)) return target;
     }
     return null;
   }
 
   @override
-  bool isEnabled(_NewItem intent) => _target() != null;
+  bool isEnabled(_NewItem intent) => switch (_target()) {
+    null => false,
+    _panel => _DesktopCommandScopeState.find((c) => c.add) != null,
+    _ => true,
+  };
 
   @override
   Object? invoke(_NewItem intent) {
-    final target = _target();
-    if (target != null) _ref.read(routerProvider).go(target);
+    switch (_target()) {
+      case null:
+        break;
+      case _panel:
+        _DesktopCommandScopeState.find((c) => c.add)?.call();
+      case final target:
+        _ref.read(routerProvider).go(target);
+    }
     return null;
   }
 }
@@ -271,13 +299,19 @@ final class _BackAction extends Action<_Back> {
 
   bool get _focusedCanPop => _navigator()?.canPop() ?? false;
 
+  static VoidCallback? get _dismiss =>
+      _DesktopCommandScopeState.find((c) => c.dismiss);
+
   @override
   bool isEnabled(_Back intent) =>
-      _focusedCanPop || _ref.read(routerProvider).canPop();
+      _dismiss != null || _focusedCanPop || _ref.read(routerProvider).canPop();
 
   @override
   Object? invoke(_Back intent) {
-    if (_focusedCanPop) {
+    final dismiss = _dismiss;
+    if (dismiss != null) {
+      dismiss();
+    } else if (_focusedCanPop) {
       _navigator()?.maybePop();
     } else {
       unawaited(_ref.read(routerProvider).routerDelegate.popRoute());

@@ -1,5 +1,13 @@
 {
   "@@locale": "en",
+  "navHome": "Home",
+  "@navHome": {
+    "description": "Menu tab and screen title: recents, favorites and vault health."
+  },
+  "navVault": "Vault",
+  "@navVault": {
+    "description": "Menu tab and screen title: overview of passwords, cards and notes."
+  },
   "navPasswords": "Passwords",
   "@navPasswords": {
     "description": "Bottom menu tab and screen title: the list of logins."

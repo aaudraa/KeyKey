@@ -115,7 +115,7 @@ void main() {
     expect(find.byType(LoginDetailScreen), findsOneWidget);
     final router = GoRouter.of(tester.element(find.byType(VaultScreen)));
     expect(
-      router.routerDelegate.currentConfiguration.uri.path,
+      router.state.uri.path,
       AppRoutes.vaultItem('00000000000000000000000000000002'),
     );
     expect(router.canPop(), isTrue);

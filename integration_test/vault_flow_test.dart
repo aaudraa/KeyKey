@@ -11,6 +11,7 @@ import 'package:keykey/core/storage/vault_store.dart';
 import 'package:keykey/core/vault/vault_service.dart';
 import 'package:keykey/features/authenticator/application/otps_controller.dart';
 import 'package:keykey/features/authenticator/data/otp_repository.dart';
+import 'package:keykey/features/home/presentation/home_screen.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/settings/application/settings_controller.dart';
 import 'package:keykey/features/settings/data/app_settings.dart';
@@ -28,7 +29,6 @@ void main() {
   const firstPassword = 'kırmızı-Bisiklet-47-Deniz';
   const secondPassword = 'mavi-Tren-58-Orman-Yolu';
   const thirdPassword = 'sarı-Kalem-69-Dağ-Evi';
-  const vaultText = 'Henüz parola yok. Eklemek için alttaki + düğmesine dokun.';
   const lockedTitle = 'KeyKey kilitli';
 
   /// Argon2id ayrı isolate'te çalıştığı için `pumpAndSettle` beklemez.
@@ -203,7 +203,7 @@ void main() {
     await tester.enterText(find.byType(TextField).last, recoveryKey);
     await tester.pump();
     await tapButton(tester, 'Doğrula ve kasayı aç');
-    await pumpUntilFound(tester, find.text(vaultText));
+    await pumpUntilFound(tester, find.byType(HomeScreen));
     expect(await VaultStore(database).readHeader(), isNotNull);
 
     // Arka plana geçince kilitleniyor, yanlış parola içeri almıyor.
@@ -212,15 +212,15 @@ void main() {
     );
     await background(tester);
     await pumpUntilFound(tester, find.text(lockedTitle));
-    expect(find.text(vaultText), findsNothing);
+    expect(find.byType(HomeScreen), findsNothing);
 
     await unlock(
       tester,
       'bu-yanlis-bir-parola-99',
       expecting: find.text('Parola yanlış.'),
     );
-    expect(find.text(vaultText), findsNothing);
-    await unlock(tester, firstPassword, expecting: find.text(vaultText));
+    expect(find.byType(HomeScreen), findsNothing);
+    await unlock(tester, firstPassword, expecting: find.byType(HomeScreen));
 
     // Parola değiştirme.
     debugPrint('KKADIM Parola değiştirme.');
@@ -253,8 +253,8 @@ void main() {
       secondPassword,
       expecting: find.text('Ana parolayı değiştir'),
     );
-    await tester.tap(find.byIcon(Icons.key_outlined));
-    await pumpUntilFound(tester, find.text(vaultText));
+    await tester.tap(find.byIcon(Icons.home_outlined));
+    await pumpUntilFound(tester, find.byType(HomeScreen));
 
     // Parola unutuldu: kurtarma anahtarıyla yeni parola.
     debugPrint('KKADIM Parola unutuldu: kurtarma anahtarıyla yeni parola.');
@@ -266,13 +266,13 @@ void main() {
     await tester.pump();
     await tapButton(tester, 'Devam et');
     await pumpUntilFound(tester, find.text('Kaydet ve kasayı aç'));
-    expect(find.text(vaultText), findsNothing);
+    expect(find.byType(HomeScreen), findsNothing);
     final newFields = find.byType(TextField);
     await tester.enterText(newFields.at(0), thirdPassword);
     await tester.enterText(newFields.at(1), thirdPassword);
     await tester.pump();
     await tapButton(tester, 'Kaydet ve kasayı aç');
-    await pumpUntilFound(tester, find.text(vaultText));
+    await pumpUntilFound(tester, find.byType(HomeScreen));
 
     // Uygulama yeniden başlıyor: kasa kilitli açılıyor, son parola geçerli.
     debugPrint(
@@ -286,8 +286,8 @@ void main() {
     addTearDown(() => database.close());
     await tester.pumpWidget(app);
     await pumpUntilFound(tester, find.text(lockedTitle));
-    expect(find.text(vaultText), findsNothing);
-    await unlock(tester, thirdPassword, expecting: find.text(vaultText));
+    expect(find.byType(HomeScreen), findsNothing);
+    await unlock(tester, thirdPassword, expecting: find.byType(HomeScreen));
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();

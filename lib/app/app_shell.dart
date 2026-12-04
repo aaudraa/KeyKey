@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:keykey/app/desktop_shortcuts.dart';
 import 'package:keykey/app/router.dart';
 import 'package:keykey/app/ui/add_panel.dart';
 import 'package:keykey/app/ui/glass_nav_bar.dart';
@@ -23,17 +24,17 @@ import 'package:keykey/l10n/generated/app_localizations.dart';
 /// kendi penceresinde çizilir, ayrı pencere açmaz. Masaüstünde geniş
 /// pencerede alt menünün yerine soldaki gezinme rayı.
 class AppShell extends ConsumerStatefulWidget {
-  const new({
-    required this.navigationShell,
-    this.innerNavigators = const [],
-    super.key,
-  });
+  const new({required this.navigationShell, this.kasaNavigator, super.key});
 
   final StatefulNavigationShell navigationShell;
 
-  /// Masaüstünde liste ile ayrıntıyı yan yana gösteren sekmelerin iç
-  /// gezginleri, sekme sırasıyla (parolalar, kartlar, notlar).
-  final List<GlobalKey<NavigatorState>> innerNavigators;
+  /// Masaüstünde Kasa sekmesinin liste ile ayrıntıyı yan yana gösteren iç
+  /// gezgini; telefonda yok.
+  final GlobalKey<NavigatorState>? kasaNavigator;
+
+  /// Sekmelerin sırası.
+  static const int homeTab = 0;
+  static const int kasaTab = 1;
 
   /// Kilit açılışında kasanın üstünde solan logo katmanı (testler için).
   static const Key revealKey = ValueKey('kk-unlock-reveal');
@@ -166,8 +167,8 @@ class _AppShellState extends ConsumerState<AppShell>
     // Etkin sekmeye dokunmak bir üst ekrana döner. goBranch'in
     // initialLocation'ı PopScope'u atlıyor ve formdaki kaydedilmemiş
     // değişiklikler sorulmadan gidiyordu; maybePop soruyor.
-    final inner = index < widget.innerNavigators.length
-        ? widget.innerNavigators[index].currentState
+    final inner = index == AppShell.kasaTab
+        ? widget.kasaNavigator?.currentState
         : null;
     (inner ?? shell.route.branches[index].navigatorKey.currentState)
         ?.maybePop();
@@ -191,28 +192,23 @@ class _AppShellState extends ConsumerState<AppShell>
     final capabilities = ref.watch(platformCapabilitiesProvider);
     final items = [
       GlassNavItem(
-        icon: Icons.key_outlined,
-        selectedIcon: Icons.key,
-        label: l10n.navPasswords,
+        icon: Icons.home_outlined,
+        selectedIcon: Icons.home_rounded,
+        label: l10n.navHome,
       ),
       GlassNavItem(
-        icon: Icons.credit_card_outlined,
-        selectedIcon: Icons.credit_card,
-        label: l10n.navCards,
-      ),
-      GlassNavItem(
-        icon: Icons.sticky_note_2_outlined,
-        selectedIcon: Icons.sticky_note_2,
-        label: l10n.navNotes,
+        icon: Icons.wallet_outlined,
+        selectedIcon: Icons.wallet_rounded,
+        label: l10n.navVault,
       ),
       GlassNavItem(
         icon: Icons.shield_outlined,
-        selectedIcon: Icons.shield,
+        selectedIcon: Icons.shield_rounded,
         label: l10n.navAuthenticator,
       ),
       GlassNavItem(
         icon: Icons.settings_outlined,
-        selectedIcon: Icons.settings,
+        selectedIcon: Icons.settings_rounded,
         label: l10n.navSettings,
       ),
     ];
@@ -249,6 +245,22 @@ class _AppShellState extends ConsumerState<AppShell>
       ],
     );
 
+    return DesktopCommandScope(
+      commands: DesktopCommands(
+        add: _open ? null : _openPanel,
+        dismiss: _open ? _closePanel : null,
+      ),
+      child: _scaffold(context, l10n, wide, items, content),
+    );
+  }
+
+  Widget _scaffold(
+    BuildContext context,
+    AppLocalizations l10n,
+    bool wide,
+    List<GlassNavItem> items,
+    Widget content,
+  ) {
     return PopScope(
       canPop: !_open,
       onPopInvokedWithResult: (didPop, _) {

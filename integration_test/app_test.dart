@@ -64,23 +64,20 @@ void main() {
   ) async {
     await tester.pumpWidget(openApp());
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.key), findsOneWidget);
+    // Açılışta Ana sayfa seçili; sekmeler sırayla.
+    expect(find.byIcon(Icons.home_rounded), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.credit_card_outlined));
+    await tester.tap(find.byIcon(Icons.wallet_outlined));
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.credit_card), findsOneWidget);
-
-    await tester.tap(find.byIcon(Icons.sticky_note_2_outlined));
-    await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.sticky_note_2), findsOneWidget);
+    expect(find.byIcon(Icons.wallet_rounded), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.shield_outlined));
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.shield), findsOneWidget);
+    expect(find.byIcon(Icons.shield_rounded), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.settings_outlined));
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.settings), findsOneWidget);
+    expect(find.byIcon(Icons.settings_rounded), findsOneWidget);
   });
 
   testWidgets('tema sistem ayarını izliyor', (tester) async {

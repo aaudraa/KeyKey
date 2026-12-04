@@ -38,6 +38,7 @@ import 'package:sodium/sodium_sumo.dart';
 
 import '../../support/add_flow.dart';
 import '../../support/fake_vault_service.dart';
+import '../../support/kasa_nav.dart';
 
 const listLoadFailed =
     'Kayıtlar okunamadı. Cihazın depolamasında geçici bir sorun olabilir.';
@@ -827,9 +828,11 @@ void main() {
       expect(find.byType(LoginDetailScreen), findsOneWidget);
     });
 
-    testWidgets('"Düzenle" formu açar, alt menü görünmez', (tester) async {
+    testWidgets('ayrıntı ve "Düzenle" formu menünün üstünü örter', (
+      tester,
+    ) async {
       await openPosta(tester);
-      expect(find.byType(GlassNavBar), findsOneWidget);
+      expect(find.byType(GlassNavBar), findsNothing);
       await tester.tap(find.byTooltip('Düzenle'));
       await tester.pumpAndSettle();
       expect(find.byType(LoginEditScreen), findsOneWidget);
@@ -1689,16 +1692,11 @@ void main() {
     });
 
     /// Alttaki menüden sekmeye geçer.
-    Future<void> openTab(WidgetTester tester, IconData icon) async {
-      await tester.tap(find.byIcon(icon));
-      await tester.pumpAndSettle();
-    }
-
     Future<void> openCards(WidgetTester tester) =>
-        openTab(tester, Icons.credit_card_outlined);
+        openKasaList(tester, 'Kartlar');
 
     Future<void> openNotes(WidgetTester tester) =>
-        openTab(tester, Icons.sticky_note_2_outlined);
+        openKasaList(tester, 'Notlar');
 
     testWidgets('üstte çip yok; Parolalar yalnızca parolaları gösterir', (
       tester,
@@ -1741,7 +1739,7 @@ void main() {
       await tester.tap(find.text('Ada göre sırala'));
       await tester.pumpAndSettle();
 
-      await openTab(tester, Icons.key_outlined);
+      await openKasaList(tester, 'Parolalar');
       expect(visibleNames(tester), byName);
     });
 
@@ -1904,7 +1902,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(visibleNames(tester), ['Eski', 'Maaş kartı', 'Yol kartı']);
-      expect(find.byIcon(Icons.credit_card), findsOneWidget);
+      expect(find.byIcon(Icons.wallet_rounded), findsOneWidget);
 
       await tester.tap(find.byKey(GlassNavBar.addKey));
       await tester.pumpAndSettle();
@@ -1917,7 +1915,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(visibleNames(tester), ['Ev Wi-Fi', 'Kapı kodu']);
-      expect(find.byIcon(Icons.sticky_note_2), findsOneWidget);
+      expect(find.byIcon(Icons.wallet_rounded), findsOneWidget);
     });
 
     testWidgets('kart çöp kutusu yalnızca kartları gösterir ve geri alır', (

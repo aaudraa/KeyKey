@@ -554,7 +554,7 @@ void main() {
 
     testWidgets('kayıt satırında baş harf okunmuyor', (tester) async {
       final handle = tester.ensureSemantics();
-      await openAt(tester, AppRoutes.vault);
+      await openAt(tester, AppRoutes.logins);
 
       expect(find.bySemanticsLabel('Posta\nali@example.com'), findsOneWidget);
       handle.dispose();

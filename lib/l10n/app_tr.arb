@@ -1,5 +1,7 @@
 {
   "@@locale": "tr",
+  "navHome": "Ana sayfa",
+  "navVault": "Kasa",
   "navPasswords": "Parolalar",
   "navCards": "Kartlar",
   "navNotes": "Notlar",

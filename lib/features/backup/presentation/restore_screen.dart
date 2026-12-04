@@ -168,7 +168,7 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
           .read(vaultServiceProvider)
           .openRestoredSession(backup.header, backup.copyKey());
       controller.openRestored(session);
-      if (mounted) context.go(AppRoutes.vault);
+      if (mounted) context.go(AppRoutes.home);
       snack(widget.sync == null ? l10n.restoreDone : l10n.restoreSyncDone);
     } on Exception {
       _fail(l10n.restoreFailed);

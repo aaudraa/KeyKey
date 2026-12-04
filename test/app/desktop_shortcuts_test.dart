@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:keykey/app/router.dart';
+import 'package:keykey/app/ui/add_panel.dart';
 import 'package:keykey/app/ui/kk_split_view.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
@@ -11,6 +12,8 @@ import 'package:keykey/features/lock/presentation/lock_screen.dart';
 import 'package:keykey/features/vault/data/card_content.dart';
 import 'package:keykey/features/vault/data/login_content.dart';
 import 'package:keykey/features/vault/data/note_content.dart';
+import 'package:keykey/features/vault/presentation/card_edit_screen.dart';
+import 'package:keykey/features/vault/presentation/kasa_screen.dart';
 import 'package:keykey/features/vault/presentation/login_detail_screen.dart';
 import 'package:keykey/features/vault/presentation/login_edit_screen.dart';
 import 'package:keykey/features/vault/presentation/login_ids.dart';
@@ -130,6 +133,36 @@ void main() {
     expect(find.byType(LoginEditScreen), findsOneWidget);
   });
 
+  testWidgets('Ctrl+N Kasa özetinde ve Ana sayfada "+" panelini açıyor', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.tap(_railLabel('Kasa'));
+    await tester.pumpAndSettle();
+    expect(find.byType(KasaScreen), findsOneWidget);
+    await press(tester, LogicalKeyboardKey.keyN);
+    expect(find.byType(AddPanel), findsOneWidget);
+    expect(find.byType(LoginEditScreen), findsNothing);
+    await press(tester, LogicalKeyboardKey.escape, control: false);
+    expect(find.byType(AddPanel), findsNothing);
+
+    await tester.tap(_railLabel('Ana sayfa'));
+    await tester.pumpAndSettle();
+    await press(tester, LogicalKeyboardKey.keyN);
+    expect(find.byType(AddPanel), findsOneWidget);
+  });
+
+  testWidgets('Kartlar listesinde Ctrl+N yeni kart; solda kartlar', (
+    tester,
+  ) async {
+    await pump(tester);
+    await openList(tester, 'Kartlar');
+    expect(find.text('Maaş kartı'), findsOneWidget);
+    expect(find.byKey(KkSplitView.emptyDetailKey), findsOneWidget);
+    await press(tester, LogicalKeyboardKey.keyN);
+    expect(find.byType(CardEditScreen), findsOneWidget);
+  });
+
   testWidgets('düzenleme formunda Ctrl+N yazılanları atmıyor', (tester) async {
     await pump(tester);
     GoRouter.of(tester.element(find.byType(Scaffold).first))
@@ -212,7 +245,7 @@ void main() {
     await pump(tester);
     expect(await tabToPosta(tester), isTrue);
 
-    await tester.tap(find.text('Kartlar'));
+    await tester.tap(_railLabel('2FA'));
     await tester.pumpAndSettle();
 
     final context = FocusManager.instance.primaryFocus?.context;
@@ -265,7 +298,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(otpTab.hasPrimaryFocus, isTrue);
 
-      await tester.tap(find.text('Kartlar'));
+      await tester.tap(_railLabel('Ana sayfa'));
       await tester.pumpAndSettle();
       expect(otpTab.hasPrimaryFocus, isFalse);
     },
@@ -277,9 +310,9 @@ void main() {
     await pump(tester);
     expect(await tabToPosta(tester), isTrue);
 
-    await tester.tap(find.text('Kartlar'), kind: PointerDeviceKind.mouse);
+    await tester.tap(_railLabel('2FA'), kind: PointerDeviceKind.mouse);
     await tester.pumpAndSettle();
-    await tester.tap(_railLabel('Parolalar'), kind: PointerDeviceKind.mouse);
+    await tester.tap(_railLabel('Kasa'), kind: PointerDeviceKind.mouse);
     await tester.pumpAndSettle();
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pumpAndSettle();
@@ -336,8 +369,7 @@ void main() {
       tester,
     ) async {
       await pump(tester);
-      await tester.tap(_railLabel(tab));
-      await tester.pumpAndSettle();
+      await openList(tester, tab);
       expect(await tabReachesMenu(tester), isTrue, reason: 'liste');
 
       await tester.tap(find.text(item).first);
@@ -349,9 +381,9 @@ void main() {
   testWidgets('odak listedeyken de Esc ayrıntıyı kapatıyor', (tester) async {
     await pump(tester);
     await openPosta(tester);
-    await tester.tap(find.text('Kartlar'));
+    await tester.tap(_railLabel('2FA'));
     await tester.pumpAndSettle();
-    await tester.tap(_railLabel('Parolalar'));
+    await tester.tap(_railLabel('Kasa'));
     await tester.pumpAndSettle();
     expect(find.byType(LoginDetailScreen), findsOneWidget);
 
@@ -379,8 +411,7 @@ void main() {
   for (final tab in const ['Parolalar', 'Kartlar']) {
     testWidgets('$tab: liste bitince Tab yan menüye dönüyor', (tester) async {
       await pump(tester);
-      await tester.tap(_railLabel(tab));
-      await tester.pumpAndSettle();
+      await openList(tester, tab);
       final rail = find.byType(NavigationRail);
       var reachedRail = false;
       var leftRail = false;
@@ -416,3 +447,17 @@ Finder _railLabel(String label) => find.descendant(
   of: find.byType(NavigationRail),
   matching: find.text(label),
 );
+
+/// Yan menüden Kasa'ya (etkin sekmede bir üst ekrana döner), oradan soldaki
+/// Kasa özetinde [label] listesine.
+Future<void> openList(WidgetTester tester, String label) async {
+  for (var i = 0; i < 4; i++) {
+    if (find.byType(KasaScreen).evaluate().isNotEmpty) break;
+    await tester.tap(_railLabel('Kasa'));
+    await tester.pumpAndSettle();
+  }
+  await tester.tap(
+    find.descendant(of: find.byType(KasaScreen), matching: find.text(label)),
+  );
+  await tester.pumpAndSettle();
+}

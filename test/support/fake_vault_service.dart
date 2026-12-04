@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keykey/app/app.dart';
+import 'package:keykey/app/router.dart';
 import 'package:keykey/app/ui/kk_motion.dart';
 import 'package:keykey/core/backup/backup_codec.dart';
 import 'package:keykey/core/crypto/crypto_exceptions.dart';
@@ -1029,6 +1030,7 @@ Future<void> pumpKeyKey(
   Locale locale = const Locale('tr'),
   bool settle = true,
   bool ambient = false,
+  String location = AppRoutes.logins,
   List<Override> extraOverrides = const [],
 }) async {
   tester.platformDispatcher.localesTestValue = [locale];
@@ -1041,6 +1043,9 @@ Future<void> pumpKeyKey(
     ProviderScope(
       overrides: [
         ambientMotionProvider.overrideWithValue(ambient),
+        // Testlerin çoğu parola listesinden başlar; uygulama ana sayfayla
+        // açılır (router_test).
+        initialLocationProvider.overrideWithValue(location),
         vaultServiceProvider.overrideWithValue(service),
         initialVaultStatusProvider.overrideWithValue(status),
         loginRepositoryFactoryProvider.overrideWithValue((_) => repository),

@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keykey/app/app.dart';
 import 'package:keykey/app/ui/kk_snack.dart';
+import 'package:keykey/features/home/presentation/home_screen.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:sodium/sodium_sumo.dart';
 
 import '../support/fake_vault_service.dart';
+import '../support/kasa_nav.dart';
 
 void main() {
   late SodiumSumo sodium;
@@ -66,16 +68,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Ana parolayı değiştir'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.credit_card_outlined));
-    await tester.pumpAndSettle();
+    await openKasaList(tester, 'Kartlar');
     expect(find.textContaining('Henüz kart yok'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.sticky_note_2_outlined));
-    await tester.pumpAndSettle();
+    await openKasaList(tester, 'Notlar');
     expect(find.textContaining('Henüz not yok'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.key_outlined).last);
+    await openKasaList(tester, 'Parolalar');
+    expect(find.textContaining('Henüz parola yok'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.home_outlined));
     await tester.pumpAndSettle();
+    expect(find.byType(HomeScreen), findsOneWidget);
   });
 
   group('tema sistem ayarını izliyor', () {
@@ -109,7 +113,7 @@ void main() {
       await pumpApp(tester, locale: const Locale('tr', 'TR'));
 
       // Sekme adı görünmez; ekran okuyucu etiketi dili gösterir.
-      expect(find.bySemanticsLabel(RegExp(r'^Parolalar\n')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(r'^Kasa\n')), findsOneWidget);
       semantics.dispose();
     });
 
@@ -118,7 +122,7 @@ void main() {
       await pumpApp(tester, locale: const Locale('en', 'US'));
 
       // Sekme adı görünmez; ekran okuyucu etiketi dili gösterir.
-      expect(find.bySemanticsLabel(RegExp(r'^Passwords\n')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(r'^Vault\n')), findsOneWidget);
       semantics.dispose();
     });
 
@@ -127,7 +131,7 @@ void main() {
       await pumpApp(tester, locale: const Locale('de', 'DE'));
 
       // Sekme adı görünmez; ekran okuyucu etiketi dili gösterir.
-      expect(find.bySemanticsLabel(RegExp(r'^Passwords\n')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(r'^Vault\n')), findsOneWidget);
       semantics.dispose();
     });
   });

@@ -105,10 +105,10 @@ void main() {
 
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(_location(tester), AppRoutes.vault);
+      // Kaydetmeden çıkılınca parola listesine dönülür (Kasa sekmesi).
+      expect(_location(tester), AppRoutes.logins);
       expect(find.byType(GlassNavBar), findsOneWidget);
-      // Sekme adı görünmez; seçili Parolalar sekmesi dolu simgeyle.
-      expect(find.byIcon(Icons.key), findsOneWidget);
+      expect(find.byIcon(Icons.wallet_rounded), findsOneWidget);
     });
   }
 
@@ -150,7 +150,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Parola'));
     await tester.pumpAndSettle();
-    expect(_location(tester), isNot(AppRoutes.vault));
+    expect(_location(tester), AppRoutes.vaultNew);
   });
 
   testWidgets('"+" kutusu alt menünün parçası: cam kalır', (tester) async {
@@ -243,7 +243,7 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.byType(AddPanel), findsNothing);
-    expect(_location(tester), AppRoutes.vault);
+    expect(_location(tester), AppRoutes.logins);
   });
 
   testWidgets('ayrıntı açıkken geri tuşu önce kutuyu kapatır', (tester) async {
@@ -385,6 +385,7 @@ void main() {
     final router = GoRouter.of(tester.element(find.byType(Navigator).first));
     for (final (path, visible) in [
       (AppRoutes.vaultNew, false),
+      (AppRoutes.vaultItem('00'), false),
       (AppRoutes.authenticatorNew, false),
       (AppRoutes.changePassword, false),
       (AppRoutes.vaultReport, true),
@@ -398,7 +399,7 @@ void main() {
         visible ? findsOneWidget : findsNothing,
         reason: path,
       );
-      router.go(AppRoutes.vault);
+      router.go(AppRoutes.logins);
       await tester.pumpAndSettle();
     }
   });
