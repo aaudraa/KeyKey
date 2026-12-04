@@ -175,7 +175,7 @@ void main() {
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
   });
 
-  testWidgets('alt menü hap boyunda, "+" 40 dp görünür, 48 dp dokunulur', (
+  testWidgets('alt menü hap boyunda, "+" 44 dp görünür, yuva 56×48', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -197,7 +197,6 @@ void main() {
               ),
             ],
             onAdd: () {},
-            addOpen: false,
             addLabel: 'Ekle',
             closeLabel: 'Kapat',
           ),
@@ -209,12 +208,15 @@ void main() {
       tester.getSize(find.byKey(GlassNavBar.pillKey)).height,
       KkMetrics.navHeight,
     );
-    expect(tester.getSize(find.byKey(GlassNavBar.addKey)), const Size(48, 48));
+    expect(
+      tester.getSize(find.byKey(GlassNavBar.addKey)),
+      const Size(KkMetrics.navSlotWidth, KkMetrics.navSlotHeight),
+    );
     final circle = find.descendant(
       of: find.byKey(GlassNavBar.addKey),
       matching: find.byType(DecoratedBox),
     );
-    expect(tester.getSize(circle.first), const Size(40, 40));
+    expect(tester.getSize(circle.first), const Size(44, 44));
   });
 
   testWidgets('form alanı en çok 60 dp, etiket içinde', (tester) async {

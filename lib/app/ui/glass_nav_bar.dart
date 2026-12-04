@@ -1,12 +1,10 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:keykey/app/ui/kk_glass.dart';
 import 'package:keykey/app/ui/kk_metrics.dart';
 import 'package:keykey/app/ui/kk_motion.dart';
 import 'package:keykey/app/ui/kk_pressable.dart';
 
-/// Alt menüdeki bir sekme.
+/// Menüdeki bir sekme.
 class GlassNavItem {
   const new({
     required this.icon,
@@ -19,66 +17,69 @@ class GlassNavItem {
   final String label;
 }
 
-/// Ekranın altında, kenarlardan ayrık cam şerit: sekmeler, ince bir ayraç ve
-/// en uçta turuncu "+". Seçili sekme simgesi ve adıyla hafif koyu bir kapsülde,
-/// diğerleri yalnızca simge. `Scaffold(extendBody: true)` ile kullanılır,
-/// içerik arkasından kayar.
+/// Yüzen, tek parça cam hap menü (tasarım belgesi, "Alt menü"): yalnızca
+/// simgeler, sıranın ortasında marka renginde "+". Etkin sekmenin arkasında
+/// açık renkli bir mercek durur ve sekme değişince yaylanarak kayar. Ad
+/// yazılmaz; ipucu ve ekran okuyucu adı söyler.
+///
+/// Yatayda telefonun alt menüsüdür: `Scaffold(extendBody: true)` ile
+/// kullanılır, içerik arkasından kayar; arkasında zeminden saydama giden bir
+/// geçiş yazıyı okunur tutar. Dikeyde geniş pencerenin solundaki haptır.
 class GlassNavBar extends StatelessWidget {
   const new({
     required this.selectedIndex,
     required this.onSelected,
     required this.items,
     required this.onAdd,
-    required this.addOpen,
     required this.addLabel,
-    required this.closeLabel,
+    this.addOpen = false,
+    this.closeLabel,
     this.tabsHidden = false,
+    this.axis = Axis.horizontal,
     super.key,
   });
 
   static const double height = KkMetrics.navHeight;
 
-  /// Ekranın altından boşluk.
-  static const double bottomGap = 16;
+  /// Ekranın altından boşluk (sistem çubuğu hariç).
+  static const double bottomGap = KkMetrics.navBottomGap;
 
-  /// Testler için şeridin ve "+" düğmesinin anahtarları.
+  /// Hapın arkasındaki geçişin boyu.
+  static const double fadeHeight = 130;
+
+  /// Testler için hap, "+" ve mercek anahtarları.
   static const pillKey = Key('glass-nav-pill');
   static const addKey = Key('glass-nav-add');
+  static const lensKey = Key('glass-nav-lens');
 
-  static const double _tabWidth = KkMetrics.minTouch;
+  static const double _inner = (height - KkMetrics.navSlotHeight) / 2;
 
-  /// "+" düğmesinin dokunma alanı; görünen daire [KkMetrics.addSize].
-  static const double _addSize = KkMetrics.minTouch;
-  static const double _inner = 8;
-
-  /// Şeridin ekran kenarlarından uzaklığı.
-  static const double _side = 16;
-
-  /// Dar ekranda (küçük telefon, büyük "ekran boyutu" ayarı) sekmeler
-  /// sığsın diye kenar ve iç boşluklar daralır; sekmelerin dokunma alanı
-  /// 48 dp'de kalır.
-  static const double _innerCompact = 4;
-  static const double _sideCompact = 4;
-
-  /// Sekmeler, ayraç ve "+" verilen boşluklarla [width]'e sığıyor mu?
-  bool _fits(double width, {required double inner, required double side}) =>
-      _tabWidth * items.length + 1 + inner * 4 + _addSize + side * 2 <= width;
+  /// Hapın ekran kenarına en az uzaklığı.
+  static const double _side = 8;
 
   final int selectedIndex;
   final ValueChanged<int> onSelected;
   final List<GlassNavItem> items;
   final VoidCallback onAdd;
-
-  /// "+" kutusu açık: "+" çarpıya döner ve "Kapat" diye okunur.
-  final bool addOpen;
   final String addLabel;
-  final String closeLabel;
 
-  /// "+" kutusu açıkken sekmeler ekran okuyucudan gizlenir; odak kutuda
+  /// "+" paneli açık: "+" çarpıya döner ve [closeLabel] diye okunur.
+  final bool addOpen;
+  final String? closeLabel;
+
+  /// "+" paneli açıkken sekmeler ekran okuyucudan gizlenir; odak panelde
   /// kalır.
   final bool tabsHidden;
 
-  /// Ad ve "Sekme 1/3": eski NavigationBar ile aynı okunuş.
+  /// Yatay: alt menü; dikey: geniş pencerenin sol hapı.
+  final Axis axis;
+
+  /// "+" kaçıncı yuvada: sekmelerin ortasında.
+  int get _addSlot => items.length ~/ 2;
+
+  int _slotOf(int tab) => tab < _addSlot ? tab : tab + 1;
+
+  /// Ad ve "Sekme 1/4": eski NavigationBar ile aynı okunuş.
   String _semanticLabel(MaterialLocalizations l, int i) =>
       '${items[i].label}\n'
       '${l.tabLabel(tabIndex: i + 1, tabCount: items.length)}';
@@ -87,68 +88,129 @@ class GlassNavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final glass = KkGlass.of(context);
     final localizations = MaterialLocalizations.of(context);
-    final bottomInset = MediaQuery.paddingOf(context).bottom;
-    const radius = BorderRadius.all(Radius.circular(height / 2));
-    final compact = !_fits(
-      MediaQuery.sizeOf(context).width,
-      inner: _inner,
-      side: _side,
-    );
-    final inner = compact ? _innerCompact : _inner;
-    final side = compact ? _sideCompact : _side;
+    final horizontal = axis == Axis.horizontal;
+    final slots = items.length + 1;
+    // Dar ekranda yuvalar daralır ama 48 dp'nin altına inmez.
+    final extent = horizontal
+        ? ((MediaQuery.sizeOf(context).width - _side * 2 - _inner * 2) / slots)
+              .clamp(KkMetrics.minTouch, KkMetrics.navSlotWidth)
+        : KkMetrics.navSlotWidth;
+    const cross = KkMetrics.navSlotHeight;
+    final slotSize = horizontal ? Size(extent, cross) : Size(cross, extent);
+    final lensAt = _inner + extent * _slotOf(selectedIndex);
+    final duration = KkMotion.of(context, KkMotion.base);
 
-    return Padding(
-      padding: EdgeInsets.only(
-        bottom: bottomGap + bottomInset,
-        left: side,
-        right: side,
+    final children =
+        <Widget>[
+          for (var i = 0; i < items.length; i++)
+            ExcludeSemantics(
+              excluding: tabsHidden,
+              child: _NavTab(
+                item: items[i],
+                size: slotSize,
+                selected: i == selectedIndex,
+                semanticLabel: _semanticLabel(localizations, i),
+                onTap: () => onSelected(i),
+              ),
+            ),
+        ]..insert(
+          _addSlot,
+          _AddButton(
+            size: slotSize,
+            open: addOpen,
+            label: addOpen ? closeLabel ?? addLabel : addLabel,
+            onTap: onAdd,
+          ),
+        );
+
+    final mainLength = extent * slots + _inner * 2;
+    final pill = GlassSurface(
+      key: pillKey,
+      blur: true,
+      vibrant: true,
+      fill: glass.navFill,
+      borderRadius: const BorderRadius.all(Radius.circular(height / 2)),
+      child: SizedBox(
+        width: horizontal ? mainLength : height,
+        height: horizontal ? height : mainLength,
+        child: Stack(
+          children: [
+            AnimatedPositioned(
+              duration: duration,
+              curve: KkMotion.spring,
+              left: horizontal ? lensAt : _inner,
+              top: horizontal ? _inner : lensAt,
+              width: slotSize.width,
+              height: slotSize.height,
+              child: DecoratedBox(
+                key: lensKey,
+                decoration: BoxDecoration(
+                  color: glass.lens,
+                  borderRadius: BorderRadius.circular(cross / 2),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(_inner),
+              child: Flex(
+                direction: axis,
+                mainAxisSize: MainAxisSize.min,
+                children: children,
+              ),
+            ),
+          ],
+        ),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+    );
+
+    if (!horizontal) {
+      return Padding(
+        padding: const EdgeInsetsDirectional.only(start: 16),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: KkRiseIn(child: pill),
+        ),
+      );
+    }
+
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
+    return SizedBox(
+      width: double.infinity,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.bottomCenter,
         children: [
-          KkRiseIn(
-            child: GlassSurface(
-              key: pillKey,
-              blur: true,
-              vibrant: true,
-              sheen: true,
-              fill: glass.navFill,
-              borderRadius: radius,
-              child: SizedBox(
-                height: height,
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: inner),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (var i = 0; i < items.length; i++)
-                        ExcludeSemantics(
-                          excluding: tabsHidden,
-                          child: _NavTab(
-                            item: items[i],
-                            selected: i == selectedIndex,
-                            semanticLabel: _semanticLabel(localizations, i),
-                            onTap: () => onSelected(i),
-                          ),
-                        ),
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: inner),
-                        child: SizedBox(
-                          width: 1,
-                          height: 28,
-                          child: ColoredBox(color: glass.hairline),
-                        ),
-                      ),
-                      _AddButton(
-                        open: addOpen,
-                        label: addOpen ? closeLabel : addLabel,
-                        onTap: onAdd,
-                      ),
+          // Hapın altından geçen yazı okunur kalsın: zeminden saydama.
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: fadeHeight + bottomInset,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    // Üst yarı saydam kalır; geçiş hapın hizasında
+                    // koyulaşır, üstündeki satırların yazısı soluklaşmaz.
+                    stops: const [0.4, 1],
+                    colors: [
+                      glass.ground.withValues(alpha: 0),
+                      glass.ground.withValues(alpha: 0.85),
                     ],
                   ),
                 ),
               ),
             ),
+          ),
+          Padding(
+            padding: EdgeInsets.only(
+              bottom: bottomGap + bottomInset,
+              left: _side,
+              right: _side,
+            ),
+            child: KkRiseIn(child: pill),
           ),
         ],
       ),
@@ -156,98 +218,47 @@ class GlassNavBar extends StatelessWidget {
   }
 }
 
-class _NavTab extends StatefulWidget {
+class _NavTab extends StatelessWidget {
   const new({
     required this.item,
+    required this.size,
     required this.selected,
     required this.semanticLabel,
     required this.onTap,
   });
 
   final GlassNavItem item;
+  final Size size;
   final bool selected;
   final String semanticLabel;
   final VoidCallback onTap;
 
   @override
-  State<_NavTab> createState() => _NavTabState();
-}
-
-/// Seçilen sekmenin simgesi küçük bir zıplama yapar (madde 1.5):
-/// %100 → %118 → %100.
-class _NavTabState extends State<_NavTab> with SingleTickerProviderStateMixin {
-  static const double _bounce = 0.18;
-
-  late final AnimationController _jump = AnimationController(
-    vsync: this,
-    duration: KkMotion.base,
-  );
-
-  @override
-  void didUpdateWidget(_NavTab oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.selected && !oldWidget.selected) {
-      _jump.duration = KkMotion.of(context, KkMotion.base);
-      if (_jump.duration == Duration.zero) return;
-      _jump.forward(from: 0);
-    }
-  }
-
-  @override
-  void dispose() {
-    _jump.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final item = widget.item;
-    final selected = widget.selected;
-    final onTap = widget.onTap;
     final theme = Theme.of(context);
     final glass = KkGlass.of(context);
-    final duration = KkMotion.of(context, KkMotion.base);
-    return Semantics(
-      label: widget.semanticLabel,
-      selected: selected,
-      button: true,
-      onTap: onTap,
-      excludeSemantics: true,
-      child: KkPressable(
-        pressedScale: KkPressable.smallScale,
-        child: InkResponse(
-          onTap: onTap,
-          radius: 24,
-          child: SizedBox(
-            height: GlassNavBar.height,
-            child: Center(
-              child: AnimatedContainer(
-                duration: duration,
-                curve: Curves.easeOutCubic,
-                height: KkMetrics.navTab,
-                constraints: const BoxConstraints(
-                  minWidth: GlassNavBar._tabWidth,
-                ),
-                decoration: BoxDecoration(
-                  color: selected
-                      ? glass.tint
-                      : glass.tint.withValues(alpha: 0),
-                  borderRadius: BorderRadius.circular(KkMetrics.navTab / 2),
-                ),
-                // Ad gösterilmez; seçili sekme dolu simge ve vurguyla
-                // ayrılır, ekran okuyucu adı Semantics'ten okur.
-                child: AnimatedBuilder(
-                  animation: _jump,
-                  builder: (context, child) => Transform.scale(
-                    scale: 1 + _bounce * math.sin(math.pi * _jump.value),
-                    child: child,
-                  ),
-                  child: Icon(
-                    selected ? item.selectedIcon : item.icon,
-                    color: selected
-                        ? glass.accent
-                        : theme.colorScheme.onSurface,
-                  ),
+    return Tooltip(
+      message: item.label,
+      // Ad zaten Semantics'te; ipucu ikinci kez okunmasın.
+      excludeFromSemantics: true,
+      child: Semantics(
+        label: semanticLabel,
+        selected: selected,
+        button: true,
+        onTap: onTap,
+        excludeSemantics: true,
+        child: KkPressable(
+          pressedScale: KkPressable.smallScale,
+          child: InkResponse(
+            onTap: onTap,
+            radius: 26,
+            child: SizedBox.fromSize(
+              size: size,
+              child: Center(
+                child: Icon(
+                  selected ? item.selectedIcon : item.icon,
+                  size: 26,
+                  color: selected ? theme.colorScheme.onSurface : glass.muted,
                 ),
               ),
             ),
@@ -259,8 +270,14 @@ class _NavTabState extends State<_NavTab> with SingleTickerProviderStateMixin {
 }
 
 class _AddButton extends StatelessWidget {
-  const new({required this.open, required this.label, required this.onTap});
+  const new({
+    required this.size,
+    required this.open,
+    required this.label,
+    required this.onTap,
+  });
 
+  final Size size;
   final bool open;
   final String label;
   final VoidCallback onTap;
@@ -268,42 +285,46 @@ class _AddButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final glass = KkGlass.of(context);
-    return Semantics(
-      label: label,
-      button: true,
-      onTap: onTap,
-      excludeSemantics: true,
-      // Görünen daire 40 dp; dokunma alanı çevresindeki 48 dp'lik kare.
-      child: KkPressable(
-        pressedScale: KkPressable.smallScale,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: SizedBox.square(
-            key: GlassNavBar.addKey,
-            dimension: GlassNavBar._addSize,
-            child: Center(
-              child: SizedBox.square(
-                dimension: KkMetrics.addSize,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: glass.brand,
-                  ),
-                  child: Material(
-                    type: MaterialType.transparency,
-                    shape: const CircleBorder(),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      onTap: onTap,
-                      child: AnimatedRotation(
-                        turns: open ? 0.125 : 0,
-                        duration: KkMotion.of(context, KkMotion.base),
-                        curve: Curves.easeOutCubic,
-                        child: Icon(
-                          Icons.add_rounded,
-                          color: glass.onBrand,
-                          size: 24,
+    return Tooltip(
+      message: label,
+      excludeFromSemantics: true,
+      child: Semantics(
+        label: label,
+        button: true,
+        onTap: onTap,
+        excludeSemantics: true,
+        // Görünen daire 44 dp; dokunma alanı yuvanın tamamı.
+        child: KkPressable(
+          pressedScale: KkPressable.smallScale,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onTap,
+            child: SizedBox.fromSize(
+              key: GlassNavBar.addKey,
+              size: size,
+              child: Center(
+                child: SizedBox.square(
+                  dimension: KkMetrics.navPlus,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: glass.brand,
+                    ),
+                    child: Material(
+                      type: MaterialType.transparency,
+                      shape: const CircleBorder(),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: onTap,
+                        child: AnimatedRotation(
+                          turns: open ? 0.125 : 0,
+                          duration: KkMotion.of(context, KkMotion.base),
+                          curve: Curves.easeOutCubic,
+                          child: Icon(
+                            Icons.add_rounded,
+                            color: glass.onBrand,
+                            size: 22,
+                          ),
                         ),
                       ),
                     ),
