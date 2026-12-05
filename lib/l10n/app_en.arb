@@ -3448,9 +3448,21 @@
   "@syncTurnOffEverywhere": {
     "description": "Checkbox in the turn-off dialog."
   },
-  "syncTurnOffEverywhereHelp": "The other devices turn off sync at their next sync. Each device keeps its own entries.",
+  "syncTurnOffEverywhereHelp": "The other devices turn off sync at their next sync.",
   "@syncTurnOffEverywhereHelp": {
     "description": "Help under the turn-off-everywhere checkbox."
+  },
+  "syncTurnOffKeepRecords": "Each device keeps its own entries.",
+  "@syncTurnOffKeepRecords": {
+    "description": "Second sentence under turn-off-everywhere when the other devices keep their data."
+  },
+  "syncTurnOffWipeConfirm": "Turn off and erase data",
+  "@syncTurnOffWipeConfirm": {
+    "description": "Confirm button of the turn-off dialog when turning off everywhere with erase."
+  },
+  "syncRemoveFailed": "The device could not be removed.",
+  "@syncRemoveFailed": {
+    "description": "Snack when removing a device failed for an unexpected reason."
   },
   "syncWipeOthers": "Erase the data on the other devices",
   "@syncWipeOthers": {

@@ -221,7 +221,9 @@ class SyncService {
     final memory = cache ?? SyncCache();
     final transport = _transport(settings);
     final all = await transport.list();
-    await _checkStop(transport, session, all);
+    final marks = SyncMarks(store: _store, session: session, sodium: _sodium);
+    final enabledAt = await marks.readEnabledAt();
+    await _checkStop(transport, session, all, enabledAt);
     final listed = [
       for (final file in all)
         if (_name.hasMatch(file.name)) file,
@@ -333,12 +335,16 @@ class SyncService {
     final ownListed = listed.any((f) => f.name == _ownName);
     var uploaded = false;
     final deviceName = await _deviceName();
-    if (digest != settings.lastDigest || !ownListed) {
+    // Senkronun açıldığı an yoksa (1.17 öncesinde açılmış ya da sır
+    // silinmiş) dosya yeniden yüklenir ve an onun zamanı olur: bundan sonra
+    // yazılan notlar bu dosyayı ya da sonrakini hedefler, eskiler geçersiz.
+    if (digest != settings.lastDigest || !ownListed || enabledAt == null) {
+      final createdAt = _now();
       final bytes = await _codec.encode(
         header: state.header,
         vaultKey: session.vaultKey,
         records: state.records,
-        createdAt: _now(),
+        createdAt: createdAt,
         sync: SyncInfo(
           device: _device,
           deviceName: deviceName.isEmpty ? null : _clip(deviceName),
@@ -352,6 +358,13 @@ class SyncService {
         .._uploaded = _ownName
         .._etags.remove(_ownName);
       uploaded = true;
+      if (enabledAt == null) {
+        try {
+          await marks.writeEnabledAt(createdAt);
+        } on Exception {
+          // Yazılamazsa sonraki eşitleme yeniden dener.
+        }
+      }
     }
 
     final at = _now();
@@ -392,11 +405,10 @@ class SyncService {
     SyncTransport transport,
     VaultSession session,
     List<RemoteFile> files,
+    DateTime? enabledAt,
   ) async {
     final ownNote = SyncStopNote.fileNameFor(_device);
     final names = {for (final file in files) file.name};
-    DateTime? enabledAt;
-    var enabledRead = false;
     for (final name in [ownNote, SyncStopNote.allFileName]) {
       if (!names.contains(name)) continue;
       final Uint8List blob;
@@ -418,14 +430,6 @@ class SyncService {
         cipher.dispose();
       }
       if (note == null) continue;
-      if (!enabledRead) {
-        enabledAt = await SyncMarks(
-          store: _store,
-          session: session,
-          sodium: _sodium,
-        ).readEnabledAt();
-        enabledRead = true;
-      }
       final target = note.targets[_device];
       final bool valid;
       if (target != null) {
@@ -502,7 +506,14 @@ class SyncService {
     for (final file in files) {
       if (file.name == _ownName || !_name.hasMatch(file.name)) continue;
       final device = _deviceOf(file.name);
-      final createdAt = await _createdAt(transport, session, file.name, device);
+      // Okunamayan dosyanın cihazı hedeflere girmez: hepsi notunda yalnızca
+      // durur, kasası silinmez. Tek bir hata bütün kapatmayı bırakmasın.
+      final DateTime? createdAt;
+      try {
+        createdAt = await _createdAt(transport, session, file.name, device);
+      } on SyncTransportException {
+        continue;
+      }
       if (createdAt != null) targets[device] = createdAt;
     }
     try {

@@ -6,6 +6,7 @@ import 'package:keykey/app/ui/kk_section.dart';
 import 'package:keykey/app/ui/kk_sheet.dart';
 import 'package:keykey/app/ui/kk_snack.dart';
 import 'package:keykey/core/network/sync_transport.dart';
+import 'package:keykey/core/vault/vault_session.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/settings/application/settings_controller.dart';
 import 'package:keykey/features/sync/application/sync_controller.dart';
@@ -87,6 +88,12 @@ class SyncDevices extends ConsumerWidget {
           .removeDevice(vault.session, sync, device.device, wipe: wipe);
     } on SyncTransportException catch (error) {
       snack(syncFailureText(l10n, error.kind));
+      return;
+    } on VaultLockedException {
+      // Kasa kilitlendi; kilit ekranı zaten önde.
+      return;
+    } on Exception {
+      snack(l10n.syncRemoveFailed);
       return;
     }
     snack(switch (outcome) {

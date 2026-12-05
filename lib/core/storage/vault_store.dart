@@ -206,13 +206,16 @@ final class VaultStore {
   /// Kasayı tek işlemde [header] ve [records] ile değiştirir.
   ///
   /// Kasa yoksa kurar. Var olan bütün kayıtlar, silme kayıtları, parmak izi
-  /// yuvası ve hatalı deneme sayacı silinir; [tombstones] ve [times] yazılır.
-  /// Yarıda kalırsa hiçbir şey değişmez.
+  /// yuvası, hatalı deneme sayacı ve [keepDeviceSecrets] dışındaki cihaz
+  /// sırları silinir; [tombstones] ve [times] yazılır. Yarıda kalırsa hiçbir
+  /// şey değişmez. [keepDeviceSecrets] yalnızca aynı kasa (aynı anahtar ve
+  /// kimlik) yeniden yazılırken verilmelidir.
   Future<void> replaceVault(
     VaultHeader header,
     List<StoredRecord> records, {
     List<StoredTombstone> tombstones = const [],
     HeaderTimes times = const HeaderTimes(),
+    Set<String> keepDeviceSecrets = const {},
   }) {
     return _database.transaction(() async {
       await _database.delete(_database.records).go();
@@ -220,7 +223,9 @@ final class VaultStore {
       await _database.delete(_database.biometricSlot).go();
       await _database.delete(_database.unlockState).go();
       // Sırlar eski kasanın anahtarıyla şifreli; yenisiyle açılmaz.
-      await _database.delete(_database.deviceSecrets).go();
+      await (_database.delete(
+        _database.deviceSecrets,
+      )..where((row) => row.name.isNotIn(keepDeviceSecrets))).go();
       await _database
           .into(_database.vaultMeta)
           .insertOnConflictUpdate(

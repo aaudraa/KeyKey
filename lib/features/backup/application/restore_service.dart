@@ -11,6 +11,7 @@ import 'package:keykey/core/storage/vault_store.dart';
 import 'package:keykey/core/vault/vault_session.dart';
 import 'package:keykey/features/backup/application/record_validation.dart';
 import 'package:keykey/features/settings/data/app_settings.dart';
+import 'package:keykey/features/sync/data/sync_marks.dart';
 import 'package:keykey/features/vault/data/login_repository.dart';
 import 'package:keykey/features/vault/data/vault_record_repository.dart';
 import 'package:sodium/sodium_sumo.dart';
@@ -195,6 +196,12 @@ class RestoreService {
     await _store.replaceVault(
       backup.header,
       records,
+      // Aynı kasada senkron açık kalıyorsa senkronun açıldığı an da kalır;
+      // yoksa sunucunun geri koyduğu eski bir dur notu bu cihazı durdurup
+      // kasasını sildirebilirdi (resources/docs/senkron-durdurma.md).
+      keepDeviceSecrets: keptSync != null && previous != null
+          ? const {SyncMarks.enabledName}
+          : const {},
       tombstones: info?.deleted ?? const [],
       times: HeaderTimes(
         passwordChangedAt: info?.passwordChangedAt,

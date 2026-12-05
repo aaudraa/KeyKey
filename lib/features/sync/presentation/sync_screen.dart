@@ -420,7 +420,13 @@ Future<_TurnOffChoice?> _confirmTurnOff(
                 controlAffinity: ListTileControlAffinity.leading,
                 value: everywhere,
                 title: Text(l10n.syncTurnOffEverywhere),
-                subtitle: Text(l10n.syncTurnOffEverywhereHelp),
+                // Silme seçiliyken "kayıtlar kalır" denmez.
+                subtitle: Text(
+                  everywhere && wipe
+                      ? l10n.syncTurnOffEverywhereHelp
+                      : '${l10n.syncTurnOffEverywhereHelp} '
+                            '${l10n.syncTurnOffKeepRecords}',
+                ),
                 onChanged: (value) =>
                     setState(() => everywhere = value ?? false),
               ),
@@ -440,7 +446,11 @@ Future<_TurnOffChoice?> _confirmTurnOff(
                   everywhere: everywhere,
                   wipe: everywhere && wipe,
                 )),
-                child: Text(l10n.syncTurnOffConfirm),
+                child: Text(
+                  everywhere && wipe
+                      ? l10n.syncTurnOffWipeConfirm
+                      : l10n.syncTurnOffConfirm,
+                ),
               ),
               const SizedBox(height: 8),
               OutlinedButton(

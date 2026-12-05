@@ -36,6 +36,9 @@ final class FakeSyncTransport implements SyncTransport {
   /// Listelendikten sonra, okunmadan silinecek dosya (başka telefon o an
   /// senkronu kapattı).
   String? vanishOnRead;
+
+  /// Okununca sunucu hatası veren dosya.
+  String? failReadOf;
   var _counter = 0;
   DateTime clock = DateTime.utc(2026, 11, 20, 12);
 
@@ -61,6 +64,9 @@ final class FakeSyncTransport implements SyncTransport {
   Future<Uint8List> read(String name) async {
     if (failReads) {
       throw const SyncTransportException(SyncFailureKind.offline);
+    }
+    if (name == failReadOf) {
+      throw const SyncTransportException(SyncFailureKind.server);
     }
     if (name == vanishOnRead) {
       files.remove(name);
@@ -1006,6 +1012,24 @@ void main() {
         expect(folder.files.keys.toSet(), before);
       });
 
+      // Tek bir dosyanın okunamaması bütün kapatmayı yarıda bırakmasın:
+      // o cihaz hedeflere girmez (yalnızca durur), notu yine yazılır.
+      test(
+        'okunurken hata veren dosya hedeflere girmiyor, not yazılıyor',
+        () async {
+          folder.failReadOf = bName;
+          final outcome = await a.service.closeEverywhere(
+            a.session,
+            a.settings,
+            wipe: true,
+          );
+          folder.failReadOf = null;
+          expect(outcome.notified, isTrue);
+          expect(openNote(SyncStopNote.allFileName)!.targets.keys, ['0f0f0f']);
+          expect(folder.files.keys, [SyncStopNote.allFileName]);
+        },
+      );
+
       test('silinemeyen dosya bildiriliyor', () async {
         folder.failDeletes = true;
         final outcome = await a.service.closeEverywhere(
@@ -1188,6 +1212,7 @@ void main() {
     });
 
     test('açılış anı yoksa not geçerli', () async {
+      await b.store.deleteDeviceSecret(SyncMarks.enabledName);
       putNote(bNote, wipe: true);
       await expectLater(b.sync(), stops(wipe: true));
     });
@@ -1223,6 +1248,43 @@ void main() {
 
       expect(await loginIds(b), [1, 2]);
       expect(folder.files.keys, contains(bNote));
+    });
+
+    // 1.16'dan güncellenen ya da kasası aynı yedekten geri yüklenen cihazda
+    // açılış anı yok; ilk eşitleme dosyasını yükleyip anı o dosyanın
+    // zamanıyla yazar. Sonra eski not geri konsa da durmaz.
+    test('açılış anı yoksa eşitleme yükleyip yazıyor', () async {
+      await b.store.deleteDeviceSecret(SyncMarks.enabledName);
+      final writesBefore = folder.writes;
+      final uploadAt = now;
+
+      final result = await b.sync();
+
+      expect(result.uploaded, isTrue);
+      expect(folder.writes, writesBefore + 1);
+      final enabledAt = await marks(b).readEnabledAt();
+      expect(enabledAt!.isAtSameMomentAs(uploadAt), isTrue);
+
+      // Bu yüklemeden önceki dosyayı hedefleyen eski not artık durdurmaz.
+      putNote(
+        bNote,
+        wipe: true,
+        targets: {'b2c3d4': uploadAt.subtract(const Duration(seconds: 1))},
+      );
+      await b.sync();
+      expect(await loginIds(b), [1, 2]);
+
+      // Bu yüklemeyi görmüş biri yazdıysa durdurur.
+      putNote(bNote, wipe: true, targets: {'b2c3d4': uploadAt});
+      await expectLater(b.sync(), stops(wipe: true));
+    });
+
+    test('açılış anı varken değişmeyen dosya yeniden yüklenmiyor', () async {
+      await b.sync();
+      final writesBefore = folder.writes;
+      final result = await b.sync();
+      expect(result.uploaded, isFalse);
+      expect(folder.writes, writesBefore);
     });
 
     test('klasörden çıkarken silme hatası yutuluyor', () async {

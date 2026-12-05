@@ -74,7 +74,7 @@ Her cihaz senkronu açtığı anı kendi saatiyle bir **cihaz sırrı** olarak k
 
 - Senkron yeniden açılınca eski notlar kendiliğinden geçersiz olur; sunucu onları geri koysa da cihaz durmaz, veri silinmez.
 - `targets` içinde olmayan cihaz (notu yazan cihazın o an göremediği ya da okuyamadığı): `hepsi` notunu yalnızca **durma** olarak uygular, `wipe` olsa bile kasasını silmez. Bunu da ancak notun yazılma anı (`at`) cihazın senkronu açtığı andan sonraysa yapar; böylece yeniden açtıktan sonra geri konan eski bir `hepsi` notu onu durdurmaz.
-- `senkron-acildi` sırrı olmayan cihaz (senkronu 1.17'den önce açılmış): zaman denetimi geçmiş sayılır. Bu geçiş durumu, cihaz senkronu bir kez yeniden açınca kapanır; bilinen sınırlarda yazılır.
+- `senkron-acildi` sırrı olmayan cihaz (senkronu 1.17'den önce açılmış): zaman denetimi geçmiş sayılır. Aynı eşitleme, bir not durdurmadıysa, kendi dosyasını değişiklik olmasa da yeniden yükler ve sırrı bu dosyanın `createdAt` zamanıyla yazar; geçiş durumu ilk 1.17 eşitlemesinde kapanır. Aynı kasanın yedeğinden geri yükleme senkronu açık bırakıyorsa sır korunur (öteki cihaz sırları silinir); başka kasaya geçişte sır gider ve senkron da kapanır. Bilinen sınırlarda yazılır.
 
 ### Taşıyıcılar
 
