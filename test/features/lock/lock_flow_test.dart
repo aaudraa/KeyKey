@@ -9,7 +9,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:keykey/app/app_shell.dart';
 import 'package:keykey/app/router.dart';
-import 'package:keykey/app/ui/keykey_logo.dart';
 import 'package:keykey/app/ui/kk_motion.dart';
 import 'package:keykey/core/platform/document_files.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
@@ -34,7 +33,7 @@ void main() {
   late SodiumSumo sodium;
   late FakeVaultService service;
 
-  const lockedTitle = 'KeyKey kilitli';
+  const lockedTitle = 'Tekrar hoş geldin';
   const vaultText = 'Henüz parola yok. Eklemek için alttaki + düğmesine dokun.';
   const otpEmptyText =
       'Henüz 2FA hesabı yok. İlkini kurmak için alttaki + düğmesine dokun.';
@@ -53,7 +52,7 @@ void main() {
   Future<void> enterPassword(WidgetTester tester, String password) async {
     await tester.enterText(find.byType(TextField), password);
     await tester.pump();
-    await tester.tap(find.widgetWithText(FilledButton, 'Aç'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Kasayı aç'));
     await tester.pumpAndSettle();
   }
 
@@ -160,12 +159,13 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('kilit ekranında logo ve tek parola kutusu var', (
+    testWidgets('kilit ekranında başlık ve tek parola kutusu var', (
       tester,
     ) async {
       await pumpLocked(tester);
 
-      expect(find.bySemanticsLabel('KeyKey'), findsOneWidget);
+      // Kadran süstür; ekran okuyucu başlığı okur.
+      expect(find.bySemanticsLabel('Tekrar hoş geldin'), findsOneWidget);
       expect(find.byType(TextField), findsOneWidget);
     });
 
@@ -201,7 +201,7 @@ void main() {
 
       await tester.enterText(field, 'yanlis-parola-99');
       await tester.pump();
-      await tester.tap(find.widgetWithText(FilledButton, 'Aç'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Kasayı aç'));
       await tester.pumpAndSettle();
 
       expect(find.text('Parola yanlış.'), findsOneWidget);
@@ -225,7 +225,7 @@ void main() {
 
       await tester.enterText(field, 'yanlis-parola-99');
       await tester.pump();
-      await tester.tap(find.widgetWithText(FilledButton, 'Aç'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Kasayı aç'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 40));
       await tester.pump(const Duration(milliseconds: 40));
@@ -248,25 +248,10 @@ void main() {
 
       await tester.enterText(field, 'yanlis-parola-99');
       await tester.pump();
-      await tester.tap(find.widgetWithText(FilledButton, 'Aç'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Kasayı aç'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 40));
       expect(tester.getTopLeft(field).dx, start);
-    });
-
-    testWidgets('kilit ekranında zemin ve logo yavaşça hareket ediyor', (
-      tester,
-    ) async {
-      await pumpKeyKey(
-        tester,
-        status: VaultLocked(service.header),
-        service: service,
-        ambient: true,
-        settle: false,
-      );
-      await tester.pump(const Duration(seconds: 1));
-      await tester.pump(const Duration(seconds: 1));
-      expect(tester.binding.hasScheduledFrame, isTrue);
     });
 
     testWidgets('animasyonlar kapalıyken kilit ekranı kare istemiyor', (
@@ -300,7 +285,7 @@ void main() {
 
       expect(find.textContaining('0:05'), findsOneWidget);
       FilledButton button() =>
-          tester.widget(find.widgetWithText(FilledButton, 'Aç'));
+          tester.widget(find.widgetWithText(FilledButton, 'Kasayı aç'));
       expect(button().onPressed, isNull);
 
       await tester.pump(const Duration(seconds: 3));
@@ -320,7 +305,7 @@ void main() {
 
       expect(find.textContaining('15:00'), findsOneWidget);
       final button = tester.widget<FilledButton>(
-        find.widgetWithText(FilledButton, 'Aç'),
+        find.widgetWithText(FilledButton, 'Kasayı aç'),
       );
       expect(button.onPressed, isNull);
     });
@@ -337,29 +322,6 @@ void main() {
   });
 
   group('açılış ve kilit hareketleri', () {
-    double logoOpacity(WidgetTester tester) => tester
-        .widget<Opacity>(
-          find
-              .ancestor(
-                of: find.byType(KeyKeyLogo),
-                matching: find.byType(Opacity),
-              )
-              .first,
-        )
-        .opacity;
-
-    testWidgets('K logosu küçükten ve solarak belirir', (tester) async {
-      await pumpKeyKey(
-        tester,
-        status: VaultLocked(service.header),
-        service: service,
-        settle: false,
-      );
-      expect(logoOpacity(tester), lessThan(0.5));
-      await tester.pumpAndSettle();
-      expect(logoOpacity(tester), 1);
-    });
-
     double breath(WidgetTester tester) => tester
         .widget<Transform>(
           find
@@ -411,7 +373,7 @@ void main() {
         FakeVaultService.correctPassword,
       );
       await tester.pump();
-      await tester.tap(find.widgetWithText(FilledButton, 'Aç'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Kasayı aç'));
       for (var i = 0; i < 20; i++) {
         await tester.pump(const Duration(milliseconds: 16));
         if (find.byType(AppShell).evaluate().isNotEmpty) break;
@@ -445,7 +407,7 @@ void main() {
         FakeVaultService.correctPassword,
       );
       await tester.pump();
-      await tester.tap(find.widgetWithText(FilledButton, 'Aç'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Kasayı aç'));
       await tester.pumpAndSettle();
       expect(find.byKey(AppShell.revealKey), findsNothing);
       await tester.tap(find.byIcon(Icons.add_rounded));

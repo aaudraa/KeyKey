@@ -102,6 +102,51 @@ class SecretField extends ConsumerStatefulWidget {
 class _SecretFieldState extends ConsumerState<SecretField> {
   late bool _visible = widget.initiallyVisible;
 
+  /// [SecretField.focusNode] verilmediyse kutunun kendi odağı.
+  FocusNode? _ownFocus;
+  FocusNode get _focus => widget.focusNode ?? (_ownFocus ??= FocusNode());
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.autofocus) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _ensureAutofocus());
+    }
+  }
+
+  /// `autofocus` yalnızca ilk karede ve odak alabilen bir kapsamda işler.
+  /// Başka sekmeden açılan ekranda (ör. ana sayfadan + ile parola formu)
+  /// sekme o karede henüz etkin olmadığı için istek düşüyordu; sayfa
+  /// geçişi bitince yeniden istenir.
+  void _ensureAutofocus() {
+    if (!mounted || _focus.hasFocus) return;
+    final route = ModalRoute.of(context);
+    final animation = route?.animation;
+    void request() {
+      if (mounted && !_focus.hasFocus && (route?.isCurrent ?? true)) {
+        _focus.requestFocus();
+      }
+    }
+
+    if (animation == null || animation.isCompleted) {
+      request();
+      return;
+    }
+    void listener(AnimationStatus status) {
+      if (status != AnimationStatus.completed) return;
+      animation.removeStatusListener(listener);
+      request();
+    }
+
+    animation.addStatusListener(listener);
+  }
+
+  @override
+  void dispose() {
+    _ownFocus?.dispose();
+    super.dispose();
+  }
+
   /// Menüde kalan düğmeler. Gizli kutuda Flutter kes ve kopyalayı zaten
   /// göstermez.
   static const Set<ContextMenuButtonKind> _allowed = {
@@ -204,7 +249,7 @@ class _SecretFieldState extends ConsumerState<SecretField> {
   }) {
     return TextField(
       controller: widget.controller,
-      focusNode: widget.focusNode,
+      focusNode: _focus,
       autofocus: widget.autofocus,
       // Kapatmak yerine salt okunur: odak ve klavye korunur, kullanıcı yanlış
       // paroladan sonra kutuya yeniden dokunmak zorunda kalmaz.

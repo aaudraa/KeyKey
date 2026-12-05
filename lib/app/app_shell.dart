@@ -15,6 +15,8 @@ import 'package:keykey/app/ui/kk_unlock_reveal.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/features/authenticator/application/otps_controller.dart';
 import 'package:keykey/features/authenticator/presentation/scanned_code_handler.dart';
+import 'package:keykey/features/generator/presentation/generator_sheet.dart';
+import 'package:keykey/features/lock/presentation/lock_dial.dart';
 import 'package:keykey/features/sync/application/sync_controller.dart';
 import 'package:keykey/features/sync/presentation/sync_screen.dart';
 import 'package:keykey/features/vault/application/logins_controller.dart';
@@ -150,6 +152,9 @@ class _AppShellState extends ConsumerState<AppShell>
       case AddChoice.otpImport:
         router.go(AppRoutes.authenticator);
         await importFromFile(context, ref);
+      case AddChoice.generator:
+        // Kayıt açmadan: üretilen parola kopyalanır.
+        await showGeneratorSheet(context, standalone: true);
     }
   }
 
@@ -223,24 +228,15 @@ class _AppShellState extends ConsumerState<AppShell>
             ),
           ),
         ),
-        if (showPanel)
-          Positioned.fill(
-            child: AddPanel(
-              animation: _panel,
-              passwordEnabled: passwordEnabled,
-              otpEnabled: otpEnabled,
-              onChosen: (choice) => unawaited(_choose(choice)),
-              onDismiss: _closePanel,
-              cameraEnabled: capabilities.cameraQr,
-              clipboardImageEnabled: capabilities.clipboardImage,
-            ),
-          ),
-        // Kilit açılışı: logo kasanın üstünde solar (madde 4.3).
+        // Kilit açılışı: kadranın topuzu kasanın üstünde büyüyerek solar.
         // Anahtar şart: "+" menüsü eklenince katman sırası kayıyor ve
-        // anahtarsız katman yeniden kurulup logoyu baştan oynatıyordu.
+        // anahtarsız katman yeniden kurulup topuzu baştan oynatıyordu.
         const Positioned.fill(
           key: ValueKey('unlock-reveal-layer'),
-          child: KkUnlockReveal(contentKey: AppShell.revealKey),
+          child: KkUnlockReveal(
+            contentKey: AppShell.revealKey,
+            child: LockDialKnob(size: 168),
+          ),
         ),
       ],
     );
@@ -250,7 +246,26 @@ class _AppShellState extends ConsumerState<AppShell>
         add: _open ? null : _openPanel,
         dismiss: _open ? _closePanel : null,
       ),
-      child: _scaffold(context, l10n, wide, items, content),
+      // + paneli menünün de üstünde: açılınca onu örter.
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: _scaffold(context, l10n, wide, items, content),
+          ),
+          if (showPanel)
+            Positioned.fill(
+              child: AddPanel(
+                animation: _panel,
+                passwordEnabled: passwordEnabled,
+                otpEnabled: otpEnabled,
+                onChosen: (choice) => unawaited(_choose(choice)),
+                onDismiss: _closePanel,
+                cameraEnabled: capabilities.cameraQr,
+                clipboardImageEnabled: capabilities.clipboardImage,
+              ),
+            ),
+        ],
+      ),
     );
   }
 
@@ -301,15 +316,20 @@ class _AppShellState extends ConsumerState<AppShell>
             : content,
         bottomNavigationBar: wide
             ? null
-            : GlassNavBar(
-                selectedIndex: widget.navigationShell.currentIndex,
-                onSelected: _selectTab,
-                onAdd: _open ? _closePanel : _openPanel,
-                addOpen: _open,
-                addLabel: l10n.vaultAdd,
-                closeLabel: l10n.addClose,
-                tabsHidden: _open,
-                items: items,
+            // Panel açıkken menü panelin altında kalır; ekran okuyucu da onu
+            // görmez.
+            : ExcludeSemantics(
+                excluding: _open,
+                child: GlassNavBar(
+                  selectedIndex: widget.navigationShell.currentIndex,
+                  onSelected: _selectTab,
+                  onAdd: _open ? _closePanel : _openPanel,
+                  addOpen: _open,
+                  addLabel: l10n.vaultAdd,
+                  closeLabel: l10n.addClose,
+                  tabsHidden: _open,
+                  items: items,
+                ),
               ),
       ),
     );

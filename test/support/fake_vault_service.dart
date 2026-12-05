@@ -96,6 +96,9 @@ class FakeVaultService implements VaultService {
   /// Verilirse parmak izi açma penceresi bu tamamlanana kadar açık kalır.
   Completer<void>? biometricGate;
 
+  /// Verilirse parolayla açma bu tamamlanana kadar sürer.
+  Completer<void>? unlockGate;
+
   VaultSession newSession() {
     final key = sodium.secureRandom(32);
     return VaultSession(
@@ -156,6 +159,7 @@ class FakeVaultService implements VaultService {
     VaultHeader header,
     String password,
   ) async {
+    await unlockGate?.future;
     if (currentWait > Duration.zero) {
       return UnlockOutcome(PasswordMustWait(currentWait));
     }

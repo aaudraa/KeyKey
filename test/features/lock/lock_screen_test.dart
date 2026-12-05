@@ -1,0 +1,131 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:keykey/core/vault/biometric_bridge.dart';
+import 'package:keykey/features/lock/application/vault_controller.dart';
+import 'package:keykey/features/lock/presentation/lock_dial.dart';
+import 'package:sodium/sodium_sumo.dart';
+
+import '../../support/fake_vault_service.dart';
+
+/// Kilit ekranının yeni düzeni (tasarım belgesi, "Kilit ekranı").
+void main() {
+  late SodiumSumo sodium;
+  late FakeVaultService service;
+
+  setUpAll(() async => sodium = await SodiumSumoInit.init());
+  setUp(() => service = FakeVaultService(sodium));
+
+  Future<void> pumpLocked(WidgetTester tester) =>
+      pumpKeyKey(tester, status: VaultLocked(service.header), service: service);
+
+  LockDial dial(WidgetTester tester) =>
+      tester.widget<LockDial>(find.byType(LockDial));
+
+  testWidgets('kadran, hoş geldin, parola kutusu ve Kasayı aç', (tester) async {
+    await pumpLocked(tester);
+    expect(find.byType(LockDial), findsOneWidget);
+    expect(find.text('Tekrar hoş geldin'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Kasayı aç'), findsOneWidget);
+    expect(find.text('Parolamı unuttum'), findsOneWidget);
+    // Kadran parola kutusunun üstünde.
+    expect(
+      tester.getRect(find.byType(LockDial)).bottom,
+      lessThan(tester.getRect(find.byType(TextField)).top),
+    );
+  });
+
+  testWidgets('yazdıkça kadran döner, silince geri gelir', (tester) async {
+    await pumpLocked(tester);
+    expect(dial(tester).turns, 0);
+    await tester.enterText(find.byType(TextField), 'abc');
+    await tester.pump();
+    expect(dial(tester).turns, 3);
+    await tester.enterText(find.byType(TextField), 'a');
+    await tester.pump();
+    expect(dial(tester).turns, 1);
+  });
+
+  testWidgets('yanlış parolada kadran reddeder; yazınca durulur', (
+    tester,
+  ) async {
+    await pumpLocked(tester);
+    await tester.enterText(find.byType(TextField), 'yanlış');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'Kasayı aç'));
+    await tester.pumpAndSettle();
+    expect(dial(tester).state, LockDialState.rejected);
+    expect(dial(tester).turns, 0);
+    await tester.enterText(find.byType(TextField), 'y');
+    await tester.pump();
+    expect(dial(tester).state, LockDialState.idle);
+  });
+
+  testWidgets('doğru parolada kadran açılır', (tester) async {
+    await pumpLocked(tester);
+    service.unlockGate = Completer<void>();
+    await tester.enterText(
+      find.byType(TextField),
+      FakeVaultService.correctPassword,
+    );
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'Kasayı aç'));
+    await tester.pump();
+    expect(dial(tester).state, LockDialState.opening);
+    service.unlockGate!.complete();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('parmak izi kapalıyken daire yok', (tester) async {
+    await pumpLocked(tester);
+    expect(find.byTooltip('Parmak izi kullan'), findsNothing);
+  });
+
+  testWidgets('parmak izi açıkken daire Kasayı aç yanında', (tester) async {
+    service
+      ..biometricSupportValue = BiometricSupport.available
+      ..biometricEnabled = true
+      ..nextBiometric = const BiometricCancelled();
+    await pumpLocked(tester);
+    final finger = find.byTooltip('Parmak izi kullan');
+    expect(finger, findsOneWidget);
+    final open = find.widgetWithText(FilledButton, 'Kasayı aç');
+    expect(
+      tester.getCenter(finger).dy,
+      moreOrLessEquals(tester.getCenter(open).dy, epsilon: 1),
+    );
+    expect(tester.getCenter(finger).dx, lessThan(tester.getCenter(open).dx));
+  });
+
+  for (final size in [const Size(320, 568), const Size(360, 640)]) {
+    testWidgets('${size.width.toInt()}×${size.height.toInt()} klavye '
+        'açıkken taşma yok, kadran küçülür, açıklama gizli', (tester) async {
+      tester.view
+        ..physicalSize = size * 3
+        ..devicePixelRatio = 3
+        ..viewInsets = const FakeViewPadding(bottom: 280 * 3);
+      addTearDown(tester.view.reset);
+      await pumpLocked(tester);
+      expect(tester.takeException(), isNull);
+      final dialSize = tester.getSize(find.byType(LockDial)).width;
+      expect(dialSize, lessThan(248));
+      expect(dialSize, greaterThanOrEqualTo(120));
+      expect(find.text('Kasanı açmak için ana parolanı gir.'), findsNothing);
+      expect(find.byType(TextField).hitTestable(), findsOneWidget);
+    });
+  }
+
+  testWidgets('geniş pencerede en çok 420 genişliğinde, ortada', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(1200, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpLocked(tester);
+    final field = tester.getRect(find.byType(TextField));
+    expect(field.width, lessThanOrEqualTo(420));
+    expect(field.center.dx, moreOrLessEquals(600, epsilon: 1));
+  });
+}

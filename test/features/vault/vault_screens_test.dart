@@ -594,14 +594,14 @@ void main() {
         ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pumpAndSettle();
 
-      expect(find.text('KeyKey kilitli'), findsOneWidget);
+      expect(find.text('Tekrar hoş geldin'), findsOneWidget);
       expect(find.text('ali@example.com'), findsNothing);
 
       final idHex = loginIdHex(logins.items.first.id);
-      GoRouter.of(tester.element(find.text('KeyKey kilitli')))
+      GoRouter.of(tester.element(find.text('Tekrar hoş geldin')))
           .go(AppRoutes.vaultItem(idHex));
       await tester.pumpAndSettle();
-      expect(find.text('KeyKey kilitli'), findsOneWidget);
+      expect(find.text('Tekrar hoş geldin'), findsOneWidget);
     });
 
     testWidgets('web adresi tarayıcıda açılıyor', (tester) async {
@@ -1630,11 +1630,11 @@ void main() {
       await tester.enterText(find.widgetWithText(TextField, 'Ad'), 'n$i');
       await tester.pump();
     }
-    expect(find.text('KeyKey kilitli'), findsNothing);
+    expect(find.text('Tekrar hoş geldin'), findsNothing);
 
     await tester.pump(const Duration(minutes: 5, seconds: 1));
     await tester.pumpAndSettle();
-    expect(find.text('KeyKey kilitli'), findsOneWidget);
+    expect(find.text('Tekrar hoş geldin'), findsOneWidget);
   });
   group('kart ve not', () {
     late FakeRecordRepository<CardContent> cardRepo;

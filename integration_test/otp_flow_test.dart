@@ -86,10 +86,10 @@ void main() {
       ..handleAppLifecycleStateChanged(AppLifecycleState.hidden)
       ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
       ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-    await pumpUntilFound(tester, find.text('KeyKey kilitli'));
+    await pumpUntilFound(tester, find.text('Tekrar hoş geldin'));
     await tester.enterText(find.byType(TextField), password);
     await tester.pump();
-    await tester.tap(find.widgetWithText(FilledButton, 'Aç'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Kasayı aç'));
     await pumpUntilFound(tester, find.byType(GlassNavBar));
   }
 

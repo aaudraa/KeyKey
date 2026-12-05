@@ -29,7 +29,7 @@ void main() {
   const firstPassword = 'kırmızı-Bisiklet-47-Deniz';
   const secondPassword = 'mavi-Tren-58-Orman-Yolu';
   const thirdPassword = 'sarı-Kalem-69-Dağ-Evi';
-  const lockedTitle = 'KeyKey kilitli';
+  const lockedTitle = 'Tekrar hoş geldin';
 
   /// Argon2id ayrı isolate'te çalıştığı için `pumpAndSettle` beklemez.
   Future<void> pumpUntilFound(WidgetTester tester, Finder finder) async {
@@ -99,7 +99,7 @@ void main() {
   }) async {
     await tester.enterText(find.byType(TextField), password);
     await tester.pump();
-    await tapButton(tester, 'Aç');
+    await tapButton(tester, 'Kasayı aç');
     await pumpUntilFound(tester, expecting);
   }
 

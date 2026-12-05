@@ -218,7 +218,7 @@ void main() {
     );
     final vault = container.read(vaultControllerProvider.notifier)..lock();
     await tester.pumpAndSettle();
-    expect(find.text('KeyKey kilitli'), findsOneWidget);
+    expect(find.text('Tekrar hoş geldin'), findsOneWidget);
 
     await vault.unlockWithPassword(FakeVaultService.correctPassword);
     await tester.pumpAndSettle();

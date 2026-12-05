@@ -49,10 +49,15 @@ abstract final class KkMotion {
   /// diğer ekranlarda daha sakin kayan zemin.
   static const drift = Duration(seconds: 24);
   static const calmDrift = Duration(seconds: 36);
-  static const float = Duration(seconds: 3);
 
   /// Kilit ekranında parmak izi simgesinin bir nefesi (madde 4.2).
   static const breath = Duration(milliseconds: 2400);
+
+  /// Kasa kadranı: bir çentiklik dönüş, açılıştaki hızlı tur, yanlış
+  /// parolada başa sarma.
+  static const dialNotch = Duration(milliseconds: 180);
+  static const dialSpin = Duration(milliseconds: 700);
+  static const dialRewind = Duration(milliseconds: 420);
 
   /// Tanıtım sayfasındaki çizimin giriş hareketi.
   static const introEnter = Duration(milliseconds: 1600);
