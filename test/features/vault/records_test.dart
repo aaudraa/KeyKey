@@ -246,6 +246,22 @@ void main() {
       expect((await loaded()).items, isEmpty);
     });
 
+    // Son inceleme: senkron başka cihazın düzenlemesini yazdı, liste henüz
+    // yenilenmedi. Favori eski kopyayı yazıp onu ezmesin; notta geçmiş
+    // olmadığı için ezilen içerik tamamen kaybolurdu.
+    test('favori, satırın bellekte olmayan en son haline uygulanır', () async {
+      await loaded();
+      final item = await controller().add(CardContent(name: 'A', pin: '1111'));
+      await cardsFor(session).update(item, item.content.copyWith(pin: '2222'));
+
+      await controller().setFavorite(item, favorite: true);
+
+      final read = (await cardsFor(session).loadAll()).items.single;
+      expect(read.content.pin, '2222');
+      expect(read.content.favorite, isTrue);
+      expect((await loaded()).items.single.content.pin, '2222');
+    });
+
     test('senkron yeniden kurarken yapılan değişiklik kaybolmuyor', () async {
       await loaded();
       final item = await controller().add(CardContent(name: 'A', pin: '1111'));

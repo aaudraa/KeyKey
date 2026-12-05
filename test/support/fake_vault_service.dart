@@ -429,6 +429,16 @@ class FakeRecordRepository<C extends VaultItemContent<C>>
   }
 
   @override
+  Future<VaultRecord<C>> changeLatest(
+    VaultRecord<C> item,
+    C Function(C) change,
+  ) async {
+    final index = items.indexWhere((other) => listEquals(other.id, item.id));
+    final base = index < 0 ? item : items[index];
+    return await update(base, change(base.content));
+  }
+
+  @override
   Future<void> deletePermanently(VaultRecord<C> item) async {
     items.removeWhere((other) => listEquals(other.id, item.id));
   }
@@ -505,6 +515,17 @@ class FakeLoginRepository implements LoginRepository {
   Future<LoginItem> updateMetadata(LoginItem item, LoginContent content) async {
     if (metadataError case final error?) throw error;
     return await _replace(item, content);
+  }
+
+  @override
+  Future<LoginItem> changeMetadata(
+    LoginItem item,
+    LoginContent Function(LoginContent) change,
+  ) async {
+    if (metadataError case final error?) throw error;
+    final index = items.indexWhere((other) => listEquals(other.id, item.id));
+    final base = index < 0 ? item : items[index];
+    return await _replace(base, change(base.content));
   }
 
   @override
@@ -1009,6 +1030,16 @@ class FakeOtpRepository implements OtpRepository {
     final index = items.indexWhere((other) => listEquals(other.id, item.id));
     items[index] = updated;
     return updated;
+  }
+
+  @override
+  Future<OtpItem> changeLatest(
+    OtpItem item,
+    OtpContent Function(OtpContent) change,
+  ) async {
+    final index = items.indexWhere((other) => listEquals(other.id, item.id));
+    final base = index < 0 ? item : items[index];
+    return await update(base, change(base.content));
   }
 
   @override

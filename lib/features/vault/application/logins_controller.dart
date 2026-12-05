@@ -277,15 +277,13 @@ class LoginsController extends Notifier<LoginsState> {
   }
 
   /// Yalnızca [change]'in dokunduğu alanı yazar; içeriğin geri kalanı
-  /// kaydın en son halinden gelir.
+  /// kaydın veritabanındaki en son halinden gelir (senkron listeyi henüz
+  /// yenilememiş olabilir).
   Future<void> _updateMetadata(
     LoginItem item,
     LoginContent Function(LoginContent) change,
   ) async {
-    final current = latest(item);
-    _swap(
-      await _openRepository.updateMetadata(current, change(current.content)),
-    );
+    _swap(await _openRepository.changeMetadata(latest(item), change));
   }
 
   /// Geri al düğmesi için: kaydın en son halini kendi durumunda bulur.

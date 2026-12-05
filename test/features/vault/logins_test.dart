@@ -390,6 +390,31 @@ void main() {
     LoginsController controller() =>
         container.read(loginsControllerProvider.notifier);
 
+    // Son inceleme: senkron başka cihazın parola değişikliğini veritabanına
+    // yazdı, liste henüz yenilenmedi. Bu arada basılan favori, çöp kutusu ya
+    // da klasör eski kopyayı yazıp yeni parolayı ezmesin; değişiklik
+    // satırın en son haline uygulanır.
+    test('favori, satırın bellekte olmayan en son haline uygulanır', () async {
+      await loaded();
+      final item = await controller().add(
+        const LoginContent(name: 'Posta', password: 'eski'),
+      );
+      // Listeyi yenilemeden, başka bir yoldan (senkron gibi) yazılır.
+      now = now.add(const Duration(minutes: 1));
+      await repositoryFor(session)
+          .update(item, item.content.copyWith(password: 'yeni'));
+
+      await controller().setFavorite(item, favorite: true);
+
+      final read = (await repositoryFor(session).loadAll()).items.single;
+      expect(read.content.password, 'yeni');
+      expect(read.content.favorite, isTrue);
+      expect(read.content.passwordHistory.single.password, 'eski');
+      final shown = (await loaded()).items.single;
+      expect(shown.content.password, 'yeni');
+      expect(shown.content.favorite, isTrue);
+    });
+
     test('simge kaydın en son haline eklenir', () async {
       await loaded();
       final stale = await controller().add(

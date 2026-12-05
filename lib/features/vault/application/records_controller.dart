@@ -205,11 +205,10 @@ class RecordsController<C extends VaultItemContent<C>>
       _updateLatest(item, (content) => content.withTrashedAt(null));
 
   /// Yalnızca [change]'in dokunduğu alanı yazar; içeriğin geri kalanı
-  /// kaydın durumdaki en son halinden gelir (ekranın kopyası eskimiş
-  /// olabilir).
+  /// kaydın veritabanındaki en son halinden gelir (ekranın kopyası da,
+  /// senkron listeyi henüz yenilemediyse durumdaki de eskimiş olabilir).
   Future<void> _updateLatest(VaultRecord<C> item, C Function(C) change) async {
-    final current = latest(item);
-    _swap(await _openRepository.update(current, change(current.content)));
+    _swap(await _openRepository.changeLatest(latest(item), change));
   }
 
   /// Kaydın durumdaki en son hali; yoksa verilen. Ekranın elindeki kopya

@@ -108,6 +108,24 @@ class VaultRecordRepository<C extends VaultItemContent<C>> {
     return updated;
   }
 
+  /// [change]'i kaydın veritabanındaki en son haline uygular ve yazar.
+  /// [item] bellekteki kopyadır; senkron bu arada başka cihazın düzenlemesini
+  /// yazdıysa değişiklik onun üstüne gelir, eski kopya yeni içeriği ezmez.
+  /// Satır yoksa ya da açılamıyorsa [item] kullanılır.
+  Future<VaultRecord<C>> changeLatest(
+    VaultRecord<C> item,
+    C Function(C) change,
+  ) async {
+    return await _store.transaction(() async {
+      final stored = await _store.getRecord(item.id);
+      final base = switch (stored) {
+        final stored? => _decrypt(_session.records, stored) ?? item,
+        null => item,
+      };
+      return await update(base, change(base.content));
+    });
+  }
+
   Future<void> deletePermanently(VaultRecord<C> item) =>
       _store.deleteRecord(item.id, deletedAt: _clock());
 

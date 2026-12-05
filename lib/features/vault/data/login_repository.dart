@@ -109,6 +109,25 @@ class LoginRepository {
     return updated;
   }
 
+  /// [change]'i kaydın veritabanındaki en son haline uygular ve yazar
+  /// (favori, klasör, çöp kutusu, passkey). [item] bellekteki kopyadır;
+  /// senkron bu arada başka cihazın düzenlemesini yazdıysa değişiklik onun
+  /// üstüne gelir, eski kopya yeni içeriği ezmez. Satır yoksa ya da
+  /// açılamıyorsa [item] kullanılır.
+  Future<LoginItem> changeMetadata(
+    LoginItem item,
+    LoginContent Function(LoginContent) change,
+  ) async {
+    return await _store.transaction(() async {
+      final stored = await _store.getRecord(item.id);
+      final base = switch (stored) {
+        final stored? => _decrypt(_session.records, stored) ?? item,
+        null => item,
+      };
+      return await updateMetadata(base, change(base.content));
+    });
+  }
+
   /// Bağlı uygulamaların simgelerini ekler (bkz. [LoginContent.withAppIcons]);
   /// değişen bir şey yoksa yazmaz ve `null` döndürür.
   ///

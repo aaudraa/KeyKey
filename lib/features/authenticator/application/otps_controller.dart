@@ -194,14 +194,13 @@ class OtpsController extends Notifier<OtpsState> {
     return updated;
   });
 
-  /// Yalnızca düzenleme bilgisini değiştirir, en son kayıt üzerinden.
+  /// Yalnızca düzenleme bilgisini değiştirir, veritabanındaki en son kayıt
+  /// üzerinden (senkron listeyi henüz yenilememiş olabilir).
   Future<void> _updateLatest(
     OtpItem item,
     OtpContent Function(OtpContent) change,
   ) => _serial(() async {
-    final repository = _openRepository;
-    final latest = _latest(item);
-    _swap(await repository.update(latest, change(latest.content)));
+    _swap(await _openRepository.changeLatest(_latest(item), change));
   });
 
   Future<void> setFavorite(OtpItem item, {required bool favorite}) =>
@@ -236,13 +235,15 @@ class OtpsController extends Notifier<OtpsState> {
   /// uygulama yarıda kapansa da aynı kod iki kez görünmez. Kod, kayıttaki
   /// eski sayaç değeriyle hesaplanır.
   Future<String> nextHotpCode(OtpItem item) => _serial(() async {
-    final repository = _openRepository;
-    final latest = _latest(item);
-    final used = latest.content.parameters;
-    final updated = await repository.update(
-      latest,
-      latest.content.copyWith(parameters: used.withNextCounter()),
-    );
+    // Sayaç veritabanındaki en son değerden ilerler: senkron başka cihazın
+    // ilerlettiği sayacı yazdıysa aynı kod ikinci kez üretilmez.
+    late OtpParameters used;
+    final updated = await _openRepository.changeLatest(_latest(item), (
+      content,
+    ) {
+      used = content.parameters;
+      return content.copyWith(parameters: used.withNextCounter());
+    });
     _swap(updated);
     return OtpGenerator.hotp(
       secret: used.secret,
