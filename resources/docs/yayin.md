@@ -39,7 +39,7 @@ Betik Git Bash'te, ayrı bir pencerede çalıştırılır: `cd /c/KeyKey && bash
 3. Değişikliği `main`'e birleştir.
 4. Etiketi at ve gönder: `git tag v1.14.0 && git push origin v1.14.0`.
 5. İş akışını GitHub'da onayla (Actions → çalışma → "Review deployments").
-6. Taslak sürümden `keykey-<sürüm>.aab` ve `keykey-<sürüm>-mapping.txt`'yi indir. Play Console'da önce iç test kanalına yükle: AAB'yi, ardından "App bundle explorer" içinde `mapping.txt`'yi (çökme raporlarındaki adlar okunabilsin diye). "Yenilikler" metnini changelog dosyasından kopyala. İç testte sorun yoksa sürümü sonraki kanala (kapalı test, üretim) yükselt.
+6. Taslak sürümden `keykey-<sürüm>.aab`'yi indir ve Play Console'da önce iç test kanalına yükle. Eşleme dosyasını ayrıca yüklemek gerekmez: AAB içinde (`BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map`) taşınır ve Play onu kendisi alır (Android Gradle eklentisi 4.1 ve sonrası; 1.16.0'da denetlendi). Taslaktaki `keykey-<sürüm>-mapping.txt` yedek kopyadır; gerekirse Test ve yayın → App bundle gezgini → sürüm → İndirilenler → Öğeler'den yüklenir. "Yenilikler" metnini `fastlane/metadata/android/<dil>/changelogs/<derleme numarası>.txt`'den kopyala. İç testte sorun yoksa sürümü sonraki kanala (kapalı test, üretim) yükselt.
 7. Taslak yalnızca depo sahibine görünür; Play'deki sürüm yayına girdikten sonra taslağı yayımla ya da sil.
 
 ### Windows (1.15.0'dan)
