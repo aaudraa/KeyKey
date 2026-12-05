@@ -109,6 +109,58 @@ class LoginRepository {
     return updated;
   }
 
+  /// [change]'i kaydın veritabanındaki en son haline uygular ve yazar
+  /// (favori, klasör, çöp kutusu, passkey). [item] bellekteki kopyadır;
+  /// senkron bu arada başka cihazın düzenlemesini yazdıysa değişiklik onun
+  /// üstüne gelir, eski kopya yeni içeriği ezmez. Satır yoksa ya da
+  /// açılamıyorsa [item] kullanılır.
+  Future<LoginItem> changeMetadata(
+    LoginItem item,
+    LoginContent Function(LoginContent) change,
+  ) async {
+    return await _store.transaction(() async {
+      final stored = await _store.getRecord(item.id);
+      final base = switch (stored) {
+        final stored? => _decrypt(_session.records, stored) ?? item,
+        null => item,
+      };
+      return await updateMetadata(base, change(base.content));
+    });
+  }
+
+  /// Bağlı uygulamaların simgelerini ekler (bkz. [LoginContent.withAppIcons]);
+  /// değişen bir şey yoksa yazmaz ve `null` döndürür.
+  ///
+  /// Simge yalnızca görünüş içindir ve arka planda eklenir. Zaman yalnızca
+  /// 1 ms ilerler: senkronda başka cihazda sonradan yapılmış gerçek bir
+  /// düzenlemeyi ezmesin, ama öteki cihazlar simgeli sürümü alsın.
+  ///
+  /// Arka planda çalışır: [item] okunduktan sonra satır değiştiyse (ör.
+  /// senkron başka cihazın düzenlemesini yazdı, liste henüz yenilenmedi)
+  /// yazmaz ve `null` döner; bellekteki eski kopya yeni içeriği ezmesin.
+  Future<LoginItem?> attachAppIcons(
+    LoginItem item,
+    Map<String, Uint8List> icons,
+  ) async {
+    final content = item.content.withAppIcons(icons);
+    if (content == null) return null;
+    final updated = LoginItem(
+      id: item.id,
+      content: content,
+      createdAt: item.createdAt,
+      updatedAt: item.updatedAt.add(const Duration(milliseconds: 1)),
+    );
+    return await _store.transaction(() async {
+      final stored = await _store.getRecord(item.id);
+      if (stored == null ||
+          !stored.updatedAt.isAtSameMomentAs(item.updatedAt)) {
+        return null;
+      }
+      await _write(updated);
+      return updated;
+    });
+  }
+
   Future<void> deletePermanently(LoginItem item) =>
       _store.deleteRecord(item.id, deletedAt: _clock());
 

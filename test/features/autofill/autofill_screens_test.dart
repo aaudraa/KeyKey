@@ -9,6 +9,7 @@ import 'package:keykey/app/ui/keykey_logo.dart';
 import 'package:keykey/app/ui/kk_motion.dart';
 import 'package:keykey/core/network/asset_links_client.dart';
 import 'package:keykey/core/platform/sensitive_clipboard.dart';
+import 'package:keykey/core/vault/biometric_bridge.dart';
 import 'package:keykey/features/authenticator/application/otp_clock.dart';
 import 'package:keykey/features/authenticator/application/otp_generator.dart';
 import 'package:keykey/features/authenticator/application/otps_controller.dart';
@@ -25,6 +26,7 @@ import 'package:keykey/features/onboarding/application/terms_controller.dart';
 import 'package:keykey/features/settings/application/settings_controller.dart';
 import 'package:keykey/features/settings/data/app_settings.dart';
 import 'package:keykey/features/vault/application/logins_controller.dart';
+import 'package:keykey/features/vault/application/recent_records_controller.dart';
 import 'package:keykey/features/vault/application/records_controller.dart';
 import 'package:keykey/features/vault/data/card_content.dart';
 import 'package:keykey/features/vault/data/card_number.dart';
@@ -126,6 +128,7 @@ void main() {
   late FakeRecordRepository<CardContent> cards;
   late FakeOtpRepository otps;
   late FakeSettingsRepository settings;
+  late FakeRecentRecordsStore recents;
   late RecordingClipboard clipboard;
   late PublicSuffixList psl;
   final now = DateTime.utc(2026, 11, 7, 9);
@@ -148,6 +151,7 @@ void main() {
     service = FakeVaultService(sodium);
     otps = FakeOtpRepository();
     settings = FakeSettingsRepository();
+    recents = FakeRecentRecordsStore();
     clipboard = RecordingClipboard();
     cards = FakeRecordRepository<CardContent>(
       items: [
@@ -261,6 +265,7 @@ void main() {
           initialVaultStatusProvider.overrideWithValue(status),
           loginRepositoryFactoryProvider.overrideWithValue((_) => logins),
           cardRepositoryFactoryProvider.overrideWithValue((_) => cards),
+          recentRecordsStoreFactoryProvider.overrideWithValue((_) => recents),
           settingsRepositoryFactoryProvider.overrideWithValue((_) => settings),
           otpRepositoryFactoryProvider.overrideWithValue((_) => otps),
           sensitiveClipboardProvider.overrideWithValue(clipboard),
@@ -315,6 +320,31 @@ void main() {
     expect(find.byType(LockScreen), findsNothing);
   });
 
+  testWidgets('parmak iziyle doldurmada klavye önce açılıp kapanmaz', (
+    tester,
+  ) async {
+    // Proje sahibi (2026-12-04): parmak izi penceresinden önce klavye anlık
+    // açılıp kapanıyor, pencerenin yarısı kararıyordu.
+    service
+      ..biometricSupportValue = BiometricSupport.available
+      ..biometricEnabled = true
+      ..nextBiometric = const BiometricCancelled()
+      ..biometricGate = Completer<void>();
+    await pumpAutofill(
+      tester,
+      status: VaultLocked(service.header),
+      settle: false,
+    );
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(service.biometricPrompts, 1);
+    expect(tester.testTextInput.isVisible, isFalse);
+    service.biometricGate!.complete();
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isTrue);
+  });
+
   testWidgets('kilitliyken kayıt adı görünmüyor, kurtarma yok', (tester) async {
     await pumpAutofill(tester, status: VaultLocked(service.header));
 
@@ -361,6 +391,8 @@ void main() {
       tester.element(find.byType(AutofillHome)),
     );
     expect(container.read(vaultControllerProvider), isA<VaultLocked>());
+    // Seçilen kayıt kilitten önce son kullanılanlara yazıldı.
+    expect([for (final use in recents.saved.vault) use.id[15]], [3]);
     // Ekran kapanırken kilit ekranı ve parmak izi penceresi yeniden açılmaz.
     expect(find.text('KeyKey kilitli'), findsNothing);
     expect(find.text('Örnek hesap'), findsNothing);
@@ -710,6 +742,119 @@ void main() {
 
     AppSettings verifyOnline() =>
         AppSettings.defaults.copyWith(autofillVerifySites: true);
+
+    // Proje sahibi (2026-12-04): bir uygulamaya ilk kez kayıt olurken
+    // KeyKey uygulamayı daha iyi tanısın. Uygulamanın doğrulanmış sitesi
+    // yeni kayda adres olarak girer: kayıt tarayıcıda ve masaüstünde de
+    // eşleşir.
+    group('kaydederken', () {
+      const githubSave = AutofillTarget(
+        packageName: 'com.github.android',
+        appLabel: 'GitHub',
+        certsSha256: [githubCert],
+        save: AutofillSave(username: 'furkan', password: 'yeni-github-1'),
+      );
+
+      LoginItem savedItem() =>
+          logins.items.singleWhere((i) => i.content.username == 'furkan');
+
+      Future<void> save(WidgetTester tester) async {
+        await tester.tap(find.widgetWithText(FilledButton, 'Kaydet'));
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('Android doğruladıysa site internetsiz eklenir', (
+        tester,
+      ) async {
+        final links = FakeAssetLinks({'github.com': approving});
+        await pumpAutofill(
+          tester,
+          status: VaultOpen(service.newSession()),
+          target: githubSave,
+          domains: [AppDomain(host: '*.github.com', verified: true)],
+          assetLinks: links,
+        );
+        expect(
+          find.text('Bağlanacak site: https://github.com'),
+          findsOneWidget,
+        );
+        await save(tester);
+        expect(savedItem().content.urls, ['https://github.com']);
+        expect(
+          savedItem().content.apps.single.packageName,
+          githubSave.packageName,
+        );
+        expect(links.asked, isEmpty);
+      });
+
+      testWidgets('ayar açıkken uygulamanın sitesi internetten doğrulanır', (
+        tester,
+      ) async {
+        settings.settings = verifyOnline();
+        final links = FakeAssetLinks({'github.com': approving});
+        await pumpAutofill(
+          tester,
+          status: VaultOpen(service.newSession()),
+          target: githubSave,
+          assetLinks: links,
+        );
+        expect(links.asked, ['github.com']);
+        await save(tester);
+        expect(savedItem().content.urls, ['https://github.com']);
+      });
+
+      testWidgets('ayar kapalıyken internete çıkılmaz, site eklenmez', (
+        tester,
+      ) async {
+        final links = FakeAssetLinks({'github.com': approving});
+        await pumpAutofill(
+          tester,
+          status: VaultOpen(service.newSession()),
+          target: githubSave,
+          assetLinks: links,
+        );
+        await save(tester);
+        expect(links.asked, isEmpty);
+        expect(savedItem().content.urls, isEmpty);
+      });
+
+      testWidgets('site uygulamayı onaylamıyorsa eklenmez', (tester) async {
+        settings.settings = verifyOnline();
+        await pumpAutofill(
+          tester,
+          status: VaultOpen(service.newSession()),
+          target: githubSave,
+          domains: [AppDomain(host: 'github.com', verified: false)],
+          assetLinks: FakeAssetLinks({'github.com': null}),
+        );
+        expect(find.textContaining('Bağlanacak site'), findsNothing);
+        await save(tester);
+        expect(savedItem().content.urls, isEmpty);
+      });
+
+      testWidgets('web sayfası gösteren uygulamada site eklenmez', (
+        tester,
+      ) async {
+        settings.settings = verifyOnline();
+        final links = FakeAssetLinks({'github.com': approving});
+        await pumpAutofill(
+          tester,
+          status: VaultOpen(service.newSession()),
+          target: const AutofillTarget(
+            packageName: 'com.github.android',
+            appLabel: 'GitHub',
+            certsSha256: [githubCert],
+            inWebView: true,
+            save: AutofillSave(username: 'furkan', password: 'yeni-github-1'),
+          ),
+          domains: [AppDomain(host: 'github.com', verified: true)],
+          assetLinks: links,
+        );
+        await save(tester);
+        expect(links.asked, isEmpty);
+        expect(savedItem().content.urls, isEmpty);
+      });
+    });
 
     testWidgets('Android doğruladıysa liste açılmadan doldurulup bağlanıyor', (
       tester,
@@ -1674,6 +1819,7 @@ void main() {
       expect(bridge.filled, isNull);
       expect(bridge.fillCount, 1);
       expect(vaultStatus(tester), isA<VaultLocked>());
+      expect(recents.saved.vault, hasLength(1));
       // Kart doldurmada panoya hiçbir şey kopyalanmaz.
       expect(clipboard.copied, isEmpty);
     });

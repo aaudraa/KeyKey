@@ -486,7 +486,7 @@ void main() {
 
       expect(restores.replaces, 1);
       expect(service.biometricEnabled, isFalse);
-      expect(find.text('KeyKey kilitli'), findsOneWidget);
+      expect(find.text('Tekrar hoş geldin'), findsOneWidget);
     });
 
     testWidgets('değiştirme başarısız olursa parmak izi açık kalıyor', (
@@ -504,7 +504,7 @@ void main() {
 
       expect(restores.replaces, 1);
       expect(service.biometricEnabled, isTrue);
-      expect(find.text('KeyKey kilitli'), findsNothing);
+      expect(find.text('Tekrar hoş geldin'), findsNothing);
     });
 
     testWidgets('birleştirmeden sonra yeni kartlar listede', (tester) async {
@@ -563,7 +563,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Değiştir'));
       await tester.pumpAndSettle();
-      expect(find.text('KeyKey kilitli'), findsOneWidget);
+      expect(find.text('Tekrar hoş geldin'), findsOneWidget);
       expect(folders.writes, 0);
 
       await tester.enterText(
@@ -571,7 +571,7 @@ void main() {
         FakeVaultService.correctPassword,
       );
       await tester.pump();
-      await tester.tap(find.widgetWithText(FilledButton, 'Aç'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Kasayı aç'));
       await tester.pumpAndSettle();
 
       expect(folders.files[folder.uri], hasLength(1));

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:keykey/app/last_saved.dart';
@@ -8,10 +10,12 @@ import 'package:keykey/app/ui/kk_glass.dart';
 import 'package:keykey/app/ui/kk_snack.dart';
 import 'package:keykey/app/ui/kk_split_view.dart';
 import 'package:keykey/app/ui/record_avatar.dart';
+import 'package:keykey/features/vault/application/recent_records_controller.dart';
 import 'package:keykey/features/vault/data/card_content.dart';
 import 'package:keykey/features/vault/data/card_number.dart';
 import 'package:keykey/features/vault/data/login_repository.dart';
 import 'package:keykey/features/vault/data/vault_record_repository.dart';
+import 'package:keykey/features/vault/presentation/login_context_menu.dart';
 import 'package:keykey/features/vault/presentation/login_ids.dart';
 import 'package:keykey/features/vault/presentation/vault_screen.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
@@ -104,18 +108,31 @@ class LoginTile extends ConsumerWidget {
           ? _SelectMark(selected: selection.selected)
           : Hero(
               tag: loginAvatarHeroTag(idHex),
-              child: RecordAvatar(login: content, name: content.name),
+              child: RecordAvatar(
+                id: item.id,
+                login: content,
+                name: content.name,
+              ),
             ),
       trailing: content.password.isEmpty || selection != null
           ? null
           : KkCopyIcon(
               tooltip: l10n.vaultCopyPassword,
               color: glass.accent,
-              onCopy: () => copySensitive(context, ref, content.password),
+              onCopy: () {
+                markUsed(ref, item.id);
+                return copySensitive(context, ref, content.password);
+              },
             ),
       onTap: selection != null
           ? selection.onToggle
           : () => kkOpenItem(context, AppRoutes.vaultItem(idHex)),
+      // Windows: sağ tık menüsü (toplu seçimde yok).
+      onSecondaryTapUp: glass.fluent && selection == null
+          ? (details) => unawaited(
+              showLoginContextMenu(context, ref, item, details.globalPosition),
+            )
+          : null,
     );
   }
 }
@@ -192,6 +209,7 @@ class CardTile extends ConsumerWidget {
       leading: selection != null
           ? _SelectMark(selected: selection.selected)
           : RecordAvatar(
+              id: item.id,
               login: null,
               name: content.name,
               icon: Icons.credit_card_rounded,
@@ -201,7 +219,10 @@ class CardTile extends ConsumerWidget {
           : KkCopyIcon(
               tooltip: l10n.cardCopyNumber,
               color: glass.accent,
-              onCopy: () => copySensitive(context, ref, content.number),
+              onCopy: () {
+                markUsed(ref, item.id);
+                return copySensitive(context, ref, content.number);
+              },
             ),
       onTap: selection != null
           ? selection.onToggle
@@ -240,6 +261,7 @@ class NoteTile extends ConsumerWidget {
       leading: selection != null
           ? _SelectMark(selected: selection.selected)
           : RecordAvatar(
+              id: item.id,
               login: null,
               name: content.name,
               icon: Icons.sticky_note_2_outlined,

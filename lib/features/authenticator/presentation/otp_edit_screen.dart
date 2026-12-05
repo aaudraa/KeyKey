@@ -598,25 +598,32 @@ class _OtpEditScreenState extends ConsumerState<OtpEditScreen> {
     return [
       Text(l10n.otpType, style: Theme.of(context).textTheme.labelLarge),
       const SizedBox(height: 8),
-      // Üç uzun ad dar ekranda tek satıra sığmaz; çipler alt satıra geçer.
-      Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          for (final (kind, label) in [
-            (OtpKind.totp, l10n.otpTypeTotp),
-            (OtpKind.hotp, l10n.otpTypeHotp),
-            (OtpKind.steam, l10n.otpTypeSteam),
+      // Tek parça segment denetimi (üstte çip yok). Uzun adlar dar ekrana
+      // sığmadığı için yalnızca kısaltmalar; tam ad ipucunda ve ekran
+      // okuyucuda.
+      SegmentedButton<OtpKind>(
+        showSelectedIcon: false,
+        segments: [
+          for (final (kind, short, label) in [
+            (OtpKind.totp, 'TOTP', l10n.otpTypeTotp),
+            (OtpKind.hotp, 'HOTP', l10n.otpTypeHotp),
+            (OtpKind.steam, l10n.otpTypeSteam, l10n.otpTypeSteam),
           ])
-            ChoiceChip(
-              label: Text(label),
-              selected: _kind == kind,
-              onSelected: (_) => setState(() {
-                _kind = kind;
-                _dirty = true;
-              }),
+            ButtonSegment(
+              value: kind,
+              tooltip: label,
+              label: Semantics(
+                label: label,
+                excludeSemantics: true,
+                child: Text(short, maxLines: 1, softWrap: false),
+              ),
             ),
         ],
+        selected: {_kind},
+        onSelectionChanged: (selection) => setState(() {
+          _kind = selection.single;
+          _dirty = true;
+        }),
       ),
       const SizedBox(height: 16),
       if (_kind == OtpKind.steam)

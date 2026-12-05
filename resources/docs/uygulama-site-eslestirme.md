@@ -16,7 +16,7 @@ Uygulamanın bir siteye ait olduğunu söylemenin standart bir yolu var: site `h
 ## Hedef olmayanlar
 
 - **Tarayıcıda uygulama bağlantıları.** Güvenilen tarayıcıda bugün yalnızca adresler karşılaştırılıyor; o kural değişmez.
-- **Kaydetme sırasında adres eklemek.** Yeni kaydedilen girişe uygulamanın sitesini eklemek ayrı bir iş; bu fazda kayıt yalnızca uygulamaya bağlanmaya devam eder.
+- **Kaydetme sırasında adres eklemek.** Yeni kaydedilen girişe uygulamanın sitesini eklemek ayrı bir işti; 1.16.0'da eklendi ([Kaydederken uygulamanın sitesi ve simgesi](#kaydederken-uygulamanın-sitesi-ve-simgesi-1160)).
 - **`include` ifadeleri.** `assetlinks.json` başka bir dosyayı gösterebilir (`include`); izlenmez. Android'in kendi doğrulaması büyük sitelerde zaten yapılmış olur.
 - **Güvenilen tarayıcı listesini internetten güncellemek.** Gömülü kalır; sahte siteye karşı ana savunma o.
 - **Sonuçları saklamak.** Olumlu sonuç kayda bağlama olarak saklanır; olumsuz sonuç hiç saklanmaz.
@@ -135,3 +135,36 @@ Güvenlik tasarımı ([Eşleştirme](guvenlik-tasarimi.md#eşleştirme), [Şüph
 - Pigeon tanımının adı ve dönüş tipinin biçimi.
 - Yükleniyor yazısının tam yeri ve çevirisi.
 - Kasada çok sayıda kayıt varken eşleştirmenin performansı: adres başına Public Suffix List çağrısı bugün de yapılıyor; gerekirse kayıt başına önbellek.
+
+## Kaydederken uygulamanın sitesi ve simgesi (1.16.0)
+
+Proje sahibinin isteği (2026-12-04): bir uygulamaya ilk kez kayıt olurken KeyKey o uygulamayı daha iyi tanısın; telefonda bağlanan uygulamaların logoları bilgisayarda da görünsün. Önceden uygulamadan kaydedilen giriş yalnızca uygulamaya (paket adı ve imza) bağlanıyordu: kayıt tarayıcıda ve masaüstünde hiçbir siteyle eşleşmiyor, masaüstünde baş harfle görünüyordu.
+
+### Site
+
+Kaydetme ekranı, uygulama bir web sayfası göstermiyorsa ve imzası okunabildiyse, uygulamanın sitesini arar ve bulursa yeni kayda `https://<kayıt edilebilir alan adı>` olarak ekler. Ekranda "Bağlanacak site" satırında görünür.
+
+1. **İnternetsiz:** Android'in uygulama için doğruladığı alan adları ([Akış](#akış), 1-2. adım).
+2. **İnternetle**, yalnızca "Siteleri internetten doğrula" açıksa ve 1. adım bir şey bulmadıysa: uygulamanın bildirdiği ama doğrulanmamış alan adları ve paket adından türetilen site, en fazla 4 site, 5 saniye. Karar kuralı doldurmadakiyle aynıdır ([Akış](#akış), 3. adım). Doldurmadan farkı adayların kasaya göre süzülmemesidir: sorulan yalnızca uygulamanın kendi sitesidir; kasadaki sitelerin listesi ağa gitmez. Karşı hedef ("kasadaki sitelerin listesini ağa dökmek") bu yüzden korunur.
+3. Birden çok site doğrulanırsa paket adından türetilen site aralarındaysa o, yoksa alfabetik ilk eklenir.
+
+Sorgu ekran açılınca başlar; kullanıcı formu düzenlerken sürer. "Kaydet"e sorgu bitmeden basılırsa kayıt sitesiz kaydedilir; ekran beklemez. Site eklemek yalnızca bir adres eklemektir: sonraki doldurmalar bugünkü imza eşleşmesiyle olur, tarayıcıda da adres kuralı geçerlidir. Sitenin kendisi uygulamayı onayladığı için (Android'in doğrulaması ya da `assetlinks.json`) kayıt o sitede de doğru kayıttır.
+
+### Simge
+
+Bağlanan uygulamanın simgesi kayda girer (`LoginApp.icon`, 96 piksel kayıplı WebP, en çok 32 KiB). Simge kayıtla şifreli taşınır; masaüstünde ve uygulama telefondan kaldırılınca da görünür. Telefonda önce uygulamanın güncel simgesi gösterilir, yoksa kayıttaki.
+
+- **Yeni kayıt:** kaydetme ekranı simgeyi doğrudan koyar.
+- **Önceden bağlanmış kayıtlar** ve doldururken bağlananlar: ana uygulama açıkken arka planda simgesi olmayan bağlı uygulamalara bakılır; uygulama telefonda kuruluysa simgesi eklenir. Her paket oturumda bir kez sorulur.
+- **Senkron:** Bu arka plan yazımı kaydın zamanını yalnızca 1 ms ilerletir. Böylece öteki cihazlar simgeli sürümü alır, ama başka cihazda sonradan yapılmış gerçek bir düzenleme ezilmez (son yazan kazanır kuralı).
+- **Uyumluluk:** Simgeli kayıt [içerik sürümü 4](guvenlik-tasarimi.md#kayıt-biçimi) ile yazılır; simgesiz kayıtlar sürüm 3 kalır. 1.15 ve öncesi sürüm 4 kaydı okuyamaz; senkron ve geri yükleme tek okunamayan kayıtta dosyanın tamamını reddettiği için 1.16.0'ın senkron dosyası sürüm 7, yedeği sürüm 8 ile yazılır ve 1.15 "KeyKey'i güncelle" der (ilk incelemede bulunan hata: dosya önceki sürümle yazılsaydı 1.15 telefonun dosyasını sessizce "okunamadı" sayardı). Eşitlenen bütün cihazlar 1.16.0'a güncellenmeli.
+- Simge yalnızca görünüş içindir; eşleşmede hiçbir zaman kullanılmaz.
+
+### Seçilmeyen yollar
+
+| Yol | Neden seçilmedi |
+|---|---|
+| Masaüstünde sitenin simgesini (favicon) internetten indirmek | Kasadaki sitelerin listesi bir simge sunucusuna gider; yalnızca uygulamaya bağlı kayıtta site de yok |
+| Simgeleri ayrı bir senkron dosyasında taşımak | Senkron ve yedek biçimine yeni bir tür; eski sürümler onu da tanımaz. Kayıtta taşımak aynı şifrelemeyi ve çakışma kurallarını hazır kullanır |
+| Her kaydı sürüm 4 yazmak | Masaüstü güncellenene dek bütün düzenlenen kayıtlar orada okunamaz olurdu; yalnızca simgeli kayıt sürüm 4 |
+

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:keykey/app/ui/kk_glass.dart';
 import 'package:keykey/app/ui/kk_metrics.dart';
+import 'package:keykey/app/ui/kk_palette.dart';
 import 'package:keykey/app/ui/kk_sheet.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
 
@@ -41,8 +42,8 @@ class KkSection extends StatelessWidget {
           ),
           GlassSurface(
             child: ClipRRect(
-              borderRadius: const BorderRadius.all(
-                Radius.circular(KkMetrics.cardRadius),
+              borderRadius: BorderRadius.circular(
+                KkGlass.of(context).cardRadius,
               ),
               child: Material(
                 type: MaterialType.transparency,
@@ -129,18 +130,37 @@ class KkInfoButton extends StatelessWidget {
 
 /// Ayar satırlarındaki ve "+" kutusundaki simge: kutusuz, yazı renginde.
 class KkIconBox extends StatelessWidget {
-  const new({required this.icon, this.size = 24, super.key});
+  const new({required this.icon, this.size = 36, this.color, super.key});
 
   final IconData icon;
+
+  /// Karenin kenarı; simge bunun 20/36'sı.
   final double size;
+
+  /// Kaydın renk ailesi; verilmezse ikinci yüzey ve yazı rengi.
+  final KkItemColor? color;
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = this.color;
+    final tone = color == null ? null : itemToneOf(color, theme.brightness);
     return ExcludeSemantics(
-      child: Icon(
-        icon,
-        size: size,
-        color: Theme.of(context).colorScheme.onSurface,
+      child: SizedBox.square(
+        dimension: size,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: tone?.bg ?? KkGlass.of(context).surface2,
+            borderRadius: BorderRadius.circular(size * 10 / 36),
+          ),
+          child: Center(
+            child: Icon(
+              icon,
+              size: size * 20 / 36,
+              color: tone?.fg ?? theme.colorScheme.onSurface,
+            ),
+          ),
+        ),
       ),
     );
   }

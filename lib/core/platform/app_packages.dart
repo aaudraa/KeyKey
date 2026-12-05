@@ -15,6 +15,13 @@ abstract interface class AppPackages {
 
   Future<Uint8List?> appIcon(String packageName);
 
+  /// Kayda konacak simgenin boyutu (piksel).
+  static const recordIconSizePx = 96;
+
+  /// Kayda konacak küçük simge (WebP); uygulama yoksa ya da bu platformda
+  /// uygulama simgesi yoksa `null`.
+  Future<Uint8List?> recordIcon(String packageName);
+
   Future<String> versionName();
 
   /// Telefonun modeli, örneğin "SM-G780G"; bilinmiyorsa boş.
@@ -29,6 +36,10 @@ final class PigeonAppPackages implements AppPackages {
   @override
   Future<Uint8List?> appIcon(String packageName) =>
       _api.appIcon(packageName, AppPackages.iconSizePx);
+
+  @override
+  Future<Uint8List?> recordIcon(String packageName) =>
+      _api.appIconWebp(packageName, AppPackages.recordIconSizePx);
 
   @override
   Future<String> versionName() => _api.versionName();
@@ -49,6 +60,9 @@ final class NoAppPackages implements AppPackages {
 
   @override
   Future<Uint8List?> appIcon(String packageName) async => null;
+
+  @override
+  Future<Uint8List?> recordIcon(String packageName) async => null;
 
   @override
   Future<String> versionName() async => '';

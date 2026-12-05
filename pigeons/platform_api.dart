@@ -240,6 +240,10 @@ abstract class AppPackagesApi {
   /// KeyKey onu göremiyorsa (ana ekranda simgesi yok) `null`.
   Uint8List? appIcon(String packageName, int sizePx);
 
+  /// Kayda konacak simge: [sizePx] boyutunda, küçük olsun diye kayıplı
+  /// WebP. Uygulama yoksa `null`. Windows'ta her zaman `null`.
+  Uint8List? appIconWebp(String packageName, int sizePx);
+
   /// KeyKey'in sürüm adı.
   String versionName();
 
@@ -538,6 +542,11 @@ abstract class WindowApi {
   /// Pencere ekran görüntüsünde, kayıtta ve paylaşımda görünmez
   /// (`WDA_EXCLUDEFROMCAPTURE`). Varsayılan açık.
   void setCaptureProtection(bool enabled);
+
+  /// Başlık çubuğunun rengi (Windows 11, `DWMWA_CAPTION_COLOR` ve
+  /// `DWMWA_TEXT_COLOR`) ve koyu çerçeve. Renkler 0xAARRGGBB. Tasarım:
+  /// `resources/docs/windows-gorunumu.md`, "Pencere".
+  void setFrameColors(int caption, int text, bool dark);
 }
 
 /// Windows'un kasayı hemen kilitlemesi gereken olayları. Tasarım:

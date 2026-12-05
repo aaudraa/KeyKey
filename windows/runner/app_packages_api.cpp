@@ -11,6 +11,11 @@ ErrorOr<std::optional<std::vector<uint8_t>>> WindowsAppPackages::AppIcon(
   return std::optional<std::vector<uint8_t>>();
 }
 
+ErrorOr<std::optional<std::vector<uint8_t>>> WindowsAppPackages::AppIconWebp(
+    const std::string&, int64_t) {
+  return std::optional<std::vector<uint8_t>>();
+}
+
 ErrorOr<std::string> WindowsAppPackages::VersionName() {
   // Runner.rc'deki ProductVersion, pubspec'teki sürüm (ör. 1.15.0+22);
   // Android'deki gibi yalnızca "+" öncesi gösterilir.

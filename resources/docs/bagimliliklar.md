@@ -234,13 +234,13 @@ Ayarlar → Hakkında → Lisanslar, Flutter'ın `LicenseRegistry`'sindeki büt�
 Yeni ekran ([`licenses_screen.dart`](../../lib/features/settings/presentation/licenses_screen.dart)) üç bölümden oluşur:
 
 1. **KeyKey:** GPL-3.0, özgürlükler, "hiçbir garanti olmadan" ve telif satırı (© 2026 KeyKey geliştiricileri); lisansın tam metni.
-2. **KeyKey'in kullandıkları:** libsodium, SQLite, Flutter, zxing-cpp, zint ve stb_image, kamera eklentisi, Barlow Condensed, EFF sözcük listesi, SecLists, Public Suffix List, Argon2 ve `pointycastle` (KeePass dosyaları) ve Android kütüphaneleri; her biri ne işe yaradığı ve lisans türüyle.
+2. **KeyKey'in kullandıkları:** libsodium, SQLite, Flutter, zxing-cpp, zint ve stb_image, kamera eklentisi, Figtree yazı tipi, EFF sözcük listesi, SecLists, Public Suffix List, Argon2 ve `pointycastle` (KeePass dosyaları) ve Android kütüphaneleri; her biri ne işe yaradığı ve lisans türüyle.
 3. **Bütün paketler:** baş harflerine göre gruplanmış tam liste; her metin eksiksiz.
 
 Lisans türü metinden tanınır ([`license_catalog.dart`](../../lib/features/settings/data/license_catalog.dart)); yol göstermek içindir, metnin kendisi esastır. Başka lisansları anan metinler (OFL'deki MIT cümlesi, GPL'nin sonundaki LGPL, MPL'deki ikincil lisanslar) doğru tanınır; APK'daki 204 girdiyle denendi. Tanınan bir lisansın yanında "diğer" gösterilmez: motorun tanınmayan metinleri çoğunlukla lisans gövdesi olmayan telif satırlarıdır.
 
 - **Bozuk başlıklar:** Bazı eklentilerin `LICENSE` dosyası Flutter'ın beklediği biçimde olmadığı için metin bir satır parçasının ("-", "Copyright 2013 The Flutter Authors") altında görünüyordu (ör. `file_selector_android`). Bu metinler "Adı belirtilmemiş metinler" başlığında toplanır, kaybolmaz.
-- **Elle eklenenler** ([`licenses.dart`](../../lib/app/licenses.dart)): EFF sözcük listesi, SecLists, Barlow Condensed yazı tipi (SIL OFL 1.1), Public Suffix List, zxing-cpp, zint, stb_image, SQLite, Argon2 ve Android kütüphaneleri (Flutter yalnızca Dart paketlerini topluyor).
+- **Elle eklenenler** ([`licenses.dart`](../../lib/app/licenses.dart)): EFF sözcük listesi, SecLists, Figtree yazı tipi (SIL OFL 1.1), Public Suffix List, zxing-cpp, zint, stb_image, SQLite, Argon2 ve Android kütüphaneleri (Flutter yalnızca Dart paketlerini topluyor).
 
 ## Lisans denetimi
 
@@ -251,7 +251,7 @@ Lisanslara, KeyKey'i dağıtmanın bir yükümlülük doğurup doğurmadığın�
 | Dart paketleri | Uygulamaya giren 139 paketin lisans dosyası yeniden sınıflandırıldı: 106 BSD, 16 MIT, 4 Apache-2.0, 4 Apache-2.0 ve BSD, 1 BSD ve ISC (`sodium`, içindeki libsodium), 8 SDK. GPL, LGPL, AGPL ya da lisanssız paket yok. |
 | Android kütüphaneleri | `releaseRuntimeClasspath` yeniden listelendi; hepsi "Android libraries" kaydının kapsadığı Apache-2.0 kütüphaneleri (AndroidX, CameraX, Kotlin, Guava, Dagger, ReLinker ve notasyonlar). Yeni ya da eksik grup yok. |
 | APK'daki `NOTICES` | libsodium'un ISC metni var. Tek GPL metni KeyKey'in kendisi. |
-| Veri ve yazı tipi | EFF (CC BY 3.0, atıf var), SecLists (MIT), Public Suffix List (MPL-2.0, değiştirilmeden), Barlow Condensed (OFL 1.1, yazı tipiyle birlikte dağıtılabilir) ekranda. |
+| Veri ve yazı tipi | EFF (CC BY 3.0, atıf var), SecLists (MIT), Public Suffix List (MPL-2.0, değiştirilmeden), Figtree (OFL 1.1, yazı tipiyle birlikte dağıtılabilir) ekranda. |
 | KeyKey'in kendi bildirimi | **Eksikti, eklendi.** Telif satırı ve "garanti yoktur" bildirimi hiçbir yerde yoktu. GPL-3.0 etkileşimli programların bunu göstermesini öneriyor; şimdi Lisanslar ekranında, kullanım koşullarında ve README'de. |
 | Kullanım koşulları | **Eklendi** ([kosullar.md](../site/kosullar.md)): verilerin nerede durduğu, nasıl korunduğu, kullanıcının sorumlulukları, yapay zekâ ile yazıldığı, bağımsız denetimden geçmediği ve garanti olmadığı; ilk açılışta onay. |
 | Ad | Aramada kayıtlı bir "KeyKey" markası çıkmadı. Mac için aynı adlı, ücretli bir klavye eğitimi uygulaması var (başka bir ürün türü). Kesin sonuç için TÜRKPATENT'te ve hedef ülkelerin marka kayıtlarında arama gerekir; bu bir hukuk danışmanlığı değildir. |

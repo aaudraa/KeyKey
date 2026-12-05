@@ -198,7 +198,7 @@ void main() {
       final screen = find.byType(SettingsScreen);
       final bar = find.descendant(
         of: find.descendant(of: screen, matching: find.byType(AppBar)),
-        matching: find.text('AYARLAR'),
+        matching: find.text('Ayarlar'),
       );
       expect(bar, findsOneWidget);
       final before = tester.getRect(bar);
@@ -443,7 +443,7 @@ void main() {
           .read(vaultControllerProvider.notifier)
           .lock();
       await tester.pumpAndSettle();
-      expect(find.text('KeyKey kilitli'), findsOneWidget);
+      expect(find.text('Tekrar hoş geldin'), findsOneWidget);
 
       gate.complete();
       await tester.pumpAndSettle();
@@ -486,7 +486,7 @@ void main() {
     await tester.tap(find.text('Şimdi kilitle'));
     await tester.pumpAndSettle();
 
-    expect(find.text('KeyKey kilitli'), findsOneWidget);
+    expect(find.text('Tekrar hoş geldin'), findsOneWidget);
   });
 
   testWidgets('doğru mevcut parolayla parola değişiyor', (tester) async {
@@ -525,7 +525,7 @@ void main() {
         .lock();
     await tester.pumpAndSettle();
 
-    expect(find.text('KeyKey kilitli'), findsOneWidget);
+    expect(find.text('Tekrar hoş geldin'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

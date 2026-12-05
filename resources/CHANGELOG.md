@@ -2,6 +2,37 @@
 
 KeyKey'deki kullanıcıya görünen değişiklikler. Sürüm numaraları [anlamsal sürümlemeye](https://semver.org/lang/tr/) uyar. Yayımlanmamış değişiklikler "Yayımlanmamış" başlığı altında birikir; yayında başlık sürümün adını alır ([yayın](docs/yayin.md)).
 
+## 1.16.0
+
+### Yeni
+
+- **Yeni tasarım:** KeyKey baştan çizildi. Daha sıcak renkler, Figtree yazı tipi, büyük başlıklar, yuvarlak köşeli kutular ve her kayıt için kendi rengi. Açık ve koyu temada, telefonda ve Windows'ta aynı dil.
+- **Yeni menü:** alttaki menü tek, yalnızca simgeli bir hap: Ana sayfa, Kasa, ortada **+**, 2FA ve Ayarlar.
+- **Ana sayfa:** selamlama, kasanın sağlığı (dokununca parola raporu), son kullandığın kayıtlar ve 2FA kodların bir arada.
+- **Kasa:** arama, Favoriler, Parolalar, Kartlar (cüzdandaki gibi yan yana), Notlar, klasörler ve çöp kutusu tek ekranda; bölüm başlığına dokununca bütün liste açılır.
+- **Kilit ekranında kasa kadranı:** parolanı yazdıkça kadran döner, doğru parolada bir tur atıp açılır, yanlışta geri sarar.
+- **+ paneli:** Parola, 2FA kodu, Kart ve Not iri kutucuklarda; altında tek dokunuşla **Güçlü parola üret**.
+- **Kayıt ayrıntısı:** Düzenle, Favori ve Siteyi aç adın altında yuvarlak düğmeler; kullanıcı adını ve parolayı kopyalayan düğmeler en altta.
+- Ana sayfa, Kasa, 2FA ve Ayarlar'ın sağ üstünde kilit düğmesi.
+- **Windows'ta Windows görünümü:** bilgisayar sürümü artık bir Windows programı gibi. Solda adlı gezinme bölmesi (☰ ile daralıp genişler; üstte **+ Yeni** menüsü, altta Kilitle ve Ayarlar), Segoe UI yazı tipi, Windows'un renkleri ve sıkı ölçüleri, uygulamayla aynı renkte başlık çubuğu (Windows 11). Kayıt ayrıntısında başlığın altında komut satırı; listelerde 48 piksellik satırlar ve parola satırına sağ tıklayınca kopyalama, düzenleme, favori ve çöp kutusu menüsü. Telefondaki görünüm değişmedi.
+- **Uygulamadan kaydederken site:** bir uygulamaya kayıt olup girişi KeyKey'e kaydedince uygulamanın doğrulanmış sitesi de kayda adres olarak girer; kayıt o sitede tarayıcıda ve Windows'ta da bulunur. İnternetle doğrulama yalnızca "Siteleri internetten doğrula" açıksa yapılır ve yalnızca uygulamanın kendi sitesine sorulur.
+- **Uygulama logoları her yerde:** bağlı uygulamanın simgesi kayıtla (şifreli) taşınır; Windows'ta ve uygulama telefondan kaldırılınca da görünür. Önceden bağlanmış kayıtlara simge, KeyKey telefonda açıkken kendiliğinden eklenir. 1.16.0'ın senkron dosyasını ve yedeğini 1.15 ve öncesi okuyamaz, "KeyKey'i güncelle" der: eşitlediğin bütün cihazları (bilgisayar dahil) güncelle.
+
+### Değişenler
+
+- 2FA kodları büyük ve eşit genişlikli rakamlarla; koda dokununca kopyalanır.
+- Ayarlar'ın en üstünde yedek ve senkron durumunu tek bakışta gösteren bir kart.
+- Tanıtımdaki "Nerede ne var" yeni menüyü anlatıyor.
+
+### Düzeltilenler
+
+- + ile eklenen bir kartın ya da notun listesindeyken Kasa sekmesine dokunmak Kasa'ya dönmüyordu.
+- + panelinden açılan formlarda ilk kutu bazen klavyeyle odaklanmıyordu.
+- Parmak izi açıkken doldurmada ve kilit ekranında klavye, parmak izi penceresinden önce bir an açılıp kapanıyor, ekranın yarısı kararıyordu. Klavye artık yalnızca parmak izi iptal edilince ya da başarısız olunca açılır.
+- %200 yazı boyunda arama kutusu yazılanı kırpıyordu.
+- Telefonda kayıt ayrıntısının alttaki düğmeleri ekranın altına oturmuyor, boşlukta duruyordu.
+- Senkron başka cihazdan gelen bir değişikliği yazarken tam o saniyelerde bir kaydı favoriye, çöp kutusuna ya da klasöre almak o değişikliği bu cihazda ezebiliyordu; notlarda ezilen metin kayboluyordu. HOTP de aynı kodu ikinci kez üretebiliyordu.
+
 ## 1.15.1
 
 ### Düzeltilenler

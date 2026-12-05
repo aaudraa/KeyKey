@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keykey/app/theme.dart';
+import 'package:keykey/app/ui/kk_glass.dart';
+import 'package:keykey/app/ui/kk_palette.dart';
 import 'package:keykey/app/ui/kk_section.dart';
 
 void main() {
@@ -75,27 +77,41 @@ void main() {
     );
   });
 
-  testWidgets('simge kutusuz, yazı renginde', (tester) async {
+  testWidgets('simge 36lık yuvarlak köşeli karede; renk verilirse renkli', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light,
         home: const Scaffold(
-          body: Center(child: KkIconBox(icon: Icons.lock_rounded)),
+          body: Column(
+            children: [
+              KkIconBox(icon: Icons.lock_rounded),
+              KkIconBox(icon: Icons.sync_rounded, color: KkItemColor.blue),
+            ],
+          ),
         ),
       ),
     );
-
-    final box = find.byType(KkIconBox);
+    final glass = AppTheme.light.extension<KkGlass>()!;
+    BoxDecoration decorationOf(IconData icon) =>
+        tester
+                .widget<DecoratedBox>(
+                  find.ancestor(
+                    of: find.byIcon(icon),
+                    matching: find.byType(DecoratedBox),
+                  ),
+                )
+                .decoration
+            as BoxDecoration;
+    expect(tester.getSize(find.byType(KkIconBox).first), const Size(36, 36));
+    expect(decorationOf(Icons.lock_rounded).color, glass.surface2);
     expect(
-      find.descendant(of: box, matching: find.byType(Container)),
-      findsNothing,
+      decorationOf(Icons.lock_rounded).borderRadius,
+      BorderRadius.circular(10),
     );
-    expect(
-      find.descendant(of: box, matching: find.byType(DecoratedBox)),
-      findsNothing,
-    );
-    final icon = tester.widget<Icon>(find.byIcon(Icons.lock_rounded));
-    expect(icon.color, AppTheme.light.colorScheme.onSurface);
-    expect(tester.getSize(box), const Size(24, 24));
+    final blue = itemToneOf(KkItemColor.blue, Brightness.light);
+    expect(decorationOf(Icons.sync_rounded).color, blue.bg);
+    expect(tester.widget<Icon>(find.byIcon(Icons.sync_rounded)).color, blue.fg);
   });
 }

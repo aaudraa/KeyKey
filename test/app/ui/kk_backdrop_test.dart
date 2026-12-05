@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -39,17 +40,33 @@ Widget _host(
   );
 }
 
-bool _drifting(WidgetTester tester) =>
-    tester.state<KkBackdropState>(find.byType(KkBackdrop)).isDrifting;
+Future<ByteData> _pixels(WidgetTester tester, GlobalKey key) async {
+  final bytes = await tester.runAsync(() async {
+    final boundary =
+        key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    final image = await boundary.toImage();
+    final data = await image.toByteData();
+    image.dispose();
+    return data!;
+  });
+  return bytes!;
+}
+
+double _lumAt(ByteData bytes, int width, int x, int y) {
+  final i = (y * width + x) * 4;
+  return _luminance(
+    bytes.getUint8(i),
+    bytes.getUint8(i + 1),
+    bytes.getUint8(i + 2),
+  );
+}
 
 void main() {
   for (final (name, theme) in [
     ('açık', AppTheme.light),
     ('koyu', AppTheme.dark),
   ]) {
-    testWidgets('$name temada lekeler en kötü zemin noktasını aşmaz', (
-      tester,
-    ) async {
+    testWidgets('$name temada ışıksız zemin düz renk', (tester) async {
       tester.view.physicalSize = const Size(360, 800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -57,107 +74,44 @@ void main() {
       await tester.pumpWidget(
         _host(theme, RepaintBoundary(key: key, child: const KkBackdrop())),
       );
-
-      final glass = theme.extension<KkGlass>()!;
-      final lums = glass.worstGrounds().map(_colorLuminance).toList();
-      final lo = lums.reduce(math.min) - 0.01;
-      final hi = lums.reduce(math.max) + 0.01;
-
-      final bytes = await tester.runAsync(() async {
-        final boundary =
-            key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-        final image = await boundary.toImage();
-        final data = await image.toByteData();
-        image.dispose();
-        return data!;
-      });
-      var tinted = 0;
-      for (var i = 0; i < bytes!.lengthInBytes; i += 4) {
-        final l = _luminance(
-          bytes.getUint8(i),
-          bytes.getUint8(i + 1),
-          bytes.getUint8(i + 2),
-        );
-        expect(l, inInclusiveRange(lo, hi), reason: 'piksel ${i ~/ 4}');
-        // Renksiz lekeler koyu zeminde çok hafif (telefon denemesi 6):
-        // eşik küçük.
-        if ((l - lums.first).abs() > 0.001) tinted++;
+      final want = _colorLuminance(theme.extension<KkGlass>()!.ground);
+      final bytes = await _pixels(tester, key);
+      for (final (x, y) in [(180, 10), (10, 400), (350, 790)]) {
+        expect(_lumAt(bytes, 360, x, y), closeTo(want, 0.003));
       }
-      // Lekeler gerçekten çizilmiş olmalı.
-      expect(tinted, greaterThan(10000));
+    });
+
+    testWidgets('$name temada tepede sıcak ışık, aşağısı düz zemin', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final glass = theme.extension<KkGlass>()!;
+      final key = GlobalKey();
+      await tester.pumpWidget(
+        _host(
+          theme,
+          RepaintBoundary(
+            key: key,
+            child: KkBackdrop(glow: glass.glow),
+          ),
+        ),
+      );
+      final ground = _colorLuminance(glass.ground);
+      final bytes = await _pixels(tester, key);
+      const i = (20 * 360 + 180) * 4;
+      // Tepede turunculaşır: kırmızı yeşilden belirgin fazla.
+      expect(bytes.getUint8(i) - bytes.getUint8(i + 1), greaterThan(4));
+      expect(_lumAt(bytes, 360, 180, 700), closeTo(ground, 0.003));
     });
   }
 
-  testWidgets('kaymayan zemin kare istemez', (tester) async {
-    await tester.pumpWidget(_host(AppTheme.light, const KkBackdrop()));
-    await tester.pump();
-    expect(tester.binding.hasScheduledFrame, isFalse);
-  });
-
-  testWidgets('süren hareket açıkken zemin kayar, kare istiyor', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _host(AppTheme.light, const KkBackdrop(), ambient: true),
-    );
-    await tester.pump();
-    await tester.binding.delayed(const Duration(milliseconds: 100));
-    expect(tester.binding.hasScheduledFrame, isTrue);
-  });
-
-  testWidgets('kayan zemin saniyede 15 kareden fazla istemez', (tester) async {
-    await tester.pumpWidget(
-      _host(AppTheme.light, const KkBackdrop(), ambient: true),
-    );
-    await tester.pump();
-    // Her karede değil: zemin ve üstündeki bulanık camlar
-    // ekranın kare hızında yeniden çizilmesin.
-    expect(tester.binding.hasScheduledFrame, isFalse);
-    await tester.binding.delayed(const Duration(milliseconds: 30));
-    expect(tester.binding.hasScheduledFrame, isFalse);
-    await tester.binding.delayed(const Duration(milliseconds: 50));
-    expect(tester.binding.hasScheduledFrame, isTrue);
-  });
-
-  testWidgets('görünmeyen (TickerMode kapalı) kayan zemin durur', (
-    tester,
-  ) async {
+  testWidgets('zemin hareket etmez, kare istemez', (tester) async {
     await tester.pumpWidget(
       _host(
         AppTheme.light,
-        const TickerMode(enabled: false, child: KkBackdrop()),
-        ambient: true,
-      ),
-    );
-    await tester.pump(const Duration(seconds: 1));
-    expect(tester.binding.hasScheduledFrame, isFalse);
-  });
-
-  testWidgets('animasyon ayarı açılıp kapanınca kayan zemin çökmüyor', (
-    tester,
-  ) async {
-    for (final off in [false, true, false, true, false]) {
-      await tester.pumpWidget(
-        _host(
-          AppTheme.light,
-          const KkBackdrop(),
-          disableAnimations: off,
-          ambient: true,
-        ),
-      );
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    expect(tester.takeException(), isNull);
-    await tester.binding.delayed(const Duration(milliseconds: 100));
-    expect(tester.binding.hasScheduledFrame, isTrue);
-  });
-
-  testWidgets('animasyonlar kapalıyken kayan zemin de durur', (tester) async {
-    await tester.pumpWidget(
-      _host(
-        AppTheme.light,
-        const KkBackdrop(),
-        disableAnimations: true,
+        const KkBackdrop(glow: Colors.orange),
         ambient: true,
       ),
     );
@@ -165,65 +119,59 @@ void main() {
     expect(tester.binding.hasScheduledFrame, isFalse);
   });
 
-  testWidgets('KkAmbient yoksa zemin durgun (testler ve doldurma penceresi)', (
+  // Proje sahibi (2026-12-05): YouTube'daki gibi ışık içerikle birlikte
+  // kayar; kaydırınca üstteki sabit şerit zeminle aynı renk olur, en üste
+  // dönünce ışık geri gelir.
+  testWidgets('ışık içerikle kayar, en üste dönünce geri gelir', (
     tester,
   ) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light,
-        home: const KkScaffold(body: Text('içerik')),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(_drifting(tester), isFalse);
-  });
-
-  testWidgets('kilit ekranının zemini hızlı, diğerleri sakin döngüde', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _host(AppTheme.light, const KkBackdrop(), ambient: true),
-    );
-    expect(
-      tester.state<KkBackdropState>(find.byType(KkBackdrop)).period,
-      KkMotion.calmDrift,
-    );
-    await tester.pumpWidget(
-      _host(AppTheme.light, const KkBackdrop(lively: true), ambient: true),
-    );
-    expect(
-      tester.state<KkBackdropState>(find.byType(KkBackdrop)).period,
-      KkMotion.drift,
-    );
-  });
-
-  testWidgets('kaydırırken zemin durur, bırakınca devam eder', (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final glass = AppTheme.light.extension<KkGlass>()!;
+    final key = GlobalKey();
     await tester.pumpWidget(
       _host(
         AppTheme.light,
-        KkScaffold(
-          body: ListView(
-            children: [
-              for (var i = 0; i < 50; i++)
-                SizedBox(height: 60, child: Text('satır $i')),
-            ],
+        RepaintBoundary(
+          key: key,
+          child: KkScaffold(
+            glow: glass.glow,
+            body: ListView(children: const [SizedBox(height: 3000)]),
           ),
         ),
-        ambient: true,
       ),
     );
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(_drifting(tester), isTrue);
+    final ground = _colorLuminance(glass.ground);
+    bool warmAtTop(ByteData bytes) {
+      const i = (20 * 360 + 180) * 4;
+      return bytes.getUint8(i) - bytes.getUint8(i + 1) > 4;
+    }
 
-    final gesture = await tester.startGesture(const Offset(180, 400));
-    await gesture.moveBy(const Offset(0, -200));
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(_drifting(tester), isFalse);
+    expect(warmAtTop(await _pixels(tester, key)), isTrue);
 
-    await gesture.up();
-    await tester.pump(const Duration(seconds: 2));
-    await tester.pump(const Duration(seconds: 1));
-    expect(_drifting(tester), isTrue);
+    await tester.drag(find.byType(ListView), const Offset(0, -700));
+    await tester.pumpAndSettle();
+    final scrolled = await _pixels(tester, key);
+    expect(warmAtTop(scrolled), isFalse);
+    expect(_lumAt(scrolled, 360, 180, 20), closeTo(ground, 0.003));
+
+    await tester.drag(find.byType(ListView), const Offset(0, 2000));
+    await tester.pumpAndSettle();
+    expect(warmAtTop(await _pixels(tester, key)), isTrue);
+  });
+
+  testWidgets('KkScaffold ışığı zemine iletir', (tester) async {
+    await tester.pumpWidget(
+      _host(
+        AppTheme.dark,
+        const KkScaffold(glow: Colors.orange, body: SizedBox.expand()),
+      ),
+    );
+    expect(
+      tester.widget<KkBackdrop>(find.byType(KkBackdrop)).glow,
+      Colors.orange,
+    );
   });
 
   testWidgets("KkScaffold zemini çizer ve kendi Scaffold'u saydam", (

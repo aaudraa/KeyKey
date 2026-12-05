@@ -23,7 +23,8 @@ void main() {
     expect(textOf('SQLite'), contains('public domain'));
     expect(textOf('Argon2'), contains('CC0 1.0'));
     expect(textOf('Argon2'), contains('Apache License'));
-    expect(textOf('Barlow Condensed'), contains('SIL Open Font License'));
+    expect(textOf('Figtree'), contains('SIL Open Font License'));
+    expect(textOf('Figtree'), contains('The Figtree Project Authors'));
     expect(textOf('Android libraries'), contains('AndroidX'));
     expect(textOf('Android libraries'), contains('Version 2.0, January 2004'));
   });

@@ -3,14 +3,20 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:keykey/app/ui/kk_glass.dart';
+import 'package:keykey/app/ui/kk_group.dart';
 import 'package:keykey/app/ui/kk_metrics.dart';
 import 'package:keykey/app/ui/kk_motion.dart';
 import 'package:keykey/app/ui/kk_pressable.dart';
 
-/// Listelerdeki cam kart. Normal yazı boyutunda hepsi aynı boydadır:
+/// Listelerdeki kayıt satırı. Tek başına yüzey renginde, köşesi 24 olan
+/// bir kutu çizer; [KkGroup] içindeyse kutuyu grup çizer, satır yalnızca
+/// içeriği taşır. Normal yazı boyutunda hepsi aynı boydadır:
 /// başlık ve alt yazı tek satırda kesilir. Telefonun yazı boyutu büyüyünce
 /// kart da büyür, yoksa metin kesilir (erişilebilirlik). Arkasını
 /// bulanıklaştırmaz; liste takılmadan kayar.
+///
+/// Windows görünümünde ([KkGlass.fluent]) satır sıkıdır: varsayılan boyda
+/// [fluentHeight], baştaki görsel 32 piksel (`windows-gorunumu.md`).
 class KkCard extends StatefulWidget {
   const new({
     required this.title,
@@ -25,8 +31,15 @@ class KkCard extends StatefulWidget {
     this.flash = false,
     this.selected,
     this.longPressHint,
+    this.onSecondaryTapUp,
     super.key,
   });
+
+  /// Windows görünümünde varsayılan satır boyu.
+  static const double fluentHeight = 48;
+
+  /// Sağ tık (Windows'ta satırın menüsü).
+  final GestureTapUpCallback? onSecondaryTapUp;
 
   /// Toplu seçimde satırın durumu; seçim modu dışında `null`. Seçili satır
   /// hafif vurgulanır, ekran okuyucu "seçili" der.
@@ -70,10 +83,6 @@ class KkCard extends StatefulWidget {
 }
 
 class _KkCardState extends State<KkCard> with SingleTickerProviderStateMixin {
-  static const _radius = BorderRadius.all(
-    Radius.circular(KkMetrics.cardRadius),
-  );
-
   /// Yalnızca parlayan kartta kurulur.
   AnimationController? _flash;
   bool _flashPending = false;
@@ -128,6 +137,16 @@ class _KkCardState extends State<KkCard> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final fluent = KkGlass.of(context).fluent;
+    final minHeight = fluent && widget.minHeight == KkMetrics.cardHeight
+        ? KkCard.fluentHeight
+        : widget.minHeight;
+    final leading = widget.leading == null || !fluent
+        ? widget.leading
+        : SizedBox.square(
+            dimension: 32,
+            child: FittedBox(child: widget.leading),
+          );
 
     final Widget texts = Column(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -135,7 +154,7 @@ class _KkCardState extends State<KkCard> with SingleTickerProviderStateMixin {
       children: [
         DefaultTextStyle.merge(
           style: theme.textTheme.titleSmall?.copyWith(
-            fontSize: KkMetrics.cardTitle,
+            fontSize: fluent ? 14 : KkMetrics.cardTitle,
             fontWeight: FontWeight.w600,
           ),
           maxLines: 1,
@@ -145,7 +164,7 @@ class _KkCardState extends State<KkCard> with SingleTickerProviderStateMixin {
         if (widget.subtitle != null)
           DefaultTextStyle.merge(
             style: theme.textTheme.bodySmall?.copyWith(
-              fontSize: KkMetrics.cardSubtitle,
+              fontSize: fluent ? 12 : KkMetrics.cardSubtitle,
               color: theme.colorScheme.onSurfaceVariant,
             ),
             maxLines: 1,
@@ -157,17 +176,14 @@ class _KkCardState extends State<KkCard> with SingleTickerProviderStateMixin {
 
     final content = Padding(
       padding: EdgeInsetsDirectional.only(
-        start: widget.leading == null ? 16 : 11,
+        start: leading == null ? 16 : 11,
         end: widget.trailing == null ? 16 : 4,
         top: 3,
         bottom: 3,
       ),
       child: Row(
         children: [
-          if (widget.leading != null) ...[
-            widget.leading!,
-            const SizedBox(width: 12),
-          ],
+          if (leading != null) ...[leading, const SizedBox(width: 12)],
           Expanded(child: texts),
           ?widget.trailing,
         ],
@@ -179,40 +195,44 @@ class _KkCardState extends State<KkCard> with SingleTickerProviderStateMixin {
     final selectedTint = widget.selected ?? false
         ? KkGlass.of(context).accent.withValues(alpha: 0.14)
         : null;
-    final Widget card = GlassSurface(
-      child: AnimatedBuilder(
-        animation: _flash ?? kAlwaysDismissedAnimation,
-        builder: (context, child) => DecoratedBox(
-          key: KkCard.flashKey,
-          decoration: BoxDecoration(
-            color: selectedTint == null
-                ? ink.withValues(alpha: _flashAlpha)
-                : Color.alphaBlend(
-                    ink.withValues(alpha: _flashAlpha),
-                    selectedTint,
-                  ),
-            borderRadius: _radius,
-          ),
-          child: child,
+    final grouped = KkGroup.contains(context);
+    final radius = grouped
+        ? BorderRadius.zero
+        : BorderRadius.circular(KkGlass.of(context).cardRadius);
+    final Widget body = AnimatedBuilder(
+      animation: _flash ?? kAlwaysDismissedAnimation,
+      builder: (context, child) => DecoratedBox(
+        key: KkCard.flashKey,
+        decoration: BoxDecoration(
+          color: selectedTint == null
+              ? ink.withValues(alpha: _flashAlpha)
+              : Color.alphaBlend(
+                  ink.withValues(alpha: _flashAlpha),
+                  selectedTint,
+                ),
+          borderRadius: radius,
         ),
-        child: Material(
-          type: MaterialType.transparency,
-          child: Semantics(
-            customSemanticsActions: widget.customSemanticsActions,
-            onLongPressHint: widget.longPressHint,
-            child: InkWell(
-              borderRadius: _radius,
-              onTap: widget.onTap,
-              onLongPress: widget.onLongPress,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: widget.minHeight),
-                child: content,
-              ),
+        child: child,
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: Semantics(
+          customSemanticsActions: widget.customSemanticsActions,
+          onLongPressHint: widget.longPressHint,
+          child: InkWell(
+            borderRadius: radius,
+            onTap: widget.onTap,
+            onLongPress: widget.onLongPress,
+            onSecondaryTapUp: widget.onSecondaryTapUp,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: minHeight),
+              child: content,
             ),
           ),
         ),
       ),
     );
+    final card = grouped ? body : GlassSurface(child: body);
     return Semantics(
       label: widget.semanticLabel,
       container: widget.semanticLabel != null || widget.selected != null,

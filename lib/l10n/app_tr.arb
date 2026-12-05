@@ -1,10 +1,15 @@
 {
   "@@locale": "tr",
+  "navHome": "Ana sayfa",
+  "navVault": "Kasa",
   "navPasswords": "Parolalar",
   "navCards": "Kartlar",
   "navNotes": "Notlar",
   "navAuthenticator": "2FA",
   "navSettings": "Ayarlar",
+  "navNew": "Yeni",
+  "navLock": "Kilitle",
+  "navPaneToggle": "Gezinmeyi aç ya da kapat",
   "secretShow": "Göster",
   "secretHide": "Gizle",
   "setupTitle": "Kasa oluştur",
@@ -43,6 +48,10 @@
   "recoveryKeyInvalid": "Bu anahtarda yazım hatası var. Karakterleri tek tek kontrol et.",
   "recoveryKeyWrong": "Bu anahtar bu kasaya ait değil.",
   "lockTitle": "KeyKey kilitli",
+  "lockWelcome": "Tekrar hoş geldin",
+  "lockWelcomeBody": "Kasanı açmak için ana parolanı gir.",
+  "lockOpenVault": "Kasayı aç",
+  "recoveryWarningTitle": "Önemli",
   "lockPasswordLabel": "Ana parola",
   "lockOpen": "Aç",
   "lockOpening": "Açılıyor…",
@@ -112,10 +121,119 @@
   "vaultSortRecent": "Son değişene göre sırala",
   "vaultAdd": "Ekle",
   "vaultFavorites": "Favoriler",
+  "vaultPickFolder": "Klasör seç",
+  "vaultClearFilter": "Süzgeci kaldır",
   "vaultEmpty": "Henüz parola yok. Eklemek için alttaki + düğmesine dokun.",
   "cardsEmpty": "Henüz kart yok. Banka kartı eklemek için alttaki + düğmesine dokun.",
   "notesEmpty": "Henüz not yok. Güvenli not eklemek için alttaki + düğmesine dokun.",
   "vaultNoResults": "Eşleşen kayıt yok.",
+  "detailFavorite": "Favori",
+  "detailCopyUsername": "Kullanıcı adını kopyala",
+  "detailCopyNumber": "Numarayı kopyala",
+  "detailCopyExpiry": "Son kullanma tarihini kopyala",
+  "detailInFolder": "{folder} klasöründe",
+  "@detailInFolder": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "detailCustomFields": "Özel alanlar",
+  "detailPasskeys": "Passkey'ler",
+  "detailApps": "Bağlı uygulamalar",
+  "greetingMorning": "Günaydın",
+  "greetingDay": "İyi günler",
+  "greetingEvening": "İyi akşamlar",
+  "greetingNight": "İyi geceler",
+  "homeRecordCount": "{count, plural, other{{count} kayıt}}",
+  "@homeRecordCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeCodeCount": "{count, plural, other{{count} 2FA kodu}}",
+  "@homeCodeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeSummary": "Kasanda {contents} var",
+  "@homeSummary": {
+    "placeholders": {
+      "contents": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSummaryAnd": "{first} ve {second}",
+  "@homeSummaryAnd": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSummaryEmpty": "Kasan henüz boş",
+  "homeRecent": "Son kullanılanlar",
+  "homeOtps": "2FA kodları",
+  "homeOtpReveal": "Göster",
+  "homeWelcomeTitle": "KeyKey'e hoş geldin",
+  "homeWelcomeBody": "İlk parolanı ekle ya da başka bir uygulamadan aktar.",
+  "homeWelcomeImport": "Başka bir uygulamadan aktar",
+  "healthGood": "Kasa sağlığı iyi",
+  "healthFair": "Kasa sağlığı orta",
+  "healthPoor": "Kasa sağlığı zayıf",
+  "healthWeak": "{count, plural, other{{count} zayıf}}",
+  "@healthWeak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthReused": "{count, plural, other{{count} tekrar eden}}",
+  "@healthReused": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthClean": "Sorun yok",
+  "backupReminderTitle": "Yedek alma zamanı",
+  "vaultSearchAll": "Kasada ara",
+  "vaultSearchAllCount": "{count, plural, other{{count} kayıtta ara}}",
+  "@vaultSearchAllCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultSeeAll": "Tümünü gör",
+  "vaultFolders": "Klasörler",
+  "vaultFolderCount": "{count, plural, other{{count} kayıt}}",
+  "@vaultFolderCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultTrashLogins": "Silinen parolalar",
+  "vaultTrashCards": "Silinen kartlar",
+  "vaultTrashNotes": "Silinen notlar",
+  "vaultEmptyTitle": "İlk kaydını ekle",
+  "vaultEmptyBody": "Parolalar, kartlar ve notlar burada bir arada durur.",
+  "vaultAddPassword": "Parola ekle",
   "vaultUnreadable": "{count, plural, other{{count} kayıt okunamadı. Bu kayıtlara dokunulmadı.}}",
   "loginNotFound": "Bu kayıt artık yok.",
   "loginFavorite": "Favorilere ekle",
@@ -212,7 +330,7 @@
   "licensesPurposeUi": "Arayüz",
   "licensesPurposeQr": "QR kod okuma",
   "licensesPurposeCamera": "Kamera",
-  "licensesPurposeFont": "Başlık yazı tipi",
+  "licensesPurposeFont": "Yazı tipi",
   "licensesPurposePassphrase": "Parola cümlesi sözcükleri",
   "licensesPurposeCommon": "Yaygın parola uyarısı",
   "licensesPurposeDomains": "Otomatik doldurmada site eşleştirme",
@@ -251,9 +369,8 @@
   "introOfflineBody": "Hesap yok, sunucu yok. Kasan bu cihazda şifreli durur. İnternete yalnızca senin başlattığın denetimler çıkar; parolaların gitmez.",
   "introTourTitle": "Nerede ne var",
   "introTourBody": "Alttaki menüden her şeye ulaşırsın.",
-  "introTourVault": "Site ve uygulama girişlerin",
-  "introTourCards": "Banka kartların",
-  "introTourNotes": "Güvenli notların",
+  "introTourHome": "Selamlama, kasa sağlığı ve son kullanılanlar",
+  "introTourKasa": "Parolaların, kartların ve notların",
   "introTourOtp": "Doğrulama kodların",
   "introTourSettings": "Yedek, doldurma ve tema",
   "introTourAdd": "Yeni parola, kart, not ya da 2FA kodu",
@@ -281,7 +398,8 @@
   "loginOpenSite": "Siteyi aç",
   "webPageNoBrowser": "Bu adresi açacak bir tarayıcı bulunamadı.",
   "copiedWillClear": "Kopyalandı. Pano {seconds} saniye sonra temizlenecek.",
-  "otpEmpty": "Henüz 2FA hesabı yok. İlkini kurmak için alttaki + düğmesine dokun.",
+  "otpEmpty": "Henüz 2FA hesabı yok",
+  "otpEmptyBody": "İlkini kurmak için alttaki + düğmesine dokun.",
   "otpDuplicateTitle": "Bu hesap zaten ekli",
   "otpDuplicateMessage": "Aynı gizli anahtarla bir 2FA hesabı zaten var; çöp kutusunda da olabilir. Yine de eklersen iki kopyası olur.",
   "otpDuplicateAdd": "Yine de ekle",
@@ -292,6 +410,7 @@
   "otpGenerate": "Kod üret",
   "otpCounterExhausted": "Bu hesabın sayacı sona ulaştı; yeni kod üretilemiyor.",
   "otpSecondsLeft": "{seconds, plural, other{{seconds} saniye kaldı}}",
+  "otpTapHint": "Koda dokun, kopyalansın.",
   "otpCopyCode": "Kodu kopyala",
   "otpClockHelp": "Kodlar tutmuyor mu?",
   "otpClockHelpTitle": "Cihaz saatini kontrol et",
@@ -577,7 +696,9 @@
   "addPassword": "Parola",
   "addPasswordHint": "Site ya da uygulama girişi",
   "addOtp": "2FA kodu",
-  "addOtpHint": "QR tara, elle gir ya da içe aktar",
+  "addOtpHint": "QR, görsel ya da elle",
+  "addGenerator": "Güçlü parola üret",
+  "generatorCopy": "Kopyala",
   "addBack": "Geri",
   "addClose": "Kapat",
   "vaultSearchCount": "{count, plural, other{{count} parolada ara}}",
@@ -607,6 +728,13 @@
   "formAnotherSite": "Başka site",
   "formRemoveField": "Alanı kaldır",
   "loginGenerate": "Üret",
+  "statusBackedUp": "Kasan yedekli",
+  "statusNoBackup": "Henüz yedek almadın",
+  "statusSyncFailed": "Senkron hata verdi",
+  "statusSyncOff": "Senkron kapalı",
+  "statusSyncOn": "{provider} ile eşit · {time}",
+  "statusSyncNever": "{provider} · henüz eşitlenmedi",
+  "statusBackupWhy": "Cihaz kaybolursa kayıtlarını ancak bir yedekle geri alırsın.",
   "backupStatusNever": "Henüz yedek yok",
   "backupStatusToday": "Son yedek bugün",
   "backupStatusDays": "{count, plural, other{Son yedek {count} gün önce}}",
@@ -627,7 +755,7 @@
     }
   },
   "addCard": "Kart",
-  "addCardHint": "Banka ve kredi kartları",
+  "addCardHint": "Banka ya da kredi kartı",
   "cardNewTitle": "Yeni kart",
   "cardholder": "Kart sahibi",
   "cardNumber": "Kart numarası",
@@ -639,12 +767,12 @@
   "cardNumberWarning": "Bu numara bir kart numarasına benzemiyor. Yine de kaydedebilirsin.",
   "cardExpiryInvalid": "Ay 01-12, yıl iki haneli olmalı.",
   "cardCopyNumber": "Kart numarasını kopyala",
-  "addNote": "Güvenli not",
-  "addNoteHint": "Wi-Fi, kapı kodu, kurtarma kodları",
+  "addNote": "Not",
+  "addNoteHint": "Güvenli not",
   "noteNewTitle": "Yeni not",
   "noteText": "Metin",
   "noteTooLong": "Not en çok 64 KiB olabilir. Fazlası eklenmedi.",
-  "noteCopy": "Metni kopyala",
+  "noteCopy": "Notu kopyala",
   "restoreSummaryAll": "{date} tarihli yedek: {logins} parola, {otps} 2FA hesabı, {cards} kart ve {notes} not.",
   "restoreNewerVersion": "Bu yedek KeyKey'in daha yeni bir sürümüyle alınmış. Uygulamayı güncelleyip yeniden dene.",
   "backupTooLarge": "Kasa tek yedek dosyasına sığmıyor (64 MB sınırı). Büyük notları kısaltıp yeniden dene.",

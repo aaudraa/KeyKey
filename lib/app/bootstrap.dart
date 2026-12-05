@@ -16,6 +16,7 @@ import 'package:keykey/core/platform/qr_image_reader.dart';
 import 'package:keykey/core/platform/sensitive_clipboard.dart';
 import 'package:keykey/core/platform/web_links.dart';
 import 'package:keykey/core/platform/window_events.dart';
+import 'package:keykey/core/platform/window_frame.dart';
 import 'package:keykey/core/storage/storage_exceptions.dart';
 import 'package:keykey/core/storage/vault_database.dart';
 import 'package:keykey/core/storage/vault_store.dart';
@@ -40,9 +41,11 @@ import 'package:keykey/features/sync/application/sync_controller.dart';
 import 'package:keykey/features/sync/application/sync_service.dart';
 import 'package:keykey/features/sync/application/sync_transports.dart';
 import 'package:keykey/features/vault/application/logins_controller.dart';
+import 'package:keykey/features/vault/application/recent_records_controller.dart';
 import 'package:keykey/features/vault/application/records_controller.dart';
 import 'package:keykey/features/vault/application/vault_transaction.dart';
 import 'package:keykey/features/vault/data/login_repository.dart';
+import 'package:keykey/features/vault/data/recent_records_store.dart';
 import 'package:keykey/features/vault/data/vault_record_repository.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sodium/sodium_sumo.dart';
@@ -133,6 +136,7 @@ Future<List<Override>> bootstrap() async {
     appPackagesProvider.overrideWithValue(platform.appPackages),
     webLinksProvider.overrideWithValue(platform.webLinks),
     windowEventsProvider.overrideWithValue(platform.windowEvents),
+    windowFrameProvider.overrideWithValue(platform.windowFrame),
     backupServiceProvider.overrideWithValue(
       BackupService(sodium: sodium, store: store),
     ),
@@ -172,6 +176,10 @@ Future<List<Override>> bootstrap() async {
     otpRepositoryFactoryProvider.overrideWithValue(
       (session) =>
           OtpRepository(store: store, session: session, sodium: sodium),
+    ),
+    recentRecordsStoreFactoryProvider.overrideWithValue(
+      (session) =>
+          RecentRecordsStore(store: store, session: session, sodium: sodium),
     ),
     initialVaultStatusProvider.overrideWithValue(
       await loadVaultStatus(service),

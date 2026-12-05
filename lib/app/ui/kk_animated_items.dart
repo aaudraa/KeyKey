@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:keykey/app/ui/kk_entrance.dart';
+import 'package:keykey/app/ui/kk_glass.dart';
+import 'package:keykey/app/ui/kk_group.dart';
 import 'package:keykey/app/ui/kk_motion.dart';
 import 'package:keykey/app/ui/kk_pressable.dart';
 
@@ -24,6 +26,7 @@ class KkAnimatedItems<T> extends StatefulWidget {
     required this.items,
     required this.keyOf,
     required this.itemBuilder,
+    this.itemGap = gap,
     super.key,
   });
 
@@ -42,6 +45,9 @@ class KkAnimatedItems<T> extends StatefulWidget {
   /// Öğenin kalıcı kimliği (ör. kayıt kimliği).
   final Object Function(T item) keyOf;
   final Widget Function(BuildContext context, T item, int index) itemBuilder;
+
+  /// Öğelerin altındaki boşluk; grup kutusunda 0.
+  final double itemGap;
 
   @override
   State<KkAnimatedItems<T>> createState() => _KkAnimatedItemsState<T>();
@@ -107,6 +113,7 @@ class _KkAnimatedItemsState<T> extends State<KkAnimatedItems<T>> {
             CurveTween(curve: const FlippedCurve(KkMotion.exit)),
           ),
           removing: true,
+          gap: widget.itemGap,
           child: widget.itemBuilder(context, item, i),
         ),
         duration: duration,
@@ -130,6 +137,7 @@ class _KkAnimatedItemsState<T> extends State<KkAnimatedItems<T>> {
         itemBuilder: (context, index, animation) => _Slot(
           presence: animation.drive(CurveTween(curve: KkMotion.standard)),
           removing: false,
+          gap: widget.itemGap,
           child: widget.itemBuilder(context, widget.items[index], index),
         ),
       ),
@@ -143,12 +151,14 @@ class _Slot extends StatelessWidget {
   const new({
     required this.presence,
     required this.removing,
+    required this.gap,
     required this.child,
   });
 
   /// 1: tam yerinde, 0: yok.
   final Animation<double> presence;
   final bool removing;
+  final double gap;
   final Widget child;
 
   @override
@@ -170,7 +180,7 @@ class _Slot extends StatelessWidget {
           child: IgnorePointer(
             ignoring: removing,
             child: Padding(
-              padding: const EdgeInsets.only(bottom: KkAnimatedItems.gap),
+              padding: EdgeInsets.only(bottom: gap),
               child: child,
             ),
           ),
@@ -192,8 +202,16 @@ class KkItemsView<T> extends StatelessWidget {
     required this.padding,
     this.header,
     this.controller,
+    this.grouped = false,
     super.key,
   });
+
+  /// Gruplu listenin kutusu (testler için).
+  static const Key groupKey = ValueKey('kk-items-group');
+
+  /// Satırlar tek bir grup kutusunda, aralarında ayraçla durur (tasarım
+  /// belgesi, "Kayıt satırı ve grup kutusu").
+  final bool grouped;
 
   final ScrollController? controller;
 
@@ -214,6 +232,40 @@ class KkItemsView<T> extends StatelessWidget {
   /// Boş durumun yükselme payı.
   static const double emptyRise = 8;
 
+  Widget _items() => KkAnimatedItems<T>(
+    items: items,
+    keyOf: keyOf,
+    itemBuilder: (context, item, index) =>
+        KkEntrance(index: index, child: itemBuilder(context, item, index)),
+  );
+
+  Widget _groupedItems(BuildContext context) => DecoratedSliver(
+    key: groupKey,
+    decoration: BoxDecoration(
+      color: KkGlass.of(context).fill,
+      borderRadius: BorderRadius.circular(KkGlass.of(context).cardRadius),
+    ),
+    sliver: KkGroup.scope(
+      child: KkAnimatedItems<T>(
+        items: items,
+        keyOf: keyOf,
+        itemGap: 0,
+        itemBuilder: (context, item, index) => KkEntrance(
+          index: index,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (index > 0)
+                const Divider(height: 1, indent: KkGroup.defaultIndent),
+              itemBuilder(context, item, index),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     return KkEntranceScope(
@@ -222,17 +274,12 @@ class KkItemsView<T> extends StatelessWidget {
         slivers: [
           if (header != null) SliverToBoxAdapter(child: header),
           SliverPadding(
-            padding: padding.copyWith(
-              bottom: math.max(0, padding.bottom - KkAnimatedItems.gap),
-            ),
-            sliver: KkAnimatedItems<T>(
-              items: items,
-              keyOf: keyOf,
-              itemBuilder: (context, item, index) => KkEntrance(
-                index: index,
-                child: itemBuilder(context, item, index),
-              ),
-            ),
+            padding: grouped
+                ? padding
+                : padding.copyWith(
+                    bottom: math.max(0, padding.bottom - KkAnimatedItems.gap),
+                  ),
+            sliver: grouped ? _groupedItems(context) : _items(),
           ),
           if (items.isEmpty)
             SliverFillRemaining(

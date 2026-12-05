@@ -39,52 +39,46 @@ class KkCircleButton extends StatelessWidget {
   }
 }
 
-/// Ekran başlıklarının yazı tipi: Barlow Condensed ExtraBold Italic
-/// (SIL OFL 1.1, `resources/assets/fonts`).
-const kkTitleFont = 'BarlowCondensed';
-
-/// Başlığın büyük harfli hali. Dart'ın `toUpperCase`'i dile bakmaz;
-/// Türkçede "i" noktalı "İ" olmalı.
-String kkUpperTitle(String text, Locale locale) {
-  final dotted = switch (locale.languageCode) {
-    'tr' || 'az' => text.replaceAll('i', 'İ'),
-    _ => text,
-  };
-  return dotted.toUpperCase();
-}
-
 /// Kök ekranlardaki üst çubuk: solda başlık. Başlık sabittir; kaydırınca
-/// büyüyüp küçülmez (telefon denemesi 5). Proje sahibinin isteğiyle spor
-/// başlıkları gibi: dar, eğik, çok kalın, büyük harf, hafif aralıklı.
-/// Ekran okuyucu başlığı düz yazılışıyla okur.
+/// büyüyüp küçülmez (telefon denemesi 5). Cümle düzeninde, 32/40, w700
+/// (tasarım belgesi, "Yazı").
 PreferredSizeWidget kkRootAppBar(
   BuildContext context, {
   required String title,
   List<Widget> actions = const [],
+  Widget? logo,
 }) {
   final theme = Theme.of(context);
+  // Windows görünümünde Fluent'in sayfa başlığı: 28, yarı kalın.
+  final fluent = KkGlass.of(context).fluent;
+  final size = fluent ? KkMetrics.subTitle : KkMetrics.rootTitle;
+  final text = Text(
+    title,
+    style: theme.textTheme.headlineMedium?.copyWith(
+      fontSize: size,
+      height: (fluent ? 36 : 40) / size,
+      fontWeight: fluent ? FontWeight.w600 : FontWeight.w700,
+      letterSpacing: fluent ? 0 : -0.4,
+      color: theme.colorScheme.onSurface,
+    ),
+  );
   return AppBar(
     automaticallyImplyLeading: false,
     toolbarHeight: KkMetrics.rootBarHeight,
     titleSpacing: 20,
     title: Semantics(
       header: true,
-      // Uzun başlık (ör. "YENİ ANA PAROLA") sığmazsa küçülür, taşmaz.
+      // Uzun başlık (ör. "Yeni ana parola") sığmazsa küçülür, taşmaz.
       child: FittedBox(
         fit: BoxFit.scaleDown,
         alignment: AlignmentDirectional.centerStart,
-        child: Text(
-          kkUpperTitle(title, Localizations.localeOf(context)),
-          semanticsLabel: title,
-          style: theme.textTheme.headlineMedium?.copyWith(
-            fontFamily: kkTitleFont,
-            fontSize: KkMetrics.rootTitle,
-            fontWeight: FontWeight.w800,
-            fontStyle: FontStyle.italic,
-            letterSpacing: 1.2,
-            color: theme.colorScheme.onSurface,
-          ),
-        ),
+        // Ana sayfada başlığın önünde K logosu.
+        child: logo == null
+            ? text
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [logo, const SizedBox(width: 10), text],
+              ),
       ),
     ),
     actions: [...actions, const SizedBox(width: 8)],
@@ -166,21 +160,28 @@ PreferredSizeWidget kkAppBar(
 }) {
   final canPop = ModalRoute.of(context)?.impliesAppBarDismissal ?? false;
   final theme = Theme.of(context);
+  // 28/700, cümle düzeninde (tasarım belgesi, "Çizilmeyen ekranlar");
+  // sığmayan başlık kesilmez, küçülür.
   final titleText = title == null
       ? null
-      : Text(
-          title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontSize: KkMetrics.subTitle,
-            fontWeight: FontWeight.w800,
-            color: theme.colorScheme.onSurface,
+      : FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(
+            title,
+            maxLines: 1,
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontSize: KkMetrics.subTitle,
+              height: 34 / KkMetrics.subTitle,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.3,
+              color: theme.colorScheme.onSurface,
+            ),
           ),
         );
   return AppBar(
     automaticallyImplyLeading: false,
-    toolbarHeight: 52,
+    toolbarHeight: 60,
     leadingWidth: canPop ? 64 : null,
     titleSpacing: canPop ? 4 : 20,
     leading: canPop

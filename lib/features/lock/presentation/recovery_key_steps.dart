@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:keykey/app/secret_field.dart';
 import 'package:keykey/app/ui/kk_glass.dart';
 import 'package:keykey/app/ui/kk_snack.dart';
+import 'package:keykey/app/ui/kk_status_card.dart';
 import 'package:keykey/core/platform/document_files.dart';
 import 'package:keykey/features/lock/application/external_activity_gate.dart';
 import 'package:keykey/features/lock/application/recovery_key_text.dart';
@@ -18,26 +19,21 @@ import 'package:keykey/l10n/generated/app_localizations.dart';
 // çalışmasın diye seçici dış etkinlik kapısından geçer. Kurulumda kasa
 // olmadığı için kapı kullanılmaz (guvenlik-tasarimi.md, Kasa oluşturma).
 
-/// Opak uyarı kartı: okunurluğu zemine bağlı kalmasın.
+/// Kurtarma anahtarı uyarısı: kötü durum renginde durum kartı, "Önemli"
+/// başlığı altında uyarı metni.
 class RecoveryWarningCard extends StatelessWidget {
   const new({required this.text, super.key});
 
   final String text;
 
   @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.errorContainer,
-        borderRadius: const BorderRadius.all(Radius.circular(22)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Text(text, style: TextStyle(color: colors.onErrorContainer)),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => KkStatusCard(
+    tone: KkTone.bad,
+    icon: Icons.warning_amber_rounded,
+    title: AppLocalizations.of(context).recoveryWarningTitle,
+    subtitle: text,
+    margin: EdgeInsets.zero,
+  );
 }
 
 /// Anahtarın kendisi, altında "Kopyala" ve "Dosyaya kaydet".
@@ -129,27 +125,24 @@ class RecoveryKeyEntry extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        GlassSurface(
-          padding: const EdgeInsets.all(4),
-          child: SecretField(
-            controller: controller,
-            label: l10n.recoveryKeyLabel,
-            obscure: false,
-            autofocus: true,
-            enabled: enabled,
-            errorText: errorText,
-            helperText: l10n.recoveryKeyProgress(
-              RecoveryKeyText.symbolsOf(controller.text).length,
-              RecoveryKeyText.textLength,
-            ),
-            // Tireler kendiliğinden gelir; uzun anahtar satıra sığmazsa alta
-            // geçer.
-            inputFormatters: [RecoveryKeyFormatter()],
-            style: const TextStyle(fontFamily: 'monospace'),
-            maxLines: 3,
-            onChanged: (_) => onChanged(),
-            onSubmitted: (_) => onSubmitted(),
+        SecretField(
+          controller: controller,
+          label: l10n.recoveryKeyLabel,
+          obscure: false,
+          autofocus: true,
+          enabled: enabled,
+          errorText: errorText,
+          helperText: l10n.recoveryKeyProgress(
+            RecoveryKeyText.symbolsOf(controller.text).length,
+            RecoveryKeyText.textLength,
           ),
+          // Tireler kendiliğinden gelir; uzun anahtar satıra sığmazsa alta
+          // geçer.
+          inputFormatters: [RecoveryKeyFormatter()],
+          style: const TextStyle(fontFamily: 'monospace'),
+          maxLines: 3,
+          onChanged: (_) => onChanged(),
+          onSubmitted: (_) => onSubmitted(),
         ),
         Align(
           alignment: AlignmentDirectional.centerEnd,

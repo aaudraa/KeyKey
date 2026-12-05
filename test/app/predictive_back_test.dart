@@ -5,13 +5,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:keykey/app/router.dart';
+import 'package:keykey/app/ui/kk_round_action.dart';
+import 'package:keykey/features/authenticator/presentation/otp_trash_screen.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/vault/data/card_content.dart';
 import 'package:keykey/features/vault/data/login_content.dart';
-import 'package:keykey/features/vault/presentation/card_detail_screen.dart';
 import 'package:keykey/features/vault/presentation/login_detail_screen.dart';
 import 'package:keykey/features/vault/presentation/login_edit_screen.dart';
 import 'package:keykey/features/vault/presentation/login_ids.dart';
+import 'package:keykey/features/vault/presentation/trash_screen.dart';
 import 'package:sodium/sodium_sumo.dart';
 
 import '../support/fake_vault_service.dart';
@@ -98,7 +100,7 @@ void main() {
   ) async {
     await pumpApp(tester);
     await push(tester, AppRoutes.vaultItem(loginId()));
-    await tester.tap(find.byTooltip('Düzenle'));
+    await tester.tap(find.widgetWithText(KkRoundAction, 'Düzenle'));
     await tester.pumpAndSettle();
     expect(find.byType(LoginEditScreen), findsOneWidget);
 
@@ -111,7 +113,7 @@ void main() {
   testWidgets('değişmiş formda geri hareketi önce soruyor', (tester) async {
     await pumpApp(tester);
     await push(tester, AppRoutes.vaultItem(loginId()));
-    await tester.tap(find.byTooltip('Düzenle'));
+    await tester.tap(find.widgetWithText(KkRoundAction, 'Düzenle'));
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextField, 'Ad'), 'Yeni');
     await tester.pump();
@@ -127,16 +129,18 @@ void main() {
   testWidgets('geri hareketi öteki sekmedeki sayfayı kapatmıyor', (
     tester,
   ) async {
+    // Telefonda ayrıntılar menünün üstünü örter; sekmede kalan sayfalar
+    // çöp kutuları gibi menünün altındakilerdir.
     await pumpApp(tester);
-    await push(tester, AppRoutes.vaultItem(loginId()));
-    await switchTab(tester, 1);
-    await push(tester, AppRoutes.cardItem(loginIdHex(cards.items.first.id)));
-    expect(find.byType(CardDetailScreen), findsOneWidget);
+    await push(tester, AppRoutes.vaultTrash);
+    await switchTab(tester, 2);
+    await push(tester, AppRoutes.authenticatorTrash);
+    expect(find.byType(OtpTrashScreen), findsOneWidget);
 
     await backGesture(tester);
-    expect(find.byType(CardDetailScreen), findsNothing);
+    expect(find.byType(OtpTrashScreen), findsNothing);
 
-    await switchTab(tester, 0);
-    expect(find.byType(LoginDetailScreen), findsOneWidget);
+    await switchTab(tester, 1);
+    expect(find.byType(TrashScreen), findsOneWidget);
   });
 }

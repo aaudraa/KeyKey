@@ -1,6 +1,10 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:keykey/app/ui/kk_glass.dart';
 import 'package:keykey/app/ui/kk_metrics.dart';
+import 'package:keykey/app/ui/kk_palette.dart';
 import 'package:keykey/core/platform/app_packages.dart';
 import 'package:keykey/features/vault/data/login_content.dart';
 
@@ -14,12 +18,15 @@ String avatarInitial(String name) {
 
 /// Kaydın solundaki simge. Kayıt telefondaki bir uygulamaya bağlıysa o
 /// uygulamanın kendi renkli simgesi, kutusuz (Android'den o an okunur,
-/// diske yazılmaz); değilse ince çizgili dairede baş harf. Süstür; ekran
-/// okuyucu okumaz.
+/// diske yazılmaz); değilse kaydın renginde yuvarlak köşeli kutucukta baş
+/// harf (tasarım belgesi, "Renkler"). Renk kimlikten gelir; kimliği
+/// olmayan (henüz kaydedilmemiş) kayıt nötr kutucukta durur. Süstür;
+/// ekran okuyucu okumaz.
 class RecordAvatar extends ConsumerWidget {
   const new({
     required this.login,
     required this.name,
+    this.id,
     this.size = KkMetrics.avatar,
     this.icon,
     super.key,
@@ -27,9 +34,12 @@ class RecordAvatar extends ConsumerWidget {
 
   final LoginContent? login;
   final String name;
+
+  /// Kaydın kimliği; rengi buradan seçilir.
+  final Uint8List? id;
   final double size;
 
-  /// Baş harf yerine çember içinde gösterilen simge (kart, not).
+  /// Baş harf yerine kutucukta gösterilen simge (kart, not).
   final IconData? icon;
 
   @override
@@ -38,15 +48,18 @@ class RecordAvatar extends ConsumerWidget {
     final packageName = (login == null || login.apps.isEmpty)
         ? null
         : login.apps.first.packageName;
-    final icon = packageName == null
-        ? null
-        : ref.watch(appIconProvider(packageName)).value;
-    final ink = Theme.of(context).colorScheme.onSurface;
+    // Önce telefondaki güncel simge; yoksa (masaüstü, uygulama kaldırılmış)
+    // kayıtla taşınan simge.
+    final appIcon =
+        (packageName == null
+            ? null
+            : ref.watch(appIconProvider(packageName)).value) ??
+        login?.apps.map((app) => app.icon).nonNulls.firstOrNull;
 
     final Widget child;
-    if (icon != null) {
+    if (appIcon != null) {
       child = Image.memory(
-        icon,
+        appIcon,
         width: size,
         height: size,
         fit: BoxFit.contain,
@@ -54,22 +67,32 @@ class RecordAvatar extends ConsumerWidget {
         excludeFromSemantics: true,
       );
     } else {
+      final id = this.id;
+      final theme = Theme.of(context);
+      final (bg, fg) = id == null
+          ? (KkGlass.of(context).surface2, theme.colorScheme.onSurface)
+          : switch (itemToneOf(itemColorFor(id), theme.brightness)) {
+              final tone => (tone.bg, tone.fg),
+            };
       child = DecoratedBox(
-        decoration: ShapeDecoration(
-          shape: CircleBorder(side: BorderSide(color: ink, width: 1.2)),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.all(
+            Radius.circular(size * KkMetrics.avatarRadius / KkMetrics.avatar),
+          ),
         ),
         child: Center(
-          child: this.icon != null
-              ? Icon(this.icon, color: ink, size: size * 0.5)
+          child: icon != null
+              ? Icon(icon, color: fg, size: size * 0.5)
               : Text(
                   avatarInitial(name),
                   maxLines: 1,
                   // Kutu sabit boyda; büyük yazıda harf kutudan taşmasın.
                   textScaler: TextScaler.noScaling,
                   style: TextStyle(
-                    color: ink,
-                    fontSize: size * 0.42,
-                    fontWeight: FontWeight.w700,
+                    color: fg,
+                    fontSize: size * 19 / KkMetrics.avatar,
+                    fontWeight: FontWeight.w800,
                     height: 1,
                   ),
                 ),

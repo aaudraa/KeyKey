@@ -39,6 +39,7 @@ Future<bool? Function()> _openConfirm(
 }
 
 void main() {
+  _fluentSheetTests();
   testWidgets('onay penceresi alttan açılır, onaylanınca true', (tester) async {
     bool? result;
     late BuildContext ctx;
@@ -95,6 +96,9 @@ void main() {
       ).then((value) => result = value),
     );
     await tester.pumpAndSettle();
+    // Onay tam genişlikte ana düğme, altında "Vazgeç" metin düğmesi.
+    expect(find.widgetWithText(TextButton, 'Vazgeç'), findsOneWidget);
+    expect(tester.widget<Text>(find.text('Silinsin mi?')).style?.fontSize, 20);
     await tester.tap(find.text('Vazgeç'));
     await tester.pumpAndSettle();
     expect(result, isFalse);
@@ -192,4 +196,54 @@ void main() {
     final bottom = tester.getRect(find.text('Vazgeç')).bottom;
     expect(bottom, lessThan(600));
   });
+}
+
+/// Windows görünümünde alt pencere yerine ortada bir iletişim kutusu
+/// (resources/docs/windows-gorunumu.md).
+void _fluentSheetTests() {
+  for (final expandable in [false, true]) {
+    testWidgets('Windows: ortada pencere (expandable: $expandable)', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(1200, 800)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      late BuildContext ctx;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.fluentLight,
+          home: Builder(
+            builder: (context) {
+              ctx = context;
+              return const Scaffold();
+            },
+          ),
+        ),
+      );
+      unawaited(
+        showKkSheet<void>(
+          ctx,
+          expandable: expandable,
+          builder: (context) => expandable
+              ? ListView(children: const [Text('İçerik')])
+              : const Text('İçerik'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(Dialog), findsOneWidget);
+      expect(find.byType(BottomSheet), findsNothing);
+      final dialog = tester.getRect(
+        find
+            .descendant(
+              of: find.byType(Dialog),
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+      expect(dialog.width, lessThanOrEqualTo(560));
+      expect(dialog.center.dx, 600);
+      expect(find.text('İçerik'), findsOneWidget);
+    });
+  }
 }

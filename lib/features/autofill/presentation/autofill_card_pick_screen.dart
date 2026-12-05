@@ -4,13 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:keykey/app/secret_field.dart';
 import 'package:keykey/app/ui/kk_card.dart';
-import 'package:keykey/app/ui/kk_glass.dart';
+import 'package:keykey/app/ui/kk_group.dart';
 import 'package:keykey/app/ui/record_avatar.dart';
 import 'package:keykey/features/autofill/application/autofill_bridge.dart';
 import 'package:keykey/features/autofill/presentation/autofill_app.dart';
 import 'package:keykey/features/autofill/presentation/autofill_sheet_frame.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/vault/application/login_search.dart';
+import 'package:keykey/features/vault/application/recent_records_controller.dart';
 import 'package:keykey/features/vault/application/records_controller.dart';
 import 'package:keykey/features/vault/application/vault_entries.dart';
 import 'package:keykey/features/vault/data/card_content.dart';
@@ -81,8 +82,12 @@ class _AutofillCardPickScreenState
       // markDone ekranı bir sonraki karede kapatır; kapanmış ekranda `ref`
       // kullanılamaz. Gerekenler önceden alınır.
       final bridge = ref.read(autofillBridgeProvider);
-      ref.read(autofillDoneProvider.notifier).markDone();
-      ref.read(vaultControllerProvider.notifier).lock();
+      final done = ref.read(autofillDoneProvider.notifier);
+      final vault = ref.read(vaultControllerProvider.notifier);
+      // Seçilen kart kilitten önce son kullanılanlara yazılır.
+      await markUsedBeforeLock(ref, item.id);
+      done.markDone();
+      vault.lock();
       await bridge.fillCard(card: card, notice: notice);
     } finally {
       _busy = false;
@@ -165,7 +170,10 @@ class _AutofillCardPickScreenState
               else if (cards.isEmpty)
                 _note(l10n.vaultNoResults)
               else
-                for (final item in cards) _tile(l10n, item, now),
+                KkGroup(
+                  margin: EdgeInsets.zero,
+                  children: [for (final item in cards) _tile(l10n, item, now)],
+                ),
             ],
           ),
         ),
@@ -175,15 +183,12 @@ class _AutofillCardPickScreenState
             child: Focus(
               onFocusChange: (focused) =>
                   setState(() => _searchFocused = focused),
-              child: GlassSurface(
-                padding: const EdgeInsets.all(4),
-                child: SecretField(
-                  controller: _query,
-                  label: l10n.autofillCardSearch,
-                  obscure: false,
-                  textInputAction: TextInputAction.search,
-                  onChanged: (_) => setState(() {}),
-                ),
+              child: SecretField(
+                controller: _query,
+                label: l10n.autofillCardSearch,
+                obscure: false,
+                textInputAction: TextInputAction.search,
+                onChanged: (_) => setState(() {}),
               ),
             ),
           )
@@ -207,6 +212,7 @@ class _AutofillCardPickScreenState
         title: Text(cardTitle(content)),
         subtitle: summary.isEmpty ? null : Text(summary),
         leading: RecordAvatar(
+          id: item.id,
           login: null,
           name: content.name,
           icon: Icons.credit_card_rounded,

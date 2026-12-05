@@ -177,16 +177,16 @@ void main() {
       ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pumpAndSettle();
 
-    expect(find.text('KeyKey kilitli'), findsOneWidget);
+    expect(find.text('Tekrar hoş geldin'), findsOneWidget);
     expect(find.byType(PasswordReportScreen), findsNothing);
     // Kayıtlar bırakıldı; rapor yeniden istense de hesaplanacak bir şey yok.
     expect(container.read(loginsControllerProvider), isA<LoginsLoading>());
     expect(container.read(passwordReportProvider), isNull);
 
-    GoRouter.of(tester.element(find.text('KeyKey kilitli')))
+    GoRouter.of(tester.element(find.text('Tekrar hoş geldin')))
         .go(AppRoutes.vaultReport);
     await tester.pumpAndSettle();
-    expect(find.text('KeyKey kilitli'), findsOneWidget);
+    expect(find.text('Tekrar hoş geldin'), findsOneWidget);
   });
 
   group('sızıntı', () {
@@ -319,7 +319,7 @@ void main() {
 
       lock(tester);
       await tester.pumpAndSettle();
-      expect(find.text('KeyKey kilitli'), findsOneWidget);
+      expect(find.text('Tekrar hoş geldin'), findsOneWidget);
 
       hold.complete('$pwnedPadding:0\r\n');
       await tester.pumpAndSettle();

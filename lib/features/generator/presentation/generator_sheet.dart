@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:keykey/app/ui/kk_glass.dart';
 import 'package:keykey/app/ui/kk_rolling_text.dart';
 import 'package:keykey/app/ui/kk_sheet.dart';
+import 'package:keykey/app/ui/kk_snack.dart';
 import 'package:keykey/app/ui/kk_switch.dart';
 import 'package:keykey/features/generator/application/generator_preferences.dart';
 import 'package:keykey/features/generator/application/password_generator.dart';
@@ -13,17 +14,26 @@ import 'package:keykey/features/settings/application/settings_controller.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
 
 /// Parola üretici. Seçilen parolayı döndürür, vazgeçilirse `null`.
-Future<String?> showGeneratorSheet(BuildContext context) {
+///
+/// [standalone] ise bir forma bağlı değildir (+ paneli): ana düğme
+/// parolayı hassas panoya kopyalar ve pencereyi kapatır.
+Future<String?> showGeneratorSheet(
+  BuildContext context, {
+  bool standalone = false,
+}) {
   return showKkSheet<String>(
     context,
-    builder: (context) => const GeneratorSheet(),
+    builder: (context) => GeneratorSheet(standalone: standalone),
   );
 }
 
 enum _Mode { password, passphrase }
 
 class GeneratorSheet extends ConsumerStatefulWidget {
-  const new({super.key});
+  const new({this.standalone = false, super.key});
+
+  /// Forma bağlı değil: "Bunu kullan" yerine "Kopyala".
+  final bool standalone;
 
   @override
   ConsumerState<GeneratorSheet> createState() => _GeneratorSheetState();
@@ -67,6 +77,10 @@ class _GeneratorSheetState extends ConsumerState<GeneratorSheet> {
           )
           .catchError((Object _) {}),
     );
+    if (widget.standalone) {
+      // Pencere kapanmadan kopyalanır; bildirim altta kalan ekranda görünür.
+      unawaited(copySensitive(context, ref, _value));
+    }
     Navigator.pop(context, _value);
   }
 
@@ -188,7 +202,9 @@ class _GeneratorSheetState extends ConsumerState<GeneratorSheet> {
             const SizedBox(height: 16),
             FilledButton(
               onPressed: _value.isEmpty ? null : _use,
-              child: Text(l10n.generatorUse),
+              child: Text(
+                widget.standalone ? l10n.generatorCopy : l10n.generatorUse,
+              ),
             ),
           ],
         ),

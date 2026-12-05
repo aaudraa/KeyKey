@@ -1,0 +1,8 @@
+KeyKey yepyeni bir görünümle karşında!
+• Tek dokunuşla her yere: Ana sayfa, Kasa, +, 2FA ve Ayarlar alttaki tek menüde.
+• Ana sayfada kasanın sağlığı, son kullandıkların ve 2FA kodların bir arada.
+• Kasa'da parolalar, kartlar ve notlar tek ekranda; kartların cüzdandaki gibi.
+• Kilit ekranında parolanı yazdıkça dönen bir kasa kadranı.
+• + panelinden tek dokunuşla güçlü parola üret.
+
+Senkron kullanıyorsan bütün cihazlarında KeyKey'i güncelle.

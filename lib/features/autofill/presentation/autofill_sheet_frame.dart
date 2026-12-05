@@ -37,7 +37,7 @@ class AutofillSheetFrame extends StatefulWidget {
   static const double dismissVelocity = 300;
 
   /// Pencerenin üst köşeleri.
-  static const radius = BorderRadius.vertical(top: Radius.circular(30));
+  static const radius = BorderRadius.vertical(top: Radius.circular(28));
 
   final Widget child;
   final VoidCallback onDismiss;

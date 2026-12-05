@@ -272,11 +272,7 @@ List<_Part> _parts(AppLocalizations l10n) => [
     purpose: l10n.licensesPurposeCamera,
     packages: ['camera', 'camera_android_camerax'],
   ),
-  (
-    name: 'Barlow Condensed',
-    purpose: l10n.licensesPurposeFont,
-    packages: ['Barlow Condensed'],
-  ),
+  (name: 'Figtree', purpose: l10n.licensesPurposeFont, packages: ['Figtree']),
   (
     name: 'EFF Large Wordlist',
     purpose: l10n.licensesPurposePassphrase,

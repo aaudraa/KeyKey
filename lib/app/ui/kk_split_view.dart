@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:keykey/app/router.dart';
 import 'package:keykey/app/ui/kk_backdrop.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
@@ -17,14 +20,20 @@ bool kkIsWide(BuildContext context) =>
     ).read(platformCapabilitiesProvider).wideLayout &&
     MediaQuery.sizeOf(context).width >= kkWideBreakpoint;
 
-/// Listeden bir kaydı açar: geniş pencerede ayrıntı bölmesindekinin yerine
-/// geçer (yığın büyümez), dar pencerede üstüne açılır.
+/// Listeden bir kaydı ya da Kasa'dan bir listeyi açar. Geniş pencerede
+/// açık bir ayrıntının yerine geçer (yığın büyümez; kapanınca liste kalır),
+/// dar pencerede üstüne açılır.
 Future<void> kkOpenItem(BuildContext context, String location) async {
-  if (kkIsWide(context)) {
-    context.go(location);
+  final router = GoRouter.of(context);
+  final here = router.state.uri.path;
+  // Açık olan kayda yeniden basmak bir şey değiştirmez; sayfa yeniden
+  // kurulsa odak kaybolurdu.
+  if (here == location) return;
+  if (kkIsWide(context) && isItemLocation(here)) {
+    unawaited(router.pushReplacement(location));
     return;
   }
-  await context.push(location);
+  await router.push(location);
 }
 
 /// Geniş pencerede liste solda, ayrıntı ([detail], sekmenin iç gezgini)

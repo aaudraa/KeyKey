@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keykey/app/app.dart';
+import 'package:keykey/app/router.dart';
 import 'package:keykey/app/ui/kk_motion.dart';
 import 'package:keykey/core/backup/backup_codec.dart';
 import 'package:keykey/core/crypto/crypto_exceptions.dart';
@@ -43,11 +44,14 @@ import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/settings/application/settings_controller.dart';
 import 'package:keykey/features/settings/data/app_settings.dart';
 import 'package:keykey/features/vault/application/logins_controller.dart';
+import 'package:keykey/features/vault/application/recent_records.dart';
+import 'package:keykey/features/vault/application/recent_records_controller.dart';
 import 'package:keykey/features/vault/application/records_controller.dart';
 import 'package:keykey/features/vault/data/card_content.dart';
 import 'package:keykey/features/vault/data/login_content.dart';
 import 'package:keykey/features/vault/data/login_repository.dart';
 import 'package:keykey/features/vault/data/note_content.dart';
+import 'package:keykey/features/vault/data/recent_records_store.dart';
 import 'package:keykey/features/vault/data/record_content.dart';
 import 'package:keykey/features/vault/data/vault_record_repository.dart';
 import 'package:sodium/sodium_sumo.dart';
@@ -91,6 +95,9 @@ class FakeVaultService implements VaultService {
 
   /// Verilirse parmak izi açma penceresi bu tamamlanana kadar açık kalır.
   Completer<void>? biometricGate;
+
+  /// Verilirse parolayla açma bu tamamlanana kadar sürer.
+  Completer<void>? unlockGate;
 
   VaultSession newSession() {
     final key = sodium.secureRandom(32);
@@ -152,6 +159,7 @@ class FakeVaultService implements VaultService {
     VaultHeader header,
     String password,
   ) async {
+    await unlockGate?.future;
     if (currentWait > Duration.zero) {
       return UnlockOutcome(PasswordMustWait(currentWait));
     }
@@ -327,6 +335,15 @@ class FakeAppPackages implements AppPackages {
   Future<Uint8List?> appIcon(String packageName) async =>
       installed.contains(packageName) ? fakeIconPng : null;
 
+  /// [recordIcon]'a sorulan paketler.
+  final List<String> recordIconCalls = [];
+
+  @override
+  Future<Uint8List?> recordIcon(String packageName) async {
+    recordIconCalls.add(packageName);
+    return installed.contains(packageName) ? fakeIconPng : null;
+  }
+
   @override
   Future<String> versionName() async => version;
 
@@ -412,6 +429,16 @@ class FakeRecordRepository<C extends VaultItemContent<C>>
   }
 
   @override
+  Future<VaultRecord<C>> changeLatest(
+    VaultRecord<C> item,
+    C Function(C) change,
+  ) async {
+    final index = items.indexWhere((other) => listEquals(other.id, item.id));
+    final base = index < 0 ? item : items[index];
+    return await update(base, change(base.content));
+  }
+
+  @override
   Future<void> deletePermanently(VaultRecord<C> item) async {
     items.removeWhere((other) => listEquals(other.id, item.id));
   }
@@ -489,6 +516,39 @@ class FakeLoginRepository implements LoginRepository {
     if (metadataError case final error?) throw error;
     return await _replace(item, content);
   }
+
+  @override
+  Future<LoginItem> changeMetadata(
+    LoginItem item,
+    LoginContent Function(LoginContent) change,
+  ) async {
+    if (metadataError case final error?) throw error;
+    final index = items.indexWhere((other) => listEquals(other.id, item.id));
+    final base = index < 0 ? item : items[index];
+    return await _replace(base, change(base.content));
+  }
+
+  @override
+  Future<LoginItem?> attachAppIcons(
+    LoginItem item,
+    Map<String, Uint8List> icons,
+  ) async {
+    final content = item.content.withAppIcons(icons);
+    if (content == null) return null;
+    attachedIcons++;
+    final updated = LoginItem(
+      id: item.id,
+      content: content,
+      createdAt: item.createdAt,
+      updatedAt: item.updatedAt.add(const Duration(milliseconds: 1)),
+    );
+    final index = items.indexWhere((other) => listEquals(other.id, item.id));
+    if (index >= 0) items[index] = updated;
+    return updated;
+  }
+
+  /// [attachAppIcons]'ın kaç kez yazdığı.
+  int attachedIcons = 0;
 
   @override
   Future<void> deletePermanently(LoginItem item) async {
@@ -594,6 +654,17 @@ class FakeSettingsRepository implements SettingsRepository {
     if (saveError case final error?) throw error;
     this.settings = settings;
   }
+}
+
+/// Bellekte duran son kullanılanlar.
+class FakeRecentRecordsStore implements RecentRecordsStore {
+  RecentRecords saved = RecentRecords.empty;
+
+  @override
+  Future<RecentRecords> load() async => saved;
+
+  @override
+  Future<void> save(RecentRecords value) async => saved = value;
 }
 
 /// Belge seçicinin yerine: kaydedilen baytları tutar, açmada [nextOpen] döner.
@@ -962,6 +1033,16 @@ class FakeOtpRepository implements OtpRepository {
   }
 
   @override
+  Future<OtpItem> changeLatest(
+    OtpItem item,
+    OtpContent Function(OtpContent) change,
+  ) async {
+    final index = items.indexWhere((other) => listEquals(other.id, item.id));
+    final base = index < 0 ? item : items[index];
+    return await update(base, change(base.content));
+  }
+
+  @override
   Future<void> deletePermanently(OtpItem item) async {
     items.removeWhere((other) => listEquals(other.id, item.id));
   }
@@ -1018,6 +1099,7 @@ Future<void> pumpKeyKey(
   FakeQrCamera? camera,
   FakeExportFilePicker? files,
   FakeSettingsRepository? settings,
+  FakeRecentRecordsStore? recents,
   RecordingClipboard? clipboard,
   FakeAutofillSetup? autofillSetup,
   FakeDocumentFiles? documents,
@@ -1029,6 +1111,7 @@ Future<void> pumpKeyKey(
   Locale locale = const Locale('tr'),
   bool settle = true,
   bool ambient = false,
+  String location = AppRoutes.logins,
   List<Override> extraOverrides = const [],
 }) async {
   tester.platformDispatcher.localesTestValue = [locale];
@@ -1037,10 +1120,14 @@ Future<void> pumpKeyKey(
   final otpRepository = otps ?? FakeOtpRepository();
   final cardRepository = cards ?? FakeRecordRepository<CardContent>();
   final noteRepository = notes ?? FakeRecordRepository<NoteContent>();
+  final recentsStore = recents ?? FakeRecentRecordsStore();
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         ambientMotionProvider.overrideWithValue(ambient),
+        // Testlerin çoğu parola listesinden başlar; uygulama ana sayfayla
+        // açılır (router_test).
+        initialLocationProvider.overrideWithValue(location),
         vaultServiceProvider.overrideWithValue(service),
         initialVaultStatusProvider.overrideWithValue(status),
         loginRepositoryFactoryProvider.overrideWithValue((_) => repository),
@@ -1050,8 +1137,12 @@ Future<void> pumpKeyKey(
         settingsRepositoryFactoryProvider.overrideWithValue(
           (_) => settings ?? FakeSettingsRepository(),
         ),
+        recentRecordsStoreFactoryProvider.overrideWithValue(
+          (_) => recentsStore,
+        ),
         if (clock != null) otpClockProvider.overrideWithValue(clock),
         if (clock != null) backupClockProvider.overrideWithValue(clock),
+        if (clock != null) recentRecordsClockProvider.overrideWithValue(clock),
         documentFilesProvider.overrideWithValue(
           documents ?? FakeDocumentFiles(),
         ),

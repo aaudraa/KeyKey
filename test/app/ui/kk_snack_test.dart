@@ -125,6 +125,21 @@ void main() {
     expect(rect.width, lessThan(400 - 32));
   });
 
+  testWidgets('açık temada mürekkep zeminde beyaz yazı, köşe 20', (
+    tester,
+  ) async {
+    final (ctx, _) = await _pump(tester, _Clipboard());
+    showKkSnack(ctx, 'Kopyalandı');
+    await tester.pumpAndSettle();
+    final surface = tester.widget<GlassSurface>(find.byKey(KkSnack.pillKey));
+    expect(surface.fill, AppTheme.light.colorScheme.onSurface);
+    expect(surface.borderRadius, const BorderRadius.all(Radius.circular(20)));
+    expect(
+      tester.widget<Text>(find.text('Kopyalandı')).style?.color,
+      Colors.white,
+    );
+  });
+
   testWidgets('yazı 16 punto ve kalın', (tester) async {
     final (ctx, _) = await _pump(tester, _Clipboard());
     showKkSnack(ctx, 'Kopyalandı');

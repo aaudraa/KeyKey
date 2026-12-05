@@ -102,6 +102,61 @@ class SecretField extends ConsumerStatefulWidget {
 class _SecretFieldState extends ConsumerState<SecretField> {
   late bool _visible = widget.initiallyVisible;
 
+  /// [SecretField.focusNode] verilmediyse kutunun kendi odağı.
+  FocusNode? _ownFocus;
+  FocusNode get _focus => widget.focusNode ?? (_ownFocus ??= FocusNode());
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.autofocus) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _ensureAutofocus());
+    }
+  }
+
+  @override
+  void didUpdateWidget(SecretField old) {
+    super.didUpdateWidget(old);
+    // Sonradan açılan otomatik odak (ör. kilit ekranında parmak izi
+    // penceresi kapanınca) de aynı yoldan istenir.
+    if (widget.autofocus && !old.autofocus) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _ensureAutofocus());
+    }
+  }
+
+  /// `autofocus` yalnızca ilk karede ve odak alabilen bir kapsamda işler.
+  /// Başka sekmeden açılan ekranda (ör. ana sayfadan + ile parola formu)
+  /// sekme o karede henüz etkin olmadığı için istek düşüyordu; sayfa
+  /// geçişi bitince yeniden istenir.
+  void _ensureAutofocus() {
+    if (!mounted || _focus.hasFocus) return;
+    final route = ModalRoute.of(context);
+    final animation = route?.animation;
+    void request() {
+      if (mounted && !_focus.hasFocus && (route?.isCurrent ?? true)) {
+        _focus.requestFocus();
+      }
+    }
+
+    if (animation == null || animation.isCompleted) {
+      request();
+      return;
+    }
+    void listener(AnimationStatus status) {
+      if (status != AnimationStatus.completed) return;
+      animation.removeStatusListener(listener);
+      request();
+    }
+
+    animation.addStatusListener(listener);
+  }
+
+  @override
+  void dispose() {
+    _ownFocus?.dispose();
+    super.dispose();
+  }
+
   /// Menüde kalan düğmeler. Gizli kutuda Flutter kes ve kopyalayı zaten
   /// göstermez.
   static const Set<ContextMenuButtonKind> _allowed = {
@@ -204,7 +259,7 @@ class _SecretFieldState extends ConsumerState<SecretField> {
   }) {
     return TextField(
       controller: widget.controller,
-      focusNode: widget.focusNode,
+      focusNode: _focus,
       autofocus: widget.autofocus,
       // Kapatmak yerine salt okunur: odak ve klavye korunur, kullanıcı yanlış
       // paroladan sonra kutuya yeniden dokunmak zorunda kalmaz.
@@ -242,18 +297,28 @@ class _SecretFieldState extends ConsumerState<SecretField> {
         labelText: widget.search ? null : widget.label,
         hintText: widget.search ? widget.label : null,
         prefixIcon: widget.search ? const Icon(Icons.search_rounded) : null,
+        // Arama: en az 52 boyunda, ikinci yüzeyde çerçevesiz hap; odakta 2 px
+        // yazı rengi çizgi.
+        filled: widget.search ? true : null,
+        fillColor: widget.search ? KkGlass.of(context).surface2 : null,
+        isDense: widget.search ? true : null,
+        contentPadding: widget.search
+            ? const EdgeInsets.symmetric(horizontal: 16, vertical: 14)
+            : null,
+        // Büyük yazıda kutu uzar; sabit boy yazılanı kırpıyordu.
+        constraints: widget.search ? const BoxConstraints(minHeight: 52) : null,
         enabledBorder: widget.search
             ? const OutlineInputBorder(
-                borderRadius: BorderRadius.all(Radius.circular(28)),
+                borderRadius: BorderRadius.all(Radius.circular(26)),
                 borderSide: BorderSide.none,
               )
             : null,
         focusedBorder: widget.search
             ? OutlineInputBorder(
-                borderRadius: const BorderRadius.all(Radius.circular(28)),
+                borderRadius: const BorderRadius.all(Radius.circular(26)),
                 borderSide: BorderSide(
-                  color: KkGlass.of(context).accent,
-                  width: 1.5,
+                  color: Theme.of(context).colorScheme.onSurface,
+                  width: 2,
                 ),
               )
             : null,

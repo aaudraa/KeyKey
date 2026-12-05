@@ -173,8 +173,11 @@ void main() {
         final add = tester.getRect(inArt(find.byIcon(Icons.add_rounded).first));
         expect(add.right, lessThanOrEqualTo(width));
         // Ad ve açıklama yine okunur.
-        expect(inArt(find.text('Parolalar')), findsOneWidget);
-        expect(inArt(find.text('Site ve uygulama girişlerin')), findsOneWidget);
+        expect(inArt(find.text('Kasa')), findsOneWidget);
+        expect(
+          inArt(find.text('Parolaların, kartların ve notların')),
+          findsOneWidget,
+        );
       });
     }
 
@@ -182,36 +185,37 @@ void main() {
       tester,
     ) async {
       await goToPage(tester, 2);
-      for (final icon in [
-        Icons.key_outlined,
-        Icons.credit_card_outlined,
-        Icons.sticky_note_2_outlined,
+      // Yeni menü: Ana sayfa, Kasa, ortada +, 2FA, Ayarlar.
+      final icons = [
+        Icons.home_outlined,
+        Icons.wallet_outlined,
+        Icons.add_rounded,
         Icons.shield_outlined,
         Icons.settings_outlined,
-        Icons.add_rounded,
-      ]) {
-        expect(inArt(find.byIcon(icon)), findsWidgets);
+      ];
+      final xs = <double>[];
+      for (final icon in icons) {
+        final found = inArt(find.byIcon(icon));
+        expect(found, findsWidgets, reason: '$icon');
+        xs.add(tester.getCenter(found.first).dx);
       }
+      // Hapta soldan sağa bu sırayla.
+      for (var i = 1; i < xs.length; i++) {
+        expect(xs[i], greaterThan(xs[i - 1]));
+      }
+      expect(inArt(find.byIcon(Icons.key_outlined)), findsNothing);
       // Sekme adları açıklamalardan büyük ve kalın.
-      for (final name in [
-        'Parolalar',
-        'Kartlar',
-        'Notlar',
-        '2FA',
-        'Ayarlar',
-        'Ekle',
-      ]) {
+      for (final name in ['Ana sayfa', 'Kasa', 'Ekle', '2FA', 'Ayarlar']) {
         final style = tester.widget<Text>(inArt(find.text(name))).style;
         expect(style?.fontSize, 18, reason: name);
         expect(style?.fontWeight, FontWeight.w800, reason: name);
       }
       for (final caption in [
-        'Site ve uygulama girişlerin',
-        'Banka kartların',
-        'Güvenli notların',
+        'Selamlama, kasa sağlığı ve son kullanılanlar',
+        'Parolaların, kartların ve notların',
+        'Yeni parola, kart, not ya da 2FA kodu',
         'Doğrulama kodların',
         'Yedek, doldurma ve tema',
-        'Yeni parola, kart, not ya da 2FA kodu',
       ]) {
         expect(inArt(find.text(caption)), findsOneWidget);
       }

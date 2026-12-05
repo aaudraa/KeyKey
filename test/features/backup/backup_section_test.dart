@@ -67,7 +67,7 @@ void main() {
 
   testWidgets('hiç yedek yoksa söyleniyor', (tester) async {
     await pumpSettings(tester);
-    expect(find.text('Henüz yedek yok'), findsOneWidget);
+    expect(find.text('Henüz yedek almadın'), findsOneWidget);
     expect(find.byIcon(Icons.cloud_off_rounded), findsOneWidget);
   });
 

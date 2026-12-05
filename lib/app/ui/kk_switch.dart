@@ -4,16 +4,21 @@ import 'package:keykey/app/ui/kk_metrics.dart';
 import 'package:keykey/app/ui/kk_motion.dart';
 import 'package:keykey/app/ui/kk_section.dart';
 
-/// Küçük anahtar: 36×21 görünür, 48×48 dokunulur. Açıkken iz yazı
-/// renginde, topuz zemin renginde; topuz yaylanarak kayar (madde 1.7).
+/// Anahtar: 52×32 görünür, 48 boyunda dokunulur. Açıkken iz yazı renginde,
+/// topuz zemin renginde; kapalıyken iz ikinci yüzeyde, topuz soluk.
+/// Topuz yaylanarak kayar (madde 1.7).
 class KkSwitch extends StatelessWidget {
   const new({required this.value, required this.onChanged, super.key});
 
   /// Testler için izin anahtarı.
   static const trackKey = Key('kk-switch-track');
 
-  static const Size _track = Size(36, 21);
-  static const double _thumb = 15;
+  static const Size _phoneTrack = Size(52, 32);
+  static const double _phoneThumb = 24;
+
+  /// Windows'un ToggleSwitch'i: 40×20, kapalıyken 12'lik koyu düğme boş
+  /// izde, açıkken 14'lük beyaz düğme vurgu renginde.
+  static const Size _fluentTrack = Size(40, 20);
 
   final bool value;
   final ValueChanged<bool>? onChanged;
@@ -24,6 +29,18 @@ class KkSwitch extends StatelessWidget {
     final glass = KkGlass.of(context);
     final enabled = onChanged != null;
     final duration = KkMotion.of(context, KkMotion.base);
+    final fluent = glass.fluent;
+    final track = fluent ? _fluentTrack : _phoneTrack;
+    final thumb = fluent ? (value ? 14.0 : 12.0) : _phoneThumb;
+    final Color trackColor;
+    final Color thumbColor;
+    if (fluent) {
+      trackColor = value ? glass.brand : Colors.transparent;
+      thumbColor = value ? glass.onBrand : scheme.onSurfaceVariant;
+    } else {
+      trackColor = value ? scheme.onSurface : glass.surface2;
+      thumbColor = value ? glass.ground : scheme.onSurfaceVariant;
+    }
     return Semantics(
       toggled: value,
       enabled: enabled,
@@ -32,8 +49,9 @@ class KkSwitch extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: enabled ? () => onChanged!(!value) : null,
-        child: SizedBox.square(
-          dimension: KkMetrics.minTouch,
+        child: SizedBox(
+          width: track.width,
+          height: fluent ? 32 : KkMetrics.minTouch,
           child: Center(
             child: Opacity(
               opacity: enabled ? 1 : 0.38,
@@ -41,15 +59,15 @@ class KkSwitch extends StatelessWidget {
                 key: trackKey,
                 duration: duration,
                 curve: Curves.easeOutCubic,
-                width: _track.width,
-                height: _track.height,
-                padding: const EdgeInsets.all(3),
+                width: track.width,
+                height: track.height,
+                padding: EdgeInsets.all(fluent ? 3 : 4),
                 decoration: BoxDecoration(
-                  color: value ? scheme.onSurface : glass.fill,
-                  borderRadius: BorderRadius.circular(_track.height / 2),
-                  border: Border.all(
-                    color: value ? scheme.onSurface : scheme.onSurfaceVariant,
-                  ),
+                  color: trackColor,
+                  borderRadius: BorderRadius.circular(track.height / 2),
+                  border: fluent && !value
+                      ? Border.all(color: scheme.onSurfaceVariant)
+                      : null,
                 ),
                 child: AnimatedAlign(
                   duration: duration,
@@ -58,11 +76,11 @@ class KkSwitch extends StatelessWidget {
                       ? AlignmentDirectional.centerEnd
                       : AlignmentDirectional.centerStart,
                   child: Container(
-                    width: _thumb - 2,
-                    height: _thumb - 2,
+                    width: thumb,
+                    height: thumb,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: value ? glass.ground : scheme.onSurfaceVariant,
+                      color: thumbColor,
                     ),
                   ),
                 ),

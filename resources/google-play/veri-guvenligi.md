@@ -28,7 +28,7 @@ Kullanıcının kendi başlattığı aktarım ise "paylaşım" sayılmaz; toplam
 | Sızıntı kontrolü (kullanıcı dokununca) | Parolanın SHA-1 özetinin ilk 5 onaltılık karakteri, Have I Been Pwned'a | Parola ve tam özet gitmez; aynı önek yüzlerce parolada ortaktır (k-anonimlik), kişiye ya da parolaya bağlanamaz; Play'in veri türlerinden birini taşımaz. Hizmet o önekle başlayan özetlerin listesini döndürür, karşılaştırma telefonda yapılır. |
 | Site doğrulama (kullanıcı açarsa) | Bir alan adına `/.well-known/assetlinks.json` isteği | Kasadan ve kullanıcıdan hiçbir veri gitmez; herkese açık bir dosya okunur. |
 
-Uygulamada analitik, reklam, hata raporu ya da üçüncü taraf SDK'sı yoktur. Bunu [bağımlılıklar](../docs/bagimliliklar.md) listesi ve ağ kodunun üç dosyada kaldığını denetleyen test gösterir. Android'in bulut yedeği kapalıdır (`android:allowBackup="false"`).
+Uygulamada analitik, reklam, hata raporu ya da üçüncü taraf SDK'sı yoktur. Bunu [bağımlılıklar](../docs/bagimliliklar.md) listesi ve ağ kodunun beş dosyada kaldığını denetleyen test gösterir. Android'in bulut yedeği kapalıdır (`android:allowBackup="false"`).
 
 ## İleride
 

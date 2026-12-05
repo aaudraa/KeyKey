@@ -15,6 +15,7 @@ import 'package:keykey/features/authenticator/presentation/otp_clock_builder.dar
 import 'package:keykey/features/authenticator/presentation/otp_display.dart';
 import 'package:keykey/features/authenticator/presentation/otp_gate.dart';
 import 'package:keykey/features/authenticator/presentation/otp_ring.dart';
+import 'package:keykey/features/vault/application/recent_records_controller.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
 
 /// [loginId] ile eşleştirilmiş, çöp kutusunda olmayan 2FA hesapları.
@@ -46,7 +47,14 @@ class _LinkedOtpTileState extends ConsumerState<LinkedOtpTile> {
   /// artık geçersizdir ve gösterilmez.
   OtpParameters? _hotpShownFor;
 
-  Future<bool> _copy(String code) => copySensitive(context, ref, code);
+  /// Kayda bağlı kod kopyalanınca hem kayıt hem 2FA hesabı son
+  /// kullanılanlara girer.
+  Future<bool> _copy(String code) {
+    final item = widget.item;
+    if (item.content.loginId case final loginId?) markUsed(ref, loginId);
+    markUsed(ref, item.id, otp: true);
+    return copySensitive(context, ref, code);
+  }
 
   Future<void> _generate() async {
     // Sayaç en büyük değerde; artırılırsa eksiye taşardı.
@@ -103,16 +111,25 @@ class _LinkedOtpTileState extends ConsumerState<LinkedOtpTile> {
             ? _hotpCode
             : null;
         return ListTile(
-          title: Text(l10n.loginOtpCode, style: theme.textTheme.labelMedium),
+          title: Text(
+            l10n.loginOtpCode,
+            style: theme.textTheme.labelMedium?.copyWith(
+              fontSize: 13,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
           subtitle: Semantics(
             label: code == null ? l10n.otpNoCode : spokenOtpCode(code),
             excludeSemantics: true,
+            // Alan kutusunda büyük: 28/700, rakamlar eşit genişlikte
+            // (tasarım belgesi, "Kayıt ayrıntısı").
             child: Text(
               formatOtpCode(code ?? '•' * parameters.digits),
               style: theme.textTheme.headlineMedium?.copyWith(
-                fontFamily: 'monospace',
-                fontWeight: FontWeight.w600,
-                letterSpacing: 2,
+                fontSize: 28,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1,
+                fontFeatures: const [FontFeature.tabularFigures()],
                 color: theme.colorScheme.onSurface,
               ),
             ),

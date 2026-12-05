@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:keykey/app/app.dart';
+import 'package:keykey/app/router.dart';
 import 'package:keykey/app/ui/kk_motion.dart';
 import 'package:keykey/core/storage/vault_database.dart';
 import 'package:keykey/core/storage/vault_store.dart';
@@ -97,6 +98,8 @@ void main() {
             (session) =>
                 noteRepository(store: store, session: session, sodium: sodium),
           ),
+          // Liste ekranından başlanır; uygulama ana sayfayla açılır.
+          initialLocationProvider.overrideWithValue(AppRoutes.logins),
         ],
         child: const KeyKeyApp(),
       ),

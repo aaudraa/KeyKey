@@ -35,10 +35,10 @@ void registerDataLicenses() {
         name,
       ], await rootBundle.loadString(path));
     }
-    // Ekran başlıklarının yazı tipi, değiştirilmeden gömülü.
+    // Uygulamanın yazı tipi, değiştirilmeden gömülü.
     yield LicenseEntryWithLineBreaks([
-      'Barlow Condensed',
-    ], await rootBundle.loadString(_barlowLicense));
+      'Figtree',
+    ], await rootBundle.loadString(_figtreeLicense));
     yield const LicenseEntryWithLineBreaks(
       ['SQLite'],
       'SQLite, https://sqlite.org/\n\n'
@@ -93,7 +93,7 @@ const _embeddedNative = [
   ('stb_image', 'resources/assets/licenses/stb-image.txt'),
 ];
 
-const _barlowLicense = 'resources/assets/licenses/barlow-ofl.txt';
+const _figtreeLicense = 'resources/assets/licenses/figtree-ofl.txt';
 
 const _secListsMit = '''
 MIT License

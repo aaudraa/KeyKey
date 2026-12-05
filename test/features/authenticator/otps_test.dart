@@ -303,6 +303,22 @@ void main() {
       expect(state.items.single.content.issuer, 'A');
     });
 
+    // Son inceleme: senkron başka cihazın düzenlemesini yazdı, liste henüz
+    // yenilenmedi; favori eski kopyayı yazıp onu ezmesin.
+    test('favori, satırın bellekte olmayan en son haline uygulanır', () async {
+      await loaded();
+      final item = await controller().add(totp('A'));
+      await repositoryFor(session)
+          .update(item, item.content.copyWith(issuer: 'B'));
+
+      await controller().setFavorite(item, favorite: true);
+
+      final read = (await repositoryFor(session).loadAll()).items.single;
+      expect(read.content.issuer, 'B');
+      expect(read.content.favorite, isTrue);
+      expect((await loaded()).items.single.content.issuer, 'B');
+    });
+
     test('ekleme, düzenleme, favori ve silme durumu güncelliyor', () async {
       await loaded();
 
@@ -386,6 +402,37 @@ void main() {
             session,
           ).loadAll()).items.single.content.parameters.counter,
           2,
+        );
+      });
+
+      // Son inceleme: senkron başka cihazın ilerlettiği sayacı veritabanına
+      // yazdı, liste henüz yenilenmedi. Yeni kod eski sayaçla üretilip
+      // sayaç geri yazılmasın.
+      test('sayaç veritabanındaki en son değerden ilerliyor', () async {
+        await loaded();
+        final item = await controller().add(hotp(counter: 5));
+        await repositoryFor(session).update(
+          item,
+          item.content.copyWith(
+            parameters: item.content.parameters.withCounter(9),
+          ),
+        );
+
+        final code = await controller().nextHotpCode(item);
+
+        expect(
+          code,
+          OtpGenerator.hotp(
+            secret: item.content.parameters.secret,
+            counter: 9,
+            algorithm: item.content.parameters.algorithm,
+          ),
+        );
+        expect(
+          (await repositoryFor(
+            session,
+          ).loadAll()).items.single.content.parameters.counter,
+          10,
         );
       });
 

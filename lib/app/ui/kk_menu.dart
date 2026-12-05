@@ -158,12 +158,31 @@ class _GlassMenuEntryState<T> extends State<_GlassMenuEntry<T>> {
   }
 }
 
-/// Cam daire düğmenin görünüşü; `KkCircleButton` ve menü düğmesi paylaşır.
-ButtonStyle kkCircleButtonStyle(KkGlass glass, double size) => ButtonStyle(
-  fixedSize: WidgetStatePropertyAll(Size.square(size)),
-  minimumSize: WidgetStatePropertyAll(Size.square(size)),
-  tapTargetSize: MaterialTapTargetSize.padded,
-  backgroundColor: WidgetStatePropertyAll(glass.fill),
-  side: WidgetStatePropertyAll(BorderSide(color: glass.hairline)),
-  shape: const WidgetStatePropertyAll(CircleBorder()),
-);
+/// Üst çubuktaki daire düğmenin görünüşü: hafif örtü dolgusu, çerçevesiz;
+/// `KkCircleButton` ve menü düğmesi paylaşır.
+///
+/// Windows görünümünde WinUI'nin çubuk düğmesi: 32 piksel, köşe 4,
+/// dolgusuz; fareyle üstüne gelince hafif dolgu.
+ButtonStyle kkCircleButtonStyle(KkGlass glass, double size) => glass.fluent
+    ? const ButtonStyle(
+        fixedSize: WidgetStatePropertyAll(Size.square(32)),
+        minimumSize: WidgetStatePropertyAll(Size.square(32)),
+        padding: WidgetStatePropertyAll(EdgeInsets.zero),
+        iconSize: WidgetStatePropertyAll(18),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        backgroundColor: WidgetStatePropertyAll(Colors.transparent),
+        side: WidgetStatePropertyAll(BorderSide.none),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(4)),
+          ),
+        ),
+      )
+    : ButtonStyle(
+        fixedSize: WidgetStatePropertyAll(Size.square(size)),
+        minimumSize: WidgetStatePropertyAll(Size.square(size)),
+        tapTargetSize: MaterialTapTargetSize.padded,
+        backgroundColor: WidgetStatePropertyAll(glass.tint),
+        side: const WidgetStatePropertyAll(BorderSide.none),
+        shape: const WidgetStatePropertyAll(CircleBorder()),
+      );

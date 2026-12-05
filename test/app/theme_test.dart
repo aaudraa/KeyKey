@@ -5,7 +5,9 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keykey/app/theme.dart';
+import 'package:keykey/app/ui/kk_field_border.dart';
 import 'package:keykey/app/ui/kk_glass.dart';
+import 'package:keykey/app/ui/kk_menu.dart';
 
 /// WCAG bağıl parlaklığı.
 double luminance(Color c) {
@@ -35,87 +37,52 @@ Color over(Color bg, Color fg) {
 
 void main() {
   group('sabit renkler', () {
-    // Telefon denemesi 6: açık tema beyaz-gri yerine krem (Claude
-    // uygulamasındaki gibi); yazılar da sıcak tonlu.
+    // Faz 4 yeni tasarım: renkler tasarım belgesinin "Renkler" tablosundan.
     test('açık tema', () {
       final theme = AppTheme.light;
       final glass = theme.extension<KkGlass>()!;
-      expect(theme.colorScheme.primary, const Color(0xFF141413));
-      expect(theme.colorScheme.onSurface, const Color(0xFF141413));
-      expect(theme.colorScheme.onSurfaceVariant, const Color(0xFF57564F));
-      expect(glass.ground, const Color(0xFFECE9DF));
-      expect(glass.blobs, const [
-        Color(0xFFFAF9F5),
-        Color(0xFFC9C3B1),
-        Color(0xFFFAF9F5),
-      ]);
-      expect(glass.blobAlpha, 0.45);
+      expect(theme.colorScheme.onSurface, const Color(0xFF161616));
+      expect(theme.colorScheme.onSurfaceVariant, const Color(0xFF5E5E62));
+      expect(theme.colorScheme.error, const Color(0xFFC9302C));
+      expect(glass.ground, const Color(0xFFF7F6F3));
+      expect(glass.fill, const Color(0xFFFFFFFF));
+      expect(glass.surface2, const Color(0xFFECEBE7));
+      expect(glass.muted, const Color(0xFF5E5E62));
       expect(glass.brand, const Color(0xFFF26B1D));
-      expect(glass.brandStroke, const Color(0xFFC2470C));
       expect(glass.onBrand, const Color(0xFF1A0D05));
+      expect(glass.good, const Color(0xFF1E7A4C));
+      expect(glass.warn, const Color(0xFF9A6400));
       expect(glass.accent, theme.colorScheme.onSurface);
-      // Kartlar dolu, saf beyaz değil açık krem.
-      expect(glass.fill, const Color(0xFFFAF9F5));
-      expect(theme.colorScheme.surface, const Color(0xFFFAF9F5));
     });
 
-    test('açık temada kartın çerçevesi beyaz değil', () {
-      // Krem kartın çevresinde beyaz çerçeve görünürdü.
-      final glass = AppTheme.light.extension<KkGlass>()!;
-      expect(glass.border.r, lessThan(0.5));
-    });
-
-    // Telefon denemesi 6: tam siyah zemin, parlak beyaz yazı ve zeminden
-    // zor ayrılan kartlar "karışık" görünüyordu; gözü yoruyordu.
     test('koyu tema', () {
       final theme = AppTheme.dark;
       final glass = theme.extension<KkGlass>()!;
-      expect(theme.colorScheme.primary, const Color(0xFFE6E6E8));
-      expect(theme.colorScheme.onSurface, const Color(0xFFE6E6E8));
-      expect(theme.colorScheme.onSurfaceVariant, const Color(0xFFA2A2A8));
+      expect(theme.colorScheme.onSurface, const Color(0xFFF2F2F3));
+      expect(theme.colorScheme.onSurfaceVariant, const Color(0xFFA6A6AD));
+      expect(theme.colorScheme.error, const Color(0xFFFF7B72));
       expect(glass.ground, const Color(0xFF121214));
-      expect(glass.blobs, const [
-        Color(0xFF5A5A5E),
-        Color(0xFF3A3A3E),
-        Color(0xFF4A4A4E),
-      ]);
-      expect(glass.blobAlpha, 0.12);
+      expect(glass.fill, const Color(0xFF1C1C1F));
+      expect(glass.surface2, const Color(0xFF26262A));
+      expect(glass.muted, const Color(0xFFA6A6AD));
       expect(glass.brand, const Color(0xFFFF8A4C));
-      expect(glass.brandStroke, const Color(0xFFFF8A4C));
       expect(glass.onBrand, const Color(0xFF1A0D05));
+      expect(glass.good, const Color(0xFF8EDDB4));
+      expect(glass.warn, const Color(0xFFFFC46B));
       expect(glass.accent, theme.colorScheme.onSurface);
-      // Kartlar dolu gri; arkadaki lekeler kartın içinden görünmez.
-      expect(glass.fill, const Color(0xFF2E2E32));
     });
 
-    test('koyu temada kart zeminin her yerinden belirgin ayrışır', () {
-      final glass = AppTheme.dark.extension<KkGlass>()!;
-      for (final g in glass.worstGrounds()) {
-        expect(
-          contrast(glass.fill, g),
-          greaterThanOrEqualTo(1.25),
-          reason: '$g',
-        );
-      }
-    });
-
-    // Kart kenarı soluk, ama satır arası çizgiler ve düğme kenarları
-    // kartın üstünde seçilmeli (inceleme, 2026-11-16).
-    test('koyu temada satır çizgisi kartta görünür', () {
-      final theme = AppTheme.dark;
-      final glass = theme.extension<KkGlass>()!;
-      final line = theme.dividerTheme.color!;
-      expect(line, glass.hairline);
-      expect(theme.colorScheme.outlineVariant, glass.hairline);
-      expect(
-        contrast(over(glass.fill, line), glass.fill),
-        greaterThanOrEqualTo(1.45),
-      );
-    });
-
-    test('koyu temada kartın çerçevesi neredeyse görünmez', () {
-      final glass = AppTheme.dark.extension<KkGlass>()!;
-      expect(glass.border.a, lessThanOrEqualTo(0.05));
+    test('cam renkleri belgedeki gibi', () {
+      final dark = AppTheme.dark.extension<KkGlass>()!;
+      final light = AppTheme.light.extension<KkGlass>()!;
+      expect(dark.navFill, const Color.fromRGBO(40, 40, 44, 0.58));
+      expect(light.navFill, const Color.fromRGBO(255, 255, 255, 0.66));
+      expect(dark.panelFill, const Color.fromRGBO(34, 34, 38, 0.72));
+      expect(light.panelFill, const Color.fromRGBO(255, 255, 255, 0.74));
+      expect(dark.lens, const Color.fromRGBO(255, 255, 255, 0.16));
+      expect(light.lens, const Color.fromRGBO(0, 0, 0, 0.07));
+      expect(dark.glow, const Color.fromRGBO(255, 138, 76, 0.30));
+      expect(light.glow, const Color.fromRGBO(242, 107, 29, 0.18));
     });
 
     test('zemin saydam, ekranlar kendi zeminini çizer', () {
@@ -135,11 +102,8 @@ void main() {
     group('$name tema kontrastı', () {
       final scheme = theme.colorScheme;
       final glass = theme.extension<KkGlass>()!;
-      final grounds = [
-        for (final g in glass.worstGrounds()) ...[g, over(g, glass.fill)],
-        // Açılan pencere, menü ve bildirim.
-        glass.raised,
-      ];
+      // Yazının durabileceği bütün düz yüzeyler.
+      final grounds = [glass.ground, glass.fill, glass.surface2, glass.raised];
 
       test('açılan yüzeyler dolu, cam yalnızca alt menüde', () {
         expect(glass.raised.a, 1.0);
@@ -149,14 +113,9 @@ void main() {
         }
       });
 
-      test('en kötü zemin noktası en az dört renk', () {
-        expect(glass.worstGrounds(), hasLength(4));
-      });
-
       for (final (role, color) in [
         ('yazı', scheme.onSurface),
         ('ikincil yazı', scheme.onSurfaceVariant),
-        ('hata', scheme.error),
       ]) {
         test('$role zeminin ve kartın her yerinde okunur', () {
           for (final bg in grounds) {
@@ -169,9 +128,28 @@ void main() {
         });
       }
 
+      // Hata yazısı kutunun altında, zeminde ya da grup kutusunda durur;
+      // yüzey 2'nin (metin kutusu) üstünde yalnızca hata çerçevesi var.
+      test(
+        'hata yazısı zeminde ve yüzeyde okunur, çerçevesi kutuda görünür',
+        () {
+          for (final bg in [glass.ground, glass.fill, glass.raised]) {
+            expect(
+              contrast(scheme.error, bg),
+              greaterThanOrEqualTo(4.5),
+              reason: '$bg',
+            );
+          }
+          expect(
+            contrast(scheme.error, glass.surface2),
+            greaterThanOrEqualTo(3.0),
+          );
+        },
+      );
+
       test('alt menü camı kartlardan saydam, simgeleri yine okunur', () {
         // Menü altından kayan içerik bulanık da olsa görünsün.
-        expect(glass.navFill.a, lessThan(0.5));
+        expect(glass.navFill.a, lessThan(0.7));
         for (final bg in grounds) {
           final bar = over(bg, glass.navFill);
           expect(
@@ -180,7 +158,7 @@ void main() {
             reason: '$bg',
           );
           expect(
-            contrast(glass.accent, over(bar, glass.tint)),
+            contrast(glass.accent, over(bar, glass.lens)),
             greaterThanOrEqualTo(3.0),
             reason: '$bg',
           );
@@ -211,16 +189,47 @@ void main() {
         }
       });
 
-      test('ana düğme düz turuncu, köşeli ve alçak', () {
+      test('ana düğme mürekkep renginde hap, turuncu değil', () {
         final style = theme.filledButtonTheme.style!;
-        expect(style.minimumSize?.resolve({}), const Size(64, 44));
+        expect(style.minimumSize?.resolve({}), const Size(64, 56));
+        expect(style.shape?.resolve({}), const StadiumBorder());
+        final bg = style.backgroundColor!.resolve({});
+        expect(bg, scheme.onSurface);
+        expect(bg, isNot(glass.brand));
+        expect(style.foregroundColor?.resolve({}), scheme.onPrimary);
+        expect(contrast(scheme.onPrimary, scheme.onSurface), greaterThan(7));
+      });
+
+      test('ikincil düğme yüzey 2 dolgulu, çerçevesiz hap', () {
+        final style = theme.outlinedButtonTheme.style!;
+        expect(style.backgroundColor?.resolve({}), glass.surface2);
+        expect(style.side?.resolve({}), BorderSide.none);
+        expect(style.shape?.resolve({}), const StadiumBorder());
+      });
+
+      test('metin kutusu yüzey 2 dolgulu, odakta 2 px mürekkep çerçeve', () {
+        final input = theme.inputDecorationTheme;
+        expect(input.fillColor, glass.surface2);
+        final focused = input.focusedBorder! as KkFieldBorder;
+        expect(focused.borderSide.color, scheme.onSurface);
+        expect(focused.borderSide.width, 2);
+        expect(focused.borderRadius, BorderRadius.circular(16));
+        final error = input.errorBorder! as KkFieldBorder;
+        expect(error.borderSide.color, scheme.error);
+      });
+
+      test('iyi ve dikkat renkleri yüzeyde okunur', () {
+        for (final bg in [glass.fill, glass.ground]) {
+          expect(contrast(glass.good, bg), greaterThanOrEqualTo(4.5));
+          expect(contrast(glass.warn, bg), greaterThanOrEqualTo(4.5));
+        }
+      });
+
+      test('hata düğmesinin yazısı okunur', () {
         expect(
-          style.shape?.resolve({}),
-          const RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(Radius.circular(14)),
-          ),
+          contrast(scheme.onError, scheme.error),
+          greaterThanOrEqualTo(4.5),
         );
-        expect(style.foregroundColor?.resolve({}), glass.onBrand);
       });
 
       test('seçili anahtar siyah-beyaz', () {
@@ -248,5 +257,122 @@ void main() {
         .firstMatch(manifest)!
         .group(0)!;
     expect(main, contains('android:enableOnBackInvokedCallback="true"'));
+  });
+
+  test('durum çubuğu simgeleri zemine göre: açıkta koyu, koyuda açık', () {
+    // Üst çubuk saydam; Flutter saydam rengi koyu sayıp simgeleri beyaz
+    // yapıyordu (emülatör, Görev 9).
+    expect(
+      AppTheme.light.appBarTheme.systemOverlayStyle?.statusBarIconBrightness,
+      Brightness.dark,
+    );
+    expect(
+      AppTheme.dark.appBarTheme.systemOverlayStyle?.statusBarIconBrightness,
+      Brightness.light,
+    );
+  });
+
+  // Windows görünümü (resources/docs/windows-gorunumu.md): Fluent'in yazı
+  // tipi, renkleri ve sıkı ölçüleri. Android teması değişmez.
+  group('Windows teması', () {
+    for (final (name, theme, dark) in [
+      ('açık', AppTheme.fluentLight, false),
+      ('koyu', AppTheme.fluentDark, true),
+    ]) {
+      test('$name: üst çubuk düğmeleri 32, köşe 4, dolgusuz', () {
+        final glass = theme.extension<KkGlass>()!;
+        final style = kkCircleButtonStyle(glass, 52);
+        expect(style.fixedSize?.resolve({}), const Size.square(32));
+        expect(style.backgroundColor?.resolve({}), Colors.transparent);
+        expect(
+          (style.shape?.resolve({}))! as RoundedRectangleBorder,
+          const RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(4)),
+          ),
+        );
+        expect(style.tapTargetSize, MaterialTapTargetSize.shrinkWrap);
+        // Telefonda değişmedi.
+        final phone = kkCircleButtonStyle(
+          AppTheme.light.extension<KkGlass>()!,
+          52,
+        );
+        expect(phone.shape?.resolve({}), isA<CircleBorder>());
+      });
+
+      test('$name: metin kutusu köşe 4, etiket çizginin üstüne binmez', () {
+        final input = theme.inputDecorationTheme;
+        final enabled = input.enabledBorder! as KkFieldBorder;
+        expect(enabled.borderRadius, BorderRadius.circular(4));
+        expect(enabled.borderSide.width, 1);
+        final focused = input.focusedBorder! as KkFieldBorder;
+        expect(focused.borderSide.width, 2);
+        expect(focused.borderSide.color, theme.extension<KkGlass>()!.brand);
+      });
+
+      test('$name: kart köşesi 8, kapalı anahtarın izi görünür', () {
+        final glass = theme.extension<KkGlass>()!;
+        expect(glass.cardRadius, 8);
+        expect(AppTheme.light.extension<KkGlass>()!.cardRadius, 24);
+        final outline = theme.switchTheme.trackOutlineColor!;
+        expect(outline.resolve({}), isNot(Colors.transparent));
+        expect(outline.resolve({WidgetState.selected}), Colors.transparent);
+      });
+
+      test('$name: Segoe UI, Mica zemini ve katmanlar', () {
+        final glass = theme.extension<KkGlass>()!;
+        expect(
+          theme.textTheme.bodyMedium?.fontFamily,
+          'Segoe UI Variable Text',
+        );
+        expect(
+          theme.textTheme.bodyMedium?.fontFamilyFallback,
+          contains('Segoe UI'),
+        );
+        expect(
+          glass.ground,
+          dark ? const Color(0xFF202020) : const Color(0xFFF3F3F3),
+        );
+        expect(
+          glass.layer,
+          dark ? const Color(0xFF272727) : const Color(0xFFF9F9F9),
+        );
+      });
+
+      test('$name: düğme 32 piksel, köşe 4, ana düğme vurgu renginde', () {
+        final glass = theme.extension<KkGlass>()!;
+        final style = theme.filledButtonTheme.style!;
+        expect(style.minimumSize?.resolve({})?.height, 32);
+        expect(theme.materialTapTargetSize, MaterialTapTargetSize.shrinkWrap);
+        final shape = style.shape!.resolve({})! as RoundedRectangleBorder;
+        expect(shape.borderRadius, BorderRadius.circular(4));
+        final fill = style.backgroundColor!.resolve({})!;
+        expect(fill, glass.brand);
+        final text = style.foregroundColor!.resolve({})!;
+        expect(contrast(fill, text), greaterThanOrEqualTo(4.5));
+        final outlined = theme.outlinedButtonTheme.style!;
+        expect(outlined.minimumSize?.resolve({})?.height, 32);
+      });
+
+      test('$name: yazılar katmanlarda 4.5 kontrast', () {
+        final glass = theme.extension<KkGlass>()!;
+        for (final bg in [glass.ground, glass.layer, glass.fill]) {
+          expect(contrast(theme.colorScheme.onSurface, bg), greaterThan(4.5));
+          expect(glass.muted, isNotNull);
+          expect(contrast(glass.muted, bg), greaterThanOrEqualTo(4.5));
+        }
+      });
+    }
+
+    test('Android teması Figtree ve hap düğmede kalır', () {
+      expect(AppTheme.light.textTheme.bodyMedium?.fontFamily, 'Figtree');
+      expect(
+        AppTheme.light.filledButtonTheme.style!.shape?.resolve({}),
+        isA<StadiumBorder>(),
+      );
+      expect(
+        AppTheme.light.extension<KkGlass>()!.layer,
+        AppTheme.light.extension<KkGlass>()!.ground,
+      );
+    });
   });
 }

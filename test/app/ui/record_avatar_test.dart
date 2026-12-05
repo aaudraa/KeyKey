@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keykey/app/theme.dart';
+import 'package:keykey/app/ui/kk_glass.dart';
+import 'package:keykey/app/ui/kk_palette.dart';
 import 'package:keykey/app/ui/record_avatar.dart';
 import 'package:keykey/core/platform/app_packages.dart';
 import 'package:keykey/features/vault/data/login_content.dart';
@@ -31,11 +33,16 @@ final class _FakePackages implements AppPackages {
   }
 
   @override
+  Future<Uint8List?> recordIcon(String packageName) async => null;
+
+  @override
   Future<String> versionName() async => '1.0.0';
 
   @override
   Future<String> deviceModel() async => '';
 }
+
+final _id = Uint8List.fromList(List.generate(16, (i) => i));
 
 final _app = LoginApp(packageName: 'com.example.oyun', certsSha256: ['a' * 64]);
 
@@ -52,7 +59,7 @@ Future<void> _pump(
         theme: AppTheme.light,
         home: Scaffold(
           body: Center(
-            child: RecordAvatar(login: login, name: name),
+            child: RecordAvatar(id: _id, login: login, name: name),
           ),
         ),
       ),
@@ -104,6 +111,34 @@ void main() {
     expect(find.text('O'), findsOneWidget);
   });
 
+  // Proje sahibi (2026-12-04): telefonda bağlanan uygulamaların logoları
+  // bilgisayarda gelmiyordu. Simge kayıtla taşınır; uygulama burada yoksa
+  // (masaüstü, kaldırılmış uygulama) kayıttaki simge gösterilir.
+  testWidgets('uygulama burada yoksa kayıttaki simge gösterilir', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _FakePackages({}),
+      LoginContent(name: 'Oyun', apps: [_app.withIcon(_png)]),
+      'Oyun',
+    );
+    expect(find.byType(Image), findsOneWidget);
+    expect(find.text('O'), findsNothing);
+  });
+
+  testWidgets('telefondaki simge okunamazsa kayıttaki gösterilir', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _FakePackages({}, fail: true),
+      LoginContent(name: 'Oyun', apps: [_app.withIcon(_png)]),
+      'Oyun',
+    );
+    expect(find.byType(Image), findsOneWidget);
+  });
+
   testWidgets('bağlı uygulama yoksa baş harf, ekran okuyucu okumaz', (
     tester,
   ) async {
@@ -111,22 +146,65 @@ void main() {
     await _pump(tester, _FakePackages({}), null, 'GitHub');
     expect(find.text('G'), findsOneWidget);
     expect(find.bySemanticsLabel('G'), findsNothing);
-    expect(tester.getSize(find.byType(RecordAvatar)), const Size(40, 40));
+    expect(tester.getSize(find.byType(RecordAvatar)), const Size(44, 44));
     handle.dispose();
   });
 
-  testWidgets('baş harf ince çizgili dairede, renkli kutu yok', (tester) async {
+  testWidgets('baş harf kaydın renginde kutucukta', (tester) async {
     await _pump(tester, _FakePackages({}), null, 'GitHub');
-    final ink = AppTheme.light.colorScheme.onSurface;
+    final tone = itemToneOf(itemColorFor(_id), Brightness.light);
     final text = tester.widget<Text>(find.text('G'));
-    expect(text.style?.color, ink);
+    expect(text.style?.color, tone.fg);
+    expect(text.style?.fontWeight, FontWeight.w800);
+    expect(text.style?.fontSize, closeTo(44 * 19 / 44, 0.01));
     final box = tester.widget<DecoratedBox>(
       find.ancestor(of: find.text('G'), matching: find.byType(DecoratedBox)),
     );
-    final decoration = box.decoration as ShapeDecoration;
-    expect(decoration.color, isNull);
-    final shape = decoration.shape as CircleBorder;
-    expect(shape.side.color, ink);
-    expect(shape.side.width, 1.2);
+    final decoration = box.decoration as BoxDecoration;
+    expect(decoration.color, tone.bg);
+    expect(
+      decoration.borderRadius,
+      const BorderRadius.all(Radius.circular(14)),
+    );
+  });
+
+  testWidgets('kimliksiz (yeni) kayıt nötr kutucukta', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: const Scaffold(
+          body: Center(child: RecordAvatar(login: null, name: 'Yeni')),
+        ),
+      ),
+    );
+    final box = tester.widget<DecoratedBox>(
+      find.ancestor(of: find.text('Y'), matching: find.byType(DecoratedBox)),
+    );
+    expect(
+      (box.decoration as BoxDecoration).color,
+      AppTheme.light.extension<KkGlass>()!.surface2,
+    );
+  });
+
+  testWidgets('88lik avatarın köşesi 28', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          theme: AppTheme.dark,
+          home: Scaffold(
+            body: Center(
+              child: RecordAvatar(id: _id, login: null, name: 'A', size: 88),
+            ),
+          ),
+        ),
+      ),
+    );
+    final box = tester.widget<DecoratedBox>(
+      find.ancestor(of: find.text('A'), matching: find.byType(DecoratedBox)),
+    );
+    expect(
+      (box.decoration as BoxDecoration).borderRadius,
+      const BorderRadius.all(Radius.circular(28)),
+    );
   });
 }

@@ -3,12 +3,13 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keykey/app/theme.dart';
+import 'package:keykey/app/ui/kk_glass.dart';
 import 'package:keykey/app/ui/kk_section.dart';
 import 'package:keykey/app/ui/kk_switch.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
 
-Widget _host(Widget child) => MaterialApp(
-  theme: AppTheme.light,
+Widget _host(Widget child, {ThemeData? theme}) => MaterialApp(
+  theme: theme ?? AppTheme.light,
   localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
   locale: const Locale('tr'),
@@ -17,10 +18,39 @@ Widget _host(Widget child) => MaterialApp(
 
 void main() {
   group('KkSwitch', () {
-    testWidgets('36×21 görünür, 48×48 dokunulur', (tester) async {
+    // Windows'un ToggleSwitch'i (resources/docs/windows-gorunumu.md).
+    testWidgets('Windows: 40×20; kapalıyken boş iz ve çizgi, açıkken vurgu', (
+      tester,
+    ) async {
+      final glass = AppTheme.fluentLight.extension<KkGlass>()!;
+      BoxDecoration track() =>
+          tester
+                  .widget<AnimatedContainer>(find.byKey(KkSwitch.trackKey))
+                  .decoration!
+              as BoxDecoration;
+      await tester.pumpWidget(
+        _host(
+          KkSwitch(value: false, onChanged: (_) {}),
+          theme: AppTheme.fluentLight,
+        ),
+      );
+      expect(tester.getSize(find.byKey(KkSwitch.trackKey)), const Size(40, 20));
+      expect(track().color, Colors.transparent);
+      expect(track().border, isNotNull);
+      await tester.pumpWidget(
+        _host(
+          KkSwitch(value: true, onChanged: (_) {}),
+          theme: AppTheme.fluentLight,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(track().color, glass.brand);
+    });
+
+    testWidgets('52×32 görünür, en az 48 dokunulur', (tester) async {
       await tester.pumpWidget(_host(KkSwitch(value: true, onChanged: (_) {})));
-      expect(tester.getSize(find.byType(KkSwitch)), const Size(48, 48));
-      expect(tester.getSize(find.byKey(KkSwitch.trackKey)), const Size(36, 21));
+      expect(tester.getSize(find.byType(KkSwitch)), const Size(52, 48));
+      expect(tester.getSize(find.byKey(KkSwitch.trackKey)), const Size(52, 32));
     });
 
     testWidgets('dokununca değer çevrilir, açıkken iz yazı renginde', (

@@ -1675,6 +1675,11 @@ interface AppPackagesApi {
    * KeyKey onu göremiyorsa (ana ekranda simgesi yok) `null`.
    */
   fun appIcon(packageName: String, sizePx: Long): ByteArray?
+  /**
+   * Kayda konacak simge: [sizePx] boyutunda, küçük olsun diye kayıplı
+   * WebP. Uygulama yoksa `null`. Windows'ta her zaman `null`.
+   */
+  fun appIconWebp(packageName: String, sizePx: Long): ByteArray?
   /** KeyKey'in sürüm adı. */
   fun versionName(): String
   /** Telefonun modeli (`Build.MODEL`); senkron cihaz listesinde gösterilir. */
@@ -1698,6 +1703,24 @@ interface AppPackagesApi {
             val sizePxArg = args[1] as Long
             val wrapped: List<Any?> = try {
               listOf(api.appIcon(packageNameArg, sizePxArg))
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.keykey.AppPackagesApi.appIconWebp$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val packageNameArg = args[0] as String
+            val sizePxArg = args[1] as Long
+            val wrapped: List<Any?> = try {
+              listOf(api.appIconWebp(packageNameArg, sizePxArg))
             } catch (exception: Throwable) {
               PlatformApiPigeonUtils.wrapError(exception)
             }
@@ -2427,6 +2450,12 @@ interface WindowApi {
    * (`WDA_EXCLUDEFROMCAPTURE`). Varsayılan açık.
    */
   fun setCaptureProtection(enabled: Boolean)
+  /**
+   * Başlık çubuğunun rengi (Windows 11, `DWMWA_CAPTION_COLOR` ve
+   * `DWMWA_TEXT_COLOR`) ve koyu çerçeve. Renkler 0xAARRGGBB. Tasarım:
+   * `resources/docs/windows-gorunumu.md`, "Pencere".
+   */
+  fun setFrameColors(caption: Long, text: Long, dark: Boolean)
 
   companion object {
     /** The codec used by WindowApi. */
@@ -2445,6 +2474,26 @@ interface WindowApi {
             val enabledArg = args[0] as Boolean
             val wrapped: List<Any?> = try {
               api.setCaptureProtection(enabledArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.keykey.WindowApi.setFrameColors$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val captionArg = args[0] as Long
+            val textArg = args[1] as Long
+            val darkArg = args[2] as Boolean
+            val wrapped: List<Any?> = try {
+              api.setFrameColors(captionArg, textArg, darkArg)
               listOf(null)
             } catch (exception: Throwable) {
               PlatformApiPigeonUtils.wrapError(exception)

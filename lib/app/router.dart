@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:keykey/app/app_shell.dart';
+import 'package:keykey/app/ui/kasa_split.dart';
 import 'package:keykey/app/ui/kk_motion.dart';
 import 'package:keykey/app/ui/kk_split_view.dart';
 import 'package:keykey/core/backup/backup_codec.dart';
@@ -19,6 +20,7 @@ import 'package:keykey/features/backup/data/import/login_import.dart';
 import 'package:keykey/features/backup/presentation/keepass_open_screen.dart';
 import 'package:keykey/features/backup/presentation/login_import_screen.dart';
 import 'package:keykey/features/backup/presentation/restore_screen.dart';
+import 'package:keykey/features/home/presentation/home_screen.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/lock/presentation/lock_screen.dart';
 import 'package:keykey/features/lock/presentation/new_password_screen.dart';
@@ -38,6 +40,9 @@ import 'package:keykey/features/sync/presentation/sync_setup_form.dart';
 import 'package:keykey/features/vault/application/vault_entries.dart';
 import 'package:keykey/features/vault/presentation/card_detail_screen.dart';
 import 'package:keykey/features/vault/presentation/card_edit_screen.dart';
+import 'package:keykey/features/vault/presentation/favorites_screen.dart';
+import 'package:keykey/features/vault/presentation/folder_screen.dart';
+import 'package:keykey/features/vault/presentation/kasa_screen.dart';
 import 'package:keykey/features/vault/presentation/login_detail_screen.dart';
 import 'package:keykey/features/vault/presentation/login_edit_screen.dart';
 import 'package:keykey/features/vault/presentation/note_detail_screen.dart';
@@ -47,8 +52,16 @@ import 'package:keykey/features/vault/presentation/trash_screen.dart';
 import 'package:keykey/features/vault/presentation/vault_screen.dart';
 
 abstract final class AppRoutes {
+  static const home = '/ana-sayfa';
+
+  /// Kasa özeti: parolalar, kartlar ve notlar.
   static const vault = '/kasa';
-  static const vaultNew = '/kasa/yeni';
+  static const logins = '/kasa/parolalar';
+  static const favorites = '/kasa/favoriler';
+
+  /// Parolalar listesinin altında: "+" ile eklenen parola kaydedilince
+  /// listeye dönülür.
+  static const vaultNew = '/kasa/parolalar/yeni';
   static const vaultTrash = '/kasa/cop';
   static const cards = '/kartlar';
   static const cardNew = '/kartlar/yeni';
@@ -83,6 +96,17 @@ abstract final class AppRoutes {
   static const unavailable = '/kullanilamiyor';
 
   static String vaultItem(String idHex) => '/kasa/kayit/$idHex';
+
+  /// Ana sayfadan açılan ayrıntılar; geri ana sayfaya döner.
+  static String homeLogin(String idHex) => '/ana-sayfa/kayit/$idHex';
+
+  static String homeCard(String idHex) => '/ana-sayfa/kart/$idHex';
+
+  static String homeNote(String idHex) => '/ana-sayfa/not/$idHex';
+
+  /// Bir klasörün kayıtları; ad sorguda.
+  static String folder(String name) =>
+      Uri(path: '/kasa/klasor', queryParameters: {'ad': name}).toString();
 
   static String cardItem(String idHex) => '/kartlar/$idHex';
 
@@ -126,7 +150,7 @@ abstract final class AppRoutes {
 String? vaultRedirect(
   VaultStatus status,
   String location, {
-  String resume = AppRoutes.vault,
+  String resume = AppRoutes.home,
   bool termsAccepted = true,
 }) {
   if (!termsAccepted) {
@@ -168,22 +192,39 @@ String? vaultRedirect(
   };
 }
 
-/// Kilit açılınca [path]'in yerine dönülecek yer: bir kasa kaydının
-/// ayrıntısı ya da sekmenin kökü. Formlar ve tek seferlik ekranlar
-/// (tarayıcı, içe aktarma) geri açılmaz; yarım kalan girdi kilitle zaten
-/// silinir.
+/// Kilit açılınca [path]'in yerine dönülecek yer: bir kaydın ayrıntısı ya
+/// da bulunulan listenin kökü. Formlar ve tek seferlik ekranlar (tarayıcı,
+/// içe aktarma) geri açılmaz; yarım kalan girdi kilitle zaten silinir.
+/// Tanınmayan ya da eski adresler ana sayfaya gider.
 String resumeLocationFor(String path) {
-  if (_vaultItem.hasMatch(path)) return path;
+  if (isItemLocation(path)) return path;
   bool under(String root) => path == root || path.startsWith('$root/');
-  if (under(AppRoutes.cards)) return AppRoutes.cards;
-  if (under(AppRoutes.notes)) return AppRoutes.notes;
-  if (under(AppRoutes.authenticator)) return AppRoutes.authenticator;
-  if (under(AppRoutes.settings)) return AppRoutes.settings;
-  return AppRoutes.vault;
+  if (path == AppRoutes.vault) return AppRoutes.vault;
+  if (under(AppRoutes.favorites)) return AppRoutes.favorites;
+  if (under('/kasa/klasor')) return AppRoutes.vault;
+  for (final sub in const ['parolalar', 'cop', 'rapor', 'kayit']) {
+    if (under('${AppRoutes.vault}/$sub')) return AppRoutes.logins;
+  }
+  for (final root in const [
+    AppRoutes.cards,
+    AppRoutes.notes,
+    AppRoutes.authenticator,
+    AppRoutes.settings,
+  ]) {
+    if (under(root)) return root;
+  }
+  return AppRoutes.home;
 }
 
-/// Kaydın ayrıntısı: kimlik onaltılık; `yeni` ve `cop` eşleşmez.
-final _vaultItem = RegExp(r'^/(kasa/kayit|kartlar|notlar)/[0-9a-f]+$');
+/// Bir kaydın ayrıntısı mı: kimlik onaltılık; `yeni` ve `cop` eşleşmez.
+bool isItemLocation(String path) => _itemLocation.hasMatch(path);
+
+final _itemLocation = RegExp(
+  r'^/(kasa/kayit|kartlar|notlar|ana-sayfa/(kayit|kart|not))/[0-9a-f]+$',
+);
+
+/// Uygulamanın açılış adresi. Testler kendi başlangıç ekranlarını verir.
+final initialLocationProvider = Provider<String>((ref) => AppRoutes.home);
 
 const Set<String> _gateRoutes = {
   AppRoutes.terms,
@@ -202,25 +243,26 @@ final routerProvider = Provider<GoRouter>((ref) {
     ..onDispose(statusChanges.dispose);
 
   // Kilitlenmeden önce kalınan yer; yalnızca bellekte tutulur.
-  var resume = AppRoutes.vault;
+  var resume = AppRoutes.home;
 
-  // Form ekranları kök gezginde açılır; alt menünün üstünü örterler.
+  // Form ekranları kök gezginde açılır; menünün üstünü örterler.
   final rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'kök');
-  // Masaüstünde parola, kart ve not sekmeleri geniş pencerede liste ile
-  // ayrıntıyı yan yana gösterir; Android'in yönlendirmesi değişmez.
+  // Masaüstünde Kasa sekmesi geniş pencerede liste ile ayrıntıyı yan yana
+  // gösterir; Android'in yönlendirmesi değişmez.
   final desktop = ref.read(platformCapabilitiesProvider).wideLayout;
-  final splitKeys = [
-    for (final name in ['parolalar', 'kartlar', 'notlar'])
-      GlobalKey<NavigatorState>(debugLabel: name),
-  ];
+  final kasaNavigator = GlobalKey<NavigatorState>(debugLabel: 'kasa');
+  // Telefonda kayıt ayrıntıları da kök gezginde açılır: menünün üstünü
+  // örterler, eylem çubuğu ekranın altına oturur. Masaüstünde Kasa
+  // bölmesinin sağında kalırlar.
+  final detailNavigator = desktop ? null : rootNavigatorKey;
   final router = GoRouter(
     navigatorKey: rootNavigatorKey,
-    initialLocation: AppRoutes.vault,
+    initialLocation: ref.read(initialLocationProvider),
     refreshListenable: statusChanges,
     redirect: (context, state) {
       final status = ref.read(vaultControllerProvider);
-      // Yeni ya da yedekten kurulan kasa kasa sekmesinde açılır.
-      if (status is VaultNotSetUp) resume = AppRoutes.vault;
+      // Yeni ya da yedekten kurulan kasa ana sayfada açılır.
+      if (status is VaultNotSetUp) resume = AppRoutes.home;
       return vaultRedirect(
         status,
         state.matchedLocation,
@@ -281,129 +323,176 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.unavailable,
         builder: (context, state) => const UnavailableScreen(),
       ),
-      StatefulShellRoute.indexedStack(
+      StatefulShellRoute(
         builder: (context, state, navigationShell) => AppShell(
           navigationShell: navigationShell,
-          innerNavigators: desktop ? splitKeys : const [],
+          kasaNavigator: desktop ? kasaNavigator : null,
         ),
+        navigatorContainerBuilder: _branchStack,
         branches: [
           StatefulShellBranch(
-            routes: _split(
-              desktop: desktop,
-              navigatorKey: splitKeys[0],
-              list: const VaultScreen(),
-              route: kkRoute(
-                path: AppRoutes.vault,
-                builder: (context, state) => desktop
-                    ? const KkListPage(child: VaultScreen())
-                    : const VaultScreen(),
+            routes: [
+              kkRoute(
+                path: AppRoutes.home,
+                builder: (context, state) => const HomeScreen(),
                 routes: [
                   kkRoute(
-                    parentNavigatorKey: rootNavigatorKey,
-                    path: 'yeni',
-                    builder: (context, state) => const LoginEditScreen(),
-                  ),
-                  kkRoute(
-                    path: 'cop',
-                    builder: (context, state) => const TrashScreen(),
-                  ),
-                  kkRoute(
-                    path: 'rapor',
-                    builder: (context, state) => const PasswordReportScreen(),
-                  ),
-                  kkRoute(
+                    parentNavigatorKey: detailNavigator,
                     path: 'kayit/:id',
                     builder: (context, state) =>
                         LoginDetailScreen(idHex: state.pathParameters['id']!),
-                    routes: [
-                      kkRoute(
-                        parentNavigatorKey: rootNavigatorKey,
-                        path: 'duzenle',
-                        builder: (context, state) =>
-                            LoginEditScreen(idHex: state.pathParameters['id']),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-          StatefulShellBranch(
-            routes: _split(
-              desktop: desktop,
-              navigatorKey: splitKeys[1],
-              list: const VaultScreen(kind: VaultKind.card),
-              route: kkRoute(
-                path: AppRoutes.cards,
-                builder: (context, state) => desktop
-                    ? const KkListPage(child: VaultScreen(kind: VaultKind.card))
-                    : const VaultScreen(kind: VaultKind.card),
-                routes: [
-                  // Sabit adlar kimlikten önce: `yeni` ve `cop` kimlik
-                  // sanılmasın.
-                  kkRoute(
-                    parentNavigatorKey: rootNavigatorKey,
-                    path: 'yeni',
-                    builder: (context, state) => const CardEditScreen(),
                   ),
                   kkRoute(
-                    path: 'cop',
-                    builder: (context, state) =>
-                        const TrashScreen(kind: VaultKind.card),
-                  ),
-                  kkRoute(
-                    path: ':id',
+                    parentNavigatorKey: detailNavigator,
+                    path: 'kart/:id',
                     builder: (context, state) =>
                         CardDetailScreen(idHex: state.pathParameters['id']!),
-                    routes: [
-                      kkRoute(
-                        parentNavigatorKey: rootNavigatorKey,
-                        path: 'duzenle',
-                        builder: (context, state) =>
-                            CardEditScreen(idHex: state.pathParameters['id']),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-          StatefulShellBranch(
-            routes: _split(
-              desktop: desktop,
-              navigatorKey: splitKeys[2],
-              list: const VaultScreen(kind: VaultKind.note),
-              route: kkRoute(
-                path: AppRoutes.notes,
-                builder: (context, state) => desktop
-                    ? const KkListPage(child: VaultScreen(kind: VaultKind.note))
-                    : const VaultScreen(kind: VaultKind.note),
-                routes: [
-                  kkRoute(
-                    parentNavigatorKey: rootNavigatorKey,
-                    path: 'yeni',
-                    builder: (context, state) => const NoteEditScreen(),
                   ),
                   kkRoute(
-                    path: 'cop',
-                    builder: (context, state) =>
-                        const TrashScreen(kind: VaultKind.note),
-                  ),
-                  kkRoute(
-                    path: ':id',
+                    parentNavigatorKey: detailNavigator,
+                    path: 'not/:id',
                     builder: (context, state) =>
                         NoteDetailScreen(idHex: state.pathParameters['id']!),
-                    routes: [
-                      kkRoute(
-                        parentNavigatorKey: rootNavigatorKey,
-                        path: 'duzenle',
-                        builder: (context, state) =>
-                            NoteEditScreen(idHex: state.pathParameters['id']),
-                      ),
-                    ],
                   ),
                 ],
               ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: _kasaSplit(
+              desktop: desktop,
+              navigatorKey: kasaNavigator,
+              routes: [
+                kkRoute(
+                  path: AppRoutes.vault,
+                  builder: (context, state) => desktop
+                      ? const KkListPage(child: KasaScreen())
+                      : const KasaScreen(),
+                  routes: [
+                    kkRoute(
+                      path: 'parolalar',
+                      builder: (context, state) => desktop
+                          ? const KkListPage(child: VaultScreen())
+                          : const VaultScreen(),
+                      routes: [
+                        kkRoute(
+                          parentNavigatorKey: rootNavigatorKey,
+                          path: 'yeni',
+                          builder: (context, state) => const LoginEditScreen(),
+                        ),
+                      ],
+                    ),
+                    kkRoute(
+                      path: 'favoriler',
+                      builder: (context, state) => desktop
+                          ? const KkListPage(child: FavoritesScreen())
+                          : const FavoritesScreen(),
+                    ),
+                    kkRoute(
+                      path: 'klasor',
+                      builder: (context, state) {
+                        final screen = FolderScreen(
+                          name: state.uri.queryParameters['ad'] ?? '',
+                        );
+                        return desktop ? KkListPage(child: screen) : screen;
+                      },
+                    ),
+                    kkRoute(
+                      path: 'cop',
+                      builder: (context, state) => const TrashScreen(),
+                    ),
+                    kkRoute(
+                      path: 'rapor',
+                      builder: (context, state) => const PasswordReportScreen(),
+                    ),
+                    kkRoute(
+                      parentNavigatorKey: detailNavigator,
+                      path: 'kayit/:id',
+                      builder: (context, state) =>
+                          LoginDetailScreen(idHex: state.pathParameters['id']!),
+                      routes: [
+                        kkRoute(
+                          parentNavigatorKey: rootNavigatorKey,
+                          path: 'duzenle',
+                          builder: (context, state) => LoginEditScreen(
+                            idHex: state.pathParameters['id'],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                kkRoute(
+                  path: AppRoutes.cards,
+                  builder: (context, state) => desktop
+                      ? const KkListPage(
+                          child: VaultScreen(kind: VaultKind.card),
+                        )
+                      : const VaultScreen(kind: VaultKind.card),
+                  routes: [
+                    // Sabit adlar kimlikten önce: `yeni` ve `cop` kimlik
+                    // sanılmasın.
+                    kkRoute(
+                      parentNavigatorKey: rootNavigatorKey,
+                      path: 'yeni',
+                      builder: (context, state) => const CardEditScreen(),
+                    ),
+                    kkRoute(
+                      path: 'cop',
+                      builder: (context, state) =>
+                          const TrashScreen(kind: VaultKind.card),
+                    ),
+                    kkRoute(
+                      parentNavigatorKey: detailNavigator,
+                      path: ':id',
+                      builder: (context, state) =>
+                          CardDetailScreen(idHex: state.pathParameters['id']!),
+                      routes: [
+                        kkRoute(
+                          parentNavigatorKey: rootNavigatorKey,
+                          path: 'duzenle',
+                          builder: (context, state) =>
+                              CardEditScreen(idHex: state.pathParameters['id']),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                kkRoute(
+                  path: AppRoutes.notes,
+                  builder: (context, state) => desktop
+                      ? const KkListPage(
+                          child: VaultScreen(kind: VaultKind.note),
+                        )
+                      : const VaultScreen(kind: VaultKind.note),
+                  routes: [
+                    kkRoute(
+                      parentNavigatorKey: rootNavigatorKey,
+                      path: 'yeni',
+                      builder: (context, state) => const NoteEditScreen(),
+                    ),
+                    kkRoute(
+                      path: 'cop',
+                      builder: (context, state) =>
+                          const TrashScreen(kind: VaultKind.note),
+                    ),
+                    kkRoute(
+                      parentNavigatorKey: detailNavigator,
+                      path: ':id',
+                      builder: (context, state) =>
+                          NoteDetailScreen(idHex: state.pathParameters['id']!),
+                      routes: [
+                        kkRoute(
+                          parentNavigatorKey: rootNavigatorKey,
+                          path: 'duzenle',
+                          builder: (context, state) =>
+                              NoteEditScreen(idHex: state.pathParameters['id']),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
           StatefulShellBranch(
@@ -616,20 +705,44 @@ GoRoute kkRoute({
         },
 );
 
-/// Masaüstünde sekmenin rotalarını liste ile ayrıntının yan yana durduğu
-/// bölmeye sarar ([KkSplitView]); Android'de rotaya dokunmaz.
-List<RouteBase> _split({
+/// Masaüstünde Kasa sekmesinin rotalarını liste ile ayrıntının yan yana
+/// durduğu bölmeye sarar ([KasaSplit]); Android'de rotalara dokunmaz.
+List<RouteBase> _kasaSplit({
   required bool desktop,
   required GlobalKey<NavigatorState> navigatorKey,
-  required Widget list,
-  required GoRoute route,
+  required List<RouteBase> routes,
 }) => desktop
     ? [
         ShellRoute(
           navigatorKey: navigatorKey,
           builder: (context, state, child) =>
-              KkSplitView(list: list, detail: child),
-          routes: [route],
+              KasaSplit(location: state.uri, detail: child),
+          routes: routes,
         ),
       ]
-    : [route];
+    : routes;
+
+/// Sekmeler üst üste durur, yalnızca etkini görünür (`indexedStack` gibi).
+/// Gizli sekmelerin Hero'ları da kapalıdır: kök gezginde açılan bir ayrıntı
+/// (ör. ana sayfa aramasından) Kasa sekmesinde açık kalan listedeki aynı
+/// kaydın avatarıyla çakışıyordu.
+Widget _branchStack(
+  BuildContext context,
+  StatefulNavigationShell navigationShell,
+  List<Widget> children,
+) {
+  final current = navigationShell.currentIndex;
+  return IndexedStack(
+    index: current,
+    children: [
+      for (final (index, child) in children.indexed)
+        Offstage(
+          offstage: index != current,
+          child: TickerMode(
+            enabled: index == current,
+            child: HeroMode(enabled: index == current, child: child),
+          ),
+        ),
+    ],
+  );
+}

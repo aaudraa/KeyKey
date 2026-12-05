@@ -1,219 +1,93 @@
-import 'dart:async';
-import 'dart:math' as math;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:keykey/app/ui/kk_ambient.dart';
 import 'package:keykey/app/ui/kk_glass.dart';
-import 'package:keykey/app/ui/kk_motion.dart';
 
-/// Ekranların zemini: düz renk ve üstünde üç büyük, yumuşak kenarlı
-/// leke. Lekeler içerikle birlikte kaymaz. Bulanıklaştırma yerine yumuşak
-/// geçişli boyamayla çizilir (ucuzdur).
-///
-/// Süren hareket açıkken ([KkAmbient]) lekeler çok yavaş yer değiştirir.
-/// Animasyonlar kapalıyken, ekran görünmüyorken (`TickerMode`) ve liste
-/// kayarken ([KkScrollState]) durur. Kayma ekranın kare hızında değil,
-/// saniyede [driftFps] adımla ilerler ([_DriftClock]).
-class KkBackdrop extends StatefulWidget {
-  const new({this.lively = false, super.key});
+/// Ekranların zemini: düz renk; [glow] verilirse tepede yumuşak, sıcak bir
+/// ışık (tasarım belgesi, "Tepedeki sıcak ışık"). Işık kendiliğinden hareket
+/// etmez, kare istemez. [scrollOffset] verilirse ışık içerikle birlikte
+/// yukarı kayar (YouTube'daki gibi): kaydırınca üstteki sabit şerit zeminle
+/// aynı renk olur, en üste dönünce ışık geri gelir. Işık ayrı bir katmanda
+/// çizilir ve yalnızca kaydırılır; kaydırırken yeniden çizilmez.
+class KkBackdrop extends StatelessWidget {
+  const new({this.glow, this.scrollOffset, super.key});
 
-  /// Kilit ekranındaki kayma döngüsü.
-  static const Duration driftPeriod = KkMotion.drift;
+  /// Tepedeki ışığın rengi; `null` ise zemin düz.
+  final Color? glow;
 
-  /// Lekenin merkezinden en çok kayacağı yol, genişliğin oranı olarak.
-  static const double driftAmount = 0.06;
-
-  /// Kaymanın saniyedeki adımı. Bir döngü 24-36 saniye sürer; adım başına
-  /// bir pikselden az kayma gözle ayırt edilmez, ama ekranın kare hızında
-  /// (60-120 Hz) çizmek zemini ve üstündeki bulanık camları 4-8 kat daha
-  /// sık yeniden çizdirirdi.
-  static const int driftFps = 15;
-
-  /// Kilit ekranında daha canlı ([KkMotion.drift]), diğer ekranlarda daha
-  /// sakin ([KkMotion.calmDrift]) döngü.
-  final bool lively;
-
-  @override
-  State<KkBackdrop> createState() => KkBackdropState();
-}
-
-class KkBackdropState extends State<KkBackdrop> {
-  _DriftClock? _drift;
-  ValueListenable<bool>? _scrolling;
-  ValueListenable<TickerModeData>? _ticker;
-
-  /// Lekeler şu an kayıyor mu (testler için).
-  bool get isDrifting => _drift?.isRunning ?? false;
-
-  /// Kayma döngüsünün süresi.
-  Duration get period => widget.lively ? KkMotion.drift : KkMotion.calmDrift;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final scrolling = KkScrollState.maybeOf(context)?.scrolling;
-    if (scrolling != _scrolling) {
-      _scrolling?.removeListener(_update);
-      _scrolling = scrolling?..addListener(_update);
-    }
-    final ticker = TickerMode.getValuesNotifier(context);
-    if (ticker != _ticker) {
-      _ticker?.removeListener(_update);
-      _ticker = ticker..addListener(_update);
-    }
-    _sync();
-  }
-
-  @override
-  void didUpdateWidget(KkBackdrop oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    _sync();
-  }
-
-  void _sync() {
-    final moving = KkAmbient.of(context);
-    if (moving && _drift == null) {
-      _drift = _DriftClock(period);
-    } else if (!moving && _drift != null) {
-      _drift!.dispose();
-      _drift = null;
-    }
-    _drift?.period = period;
-    _update();
-  }
-
-  /// Liste kayarken ve ekran görünmüyorken zemin durur, sonra kaldığı
-  /// yerden sürer.
-  void _update() {
-    final drift = _drift;
-    if (drift == null) return;
-    final visible = _ticker?.value.enabled ?? true;
-    if (!visible || (_scrolling?.value ?? false)) {
-      drift.stop();
-    } else {
-      drift.start();
-    }
-  }
-
-  @override
-  void dispose() {
-    _scrolling?.removeListener(_update);
-    _ticker?.removeListener(_update);
-    _drift?.dispose();
-    super.dispose();
-  }
+  /// Ana listenin kaydırma konumu; `null` ise ışık yerinde durur.
+  final ValueListenable<double>? scrollOffset;
 
   @override
   Widget build(BuildContext context) {
     final glass = KkGlass.of(context);
-    return RepaintBoundary(
+    // Windows'ta içerik katmanı düz; tepedeki ışık telefonun dili.
+    final glow = glass.fluent ? null : this.glow;
+    final ground = glass.fluent ? glass.layer : glass.ground;
+    if (glow == null) return ColoredBox(color: ground);
+    final light = RepaintBoundary(
       child: CustomPaint(
-        painter: _BlobPainter(
-          glass.ground,
-          glass.blobs,
-          glass.blobAlpha,
-          drift: _drift,
-        ),
+        painter: _GlowPainter(glow),
         child: const SizedBox.expand(),
+      ),
+    );
+    final offset = scrollOffset;
+    return ColoredBox(
+      color: ground,
+      child: ClipRect(
+        child: offset == null
+            ? light
+            : ValueListenableBuilder<double>(
+                valueListenable: offset,
+                // Işık ekrandan çıkınca daha fazla kaydırmak bir şey
+                // değiştirmez; yukarı esneme (eksi konum) ışığı indirmez.
+                builder: (context, value, child) => Transform.translate(
+                  offset: Offset(
+                    0,
+                    -value.clamp(0, _GlowPainter.height * 1.5).toDouble(),
+                  ),
+                  child: child,
+                ),
+                child: light,
+              ),
       ),
     );
   }
 }
 
-/// Kaymanın saati: 0..1 arası döngü, saniyede [KkBackdrop.driftFps] kez
-/// ilerler ve dinleyicilere haber verir. `AnimationController` her
-/// karede yeni kare isterdi; bu yalnızca adımda ister.
-class _DriftClock extends ChangeNotifier implements ValueListenable<double> {
-  new(this.period);
+class _GlowPainter extends CustomPainter {
+  new(this.glow);
 
-  Duration period;
-  Timer? _timer;
-  double _value = 0;
+  final Color glow;
 
-  static const Duration _step = Duration(
-    microseconds: Duration.microsecondsPerSecond ~/ KkBackdrop.driftFps,
-  );
-
-  @override
-  double get value => _value;
-
-  bool get isRunning => _timer != null;
-
-  void start() {
-    _timer ??= Timer.periodic(_step, (_) {
-      _value = (_value + _step.inMicroseconds / period.inMicroseconds) % 1;
-      notifyListeners();
-    });
-  }
-
-  void stop() {
-    _timer?.cancel();
-    _timer = null;
-  }
-
-  @override
-  void dispose() {
-    stop();
-    super.dispose();
-  }
-}
-
-class _BlobPainter extends CustomPainter {
-  new(this.ground, this.blobs, this.alpha, {this.drift})
-    : super(repaint: drift);
-
-  final Color ground;
-  final List<Color> blobs;
-  final double alpha;
-
-  /// 0..1 arası döngü; `null` ise lekeler yerinde durur.
-  final ValueListenable<double>? drift;
-
-  /// Merkezler ekranın oranı olarak, yarıçaplar genişliğin katı olarak.
-  static const _centers = [
-    Offset(0.10, 0.08),
-    Offset(1, 0.45),
-    Offset(0.05, 0.95),
-  ];
-  static const _radii = [0.75, 0.70, 0.70];
-
-  /// Merkezden kenara (1 - t)² ile sönen görünürlük.
-  static const _stops = [0.0, 0.25, 0.5, 0.75, 1.0];
-  static const _falloff = [1.0, 0.5625, 0.25, 0.0625, 0.0];
+  /// Işığın merkezinin yüksekliği için ölçü; geniş pencerede de tepede
+  /// kalır.
+  static const double height = 420;
 
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    canvas.drawRect(rect, Paint()..color = ground);
-    final turn = (drift?.value ?? 0) * 2 * math.pi;
-    final reach = KkBackdrop.driftAmount * size.width;
-    for (var i = 0; i < blobs.length && i < _centers.length; i++) {
-      // Her leke kendi evresinde küçük bir elips çizer.
-      final phase = turn + i * 2 * math.pi / 3;
-      final shift = drift == null
-          ? Offset.zero
-          : Offset(math.cos(phase) * reach, math.sin(phase) * reach * 0.8);
-      final center =
-          Offset(_centers[i].dx * size.width, _centers[i].dy * size.height) +
-          shift;
-      final radius = _radii[i] * size.width;
-      final shader = RadialGradient(
-        colors: [
-          for (final f in _falloff) blobs[i].withValues(alpha: alpha * f),
-        ],
-        stops: _stops,
-      ).createShader(Rect.fromCircle(center: center, radius: radius));
-      canvas.drawRect(rect, Paint()..shader = shader);
-    }
+    // Yatayda geniş, dikeyde basık bir elips: daireyi dikeyde ölçekle.
+    final radius = size.width * 0.8;
+    const squash = 0.55;
+    final shader = RadialGradient(
+      colors: [
+        glow,
+        glow.withValues(alpha: glow.a * 0.45),
+        glow.withValues(alpha: 0),
+      ],
+      stops: const [0, 0.45, 1],
+    ).createShader(Rect.fromCircle(center: Offset.zero, radius: radius));
+    canvas
+      ..save()
+      ..clipRect(rect)
+      ..translate(size.width / 2, height * 0.12)
+      ..scale(1, squash)
+      ..drawCircle(Offset.zero, radius, Paint()..shader = shader)
+      ..restore();
   }
 
   @override
-  bool shouldRepaint(_BlobPainter old) =>
-      old.ground != ground ||
-      old.alpha != alpha ||
-      old.blobs != blobs ||
-      old.drift != drift;
+  bool shouldRepaint(_GlowPainter old) => old.glow != glow;
 }
 
 /// Ekrandaki ana listenin kaydırma durumu: konum (küçülen başlık için) ve
@@ -247,7 +121,7 @@ class KkScaffold extends StatefulWidget {
     this.bottomNavigationBar,
     this.extendBody = false,
     this.resizeToAvoidBottomInset,
-    this.livelyBackdrop = false,
+    this.glow,
     super.key,
   });
 
@@ -257,8 +131,9 @@ class KkScaffold extends StatefulWidget {
   final bool extendBody;
   final bool? resizeToAvoidBottomInset;
 
-  /// Kilit ekranının daha canlı kayan zemini.
-  final bool livelyBackdrop;
+  /// Tepedeki sıcak ışık; kök ekranlarda `KkGlass.glow`, kayıt
+  /// ayrıntısında kaydın rengi. `null` ise zemin düz.
+  final Color? glow;
 
   @override
   State<KkScaffold> createState() => _KkScaffoldState();
@@ -294,7 +169,9 @@ class _KkScaffoldState extends State<KkScaffold> {
       scrolling: _scrolling,
       child: Stack(
         children: [
-          Positioned.fill(child: KkBackdrop(lively: widget.livelyBackdrop)),
+          Positioned.fill(
+            child: KkBackdrop(glow: widget.glow, scrollOffset: _offset),
+          ),
           Scaffold(
             backgroundColor: Colors.transparent,
             appBar: widget.appBar,

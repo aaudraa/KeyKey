@@ -16,6 +16,7 @@ import 'package:keykey/core/platform/qr_image_reader.dart';
 import 'package:keykey/core/platform/sensitive_clipboard.dart';
 import 'package:keykey/core/platform/web_links.dart';
 import 'package:keykey/core/platform/window_events.dart';
+import 'package:keykey/core/platform/window_frame.dart';
 import 'package:keykey/core/platform/windows_import_crypto.dart';
 import 'package:keykey/core/storage/vault_store.dart';
 import 'package:keykey/core/vault/biometric_bridge.dart';
@@ -48,6 +49,7 @@ final class PlatformServices {
     required this.appPackages,
     required this.webLinks,
     required this.windowEvents,
+    required this.windowFrame,
     required this.aesGcm,
     required this.kdbxKdf,
     required this.exportFiles,
@@ -63,6 +65,7 @@ final class PlatformServices {
   final AppPackages appPackages;
   final WebLinks webLinks;
   final WindowEvents windowEvents;
+  final WindowFrame windowFrame;
   final AesGcmDecrypter aesGcm;
   final KdbxKdf kdbxKdf;
   final ExportFilePicker exportFiles;
@@ -85,6 +88,7 @@ PlatformServices androidPlatformServices() => PlatformServices(
   appPackages: PigeonAppPackages(),
   webLinks: PigeonWebLinks(),
   windowEvents: const NoWindowEvents(),
+  windowFrame: const NoWindowFrame(),
   aesGcm: PlatformAesGcm(),
   kdbxKdf: PlatformKdbxKdf(),
   exportFiles: FileSelectorExportPicker(),
@@ -109,6 +113,7 @@ PlatformServices windowsPlatformServices() => PlatformServices(
   appPackages: PigeonAppPackages(),
   webLinks: PigeonWebLinks(),
   windowEvents: PigeonWindowEvents(),
+  windowFrame: PigeonWindowFrame(),
   aesGcm: const WindowsAesGcm(),
   kdbxKdf: const WindowsKdbxKdf(),
   // Windows'un seçicisi kullanıcının kendi dosyasını verir; silinmez.

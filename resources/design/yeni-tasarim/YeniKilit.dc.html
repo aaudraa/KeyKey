@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Kilit ekranı</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+.kk{--ground:#121214;--s1:#1C1C1F;--s2:#26262A;--ink:#F2F2F3;--muted:#A6A6AD;--brand:#FF8A4C;--glow:rgba(255,138,76,.30);--pri:#F2F2F3;--onpri:#121214;--ring:rgba(255,255,255,.07);--tick:rgba(255,255,255,.20);--tickLong:rgba(255,255,255,.55);--knob:radial-gradient(circle at 50% 26%, #2C2C31 0%, #1C1C1F 64%);--knobShadow:0 24px 48px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.09), inset 0 0 0 1px rgba(255,255,255,.05);--logoGlow:rgba(255,138,76,.28)}
+.kk.light{--ground:#F7F6F3;--s1:#FFFFFF;--s2:#ECEBE7;--ink:#161616;--muted:#5E5E62;--brand:#F26B1D;--glow:rgba(242,107,29,.18);--pri:#161616;--onpri:#FFFFFF;--ring:rgba(0,0,0,.06);--tick:rgba(0,0,0,.16);--tickLong:rgba(0,0,0,.45);--knob:radial-gradient(circle at 50% 26%, #FFFFFF 0%, #F1F0EC 72%);--knobShadow:0 20px 40px rgba(0,0,0,.12), inset 0 1px 0 #FFFFFF, inset 0 0 0 1px rgba(0,0,0,.04);--logoGlow:rgba(242,107,29,.16)}
+.kk button,.kk input{font-family:inherit;color:inherit}
+.kk button{cursor:pointer}
+.kk input::placeholder{color:var(--muted)}
+.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+</style>
+</helmet>
+<div class="kk {{mode}}" style="position:relative;width:390px;height:844px;overflow:hidden;background:var(--ground);color:var(--ink);font-family:Figtree,Roboto,system-ui,sans-serif">
+<div aria-hidden="true" style="position:absolute;left:0;top:0;right:0;height:660px;background:radial-gradient(75% 46% at 50% 42%, var(--glow) 0%, rgba(0,0,0,0) 70%);pointer-events:none"></div>
+<div style="position:absolute;left:0;right:0;top:148px;display:flex;flex-direction:column;align-items:center;text-align:center">
+<div aria-hidden="true" style="position:relative;width:248px;height:248px">
+<svg width="248" height="248" viewBox="0 0 248 248" style="position:absolute;inset:0">
+<circle cx="124" cy="124" r="123" style="fill:none;stroke:var(--ring);stroke-width:1"></circle>
+<path d="{{ticks.short}}" style="fill:none;stroke:var(--tick);stroke-width:1.5;stroke-linecap:round"></path>
+<path d="{{ticks.long}}" style="fill:none;stroke:var(--tickLong);stroke-width:2.2;stroke-linecap:round"></path>
+<path d="M118.5 0h11L124 7z" style="fill:var(--ink)"></path>
+</svg>
+<div style="position:absolute;left:40px;top:40px;width:168px;height:168px;border-radius:50%;background:var(--knob);box-shadow:var(--knobShadow);display:flex;align-items:center;justify-content:center">
+<svg width="168" height="168" viewBox="0 0 168 168" style="position:absolute;inset:0"><path d="{{ridges}}" style="fill:none;stroke:var(--tick);stroke-width:1.2;stroke-linecap:round"></path></svg>
+<span style="position:absolute;width:124px;height:124px;border-radius:50%;background:radial-gradient(circle, var(--logoGlow) 0%, rgba(0,0,0,0) 70%)"></span>
+<svg width="64" height="64" viewBox="0 0 100 100" style="position:relative;fill:var(--brand)"><path d="M24 14h16v30l28-30h20L57 47l33 39H69L46 58l-6 6v22H24z"></path></svg>
+</div>
+</div>
+<h1 style="margin:32px 0 0;font-size:30px;line-height:38px;font-weight:700;letter-spacing:-.4px">Tekrar hoş geldin</h1>
+<p style="margin:6px 32px 0;font-size:15px;line-height:21px;color:var(--muted)">Kasanı açmak için ana parolanı gir ya da parmak izini kullan.</p>
+</div>
+<div style="position:absolute;left:16px;right:16px;bottom:36px;display:flex;flex-direction:column;gap:12px">
+<label style="height:56px;box-sizing:border-box;padding:0 6px 0 20px;border-radius:999px;background:var(--s2);display:flex;align-items:center;gap:8px"><input type="password" placeholder="Ana parola" aria-label="Ana parola" style="flex:1;min-width:0;border:0;background:none;outline:none;padding:0;font-size:16px;color:var(--ink)"><button type="button" aria-label="Parolayı göster" style="width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--muted);display:flex;align-items:center;justify-content:center"><svg class="i" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ic.eye}}"></path></svg></button></label>
+<div style="display:flex;gap:10px">
+<button type="button" aria-label="Parmak iziyle aç" style="width:56px;height:56px;flex:none;padding:0;border:0;border-radius:50%;background:var(--s2);display:flex;align-items:center;justify-content:center"><svg class="i" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ic.finger}}"></path></svg></button>
+<button type="button" style="flex:1;height:56px;border:0;border-radius:999px;background:var(--pri);color:var(--onpri);font-size:16px;font-weight:700">Kasayı aç</button>
+</div>
+<button type="button" style="align-self:center;height:44px;padding:0 16px;border:0;border-radius:999px;background:none;color:var(--muted);font-size:14.5px;font-weight:600">Parolamı unuttum</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"koyuTema":{"editor":"boolean","default":true},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dark = this.props.koyuTema ?? true;
+    const seg = (cx, deg, r1, r2) => {
+      const a = (deg - 90) * Math.PI / 180;
+      const c = Math.cos(a);
+      const s = Math.sin(a);
+      return `M${(cx + r1 * c).toFixed(1)} ${(cx + r1 * s).toFixed(1)}L${(cx + r2 * c).toFixed(1)} ${(cx + r2 * s).toFixed(1)}`;
+    };
+    let short = '';
+    let long = '';
+    for (let k = 0; k < 72; k++) {
+      if (k % 6 === 0) long += seg(124, k * 5, 116, 102);
+      else short += seg(124, k * 5, 116, 109);
+    }
+    let ridges = '';
+    for (let k = 0; k < 48; k++) ridges += seg(84, k * 7.5, 80, 74);
+    return {
+      mode: dark ? 'dark' : 'light',
+      ticks: { short, long },
+      ridges,
+      ic: {
+        eye: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z M12 9.25a2.75 2.75 0 1 0 0 5.5 2.75 2.75 0 0 0 0-5.5z',
+        finger: 'M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4 M14 13.12c0 2.38 0 6.38-1 8.88 M17.29 21.02c.12-.6.43-2.3.5-3.02 M2 12a10 10 0 0 1 18-6 M2 16h.01 M21.8 16c.2-2 .131-5.354 0-6 M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2 M8.65 22c.21-.66.45-1.32.57-2 M9 6.8a6 6 0 0 1 9 5.2v2'
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

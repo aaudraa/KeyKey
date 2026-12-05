@@ -1173,6 +1173,11 @@ class AppPackagesApi {
   virtual ErrorOr<std::optional<std::vector<uint8_t>>> AppIcon(
     const std::string& package_name,
     int64_t size_px) = 0;
+  // Kayda konacak simge: [sizePx] boyutunda, küçük olsun diye kayıplı
+  // WebP. Uygulama yoksa `null`. Windows'ta her zaman `null`.
+  virtual ErrorOr<std::optional<std::vector<uint8_t>>> AppIconWebp(
+    const std::string& package_name,
+    int64_t size_px) = 0;
   // KeyKey'in sürüm adı.
   virtual ErrorOr<std::string> VersionName() = 0;
   // Telefonun modeli (`Build.MODEL`); senkron cihaz listesinde gösterilir.
@@ -1469,6 +1474,13 @@ class WindowApi {
   // Pencere ekran görüntüsünde, kayıtta ve paylaşımda görünmez
   // (`WDA_EXCLUDEFROMCAPTURE`). Varsayılan açık.
   virtual std::optional<FlutterError> SetCaptureProtection(bool enabled) = 0;
+  // Başlık çubuğunun rengi (Windows 11, `DWMWA_CAPTION_COLOR` ve
+  // `DWMWA_TEXT_COLOR`) ve koyu çerçeve. Renkler 0xAARRGGBB. Tasarım:
+  // `resources/docs/windows-gorunumu.md`, "Pencere".
+  virtual std::optional<FlutterError> SetFrameColors(
+    int64_t caption,
+    int64_t text,
+    bool dark) = 0;
 
   // The codec used by WindowApi.
   static const ::flutter::StandardMessageCodec& GetCodec();

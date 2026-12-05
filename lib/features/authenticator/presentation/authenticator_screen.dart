@@ -13,11 +13,13 @@ import 'package:keykey/app/ui/glass_nav_bar.dart';
 import 'package:keykey/app/ui/kk_animated_items.dart';
 import 'package:keykey/app/ui/kk_backdrop.dart';
 import 'package:keykey/app/ui/kk_bars.dart';
+import 'package:keykey/app/ui/kk_empty_state.dart';
 import 'package:keykey/app/ui/kk_glass.dart';
 import 'package:keykey/app/ui/kk_load_failed.dart';
 import 'package:keykey/app/ui/kk_menu.dart';
 import 'package:keykey/app/ui/kk_sheet.dart';
 import 'package:keykey/app/ui/kk_snack.dart';
+import 'package:keykey/app/ui/kk_status_card.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/core/vault/vault_session.dart';
 import 'package:keykey/features/authenticator/application/otp_clock.dart';
@@ -31,7 +33,9 @@ import 'package:keykey/features/authenticator/presentation/otp_code_tile.dart';
 import 'package:keykey/features/authenticator/presentation/otp_display.dart';
 import 'package:keykey/features/authenticator/presentation/otp_gate.dart';
 import 'package:keykey/features/authenticator/presentation/scanned_code_handler.dart';
+import 'package:keykey/features/lock/presentation/lock_button.dart';
 import 'package:keykey/features/vault/application/logins_controller.dart';
+import 'package:keykey/features/vault/application/recent_records_controller.dart';
 import 'package:keykey/features/vault/presentation/login_ids.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
 
@@ -151,6 +155,7 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen> {
     if (state is! OtpsLoaded) _hotpCodes.clear();
 
     final screen = KkScaffold(
+      glow: KkGlass.of(context).glow,
       appBar: kkRootAppBar(
         context,
         title: l10n.navAuthenticator,
@@ -186,6 +191,7 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen> {
               ),
             ],
           ),
+          const KkLockButton(),
         ],
       ),
       body: switch (state) {
@@ -250,20 +256,20 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen> {
           ),
         if (state.unreadableCount > 0)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: GlassSurface(
-              padding: const EdgeInsets.all(14),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.warning_amber_rounded,
-                    color: Theme.of(context).colorScheme.error,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(l10n.vaultUnreadable(state.unreadableCount)),
-                  ),
-                ],
+            padding: const EdgeInsets.only(bottom: 8),
+            child: KkStatusCard(
+              tone: KkTone.bad,
+              icon: Icons.warning_amber_rounded,
+              title: l10n.vaultUnreadable(state.unreadableCount),
+            ),
+          ),
+        if (visible.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+            child: Text(
+              l10n.otpTapHint,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
           ),
@@ -276,6 +282,7 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen> {
       builder: (context, now) => KkItemsView<OtpItem>(
         header: header,
         controller: _scroll,
+        grouped: true,
         items: visible,
         keyOf: otpIdHex,
         // Altta yüzen menü için boşluk.
@@ -301,7 +308,10 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen> {
                       loginIdHex(loginId),
                     )?.content,
               hotpCode: _hotpCodeOf(item),
-              onCopy: _copy,
+              onCopy: (code) {
+                markUsed(ref, item.id, otp: true);
+                unawaited(_copy(code));
+              },
               onGenerate: () => unawaited(_generate(item)),
               onAction: (action) => unawaited(_onAction(item, action)),
             );
@@ -358,17 +368,15 @@ class _EmptyAccounts extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(l10n.otpEmpty, textAlign: TextAlign.center),
-        const SizedBox(height: 16),
-        TextButton.icon(
-          icon: const Icon(Icons.download_rounded),
-          label: Text(l10n.otpAddImport),
-          onPressed: () => unawaited(importFromFile(context, ref)),
-        ),
-      ],
+    return KkEmptyState(
+      icon: Icons.shield_outlined,
+      title: l10n.otpEmpty,
+      body: l10n.otpEmptyBody,
+      action: TextButton.icon(
+        icon: const Icon(Icons.download_rounded),
+        label: Text(l10n.otpAddImport),
+        onPressed: () => unawaited(importFromFile(context, ref)),
+      ),
     );
   }
 }

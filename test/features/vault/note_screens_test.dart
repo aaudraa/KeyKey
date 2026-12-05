@@ -81,7 +81,7 @@ void main() {
     expect(find.byType(NoteDetailScreen), findsOneWidget);
     expect(find.text('ağ: Ev\nparola: kirmizi-kapi'), findsOneWidget);
 
-    await tester.tap(find.text('Metni kopyala'));
+    await tester.tap(find.text('Notu kopyala'));
     await tester.pump();
 
     expect(clipboard.copied, ['ağ: Ev\nparola: kirmizi-kapi']);

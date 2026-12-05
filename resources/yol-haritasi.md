@@ -2,15 +2,16 @@
 
 KeyKey, Android için hesapsız, sunucusuz ve açık kaynak bir parola yöneticisi ve 2FA uygulaması. Google Play'de, Windows sürümü Microsoft Store'da dağıtılır. Bu belge neyi, hangi sırayla ve neden yaptığımızın tek kaynağıdır; her faz bittiğinde güncellenir.
 
-**Son güncelleme:** 2026-12-04 · **Şu anki faz:** 1, Google Play (`1.15.0` kapalı testte, 2026-12-04'ten beri); Faz 2 bitti, Faz 3 Microsoft Store'da yayında (2026-12-03); ikisinin PR'ı Play'in herkese açılmasını bekliyor
+**Son güncelleme:** 2026-12-05 · **Şu anki faz:** 1, Google Play (kapalı test 2026-12-04'ten beri, şu an `1.16.0`); Faz 2 bitti, Faz 3 Microsoft Store'da yayında (2026-12-03); Faz 4 (yeni tasarım) `1.16.0` ile Play kapalı testinde ve Microsoft Store'da (2026-12-05); dört fazın da kodu 2026-12-05'te `main`'e birleşti
 
 ## Durum
 
 | Faz | Konu | Büyüklük | Branch | Durum |
 |---|---|---|---|---|
-| 1 | Google Play | M | `faz/1-google-play` | Sürüyor (kapalı test, 2026-12-04'ten beri) |
-| 2 | Google Drive senkronu | L | `faz/2-google-drive` | Kod ve deneme bitti; PR Faz 1'den sonra |
-| 3 | Windows sürümü | XL | `faz/3-windows` | [Microsoft Store'da yayında](https://apps.microsoft.com/detail/9N6RL9152D21) (2026-12-03); Store sürümüyle telefon denemesi ve PR kaldı |
+| 1 | Google Play | M | `faz/1-google-play` | Kod `main`'de; kapalı test sürüyor (2026-12-04'ten beri), sonra üretim başvurusu |
+| 2 | Google Drive senkronu | L | `faz/2-google-drive` | Bitti, `main`'de |
+| 3 | Windows sürümü | XL | `faz/3-windows` | [Microsoft Store'da yayında](https://apps.microsoft.com/detail/9N6RL9152D21) (2026-12-03), `main`'de; Store sürümüyle telefon denemesi kaldı |
+| 4 | Yeni tasarım | XL | `faz/4-yeni-tasarim` | Bitti: `1.16.0` Play kapalı testinde ve Microsoft Store'da (2026-12-05), `main`'de |
 
 Büyüklük göreli iş miktarını gösterir, takvim sözü değildir. Dal adları faz başlayınca kesinleşir. İlerlemeyi [milestone'lardan](https://github.com/aaudraa/KeyKey/milestones) da izleyebilirsin.
 
@@ -34,7 +35,7 @@ KeyKey `1.13.0` ile şunları yapıyor (ayrıntılar [kullanım kılavuzunda](do
 | Dağıtım | Android'de yalnızca Google Play; Windows'ta Microsoft Store ve GitHub'da imzasız kurucu | Kullanıcıların uygulama bulduğu yer. Windows'ta Store sürümünü Microsoft imzalar; kod imzalama sertifikası alınmadı, GitHub kurucusunun yanında SHA-256 özeti yayımlanır ([Windows](docs/windows.md)). Uygulamanın imza anahtarı Play App Signing'de, bizde yalnızca yükleme anahtarı var ([yayın](docs/yayin.md)). |
 | En düşük sürüm | Android 11 (API 30) | Elimizdeki en eski emülatör bu; test edemediğimiz sürümü desteklemiyoruz. Satır içi doldurma önerileri de bu sürümle geldi. |
 | Veri | Cihazda ve kullanıcının seçtiği yerde; bizim sunucumuz ve hesabımız yok | Saldırı yüzeyi küçülür, başkasının verisini koruma yükü doğmaz. Senkronda veri kullanıcının kendi sunucusuna uçtan uca şifreli gider. |
-| İnternet | Yalnızca kullanıcının açtığı özellikler için | Her biri kullanıcı açınca çalışır, varsayılan kapalıdır; kasadan çıkan veri uçtan uca şifrelidir ya da parolayı göndermeyen bir yöntemle (k-anonimlik) gider. Ağ kodu üç dosyada, bir test başka yerde olmadığını denetliyor. |
+| İnternet | Yalnızca kullanıcının açtığı özellikler için | Her biri kullanıcı açınca çalışır, varsayılan kapalıdır; kasadan çıkan veri uçtan uca şifrelidir ya da parolayı göndermeyen bir yöntemle (k-anonimlik) gider. Ağ kodu beş dosyada, bir test başka yerde olmadığını denetliyor. |
 | Lisans | GPL-3.0 | Değiştirip dağıtan herkes kaynak kodunu da açmak zorunda. |
 | Dil | Repo Türkçe, koddaki adlar İngilizce, arayüz Türkçe ve İngilizce | Proje Türkçe yürüyor; kodda İngilizce ad Dart ve Flutter dünyasının standardı. |
 | Paket kimliği | `io.github.aaudraa.keykey` | Play'de kalıcıdır, değiştirilemez. |
@@ -161,7 +162,7 @@ Parmak izi ── Android Keystore anahtarı ────┘                    
 1. **Faz başlar.** `main`'den `faz/<numara>-<kısa-ad>` dalı açılır. Fazın milestone'u ve görev issue'ları açılır.
 2. **Geliştirme.** Her iş bir issue'ya bağlıdır. Commit'ler küçük ve tek amaçlıdır.
 3. **Doğrulama.** Kontroller temiz, CI yeşil, emülatörlerde ve gerektiğinde telefonda denendi.
-4. **PR.** Faz tamamen çalışınca `main`'e PR açılır, başlık `Faz <numara>: <konu>`.
+4. **PR.** Fazın kodu bitip denenince `main`'e PR açılır, başlık `Faz <numara>: <konu>`. Mağaza adımları (Play'in herkese açılması gibi) PR'ı bekletmez; faz issue'su ve milestone'u o adımlar bitene kadar açık kalır. (2026-12-05'e kadar PR'lar fazın tamamen bitmesini, Faz 1-3'ünkiler Play'in herkese açılmasını bekliyordu; `main` kullanıcıların elindeki sürümün üç sürüm gerisinde kaldığı için proje sahibinin onayıyla değişti.)
 5. **Birleştirme.** PR merge commit ile birleşir, squash kullanılmaz; faz dalı `main` ile bağını korur.
 6. **Dal kalır.** Biten fazın dalı silinmez; `faz/**` dallarının silinmesi kuralla engellidir.
 7. **Faz kapanır.** Bu belge güncellenir, milestone kapanır, faz sonu temizliği yapılır (`CLAUDE.md`).
@@ -250,7 +251,26 @@ Telefondaki kasanın bilgisayarda da açılması ve iki yönlü eşitlenmesi (Fa
 - [x] Android ve Windows arasında gerçek Drive denemesi, MSIX kurulum denemesi, Store ekran görüntüleri, son inceleme, Ekran Okuyucusu denetimi (2026-12-01)
 - [x] Partner Center hesabı ve Store'a gönderme (proje sahibi): 2026-12-01'de gönderildi, sertifikadan geçti, 2026-12-03'ten beri [Store'da yayında](https://apps.microsoft.com/detail/9N6RL9152D21) (Store kimliği `9N6RL9152D21`)
 - [x] 2026-12-04: Store'daki 1.15.0 Google Drive'a bağlanamıyordu (GitHub sırlarının başında görünmez BOM); 1.15.1 düzeltiyor, zincir artık sırları denetliyor; 1.15.1 aynı gün Store'a gönderildi, sertifikada
-- [ ] Store'dan kurulan 1.15.1 ile proje sahibinin telefonu arasında Drive denemesi; PR Faz 2'den sonra
+- [ ] Store'dan kurulan sürüm (şu an 1.16.0) ile proje sahibinin telefonu arasında Drive denemesi
+
+### Faz 4 — Yeni tasarım
+
+Arayüzün görünüşünün ve kullanımının baştan tasarlanması: ana sayfa, tek bir Kasa sekmesi, yüzen cam hap menü, renkli kayıtlar, Figtree yazı tipi. Sürüm 1.16.0. Tasarım: [Yeni tasarım](docs/yeni-tasarim.md); çizimler: [`design/yeni-tasarim/`](design/yeni-tasarim/); takip: #14. Faz 1-3'ün PR'ları o sırada Play'in herkese açılmasını beklediği için dal `main`'den değil `faz/3-windows`'tan açıldı; dört faz 2026-12-05'te 1 → 2 → 3 → 4 sırasıyla birleşti.
+
+- [x] Yön seçimi ve çizimler (2026-12-04: A yönü; proje sahibinin şartları: yüzen hap menü, ekranların üstünde çip sırası yok, menüde ad yok ve "+" menünün içinde, kilit ekranının üstü boş değil)
+- [x] Tasarım belgesinin onayı (proje sahibi, 2026-12-04)
+- [x] Plan ([`planlar/2026-12-04-faz-4-yeni-tasarim.md`](planlar/2026-12-04-faz-4-yeni-tasarim.md); proje sahibinin isteğiyle uygulama alt ajansız, ana oturumda)
+- [x] Görsel dil: renkler, yazı tipi, ortak bileşenler
+- [x] Kabuk ve gezinme: dört sekme, cam hap menü, + paneli, geniş pencere
+- [x] Ana sayfa, son kullanılanlar, kasa sağlığı, arama
+- [x] Bütün ekranların yeni görünüme geçmesi
+- [x] Testler; emülatörde uçtan uca testlerin tamamı ve görsel tur (2026-12-05)
+- [x] Taze bir alt ajanla son inceleme (2026-12-05; ardından bütün projenin incelemesi: simgeli kayıtlar için senkron ve yedek dosya sürümleri, senkron sırasında eski kopyanın yazılması düzeltildi)
+- [x] Proje sahibinin gece listesi (2026-12-05): kayıtta uygulamanın sitesi ve simgesi, doldurmada klavye titremesi, Windows görünümü ([`docs/windows-gorunumu.md`](docs/windows-gorunumu.md)), masaüstünde uygulama logoları
+- [x] Mağaza ve kılavuz görselleri, belgeler
+- [x] Proje sahibinin telefonunda deneme ve 1.16.0 yayını (2026-12-05: Play kapalı testte, Microsoft Store'da yayında)
+
+**Bitti sayılması için:** 1.16.0 Play'in test kanalında ve Microsoft Store'da; her ekran yeni görünümde; bugünkü bütün özelliklere ulaşılıyor; kontroller ve CI yeşil.
 
 ## Riskler
 
@@ -262,4 +282,5 @@ Telefondaki kasanın bilgisayarda da açılması ve iki yönlü eşitlenmesi (Fa
 | Zayıf ana parola | Yedek ya da senkron dosyası ele geçerse kırılabilir | Güç ölçer, kurulumda uyarı, Argon2id. |
 | Simgesi olmayan bir uygulamada ilk kaydın uygulamaya bağlanmaması | İlk doldurmada bir dokunuş fazla | Bilinen sınır olarak yazılı; uygulama ilk doldurmada bağlanır. |
 | libsodium'un Windows'ta Android için derlenmesi kırılgan | Derleme bozulur | Gereken araçlar belgeli; CI Linux'ta derler; proje yolu kısa. |
+| Yeni tasarımın aynı anda çok sayıda ekranı ve testi değiştirmesi | Bir özellik kaybolur ya da bozulur, faz uzar | Önce görsel dil ve ortak bileşenler, sonra ekranlar küçük adımlarla; her adımda bütün testler; taze bir alt ajanla son inceleme. |
 | GitHub'daki Windows kurucusunun imzasız olması | SmartScreen uyarısı kullanıcıyı korkutur ya da sahte kurucu yayılır | Store sürümü önerilir; yayın notunda SHA-256 özeti ve "Yine de çalıştır" adımı. |

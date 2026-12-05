@@ -89,7 +89,10 @@ void main() {
       expect(find.text('4321'), findsNothing);
       expect(find.text('•••• •••• •••• 1111'), findsOneWidget);
 
-      await tester.scrollUntilVisible(find.byTooltip('Göster').first, 100);
+      await tester.scrollUntilVisible(
+        find.byTooltip('Göster').first.hitTestable(),
+        100,
+      );
       await tester.tap(find.byTooltip('Göster').first);
       await tester.pump();
       await tester.pump(KkSecretText.maxTotal);

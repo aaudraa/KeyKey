@@ -11,6 +11,7 @@ import 'package:keykey/features/vault/presentation/vault_screen.dart';
 import 'package:sodium/sodium_sumo.dart';
 
 import '../../support/fake_vault_service.dart';
+import '../../support/kasa_nav.dart';
 
 /// Parolalar, Kartlar ve Notlar listelerinde toplu seçim.
 void main() {
@@ -101,7 +102,7 @@ void main() {
     await tapRow(tester, 'Banka');
     // Son seçim bırakılınca mod kapanır.
     expect(find.textContaining('seçildi'), findsNothing);
-    expect(find.text('PAROLALAR'), findsOneWidget);
+    expect(find.text('Parolalar'), findsOneWidget);
   });
 
   testWidgets('kapat düğmesi seçimi bırakıyor', (tester) async {
@@ -267,23 +268,23 @@ void main() {
     // Menü sekmenin gezgininde açılınca perdesi alt menüyü örtmüyordu;
     // sekme değişip dönülünce menü hâlâ açıktı.
     await pumpVault(tester);
-    final cardsTab = tester.getCenter(find.byIcon(Icons.credit_card_outlined));
+    final otpTab = tester.getCenter(find.byIcon(Icons.shield_outlined));
     await tester.tap(find.byTooltip('Diğer işlemler'));
     await tester.pumpAndSettle();
     expect(find.text('Ada göre sırala'), findsOneWidget);
 
-    // Kullanıcı menü açıkken Kartlar sekmesine dokunur, sonra Kasa'ya döner.
-    await tester.tapAt(cardsTab);
+    // Kullanıcı menü açıkken 2FA sekmesine dokunur, sonra Kasa'ya döner.
+    await tester.tapAt(otpTab);
     await tester.pumpAndSettle();
     if (find
-        .byIcon(Icons.credit_card_outlined)
+        .byIcon(Icons.shield_outlined)
         .hitTestable()
         .evaluate()
         .isNotEmpty) {
-      await tester.tap(find.byIcon(Icons.credit_card_outlined));
+      await tester.tap(find.byIcon(Icons.shield_outlined));
       await tester.pumpAndSettle();
     }
-    await tester.tap(find.byIcon(Icons.key_outlined));
+    await tester.tap(find.byIcon(Icons.wallet_outlined));
     await tester.pumpAndSettle();
 
     expect(find.text('Ada göre sırala'), findsNothing);
@@ -292,9 +293,9 @@ void main() {
   testWidgets('sekme değişince seçim bırakılıyor', (tester) async {
     await pumpVault(tester);
     await longPress(tester, 'Posta');
-    await tester.tap(find.byIcon(Icons.credit_card_outlined));
+    await tester.tap(find.byIcon(Icons.shield_outlined));
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.key_outlined));
+    await tester.tap(find.byIcon(Icons.wallet_outlined));
     await tester.pumpAndSettle();
     expect(find.textContaining('seçildi'), findsNothing);
     expect(isSelected(tester, 'Posta'), isFalse);
@@ -302,8 +303,7 @@ void main() {
 
   testWidgets('Kartlar sekmesinde yalnızca kartlar seçiliyor', (tester) async {
     await pumpVault(tester);
-    await tester.tap(find.byIcon(Icons.credit_card_outlined));
-    await tester.pumpAndSettle();
+    await openKasaList(tester, 'Kartlar');
     await longPress(tester, 'Maaş kartı');
     await tester.tap(find.byTooltip('Tümünü seç'));
     await tester.pumpAndSettle();

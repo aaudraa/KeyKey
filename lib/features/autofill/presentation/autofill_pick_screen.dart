@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:keykey/app/secret_field.dart';
 import 'package:keykey/app/ui/kk_card.dart';
-import 'package:keykey/app/ui/kk_glass.dart';
+import 'package:keykey/app/ui/kk_group.dart';
 import 'package:keykey/app/ui/record_avatar.dart';
 import 'package:keykey/core/platform/sensitive_clipboard.dart';
 import 'package:keykey/features/autofill/application/app_site_check.dart';
@@ -19,6 +19,7 @@ import 'package:keykey/features/autofill/presentation/fill_confirm.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/vault/application/login_search.dart';
 import 'package:keykey/features/vault/application/logins_controller.dart';
+import 'package:keykey/features/vault/application/recent_records_controller.dart';
 import 'package:keykey/features/vault/data/login_content.dart';
 import 'package:keykey/features/vault/data/login_repository.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
@@ -212,7 +213,10 @@ class _AutofillPickScreenState extends ConsumerState<AutofillPickScreen> {
     final vault = ref.read(vaultControllerProvider.notifier);
     final clipboard = ref.read(sensitiveClipboardProvider);
     final bridge = ref.read(autofillBridgeProvider);
+    // Seçilen kayıt kilitten önce son kullanılanlara yazılır.
+    final recorded = markUsedBeforeLock(ref, item.id);
     final code = await _linkedOtpCode(item);
+    await recorded;
     done.markDone();
     vault.lock();
     if (code != null) {
@@ -335,7 +339,10 @@ class _AutofillPickScreenState extends ConsumerState<AutofillPickScreen> {
                   _note(l10n.autofillNoMatch(targetName)),
                 if (top.isNotEmpty) ...[
                   if (showAll) _header(context, l10n.autofillMatching),
-                  for (final item in top) _tile(item, matches),
+                  KkGroup(
+                    margin: EdgeInsets.zero,
+                    children: [for (final item in top) _tile(item, matches)],
+                  ),
                 ],
                 if (rest.isNotEmpty) ...[
                   _header(
@@ -344,7 +351,10 @@ class _AutofillPickScreenState extends ConsumerState<AutofillPickScreen> {
                         ? l10n.autofillAllLogins
                         : l10n.autofillOtherLogins,
                   ),
-                  for (final item in rest) _tile(item, matches),
+                  KkGroup(
+                    margin: EdgeInsets.zero,
+                    children: [for (final item in rest) _tile(item, matches)],
+                  ),
                 ],
               ],
             ],
@@ -355,15 +365,12 @@ class _AutofillPickScreenState extends ConsumerState<AutofillPickScreen> {
           child: Focus(
             onFocusChange: (focused) =>
                 setState(() => _searchFocused = focused),
-            child: GlassSurface(
-              padding: const EdgeInsets.all(4),
-              child: SecretField(
-                controller: _query,
-                label: l10n.autofillSearchOther,
-                obscure: false,
-                textInputAction: TextInputAction.search,
-                onChanged: (_) => setState(() {}),
-              ),
+            child: SecretField(
+              controller: _query,
+              label: l10n.autofillSearchOther,
+              obscure: false,
+              textInputAction: TextInputAction.search,
+              onChanged: (_) => setState(() {}),
             ),
           ),
         ),
@@ -394,7 +401,11 @@ class _AutofillPickScreenState extends ConsumerState<AutofillPickScreen> {
       subtitle: item.content.username.isEmpty
           ? null
           : Text(item.content.username),
-      leading: RecordAvatar(login: item.content, name: item.content.name),
+      leading: RecordAvatar(
+        id: item.id,
+        login: item.content,
+        name: item.content.name,
+      ),
       onTap: () => unawaited(_pick(item, matches)),
     ),
   );

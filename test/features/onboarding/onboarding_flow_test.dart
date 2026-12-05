@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keykey/core/platform/document_files.dart';
+import 'package:keykey/features/home/presentation/home_screen.dart';
 import 'package:keykey/features/lock/application/external_activity_gate.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/onboarding/presentation/onboarding_screen.dart';
@@ -146,7 +147,8 @@ void main() {
       expect(progress(tester), closeTo(1 / 3, 0.001));
       await typePasswords(tester, password, password);
       await tester.tap(find.widgetWithText(FilledButton, 'Kasayı oluştur'));
-      final next = find.widgetWithText(FilledButton, 'Kaydettim');
+      // Ana düğme altta sabit; kayan, adımın içeriği.
+      final next = find.text(FakeVaultService.recoveryKey);
       for (var i = 0; i < 100 && next.evaluate().isEmpty; i++) {
         await tester.pump(const Duration(milliseconds: 16));
       }
@@ -255,7 +257,7 @@ void main() {
 
       await submitKey(tester, FakeVaultService.recoveryKey);
 
-      expect(find.text(vaultText), findsOneWidget);
+      expect(find.byType(HomeScreen), findsOneWidget);
     });
 
     testWidgets('tiresiz ve küçük harfle yazılan anahtar düzenleniyor', (
@@ -273,7 +275,7 @@ void main() {
         find.widgetWithText(FilledButton, 'Doğrula ve kasayı aç'),
       );
       await tester.pumpAndSettle();
-      expect(find.text(vaultText), findsOneWidget);
+      expect(find.byType(HomeScreen), findsOneWidget);
     });
 
     testWidgets('eksik anahtar uzunluğuyla söyleniyor', (tester) async {
@@ -375,7 +377,7 @@ void main() {
         find.widgetWithText(FilledButton, 'Doğrula ve kasayı aç'),
       );
       await tester.pumpAndSettle();
-      expect(find.text(vaultText), findsOneWidget);
+      expect(find.byType(HomeScreen), findsOneWidget);
     });
 
     testWidgets('anahtar olmayan dosya söyleniyor', (tester) async {

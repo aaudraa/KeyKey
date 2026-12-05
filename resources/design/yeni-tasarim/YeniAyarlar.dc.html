@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Ayarlar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+.kk{--ground:#121214;--s1:#1C1C1F;--s2:#26262A;--ink:#F2F2F3;--muted:#A6A6AD;--line:rgba(255,255,255,.08);--sel:rgba(255,255,255,.14);--brand:#FF8A4C;--onbrand:#1A0D05;--glow:rgba(255,138,76,.30);--pri:#F2F2F3;--onpri:#121214;--cool1:rgba(90,210,160,.22);--cool2:rgba(90,210,160,.04);--ok:#8EDDB4;--glass:rgba(40,40,44,.58);--lens:rgba(255,255,255,.16);--glassShadow:inset 0 1px 0 rgba(255,255,255,.14), inset 0 0 0 1px rgba(255,255,255,.08), 0 12px 32px rgba(0,0,0,.5);--plusShadow:inset 0 1px 0 rgba(255,255,255,.35), 0 10px 26px rgba(0,0,0,.45);--fade:rgba(18,18,20,.85);--plusDisc:inset 0 1px 0 rgba(255,255,255,.35), 0 4px 12px rgba(0,0,0,.35)}
+.kk.light{--ground:#F7F6F3;--s1:#FFFFFF;--s2:#ECEBE7;--ink:#161616;--muted:#5E5E62;--line:rgba(0,0,0,.08);--sel:rgba(0,0,0,.08);--brand:#F26B1D;--glow:rgba(242,107,29,.18);--pri:#161616;--onpri:#FFFFFF;--cool1:rgba(40,160,110,.16);--cool2:rgba(40,160,110,.03);--ok:#1E7A4C;--glass:rgba(255,255,255,.66);--lens:rgba(0,0,0,.07);--glassShadow:inset 0 1px 0 rgba(255,255,255,.9), inset 0 0 0 1px rgba(0,0,0,.06), 0 10px 30px rgba(0,0,0,.14);--plusShadow:inset 0 1px 0 rgba(255,255,255,.4), 0 10px 24px rgba(242,107,29,.3);--fade:rgba(247,246,243,.85);--plusDisc:inset 0 1px 0 rgba(255,255,255,.4), 0 4px 12px rgba(242,107,29,.28)}
+.kk button{font-family:inherit;color:inherit;cursor:pointer}
+.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.f{fill:currentColor;stroke:none;flex:none}
+</style>
+</helmet>
+<div class="kk {{mode}}" style="position:relative;width:390px;height:844px;overflow:hidden;background:var(--ground);color:var(--ink);font-family:Figtree,Roboto,system-ui,sans-serif">
+<div aria-hidden="true" style="position:absolute;left:0;top:0;right:0;height:380px;background:radial-gradient(130% 75% at 50% -8%, var(--glow) 0%, rgba(0,0,0,0) 72%);pointer-events:none"></div>
+<div style="position:relative;display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:52px 16px 0 20px">
+<h1 style="margin:0;font-size:32px;line-height:40px;font-weight:700;letter-spacing:-.4px">Ayarlar</h1>
+<button type="button" aria-label="Şimdi kilitle" style="width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--sel);display:flex;align-items:center;justify-content:center"><svg class="i" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ic.lock}}"></path></svg></button>
+</div>
+<div style="margin:16px 16px 0;padding:18px;border-radius:24px;background:linear-gradient(135deg, var(--cool1), var(--cool2)), var(--s1);display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;align-items:flex-start;gap:14px">
+<span style="width:44px;height:44px;border-radius:50%;background:var(--cool1);color:var(--ok);display:flex;align-items:center;justify-content:center;flex:none"><svg class="i" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ic.cloudOk}}"></path></svg></span>
+<span style="flex:1;display:flex;flex-direction:column;gap:3px"><span style="font-size:17px;line-height:22px;font-weight:700">Kasan yedekli</span><span style="font-size:13.5px;color:var(--muted)">Google Drive ile eşit · 2 dk önce</span><span style="font-size:13.5px;color:var(--muted)">Son yedek 3 gün önce</span></span>
+</div>
+<button type="button" style="height:48px;border:0;border-radius:999px;background:var(--pri);color:var(--onpri);font-size:15.5px;font-weight:700">Yedekle</button>
+</div>
+<h2 style="margin:24px 20px 8px;font-size:20px;line-height:26px;font-weight:700">Güvenlik</h2>
+<div style="margin:0 16px;border-radius:24px;background:var(--s1);display:flex;flex-direction:column">
+<sc-for list="{{security}}" as="r" hint-placeholder-count="4">
+<div style="display:flex;flex-direction:column">
+<div style="display:{{r.div}};height:1px;margin-left:64px;background:var(--line)"></div>
+<button type="button" role="{{r.role}}" aria-checked="{{r.checked}}" style="height:56px;display:flex;align-items:center;gap:14px;padding:0 12px 0 14px;border:0;background:none;text-align:left">
+<span style="width:36px;height:36px;border-radius:11px;background:{{r.bg}};color:{{r.fg}};display:flex;align-items:center;justify-content:center;flex:none"><svg class="i" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="{{r.icon}}"></path></svg></span>
+<span style="flex:1;min-width:0;font-size:16px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.title}}</span>
+<span style="display:{{r.showValue}};font-size:14px;color:var(--muted)">{{r.value}}</span>
+<svg class="i" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="display:{{r.showChevron}};color:var(--muted)"><path d="{{ic.chevron}}"></path></svg>
+<span aria-hidden="true" style="display:{{r.showSwitch}};position:relative;width:52px;height:32px;flex:none;border-radius:16px;background:var(--pri)"><span style="position:absolute;top:4px;left:24px;width:24px;height:24px;border-radius:50%;background:var(--onpri)"></span></span>
+</button>
+</div>
+</sc-for>
+</div>
+<h2 style="margin:24px 20px 8px;font-size:20px;line-height:26px;font-weight:700">Yedek ve aktarım</h2>
+<div style="margin:0 16px;border-radius:24px;background:var(--s1);display:flex;flex-direction:column">
+<sc-for list="{{backup}}" as="r" hint-placeholder-count="3">
+<div style="display:flex;flex-direction:column">
+<div style="display:{{r.div}};height:1px;margin-left:64px;background:var(--line)"></div>
+<button type="button" style="height:56px;display:flex;align-items:center;gap:14px;padding:0 12px 0 14px;border:0;background:none;text-align:left">
+<span style="width:36px;height:36px;border-radius:11px;background:{{r.bg}};color:{{r.fg}};display:flex;align-items:center;justify-content:center;flex:none"><svg class="i" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="{{r.icon}}"></path></svg></span>
+<span style="flex:1;min-width:0;font-size:16px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.title}}</span>
+<span style="display:{{r.showValue}};font-size:14px;color:var(--muted)">{{r.value}}</span>
+<svg class="i" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="display:{{r.showChevron}};color:var(--muted)"><path d="{{ic.chevron}}"></path></svg>
+</button>
+</div>
+</sc-for>
+</div>
+</div>
+<div aria-hidden="true" style="position:absolute;left:0;right:0;bottom:0;height:130px;background:linear-gradient(to top, var(--fade) 0%, rgba(0,0,0,0) 100%);pointer-events:none"></div>
+<nav aria-label="Bölümler" style="position:absolute;left:50%;bottom:24px;transform:translateX(-50%);height:60px;box-sizing:border-box;padding:6px;border-radius:999px;background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);box-shadow:var(--glassShadow);display:flex;align-items:center">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="5">
+<button type="button" aria-label="{{t.label}}" aria-current="{{t.current}}" title="{{t.label}}" style="width:56px;height:48px;flex:none;padding:0;border:0;border-radius:999px;background:{{t.bg}};color:{{t.fg}};display:flex;align-items:center;justify-content:center"><span style="width:{{t.disc}};height:{{t.disc}};border-radius:50%;background:{{t.discBg}};box-shadow:{{t.discShadow}};display:flex;align-items:center;justify-content:center"><svg class="{{t.cls}}" width="{{t.size}}" height="{{t.size}}" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:{{t.sw}}"><path d="{{t.icon}}"></path></svg></span></button>
+</sc-for>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"koyuTema":{"editor":"boolean","default":true},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dark = this.props.koyuTema ?? true;
+    const P = dark
+      ? { blue: ['#1B2A3F', '#9CC3FF'], green: ['#1C3326', '#8EDDA6'], purple: ['#2D2342', '#C7A8FF'], pink: ['#3A1F2C', '#FFA8C9'], teal: ['#183236', '#8FE0E6'], yellow: ['#36301A', '#FFE08A'], red: ['#3B1E1E', '#FFA3A3'] }
+      : { blue: ['#DCE8FF', '#1D4E9E'], green: ['#D9F2E1', '#1E6B39'], purple: ['#EBE0FF', '#5B3A9E'], pink: ['#FFE0EC', '#9C2A5A'], teal: ['#D6F2F4', '#146A70'], yellow: ['#FFF1C7', '#7A5A00'], red: ['#FFE0E0', '#A12A2A'] };
+    const IC = {
+      lock: 'M7.5 11V8a4.5 4.5 0 0 1 9 0v3 M6 11h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z',
+      chevron: 'M9 6l6 6-6 6',
+      cloudOk: 'M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z M9.5 13.5l2 2 3.5-3.5',
+      home: 'M4 10.5L12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z',
+      key: 'M8 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M12 12h9 M18 12v3 M15.5 12v2',
+      timer: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16z M12 9v4l2.5 1.5 M9.5 2.5h5',
+      gear: 'M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z M19.4 13.4l1.7 1.3-1.9 3.3-2-.7a7.5 7.5 0 0 1-2.3 1.3l-.4 2.1H9.5l-.4-2.1a7.5 7.5 0 0 1-2.3-1.3l-2 .7-1.9-3.3 1.7-1.3a7.6 7.6 0 0 1 0-2.8L2.9 9.3l1.9-3.3 2 .7a7.5 7.5 0 0 1 2.3-1.3l.4-2.1h4l.4 2.1a7.5 7.5 0 0 1 2.3 1.3l2-.7 1.9 3.3-1.7 1.3a7.6 7.6 0 0 1 0 2.8z',
+      plus: 'M12 5v14 M5 12h14',
+      lifebuoy: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M5.6 5.6l3.6 3.6 M14.8 14.8l3.6 3.6 M14.8 9.2l3.6-3.6 M5.6 18.4l3.6-3.6',
+      finger: 'M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4 M14 13.12c0 2.38 0 6.38-1 8.88 M17.29 21.02c.12-.6.43-2.3.5-3.02 M2 12a10 10 0 0 1 18-6 M2 16h.01 M21.8 16c.2-2 .131-5.354 0-6 M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2 M8.65 22c.21-.66.45-1.32.57-2 M9 6.8a6 6 0 0 1 9 5.2v2',
+      folder: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M9 13l2 2 4-4',
+      import: 'M12 4v11 M7.5 10.5L12 15l4.5-4.5 M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2',
+      export: 'M12 15V4 M7.5 8.5L12 4l4.5 4.5 M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2'
+    };
+    const active = 3;
+    const tabs = [['Ana sayfa', IC.home], ['Kasa', IC.key], ['Ekle', IC.plus], ['2FA', IC.timer], ['Ayarlar', IC.gear]].map(([label, icon], i) => {
+      const plus = i === 2;
+      const tab = i < 2 ? i : i - 1;
+      const on = !plus && tab === active;
+      return {
+        label,
+        icon,
+        current: on ? 'page' : 'false',
+        bg: on ? 'var(--lens)' : 'transparent',
+        fg: plus ? 'var(--onbrand)' : on ? 'var(--ink)' : 'var(--muted)',
+        disc: plus ? '44px' : 'auto',
+        discBg: plus ? 'var(--brand)' : 'transparent',
+        discShadow: plus ? 'var(--plusDisc)' : 'none',
+        cls: on && tab === 0 ? 'f' : 'i',
+        sw: plus ? '2.4' : on ? '2.3' : '2',
+        size: plus ? '22' : '26'
+      };
+    });
+    const row = (title, icon, color, kind, value, i) => ({
+      title, icon, bg: P[color][0], fg: P[color][1], value: value || '',
+      div: i === 0 ? 'none' : 'block',
+      role: kind === 'switch' ? 'switch' : 'button',
+      checked: kind === 'switch' ? 'true' : 'false',
+      showValue: value ? 'inline' : 'none',
+      showChevron: kind === 'switch' ? 'none' : 'block',
+      showSwitch: kind === 'switch' ? 'block' : 'none'
+    });
+    const rows = (list) => list.map((r, i) => row(r[0], r[1], r[2], r[3], r[4], i));
+    return {
+      mode: dark ? 'dark' : 'light',
+      security: rows([
+        ['Ana parolayı değiştir', IC.key, 'purple', 'link'],
+        ['Yeni kurtarma anahtarı', IC.lifebuoy, 'teal', 'link'],
+        ['Parmak iziyle aç', IC.finger, 'green', 'switch'],
+        ['Arka planda kilitlenme', IC.timer, 'blue', 'link', '1 dakika']
+      ]),
+      backup: rows([
+        ['Otomatik yedek', IC.folder, 'yellow', 'link', 'Açık'],
+        ['İçe aktar', IC.import, 'pink', 'link'],
+        ['Dışa aktar', IC.export, 'red', 'link']
+      ]),
+      tabs,
+      ic: IC
+    };
+  }
+}
+</script>
+</body>
+</html>

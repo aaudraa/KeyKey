@@ -1,5 +1,13 @@
 {
   "@@locale": "en",
+  "navHome": "Home",
+  "@navHome": {
+    "description": "Menu tab and screen title: recents, favorites and vault health."
+  },
+  "navVault": "Vault",
+  "@navVault": {
+    "description": "Menu tab and screen title: overview of passwords, cards and notes."
+  },
   "navPasswords": "Passwords",
   "@navPasswords": {
     "description": "Bottom menu tab and screen title: the list of logins."
@@ -19,6 +27,18 @@
   "navSettings": "Settings",
   "@navSettings": {
     "description": "Bottom navigation label and title of the settings screen."
+  },
+  "navNew": "New",
+  "@navNew": {
+    "description": "Windows navigation pane: accent button that opens the menu for adding a password, 2FA code, card or note."
+  },
+  "navLock": "Lock",
+  "@navLock": {
+    "description": "Windows navigation pane: item that locks the vault immediately."
+  },
+  "navPaneToggle": "Open or close navigation",
+  "@navPaneToggle": {
+    "description": "Windows navigation pane: tooltip of the hamburger button that widens or narrows the pane."
   },
   "secretShow": "Show",
   "@secretShow": {
@@ -197,6 +217,22 @@
   "lockTitle": "KeyKey is locked",
   "@lockTitle": {
     "description": "Title of the lock screen."
+  },
+  "lockWelcome": "Welcome back",
+  "@lockWelcome": {
+    "description": "Lock screen (lockWelcome)."
+  },
+  "lockWelcomeBody": "Enter your master password to open your vault.",
+  "@lockWelcomeBody": {
+    "description": "Lock screen (lockWelcomeBody)."
+  },
+  "lockOpenVault": "Open vault",
+  "@lockOpenVault": {
+    "description": "Lock screen (lockOpenVault)."
+  },
+  "recoveryWarningTitle": "Important",
+  "@recoveryWarningTitle": {
+    "description": "Title of the red recovery key warning card."
   },
   "lockPasswordLabel": "Master password",
   "@lockPasswordLabel": {
@@ -475,6 +511,14 @@
   "@vaultAdd": {
     "description": "Button to add a password."
   },
+  "vaultPickFolder": "Choose folder",
+  "@vaultPickFolder": {
+    "description": "List menu item that opens the folder filter."
+  },
+  "vaultClearFilter": "Clear filter",
+  "@vaultClearFilter": {
+    "description": "Tooltip of the button that removes the active list filter."
+  },
   "vaultFavorites": "Favorites",
   "@vaultFavorites": {
     "description": "Filter chip."
@@ -492,6 +536,113 @@
     "description": "Empty Notes tab."
   },
   "vaultNoResults": "Nothing matches.",
+  "detailFavorite": "Favorite",
+  "detailCopyUsername": "Copy username",
+  "detailCopyNumber": "Copy number",
+  "detailCopyExpiry": "Copy expiry date",
+  "detailInFolder": "In {folder}",
+  "@detailInFolder": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "detailCustomFields": "Custom fields",
+  "detailPasskeys": "Passkeys",
+  "detailApps": "Linked apps",
+  "greetingMorning": "Good morning",
+  "greetingDay": "Good afternoon",
+  "greetingEvening": "Good evening",
+  "greetingNight": "Good night",
+  "homeRecordCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@homeRecordCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeCodeCount": "{count, plural, =1{1 2FA code} other{{count} 2FA codes}}",
+  "@homeCodeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeSummary": "You have {contents} in your vault",
+  "@homeSummary": {
+    "placeholders": {
+      "contents": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSummaryAnd": "{first} and {second}",
+  "@homeSummaryAnd": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSummaryEmpty": "Your vault is empty",
+  "homeRecent": "Recently used",
+  "homeOtps": "2FA codes",
+  "homeOtpReveal": "Show",
+  "homeWelcomeTitle": "Welcome to KeyKey",
+  "homeWelcomeBody": "Add your first password or import from another app.",
+  "homeWelcomeImport": "Import from another app",
+  "healthGood": "Vault health is good",
+  "healthFair": "Vault health is fair",
+  "healthPoor": "Vault health is poor",
+  "healthWeak": "{count} weak",
+  "@healthWeak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthReused": "{count} reused",
+  "@healthReused": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthClean": "No issues",
+  "backupReminderTitle": "Time for a backup",
+  "vaultSearchAll": "Search vault",
+  "vaultSearchAllCount": "{count, plural, =1{Search 1 item} other{Search {count} items}}",
+  "@vaultSearchAllCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultSeeAll": "See all",
+  "vaultFolders": "Folders",
+  "vaultFolderCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@vaultFolderCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultTrashLogins": "Deleted passwords",
+  "vaultTrashCards": "Deleted cards",
+  "vaultTrashNotes": "Deleted notes",
+  "vaultEmptyTitle": "Add your first item",
+  "vaultEmptyBody": "Passwords, cards and notes live here together.",
+  "vaultAddPassword": "Add password",
   "@vaultNoResults": {
     "description": "No search results."
   },
@@ -905,9 +1056,9 @@
   "@licensesPurposeCamera": {
     "description": "Purpose of the camera plugin."
   },
-  "licensesPurposeFont": "Title typeface",
+  "licensesPurposeFont": "Typeface",
   "@licensesPurposeFont": {
-    "description": "Purpose of Barlow Condensed."
+    "description": "Purpose of the Figtree typeface."
   },
   "licensesPurposePassphrase": "Passphrase words",
   "@licensesPurposePassphrase": {
@@ -1069,17 +1220,13 @@
   "@introTourBody": {
     "description": "Intro page 3 text."
   },
-  "introTourVault": "Logins for sites and apps",
-  "@introTourVault": {
-    "description": "Intro page 3: caption next to the vault tab icon."
+  "introTourHome": "Greeting, vault health and recently used",
+  "@introTourHome": {
+    "description": "Intro tour row (introTourHome)."
   },
-  "introTourCards": "Your bank cards",
-  "@introTourCards": {
-    "description": "Intro tour: what the Cards tab holds."
-  },
-  "introTourNotes": "Your secure notes",
-  "@introTourNotes": {
-    "description": "Intro tour: what the Notes tab holds."
+  "introTourKasa": "Your passwords, cards and notes",
+  "@introTourKasa": {
+    "description": "Intro tour row (introTourKasa)."
   },
   "introTourOtp": "Your verification codes",
   "@introTourOtp": {
@@ -1199,9 +1346,13 @@
       }
     }
   },
-  "otpEmpty": "No 2FA accounts yet. Tap + below to set up the first one.",
+  "otpEmpty": "No 2FA accounts yet",
   "@otpEmpty": {
-    "description": "Empty state of the 2FA list."
+    "description": "Empty state title of the 2FA list."
+  },
+  "otpEmptyBody": "Tap + below to set up the first one.",
+  "@otpEmptyBody": {
+    "description": "Empty state line under otpEmpty."
   },
   "otpDuplicateTitle": "This account is already added",
   "@otpDuplicateTitle": {
@@ -1252,6 +1403,10 @@
         "type": "int"
       }
     }
+  },
+  "otpTapHint": "Tap a code to copy it.",
+  "@otpTapHint": {
+    "description": "Hint under the 2FA search box: tapping a row copies its code."
   },
   "otpCopyCode": "Copy code",
   "@otpCopyCode": {
@@ -2647,7 +2802,15 @@
   "addPassword": "Password",
   "addPasswordHint": "A site or app sign-in",
   "addOtp": "2FA code",
-  "addOtpHint": "Scan a QR code, type it in or import",
+  "addOtpHint": "QR, image or by hand",
+  "addGenerator": "Generate a strong password",
+  "@addGenerator": {
+    "description": "addGenerator"
+  },
+  "generatorCopy": "Copy",
+  "@generatorCopy": {
+    "description": "generatorCopy"
+  },
   "addBack": "Back",
   "addClose": "Close",
   "vaultSearchCount": "{count, plural, =1{Search 1 password} other{Search {count} passwords}}",
@@ -2693,6 +2856,41 @@
   "formAnotherSite": "Another site",
   "formRemoveField": "Remove field",
   "loginGenerate": "Generate",
+  "statusBackedUp": "Your vault is backed up",
+  "@statusBackedUp": {
+    "description": "Settings status card (statusBackedUp)."
+  },
+  "statusNoBackup": "No backup yet",
+  "@statusNoBackup": {
+    "description": "Settings status card (statusNoBackup)."
+  },
+  "statusSyncFailed": "Sync failed",
+  "@statusSyncFailed": {
+    "description": "Settings status card (statusSyncFailed)."
+  },
+  "statusSyncOff": "Sync is off",
+  "@statusSyncOff": {
+    "description": "Settings status card (statusSyncOff)."
+  },
+  "statusSyncOn": "In sync with {provider} · {time}",
+  "@statusSyncOn": {
+    "description": "Settings status card (statusSyncOn).",
+    "placeholders": {
+      "provider": {"type": "String"},
+      "time": {"type": "String"}
+    }
+  },
+  "statusSyncNever": "{provider} · not synced yet",
+  "@statusSyncNever": {
+    "description": "Settings status card (statusSyncNever).",
+    "placeholders": {
+      "provider": {"type": "String"}
+    }
+  },
+  "statusBackupWhy": "If this device is lost, a backup is the only way to get your entries back.",
+  "@statusBackupWhy": {
+    "description": "Settings status card (statusBackupWhy)."
+  },
   "backupStatusNever": "No backup yet",
   "backupStatusToday": "Last backup today",
   "backupStatusDays": "{count, plural, =1{Last backup 1 day ago} other{Last backup {count} days ago}}",
@@ -2713,7 +2911,7 @@
     }
   },
   "addCard": "Card",
-  "addCardHint": "Bank and credit cards",
+  "addCardHint": "Bank or credit card",
   "cardNewTitle": "New card",
   "cardholder": "Cardholder",
   "cardNumber": "Card number",
@@ -2725,15 +2923,15 @@
   "cardNumberWarning": "This doesn't look like a card number. You can still save it.",
   "cardExpiryInvalid": "Use a month from 01 to 12 and a two-digit year.",
   "cardCopyNumber": "Copy card number",
-  "addNote": "Secure note",
-  "addNoteHint": "Wi-Fi, door codes, recovery codes",
+  "addNote": "Note",
+  "addNoteHint": "Secure note",
   "noteNewTitle": "New note",
   "noteText": "Text",
   "noteTooLong": "A note can be at most 64 KiB. The extra text was not added.",
   "@noteTooLong": {
     "description": "Shown when typed or pasted text would make a secure note longer than 64 KiB."
   },
-  "noteCopy": "Copy text",
+  "noteCopy": "Copy note",
   "restoreSummaryAll": "Backup from {date}: {logins, plural, =1{1 password} other{{logins} passwords}}, {otps, plural, =1{1 2FA account} other{{otps} 2FA accounts}}, {cards, plural, =1{1 card} other{{cards} cards}} and {notes, plural, =1{1 note} other{{notes} notes}}.",
   "@restoreSummaryAll": {
     "description": "Summary of an opened backup that has cards or notes.",

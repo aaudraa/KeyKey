@@ -86,6 +86,12 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
       return *result;
     }
   }
+  // Uygulamanın teması sistemden farklı olabilir: Windows renkleri
+  // değişince sistemin teması değil, uygulamanın çerçeve renkleri uygulanır.
+  if (message == WM_DWMCOLORIZATIONCOLORCHANGED && window_protection_ &&
+      window_protection_->ReapplyFrame()) {
+    return 0;
+  }
   // Kilit olayları (oturum kilidi, ekran, uyku) yalnızca izlenir.
   if (window_protection_) window_protection_->OnMessage(message, wparam, lparam);
   // Windows Hello işinin sonucu Flutter'ın iş parçacığına döner.

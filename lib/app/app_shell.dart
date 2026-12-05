@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:keykey/app/desktop_shortcuts.dart';
 import 'package:keykey/app/router.dart';
 import 'package:keykey/app/ui/add_panel.dart';
+import 'package:keykey/app/ui/fluent_nav_pane.dart';
 import 'package:keykey/app/ui/glass_nav_bar.dart';
 import 'package:keykey/app/ui/kk_glass.dart';
 import 'package:keykey/app/ui/kk_motion.dart';
@@ -14,8 +16,12 @@ import 'package:keykey/app/ui/kk_unlock_reveal.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/features/authenticator/application/otps_controller.dart';
 import 'package:keykey/features/authenticator/presentation/scanned_code_handler.dart';
+import 'package:keykey/features/generator/presentation/generator_sheet.dart';
+import 'package:keykey/features/lock/application/vault_controller.dart';
+import 'package:keykey/features/lock/presentation/lock_dial.dart';
 import 'package:keykey/features/sync/application/sync_controller.dart';
 import 'package:keykey/features/sync/presentation/sync_screen.dart';
+import 'package:keykey/features/vault/application/app_icon_backfill.dart';
 import 'package:keykey/features/vault/application/logins_controller.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
 
@@ -23,17 +29,17 @@ import 'package:keykey/l10n/generated/app_localizations.dart';
 /// kendi penceresinde çizilir, ayrı pencere açmaz. Masaüstünde geniş
 /// pencerede alt menünün yerine soldaki gezinme rayı.
 class AppShell extends ConsumerStatefulWidget {
-  const new({
-    required this.navigationShell,
-    this.innerNavigators = const [],
-    super.key,
-  });
+  const new({required this.navigationShell, this.kasaNavigator, super.key});
 
   final StatefulNavigationShell navigationShell;
 
-  /// Masaüstünde liste ile ayrıntıyı yan yana gösteren sekmelerin iç
-  /// gezginleri, sekme sırasıyla (parolalar, kartlar, notlar).
-  final List<GlobalKey<NavigatorState>> innerNavigators;
+  /// Masaüstünde Kasa sekmesinin liste ile ayrıntıyı yan yana gösteren iç
+  /// gezgini; telefonda yok.
+  final GlobalKey<NavigatorState>? kasaNavigator;
+
+  /// Sekmelerin sırası.
+  static const int homeTab = 0;
+  static const int kasaTab = 1;
 
   /// Kilit açılışında kasanın üstünde solan logo katmanı (testler için).
   static const Key revealKey = ValueKey('kk-unlock-reveal');
@@ -65,6 +71,14 @@ class _AppShellState extends ConsumerState<AppShell>
   );
 
   bool _open = false;
+
+  /// Windows'ta gezinme bölmesi: `null` ise pencere genişliğine göre,
+  /// ☰ ile kullanıcının seçtiği.
+  bool? _paneOpen;
+
+  /// Windows'ta **+ Yeni** menüsü ve açık olup olmadığı.
+  final _addMenu = MenuController();
+  bool _menuOpen = false;
 
   /// Bir seçim işlenirken ikinci dokunuş yok sayılır.
   bool _handling = false;
@@ -149,6 +163,9 @@ class _AppShellState extends ConsumerState<AppShell>
       case AddChoice.otpImport:
         router.go(AppRoutes.authenticator);
         await importFromFile(context, ref);
+      case AddChoice.generator:
+        // Kayıt açmadan: üretilen parola kopyalanır.
+        await showGeneratorSheet(context, standalone: true);
     }
   }
 
@@ -166,16 +183,29 @@ class _AppShellState extends ConsumerState<AppShell>
     // Etkin sekmeye dokunmak bir üst ekrana döner. goBranch'in
     // initialLocation'ı PopScope'u atlıyor ve formdaki kaydedilmemiş
     // değişiklikler sorulmadan gidiyordu; maybePop soruyor.
-    final inner = index < widget.innerNavigators.length
-        ? widget.innerNavigators[index].currentState
+    final inner = index == AppShell.kasaTab
+        ? widget.kasaNavigator?.currentState
         : null;
-    (inner ?? shell.route.branches[index].navigatorKey.currentState)
-        ?.maybePop();
+    final navigator =
+        inner ?? shell.route.branches[index].navigatorKey.currentState;
+    unawaited(_popOrKasa(index, navigator));
+  }
+
+  /// Bir üst ekrana döner. Kartlar ve Notlar listesi Kasa'nın altında
+  /// değil, yanında durur (ör. + ile eklenen notun listesi); dönülecek ekran
+  /// yoksa Kasa açılır.
+  Future<void> _popOrKasa(int index, NavigatorState? navigator) async {
+    final popped = await navigator?.maybePop() ?? false;
+    if (popped || !mounted || index != AppShell.kasaTab) return;
+    final router = GoRouter.of(context);
+    if (router.state.uri.path != AppRoutes.vault) router.go(AppRoutes.vault);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    // Bağlı uygulamaların simgeleri kayda eklenir (masaüstünde görünsün).
+    ref.watch(appIconBackfillProvider);
     final passwordEnabled = ref.watch(loginsControllerProvider) is LoginsLoaded;
     final otpEnabled = ref.watch(otpsControllerProvider) is OtpsLoaded;
     final showPanel = _open || _panel.isAnimating || _panel.value > 0;
@@ -189,30 +219,27 @@ class _AppShellState extends ConsumerState<AppShell>
 
     final wide = kkIsWide(context);
     final capabilities = ref.watch(platformCapabilitiesProvider);
+    // Windows görünümü: her genişlikte soldaki gezinme bölmesi.
+    final fluent = capabilities.wideLayout;
     final items = [
       GlassNavItem(
-        icon: Icons.key_outlined,
-        selectedIcon: Icons.key,
-        label: l10n.navPasswords,
+        icon: Icons.home_outlined,
+        selectedIcon: Icons.home_rounded,
+        label: l10n.navHome,
       ),
       GlassNavItem(
-        icon: Icons.credit_card_outlined,
-        selectedIcon: Icons.credit_card,
-        label: l10n.navCards,
-      ),
-      GlassNavItem(
-        icon: Icons.sticky_note_2_outlined,
-        selectedIcon: Icons.sticky_note_2,
-        label: l10n.navNotes,
+        icon: Icons.wallet_outlined,
+        selectedIcon: Icons.wallet_rounded,
+        label: l10n.navVault,
       ),
       GlassNavItem(
         icon: Icons.shield_outlined,
-        selectedIcon: Icons.shield,
+        selectedIcon: Icons.shield_rounded,
         label: l10n.navAuthenticator,
       ),
       GlassNavItem(
         icon: Icons.settings_outlined,
-        selectedIcon: Icons.settings,
+        selectedIcon: Icons.settings_rounded,
         label: l10n.navSettings,
       ),
     ];
@@ -227,28 +254,147 @@ class _AppShellState extends ConsumerState<AppShell>
             ),
           ),
         ),
-        if (showPanel)
-          Positioned.fill(
-            child: AddPanel(
-              animation: _panel,
-              passwordEnabled: passwordEnabled,
-              otpEnabled: otpEnabled,
-              onChosen: (choice) => unawaited(_choose(choice)),
-              onDismiss: _closePanel,
-              cameraEnabled: capabilities.cameraQr,
-              clipboardImageEnabled: capabilities.clipboardImage,
-            ),
-          ),
-        // Kilit açılışı: logo kasanın üstünde solar (madde 4.3).
+        // Kilit açılışı: kadranın topuzu kasanın üstünde büyüyerek solar.
         // Anahtar şart: "+" menüsü eklenince katman sırası kayıyor ve
-        // anahtarsız katman yeniden kurulup logoyu baştan oynatıyordu.
+        // anahtarsız katman yeniden kurulup topuzu baştan oynatıyordu.
         const Positioned.fill(
           key: ValueKey('unlock-reveal-layer'),
-          child: KkUnlockReveal(contentKey: AppShell.revealKey),
+          child: KkUnlockReveal(
+            contentKey: AppShell.revealKey,
+            child: LockDialKnob(size: 168),
+          ),
         ),
       ],
     );
 
+    if (fluent) {
+      return DesktopCommandScope(
+        commands: DesktopCommands(
+          add: _menuOpen ? null : _addMenu.open,
+          dismiss: _menuOpen ? _addMenu.close : null,
+        ),
+        child: _fluentScaffold(
+          context,
+          items,
+          content,
+          passwordEnabled: passwordEnabled,
+          otpEnabled: otpEnabled,
+          capabilities: capabilities,
+        ),
+      );
+    }
+    return DesktopCommandScope(
+      commands: DesktopCommands(
+        add: _open ? null : _openPanel,
+        dismiss: _open ? _closePanel : null,
+      ),
+      // + paneli menünün de üstünde: açılınca onu örter.
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: _scaffold(context, l10n, wide, items, content),
+          ),
+          if (showPanel)
+            Positioned.fill(
+              child: AddPanel(
+                animation: _panel,
+                passwordEnabled: passwordEnabled,
+                otpEnabled: otpEnabled,
+                onChosen: (choice) => unawaited(_choose(choice)),
+                onDismiss: _closePanel,
+                cameraEnabled: capabilities.cameraQr,
+                clipboardImageEnabled: capabilities.clipboardImage,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// Windows: solda gezinme bölmesi, sağda sol üst köşesi yuvarlak içerik
+  /// katmanı (`resources/docs/windows-gorunumu.md`).
+  Widget _fluentScaffold(
+    BuildContext context,
+    List<GlassNavItem> items,
+    Widget content, {
+    required bool passwordEnabled,
+    required bool otpEnabled,
+    required PlatformCapabilities capabilities,
+  }) {
+    final glass = KkGlass.of(context);
+    final expanded =
+        _paneOpen ??
+        MediaQuery.sizeOf(context).width >= FluentNavPane.expandedBreakpoint;
+    const corner = BorderRadius.only(topLeft: Radius.circular(8));
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      // Kabuk saydam: bölmenin arkası boyanmazsa Windows'un temizleme rengi
+      // (siyah) görünür.
+      body: ColoredBox(
+        key: AppShell.wideGroundKey,
+        color: glass.ground,
+        child: Focus(
+          focusNode: _shellFocus,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Listener(
+                behavior: HitTestBehavior.translucent,
+                onPointerDown: (_) => _shellFocus.requestFocus(),
+                child: FluentNavPane(
+                  items: items,
+                  selectedIndex: widget.navigationShell.currentIndex,
+                  onSelected: _selectTab,
+                  expanded: expanded,
+                  onToggle: () => setState(() => _paneOpen = !expanded),
+                  addMenu: _addMenu,
+                  onAdd: (choice) {
+                    _addMenu.close();
+                    unawaited(_choose(choice));
+                  },
+                  onLock: () =>
+                      ref.read(vaultControllerProvider.notifier).lock(),
+                  onMenuChanged: (open) {
+                    if (mounted && open != _menuOpen) {
+                      setState(() => _menuOpen = open);
+                    }
+                  },
+                  passwordEnabled: passwordEnabled,
+                  otpEnabled: otpEnabled,
+                  cameraEnabled: capabilities.cameraQr,
+                  clipboardImageEnabled: capabilities.clipboardImage,
+                ),
+              ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: DecoratedBox(
+                    position: DecorationPosition.foreground,
+                    decoration: BoxDecoration(
+                      borderRadius: corner,
+                      border: Border(
+                        left: BorderSide(color: glass.hairline),
+                        top: BorderSide(color: glass.hairline),
+                      ),
+                    ),
+                    child: ClipRRect(borderRadius: corner, child: content),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _scaffold(
+    BuildContext context,
+    AppLocalizations l10n,
+    bool wide,
+    List<GlassNavItem> items,
+    Widget content,
+  ) {
     return PopScope(
       canPop: !_open,
       onPopInvokedWithResult: (didPop, _) {
@@ -289,15 +435,20 @@ class _AppShellState extends ConsumerState<AppShell>
             : content,
         bottomNavigationBar: wide
             ? null
-            : GlassNavBar(
-                selectedIndex: widget.navigationShell.currentIndex,
-                onSelected: _selectTab,
-                onAdd: _open ? _closePanel : _openPanel,
-                addOpen: _open,
-                addLabel: l10n.vaultAdd,
-                closeLabel: l10n.addClose,
-                tabsHidden: _open,
-                items: items,
+            // Panel açıkken menü panelin altında kalır; ekran okuyucu da onu
+            // görmez.
+            : ExcludeSemantics(
+                excluding: _open,
+                child: GlassNavBar(
+                  selectedIndex: widget.navigationShell.currentIndex,
+                  onSelected: _selectTab,
+                  onAdd: _open ? _closePanel : _openPanel,
+                  addOpen: _open,
+                  addLabel: l10n.vaultAdd,
+                  closeLabel: l10n.addClose,
+                  tabsHidden: _open,
+                  items: items,
+                ),
               ),
       ),
     );

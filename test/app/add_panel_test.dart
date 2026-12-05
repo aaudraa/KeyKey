@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:keykey/app/router.dart';
 import 'package:keykey/app/ui/add_panel.dart';
 import 'package:keykey/app/ui/glass_nav_bar.dart';
+import 'package:keykey/app/ui/kk_glass.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/vault/data/login_repository.dart';
@@ -27,11 +28,12 @@ class _SlowLogins extends FakeLoginRepository {
   Future<LoadedLogins> loadAll() => _never.future;
 }
 
-/// Anlam ağacında şu an bulunan bütün etiketler.
+/// Anlam ağacında şu an bulunan bütün etiketler ve ipuçları.
 List<String> _labels(WidgetTester tester) {
   final labels = <String>[];
   bool visit(SemanticsNode node) {
     if (node.label.isNotEmpty) labels.add(node.label);
+    if (node.tooltip.isNotEmpty) labels.add(node.tooltip);
     node.visitChildren(visit);
     return true;
   }
@@ -94,7 +96,14 @@ void main() {
       await openPanel(tester);
       expect(find.text('Parola'), findsOneWidget);
       expect(find.text('2FA kodu'), findsOneWidget);
-      expect(find.bySemanticsLabel('Kapat'), findsOneWidget);
+      // Kapat düğmesi pencerenin üstünde; menü panelin altında kalır.
+      expect(
+        find.descendant(
+          of: find.byKey(AddPanel.boxKey),
+          matching: find.byTooltip('Kapat'),
+        ),
+        findsOneWidget,
+      );
       handle.dispose();
 
       await tester.tap(find.text('Parola'));
@@ -105,10 +114,10 @@ void main() {
 
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(_location(tester), AppRoutes.vault);
+      // Kaydetmeden çıkılınca parola listesine dönülür (Kasa sekmesi).
+      expect(_location(tester), AppRoutes.logins);
       expect(find.byType(GlassNavBar), findsOneWidget);
-      // Sekme adı görünmez; seçili Parolalar sekmesi dolu simgeyle.
-      expect(find.byIcon(Icons.key), findsOneWidget);
+      expect(find.byIcon(Icons.wallet_rounded), findsOneWidget);
     });
   }
 
@@ -116,17 +125,29 @@ void main() {
     ('düğmeli gezinme', 48.0),
     ('hareketli gezinme', 24.0),
   ]) {
-    testWidgets('$name: kutu menünün hemen üstünde açılır', (tester) async {
-      tester.view.padding = FakeViewPadding(
-        bottom: inset * tester.view.devicePixelRatio,
-      );
+    testWidgets('$name: kutu kenarlardan 8 içeride, menüyü örter', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(400, 800) * tester.view.devicePixelRatio
+        ..padding = FakeViewPadding(
+          bottom: inset * tester.view.devicePixelRatio,
+        );
       addTearDown(tester.view.reset);
       await pumpApp(tester);
       await openPanel(tester);
 
+      final screen = tester.getSize(find.byType(AddPanel));
       final box = tester.getRect(find.byKey(AddPanel.boxKey));
       final pill = tester.getRect(find.byKey(GlassNavBar.pillKey));
-      expect(pill.top - box.bottom, moreOrLessEquals(12, epsilon: 0.5));
+      expect(box.left, moreOrLessEquals(8, epsilon: 0.5));
+      expect(screen.width - box.right, moreOrLessEquals(8, epsilon: 0.5));
+      expect(
+        screen.height - box.bottom,
+        moreOrLessEquals(8 + inset, epsilon: 0.5),
+      );
+      expect(box.top, lessThan(pill.top));
+      expect(box.bottom, greaterThan(pill.bottom));
     });
   }
 
@@ -150,7 +171,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Parola'));
     await tester.pumpAndSettle();
-    expect(_location(tester), isNot(AppRoutes.vault));
+    expect(_location(tester), AppRoutes.vaultNew);
   });
 
   testWidgets('"+" kutusu alt menünün parçası: cam kalır', (tester) async {
@@ -165,6 +186,128 @@ void main() {
     );
   });
 
+  // Telefonda görüldü (2026-12-04): ana sayfadan + ile açılan formda
+  // klavye açılmıyordu, Ad alanı odaklanmıyordu.
+  for (final (box, screen) in [
+    ('Parola', LoginEditScreen),
+    ('Kart', CardEditScreen),
+    ('Not', NoteEditScreen),
+  ]) {
+    testWidgets('ana sayfadan + ile açılan $box formunda Ad odakta', (
+      tester,
+    ) async {
+      await pumpKeyKey(
+        tester,
+        status: VaultOpen(service.newSession()),
+        service: service,
+        location: AppRoutes.home,
+      );
+      await openPanel(tester);
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(AddPanel.boxKey),
+          matching: find.text(box),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(screen), findsOneWidget);
+      final focused = FocusManager.instance.primaryFocus?.context;
+      expect(focused, isNotNull);
+      final field = focused!.findAncestorWidgetOfExactType<TextField>();
+      expect(field?.decoration?.labelText, 'Ad');
+    });
+  }
+
+  testWidgets('2×2 kutu: Parola, 2FA kodu, Kart, Not; altta üretici', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await openPanel(tester);
+    Finder inBox(String text) => find.descendant(
+      of: find.byKey(AddPanel.boxKey),
+      matching: find.text(text),
+    );
+    for (final text in ['Parola', '2FA kodu', 'Kart', 'Not']) {
+      expect(inBox(text), findsOneWidget, reason: text);
+    }
+    expect(find.text('Ne eklemek istiyorsun?'), findsOneWidget);
+    // Başlıkların sol üst köşeleri: kutular üstten hizalı.
+    final password = tester.getTopLeft(inBox('Parola'));
+    final otp = tester.getTopLeft(inBox('2FA kodu'));
+    final card = tester.getTopLeft(inBox('Kart'));
+    final note = tester.getTopLeft(inBox('Not'));
+    expect(otp.dy, moreOrLessEquals(password.dy, epsilon: 1));
+    expect(otp.dx, greaterThan(password.dx));
+    expect(card.dy, greaterThan(password.dy));
+    expect(note.dy, moreOrLessEquals(card.dy, epsilon: 1));
+    expect(note.dx, greaterThan(card.dx));
+    Size tile(AddChoice choice) =>
+        tester.getSize(find.byKey(AddPanel.tileKey(choice)));
+    expect(tile(AddChoice.password).height, greaterThanOrEqualTo(116));
+    expect(tile(AddChoice.otpManual).height, tile(AddChoice.password).height);
+    expect(tile(AddChoice.note).height, tile(AddChoice.card).height);
+    final generator = tester.getRect(inBox('Güçlü parola üret'));
+    expect(generator.top, greaterThan(card.dy));
+  });
+
+  // Emülatörde görüldü (2026-12-05): üretici simgesi koyu zeminde
+  // kayboluyordu, kutucuklar zeminden ayrılmıyordu.
+  for (final dark in [false, true]) {
+    testWidgets('kutucuklar ve üretici simgesi görünür (koyu: $dark)', (
+      tester,
+    ) async {
+      tester.platformDispatcher.platformBrightnessTestValue = dark
+          ? Brightness.dark
+          : Brightness.light;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      await pumpApp(tester);
+      await openPanel(tester);
+      final box = find.byKey(AddPanel.boxKey);
+      final context = tester.element(box);
+      final ink = Theme.of(context).colorScheme.onSurface;
+      final icon = find.descendant(
+        of: box,
+        matching: find.byIcon(Icons.auto_awesome_rounded),
+      );
+      final shown = IconTheme.of(tester.element(icon)).color;
+      expect(tester.widget<Icon>(icon).color ?? shown, ink);
+      final tile = tester.widget<Material>(
+        find
+            .descendant(
+              of: find.byKey(AddPanel.tileKey(AddChoice.password)),
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+      expect(tile.color, KkGlass.of(context).surface2);
+    });
+  }
+
+  testWidgets('"Güçlü parola üret" üreticiyi açar, parola kopyalanır', (
+    tester,
+  ) async {
+    final clipboard = RecordingClipboard();
+    await pumpKeyKey(
+      tester,
+      status: VaultOpen(service.newSession()),
+      service: service,
+      clipboard: clipboard,
+    );
+    await openPanel(tester);
+    await tester.ensureVisible(find.text('Güçlü parola üret'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Güçlü parola üret'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AddPanel), findsNothing);
+    expect(find.text('Bunu kullan'), findsNothing);
+    await tester.tap(find.widgetWithText(FilledButton, 'Kopyala'));
+    await tester.pumpAndSettle();
+    expect(clipboard.copied, hasLength(1));
+    expect(clipboard.copied.single.length, greaterThanOrEqualTo(12));
+    expect(find.widgetWithText(FilledButton, 'Kopyala'), findsNothing);
+    expect(_location(tester), AppRoutes.logins);
+  });
+
   testWidgets('"2FA kodu" dört yolu gösterir, geri oku döner', (tester) async {
     await pumpApp(tester);
     await openPanel(tester);
@@ -176,7 +319,12 @@ void main() {
     expect(find.text('Başka uygulamadan aktar'), findsOneWidget);
     expect(find.text('Parola'), findsNothing);
 
-    await tester.tap(find.byTooltip('Geri'));
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(AddPanel.boxKey),
+        matching: find.byTooltip('Geri'),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Parola'), findsOneWidget);
     expect(find.text('QR kodu tara'), findsNothing);
@@ -235,7 +383,12 @@ void main() {
     expect(find.byType(AddPanel), findsNothing);
 
     await openPanel(tester);
-    await tester.tap(find.byKey(GlassNavBar.addKey));
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(AddPanel.boxKey),
+        matching: find.byTooltip('Kapat'),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.byType(AddPanel), findsNothing);
 
@@ -243,7 +396,7 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.byType(AddPanel), findsNothing);
-    expect(_location(tester), AppRoutes.vault);
+    expect(_location(tester), AppRoutes.logins);
   });
 
   testWidgets('ayrıntı açıkken geri tuşu önce kutuyu kapatır', (tester) async {
@@ -385,6 +538,7 @@ void main() {
     final router = GoRouter.of(tester.element(find.byType(Navigator).first));
     for (final (path, visible) in [
       (AppRoutes.vaultNew, false),
+      (AppRoutes.vaultItem('00'), false),
       (AppRoutes.authenticatorNew, false),
       (AppRoutes.changePassword, false),
       (AppRoutes.vaultReport, true),
@@ -398,7 +552,7 @@ void main() {
         visible ? findsOneWidget : findsNothing,
         reason: path,
       );
-      router.go(AppRoutes.vault);
+      router.go(AppRoutes.logins);
       await tester.pumpAndSettle();
     }
   });

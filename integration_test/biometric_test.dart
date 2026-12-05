@@ -22,6 +22,7 @@ import 'package:keykey/features/authenticator/application/otps_controller.dart';
 import 'package:keykey/features/authenticator/data/otp_content.dart';
 import 'package:keykey/features/authenticator/data/otp_parameters.dart';
 import 'package:keykey/features/authenticator/data/otp_repository.dart';
+import 'package:keykey/features/home/presentation/home_screen.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/settings/application/settings_controller.dart';
 import 'package:keykey/features/settings/data/app_settings.dart';
@@ -47,7 +48,6 @@ void main() {
 
   const password = 'dogru-Ana-Parola-47';
   const texts = BiometricTexts(title: 'KeyKey testi', negativeButton: 'Vazgeç');
-  const vaultText = 'Henüz parola yok. Eklemek için alttaki + düğmesine dokun.';
   const testTimeout = Timeout(Duration(minutes: 3));
   final windows = Platform.isWindows;
   final biometricSetting = windows
@@ -250,7 +250,7 @@ void main() {
       );
       await pumpUntil(
         tester,
-        () => find.text(vaultText).evaluate().isNotEmpty,
+        () => find.byType(HomeScreen).evaluate().isNotEmpty,
         'kasa ekranı',
       );
 

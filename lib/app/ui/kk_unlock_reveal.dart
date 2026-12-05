@@ -1,21 +1,22 @@
 import 'package:flutter/material.dart';
-import 'package:keykey/app/ui/keykey_logo.dart';
 import 'package:keykey/app/ui/kk_motion.dart';
 
-/// Kilit açılışı (madde 4.3): kasa altta hazır çizilir ve dokunulabilir;
-/// üstünde kilit ekranının K logosu [KkMotion.emphasis] boyunca yukarı
-/// çekilip küçülür ve solar, sonra katman ağaçtan kalkar. Kartlar kendi
-/// giriş hareketleriyle alttan yükselir. Animasyonlar kapalıyken hiç
-/// çizilmez.
+/// Kilit açılışı: kasa altta hazır çizilir ve dokunulabilir; üstünde kilit
+/// ekranının kadran topuzu ([child]) [KkMotion.emphasis] boyunca büyüyerek
+/// solar, sonra katman ağaçtan kalkar (tasarım belgesi, "Kilit ekranı").
+/// Kartlar kendi giriş hareketleriyle alttan yükselir. Animasyonlar
+/// kapalıyken hiç çizilmez.
 class KkUnlockReveal extends StatefulWidget {
-  const new({this.contentKey, super.key});
+  const new({required this.child, this.contentKey, super.key});
 
-  /// Logo katmanının anahtarı (testler için).
+  /// Büyüyen katman: kilit ekranındaki topuz.
+  final Widget child;
+
+  /// Katmanın anahtarı (testler için).
   final Key? contentKey;
 
-  /// Logonun yukarı çekilme payı ve son ölçeği.
-  static const double lift = 48;
-  static const double endScale = 0.7;
+  /// Topuzun son ölçeği.
+  static const double endScale = 1.8;
 
   @override
   State<KkUnlockReveal> createState() => _KkUnlockRevealState();
@@ -60,16 +61,13 @@ class _KkUnlockRevealState extends State<KkUnlockReveal>
             final t = KkMotion.standard.transform(_motion.value);
             return Opacity(
               opacity: 1 - t,
-              child: Transform.translate(
-                offset: Offset(0, -KkUnlockReveal.lift * t),
-                child: Transform.scale(
-                  scale: 1 - (1 - KkUnlockReveal.endScale) * t,
-                  child: child,
-                ),
+              child: Transform.scale(
+                scale: 1 + (KkUnlockReveal.endScale - 1) * t,
+                child: child,
               ),
             );
           },
-          child: const Center(child: KeyKeyLogo(size: 88)),
+          child: Center(child: widget.child),
         ),
       ),
     );

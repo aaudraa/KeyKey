@@ -26,7 +26,7 @@ final class _FakeWindowEvents implements WindowEvents {
 }
 
 void main() {
-  const lockedTitle = 'KeyKey kilitli';
+  const lockedTitle = 'Tekrar hoş geldin';
   const vaultText = 'Henüz parola yok. Eklemek için alttaki + düğmesine dokun.';
 
   late SodiumSumo sodium;

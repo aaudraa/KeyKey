@@ -48,8 +48,10 @@ Eski telefonundan bir KeyKey yedeğin varsa kasa oluşturmak yerine **Yedekten g
 
 <img src="../design/kilavuz/03-kilit-ekrani.webp" width="240" alt="Kilit ekranı">
 
-- KeyKey arka plana geçtiği anda ve 5 dakika dokunulmazsa kilitlenir. Ayarlar'daki **Şimdi kilitle** ile hemen kilitleyebilirsin.
-- **Arka planda kilitlenme:** Ayarlar → Güvenlik'te **Hemen** yerine **30 saniye** ya da **1 dakika** seçebilirsin. O zaman bir koda bakmak için başka bir uygulamaya geçip bu süre dolmadan döndüğünde kasa açık kalır. Bu sürede telefonu eline alan biri de kasayı açık bulur; telefon uyusa ya da saati değiştirilse bile süre uzamaz. 5 dakika dokunulmayınca kilitlenme ayrıca sürer. Kilidi açınca kaldığın yere dönersin: 2FA sekmesindeysen 2FA'ya, bir kaydın, kartın ya da notun ayrıntısındaysan ona.
+Kilit ekranında ortada bir kasa kadranı var: ana parolanı yazdıkça kadran çentik çentik döner, parola kabul edilince bir tur atıp açılır, yanlışsa geri sarar ve sallanır. Parmak izi açıksa **Kasayı aç**'ın solundaki parmak izi düğmesine de dokunabilirsin.
+
+- KeyKey arka plana geçtiği anda ve 5 dakika dokunulmazsa kilitlenir. Ana sayfa, Kasa, 2FA ve Ayarlar'ın sağ üstündeki kilit düğmesiyle ya da Ayarlar'daki **Şimdi kilitle** ile hemen kilitleyebilirsin.
+- **Arka planda kilitlenme:** Ayarlar → Güvenlik'te **Hemen** yerine **30 saniye** ya da **1 dakika** seçebilirsin. O zaman bir koda bakmak için başka bir uygulamaya geçip bu süre dolmadan döndüğünde kasa açık kalır. Bu sürede telefonu eline alan biri de kasayı açık bulur; telefon uyusa ya da saati değiştirilse bile süre uzamaz. 5 dakika dokunulmayınca kilitlenme ayrıca sürer. Kilidi açınca kaldığın yere dönersin: 2FA'daysan 2FA'ya, bir kaydın, kartın ya da notun ayrıntısındaysan ona.
 - **Parmak izi:** Ayarlar → Güvenlik → **Parmak iziyle aç**. Telefonunda parmak izi kayıtlı olmalı. Ana parola her zaman geçerlidir. Telefona yeni bir parmak izi eklersen ya da ekran kilidini kaldırırsan güvenlik gereği parmak iziyle açma kapanır; ana parolayla açıp yeniden açabilirsin.
 - **Yanlış parola:** Birkaç hatalı denemeden sonra yeni deneme için kısa bir süre beklemen gerekir; süre denemeler arttıkça uzar.
 - **Parolamı unuttum:** Kilit ekranındaki bu bağlantıyla kurtarma anahtarını girip kasayı açarsın, ardından yeni bir ana parola belirlersin.
@@ -60,13 +62,18 @@ Eski telefonundan bir KeyKey yedeğin varsa kasa oluşturmak yerine **Yedekten g
 
 <img src="../design/kilavuz/04-kasa-listesi.webp" width="240" alt="Kasa listesi"> <img src="../design/kilavuz/05-kayit-ayrintisi.webp" width="240" alt="Kayıt ayrıntısı">
 
-Alttaki menüde **Parolalar**, **Kartlar** ve **Notlar** ayrı sekmelerdir; her biri yalnızca kendi kayıtlarını, kendi klasörlerini ve kendi çöp kutusunu gösterir. Üstteki kutuyla arayabilir, **Favoriler** ve klasör düğmeleriyle süzebilirsin. Sağ üstteki **⋮** menüsünden ada ya da son değişene göre sıralarsın; seçimin kilitten sonra da kalır. Parola satırının sağındaki simge parolayı doğrudan kopyalar.
+Alttaki menü tek bir haptır: **Ana sayfa**, **Kasa**, ortada turuncu **+**, **2FA** ve **Ayarlar**.
 
-**Birden çok kaydı birlikte taşımak ya da silmek için** bir satıra uzun bas: seçim başlar ve üstte seçili sayısı görünür. Başka satırlara dokunarak seçer ya da bırakırsın. Üstteki düğmelerle **Tümünü seç** (yalnızca arama ve süzgeçte görünenler), **Klasöre taşı** (var olan bir klasör, yeni klasör ya da **Klasörden çıkar**) ve **Çöp kutusuna taşı**; çöpe taşıdıktan sonra alttaki **Geri al** hepsini geri getirir. Kartlar ve Notlar sekmelerinde de aynıdır. Geri tuşu ya da soldaki **×** seçimi kapatır.
+- **Ana sayfa:** selamlama, kasanın sağlığı (dokununca parola raporu açılır), son kullandığın kayıtlar ve 2FA kodların. Yedek alma zamanı geldiyse hatırlatma da burada çıkar.
+- **Kasa:** üstte arama, altında **Favoriler**, **Parolalar**, **Kartlar** ve **Notlar** bölümleri, klasörlerin ve çöp kutusu. Bir bölümün başlığına dokununca o türün bütün listesi açılır; orada arayabilir, klasöre göre süzebilir, sağ üstteki **⋮** menüsünden ada ya da son değişene göre sıralayabilirsin. Seçimin kilitten sonra da kalır.
 
-Parolalar boşken başka bir uygulamadan **İçe aktar** ya da **Yedekten geri yükle** kısayollarını da görürsün.
+Parola satırının sağındaki simge parolayı doğrudan kopyalar. Etkin sekmeye yeniden dokunmak bir üst ekrana döner.
 
-Bir kayda dokununca ayrıntıları açılır: kullanıcı adı, parola, bağlı 2FA kodu, web adresi ve klasör. Her satırın yanında kopyalama düğmesi var. Parola **Göster**'e dokunana kadar gizli kalır. Web adresinin yanındaki **Siteyi aç** sayfayı tarayıcında açar. Düzenlemek için üstteki kalem simgesine dokun. Kaydı favorilere eklemek ya da çöpe taşımak için ayrıntı ekranının sağ üstündeki **⋮** menüsünü kullan.
+**Birden çok kaydı birlikte taşımak ya da silmek için** bir satıra uzun bas: seçim başlar ve üstte seçili sayısı görünür. Başka satırlara dokunarak seçer ya da bırakırsın. Üstteki düğmelerle **Tümünü seç** (yalnızca arama ve süzgeçte görünenler), **Klasöre taşı** (var olan bir klasör, yeni klasör ya da **Klasörden çıkar**) ve **Çöp kutusuna taşı**; çöpe taşıdıktan sonra alttaki **Geri al** hepsini geri getirir. Kartlar ve Notlar listelerinde de aynıdır. Geri tuşu ya da soldaki **×** seçimi kapatır.
+
+Kasa boşken başka bir uygulamadan **İçe aktar** ya da **Yedekten geri yükle** kısayollarını da görürsün.
+
+Bir kayda dokununca ayrıntıları açılır: kullanıcı adı, parola, bağlı 2FA kodu, web adresi ve klasör bir kutuda, özel alanlar ve not altında. Her satırın yanında kopyalama düğmesi var. Parola **Göster**'e dokunana kadar gizli kalır. Adın altındaki yuvarlak düğmeler **Düzenle**, **Favori** ve **Siteyi aç**; en alttaki düğmeler kullanıcı adını ve parolayı kopyalar. Çöpe taşımak için sağ üstteki **⋮** menüsünü kullan.
 
 **Kopyalanan parola 30 saniye sonra panodan kendiliğinden silinir.** Android 13 ve üstünde pano önizlemesinde de görünmez.
 
@@ -83,15 +90,13 @@ Bir parolayı değiştirdiğinde eskisi kaydın geçmişinde kalır.
 
 ### Çöp kutusu ve parola raporu
 
-Parolalar ekranının sağ üstündeki **⋮** menüsünde:
-
-- **Çöp kutusu:** Sildiğin parolalar burada 30 gün durur, sonra kalıcı olarak silinir. Yanlışlıkla sildiğini buradan geri yüklersin. Çöp kutusunun **⋮** menüsünde **Tümünü geri yükle** ve onay isteyen **Çöpü boşalt** var.
-- **Parola raporu:** Zayıf ve birden çok kayıtta kullandığın parolaları gösterir. Bunlar telefonda hesaplanır, hiçbir yere gönderilmez. İnternete yalnızca aşağıdaki sızıntı kontrolü çıkar, o da sen dokununca.
+- **Çöp kutusu:** Kasa'nın en altındaki **Çöp kutusu** bölümünde her türün kendi satırı var (**Silinen parolalar**, **Silinen kartlar**, **Silinen notlar**). Sildiğin kayıtlar burada 30 gün durur, sonra kalıcı olarak silinir. Yanlışlıkla sildiğini buradan geri yüklersin. Çöp kutusunun **⋮** menüsünde **Tümünü geri yükle** ve onay isteyen **Çöpü boşalt** var.
+- **Parola raporu:** Ana sayfadaki kasa sağlığı kartına ya da Kasa'nın **⋮** menüsündeki **Parola raporu**'na dokun. Zayıf ve birden çok kayıtta kullandığın parolaları gösterir. Bunlar telefonda hesaplanır, hiçbir yere gönderilmez. İnternete yalnızca aşağıdaki sızıntı kontrolü çıkar, o da sen dokununca.
 - **Sızıntı kontrolü:** Raporun en üstündeki **İnternetten denetle**, parolalarının bilinen veri sızıntılarında görülüp görülmediğini Have I Been Pwned'a sorar. Parolanın kendisi gitmez: yalnızca özetinin ilk 5 karakteri gider, karşılaştırma telefonda yapılır. Have I Been Pwned IP adresini görür. Sızıntılarda görülen parolalar kaç kez görüldükleriyle listelenir; kayda dokunup parolayı değiştir, aynı parolayı kullandığın başka yerler varsa onları da. "Görülmedi" demek "güvenli" demek değildir. Sonuç kaydedilmez; ekrandan çıkınca ya da kasa kilitlenince silinir. Bağlantı yoksa "Denetlenemedi" yazar, **Yeniden dene** ile tekrar denersin.
 
 ## Kartlar ve güvenli notlar
 
-Kartlar alttaki menünün **Kartlar** sekmesinde, notlar **Notlar** sekmesinde durur. Her sekmenin **⋮** menüsünde kendi çöp kutusu vardır.
+Kartlar Kasa'nın **Kartlar** bölümünde cüzdandaki gibi yan yana, notlar **Notlar** bölümünde durur. Silinenler Kasa'nın **Çöp kutusu** bölümünde, kendi satırlarında.
 
 **Kart eklemek için:** **+** → **Kart**. Kartın adını (örneğin "Maaş kartı"), kart sahibini, numarayı, son kullanma tarihini (AA/YY), güvenlik kodunu ve istersen PIN'i yaz. Numarayı yazarken ya da yapıştırırken boşluk ve tireler kendiliğinden düzelir; marka (Visa, Mastercard, Troy…) numaradan anlaşılır. Numara bir kart numarasına benzemiyorsa altında uyarı çıkar ama yine kaydedebilirsin.
 
@@ -124,7 +129,7 @@ Henüz hesabın yoksa listedeki **Başka uygulamadan aktar** kısayolu da aynı 
 
 **Steam Guard:** Steam hesabını Aegis ya da 2FAS'tan aktarabilir, Steam bağlantısını taratabilir ya da elle eklerken **Gelişmiş** altında **Steam Guard** türünü seçebilirsin. Kod 5 karakterdir (harf ve rakam). Steam'in kendi uygulamasındaki giriş ve takas onayları KeyKey'de yoktur, yalnızca kod üretilir.
 
-**Kullanırken:** Koda dokununca kopyalanır. Sağdaki halka kodun kaç saniye daha geçerli olduğunu gösterir; son saniyelerde atmaya başlar. Karta uzun basınca düzenleme, favori ve silme seçenekleri açılır.
+**Kullanırken:** Koda dokununca kopyalanır. Sağdaki halka kodun kaç saniye daha geçerli olduğunu gösterir; son saniyelerde atmaya başlar. Satıra uzun basınca düzenleme, favori ve silme seçenekleri açılır.
 
 Bir parola kaydıyla aynı siteye ait 2FA hesabı o kayda bağlanabilir. Kodu o zaman kaydın ayrıntısında da görürsün.
 
@@ -148,7 +153,7 @@ KeyKey, uygulamalardaki ve Chrome'daki giriş formlarını ve ödeme formlarınd
 - **Uyarılar:** KeyKey bir şeyden emin olmadığında doldurmadan önce sorar. Örneğin kayıt bu uygulamaya bağlı değilse, sayfa şifresiz (`http`) bağlantıyla açılmışsa ya da uygulamanın imzası kayıttakinden farklıysa (sahte uygulama olabilir). Uyarıyı okumadan geçme.
 - İlk kez bir uygulamada doldururken kaydı o uygulamaya bağlayabilirsin; sonraki seferler kendiliğinden eşleşir. Bağlama, uygulamanın imza sertifikasıyla yapılır, yani aynı adı taşıyan sahte bir uygulama eşleşmez.
 - **Uygulamanın sitesi:** Uygulama bir sitenin resmî uygulamasıysa ve site bunu onaylıyorsa, o sitenin kaydı uygulamada da kendiliğinden eşleşir; ilk doldurmada uygulama kayda kendisi bağlanır. Android 12 ve üstünde Android'in zaten doğruladığı siteler kullanılır, internete çıkılmaz. Android'in doğrulamadığı durumlar için Ayarlar → Otomatik doldurma → **Uygulamanın sitesini internetten doğrula**'yı açabilirsin (varsayılan kapalı): KeyKey o zaman sitenin `assetlinks.json` dosyasını okur. Siteye kasandan bir şey gitmez ([gizlilik](../site/gizlilik.md#uygulamanın-sitesini-doğrulama)).
-- **Kaydetme:** Yeni bir hesap açtığında ya da parolanı değiştirdiğinde Android kaydetmeyi önerir. KeyKey'in ekranında kaydı görür, istersen düzenleyip kaydedersin.
+- **Kaydetme:** Yeni bir hesap açtığında ya da parolanı değiştirdiğinde Android kaydetmeyi önerir. KeyKey'in ekranında kaydı görür, istersen düzenleyip kaydedersin. Kayıt uygulamaya bağlanır ve uygulamanın simgesini alır. Uygulamanın doğrulanmış bir sitesi varsa (Android'in doğruladığı ya da, **Siteleri internetten doğrula** açıksa, sitenin uygulamayı onayladığı) o da kayda adres olarak girer ve ekranda **Bağlanacak site** satırında görünür; böylece kayıt o sitede tarayıcıda ve Windows'ta da bulunur. Bağlı uygulamaların simgeleri kayıtla taşındığı için Windows'ta da görünür; önceden bağladığın kayıtlara simge, KeyKey telefonda açıkken kendiliğinden eklenir.
 - **2FA kodu:** Doldurduğun kayda bağlı bir 2FA hesabı varsa güncel kod panoya kopyalanır; kod kutusuna yapıştırman yeter. Ayarlar'daki **Doldurduktan sonra 2FA kodunu kopyala** ile kapatılabilir.
 
 **Kart doldurma:**

@@ -5,7 +5,7 @@ import 'package:keykey/app/router.dart';
 import 'package:keykey/app/ui/keykey_logo.dart';
 import 'package:keykey/app/ui/kk_backdrop.dart';
 import 'package:keykey/app/ui/kk_bars.dart';
-import 'package:keykey/app/ui/kk_glass.dart';
+import 'package:keykey/app/ui/kk_metrics.dart';
 import 'package:keykey/app/ui/kk_motion.dart';
 import 'package:keykey/core/crypto/crypto_exceptions.dart';
 import 'package:keykey/features/backup/presentation/restore_screen.dart';
@@ -187,39 +187,63 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 ),
               ),
             ),
+            // Adımın tek ana düğmesi ekranın altında; klavyenin üstüne çıkar.
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              child: _primary(l10n),
+            ),
           ],
         ),
       ),
     );
   }
 
+  Widget _primary(AppLocalizations l10n) {
+    final style = FilledButton.styleFrom(
+      minimumSize: const Size.fromHeight(KkMetrics.buttonHeight),
+    );
+    return switch (_step) {
+      _Step.password => ListenableBuilder(
+        listenable: Listenable.merge([_password, _confirmation]),
+        builder: (context, _) => FilledButton(
+          style: style,
+          onPressed: _canCreate ? _create : null,
+          child: Text(_busy ? l10n.setupCreating : l10n.setupCreate),
+        ),
+      ),
+      _Step.showKey => FilledButton(
+        style: style,
+        onPressed: () => setState(() {
+          _step = _Step.verifyKey;
+          _error = null;
+        }),
+        child: Text(l10n.recoveryShowContinue),
+      ),
+      _Step.verifyKey => FilledButton(
+        style: style,
+        onPressed: _busy ? null : _verify,
+        child: Text(l10n.recoveryVerifyConfirm),
+      ),
+    };
+  }
+
   List<Widget> _passwordStep(AppLocalizations l10n) {
     return [
+      const SizedBox(height: 16),
       const Center(child: KeyKeyLogo(size: 72)),
       const SizedBox(height: 16),
       Text(l10n.setupIntro),
       const SizedBox(height: 12),
       RecoveryWarningCard(text: l10n.setupPasswordWarning),
       const SizedBox(height: 16),
-      GlassSurface(
-        padding: const EdgeInsets.all(12),
-        child: NewPasswordFields(
-          password: _password,
-          confirmation: _confirmation,
-          enabled: !_busy,
-          autofocus: true,
-          onSubmitted: _create,
-        ),
+      NewPasswordFields(
+        password: _password,
+        confirmation: _confirmation,
+        enabled: !_busy,
+        autofocus: true,
+        onSubmitted: _create,
       ),
       if (_error != null) ...[const SizedBox(height: 12), _ErrorText(_error!)],
-      const SizedBox(height: 16),
-      ListenableBuilder(
-        listenable: Listenable.merge([_password, _confirmation]),
-        builder: (context, _) => FilledButton(
-          onPressed: _canCreate ? _create : null,
-          child: Text(_busy ? l10n.setupCreating : l10n.setupCreate),
-        ),
-      ),
       const SizedBox(height: 8),
       TextButton(
         onPressed: _busy ? null : () => pickBackupToRestore(context, ref),
@@ -239,14 +263,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       RecoveryWarningCard(text: l10n.recoveryShowWarning),
       const SizedBox(height: 16),
       RecoveryKeyCard(text: _recoveryKeyText ?? '', gated: false),
-      const SizedBox(height: 8),
-      FilledButton(
-        onPressed: () => setState(() {
-          _step = _Step.verifyKey;
-          _error = null;
-        }),
-        child: Text(l10n.recoveryShowContinue),
-      ),
     ];
   }
 
@@ -262,11 +278,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         onChanged: () => setState(() {}),
         onRead: () => setState(() => _error = null),
         onSubmitted: _verify,
-      ),
-      const SizedBox(height: 8),
-      FilledButton(
-        onPressed: _busy ? null : _verify,
-        child: Text(l10n.recoveryVerifyConfirm),
       ),
       const SizedBox(height: 8),
       TextButton(

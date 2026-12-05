@@ -119,7 +119,7 @@ void main() {
     });
 
     testWidgets('arama kutuları normal klavye', (tester) async {
-      await open(tester, AppRoutes.vault, plain: true);
+      await open(tester, AppRoutes.logins, plain: true);
       final search = tester.widget<TextField>(find.byType(TextField).first);
       expect(search.keyboardType, TextInputType.text);
       expectPlainLearning(search, 'arama');

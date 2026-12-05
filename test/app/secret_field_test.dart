@@ -5,12 +5,89 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keykey/app/secret_field.dart';
+import 'package:keykey/app/theme.dart';
+import 'package:keykey/app/ui/kk_glass.dart';
 import 'package:keykey/core/platform/sensitive_clipboard.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
 
 import '../support/fake_vault_service.dart';
 
 void main() {
+  testWidgets('arama kutusu 52 boyunda, ikinci yüzeyde hap', (tester) async {
+    final search = TextEditingController();
+    addTearDown(search.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          theme: AppTheme.light,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Center(
+              child: SecretField(
+                controller: search,
+                label: 'Ara',
+                obscure: false,
+                search: true,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final decoration = tester
+        .widget<TextField>(find.byType(TextField))
+        .decoration!;
+    expect(decoration.filled, isTrue);
+    expect(decoration.fillColor, AppTheme.light.extension<KkGlass>()!.surface2);
+    expect(tester.getSize(find.byType(TextField)).height, 52);
+  });
+
+  // Son inceleme (2026-12-05): %200 yazıda kutu 52'de sabit kalıyor,
+  // yazılan 20 boya sıkışıp kırpılıyor, ipucu kutunun üstüne taşıyordu.
+  testWidgets('%200 yazıda arama kutusu büyür, yazı ve ipucu içinde kalır', (
+    tester,
+  ) async {
+    final search = TextEditingController(text: 'github');
+    addTearDown(search.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          theme: AppTheme.light,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: MediaQuery(
+            data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+            child: Scaffold(
+              body: Center(
+                child: SecretField(
+                  controller: search,
+                  label: 'Kasada ara',
+                  obscure: false,
+                  search: true,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final box = tester.getRect(find.byType(TextField));
+    final text = tester.getRect(find.byType(EditableText));
+    final style = tester.widget<EditableText>(find.byType(EditableText)).style;
+    final line =
+        const TextScaler.linear(2).scale(style.fontSize!) *
+        (style.height ?? 1.2);
+    expect(text.height, greaterThanOrEqualTo(line - 1));
+    expect(text.top, greaterThanOrEqualTo(box.top));
+    expect(text.bottom, lessThanOrEqualTo(box.bottom));
+    search.clear();
+    await tester.pump();
+    final hint = tester.getRect(find.text('Kasada ara'));
+    expect(hint.top, greaterThanOrEqualTo(box.top));
+    expect(hint.bottom, lessThanOrEqualTo(box.bottom));
+  });
+
   late RecordingClipboard clipboard;
   late List<MethodCall> platformCalls;
   late TextEditingController controller;

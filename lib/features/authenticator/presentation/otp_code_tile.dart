@@ -131,8 +131,11 @@ class OtpCodeTile extends StatelessWidget {
         code = hotpCode;
     }
 
-    final small = theme.textTheme.labelMedium;
-    final muted = small?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    // Üstte soluk "Ad · hesap" (13.5), altında büyük kod.
+    final muted = theme.textTheme.labelMedium?.copyWith(
+      fontSize: 13.5,
+      color: theme.colorScheme.onSurfaceVariant,
+    );
     final heading = Row(
       children: [
         Flexible(
@@ -140,7 +143,7 @@ class OtpCodeTile extends StatelessWidget {
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: small?.copyWith(fontWeight: FontWeight.w700),
+            style: muted?.copyWith(fontWeight: FontWeight.w600),
           ),
         ),
         if (subtitle != null) ...[
@@ -193,10 +196,14 @@ class OtpCodeTile extends StatelessWidget {
             // Kod yenilenince değişen rakamlar kayar (madde 3.4).
             child: KkRollingText(
               text: formatOtpCode(code),
+              // 26/700, rakamlar eşit genişlikte: kod saydıkça satır
+              // oynamaz.
               style: theme.textTheme.headlineSmall?.copyWith(
-                fontFamily: 'monospace',
-                fontWeight: FontWeight.w600,
-                letterSpacing: 2,
+                fontSize: 26,
+                height: 32 / 26,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.5,
+                fontFeatures: const [FontFeature.tabularFigures()],
                 color: theme.colorScheme.onSurface,
               ),
             ),
@@ -211,7 +218,7 @@ class OtpCodeTile extends StatelessWidget {
                   l10n.otpNext(formatOtpCode(nextCode)),
                   maxLines: 1,
                   style: theme.textTheme.labelSmall?.copyWith(
-                    fontFamily: 'monospace',
+                    fontFeatures: const [FontFeature.tabularFigures()],
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
@@ -236,7 +243,7 @@ class OtpCodeTile extends StatelessWidget {
       minHeight: height,
       title: heading,
       subtitle: codeLine,
-      leading: RecordAvatar(login: linkedLogin, name: title),
+      leading: RecordAvatar(id: item.id, login: linkedLogin, name: title),
       onTap: code == null ? null : () => onCopy(code!),
       onLongPress: () => _showActions(context),
       customSemanticsActions: {

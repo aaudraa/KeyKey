@@ -13,7 +13,22 @@ import java.io.ByteArrayOutputStream
  * istenmez. Simgeler diske yazılmaz.
  */
 class AppPackages(private val context: Context) : AppPackagesApi {
-    override fun appIcon(packageName: String, sizePx: Long): ByteArray? {
+    override fun appIcon(packageName: String, sizePx: Long): ByteArray? =
+        render(packageName, sizePx, Bitmap.CompressFormat.PNG, 100)
+
+    /**
+     * Kayda konan simge (kayıtla şifreli taşınır, masaüstünde görünür):
+     * küçük kalsın diye kayıplı WebP.
+     */
+    override fun appIconWebp(packageName: String, sizePx: Long): ByteArray? =
+        render(packageName, sizePx, Bitmap.CompressFormat.WEBP_LOSSY, 85)
+
+    private fun render(
+        packageName: String,
+        sizePx: Long,
+        format: Bitmap.CompressFormat,
+        quality: Int,
+    ): ByteArray? {
         val size = sizePx.toInt().coerceIn(1, 512)
         return try {
             val drawable = context.packageManager.getApplicationIcon(packageName)
@@ -21,7 +36,7 @@ class AppPackages(private val context: Context) : AppPackagesApi {
             drawable.setBounds(0, 0, size, size)
             drawable.draw(Canvas(bitmap))
             ByteArrayOutputStream().use { out ->
-                bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+                bitmap.compress(format, quality, out)
                 bitmap.recycle()
                 out.toByteArray()
             }

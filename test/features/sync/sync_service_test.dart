@@ -16,8 +16,10 @@ import 'package:keykey/features/backup/application/restore_service.dart';
 import 'package:keykey/features/settings/data/app_settings.dart';
 import 'package:keykey/features/sync/application/sync_merger.dart';
 import 'package:keykey/features/sync/application/sync_service.dart';
+import 'package:keykey/features/vault/application/recent_records.dart';
 import 'package:keykey/features/vault/data/login_content.dart';
 import 'package:keykey/features/vault/data/login_repository.dart';
+import 'package:keykey/features/vault/data/recent_records_store.dart';
 import 'package:sodium/sodium_sumo.dart';
 
 /// Bellekte bir senkron klasörü. Her yazma yeni bir ETag verir.
@@ -368,6 +370,41 @@ void main() {
     });
   });
 
+  test(
+    'son kullanılanlar senkron dosyasına ve öteki cihaza geçmiyor',
+    () async {
+      final a = await first('a1b2c3');
+      await addLogin(a, 1);
+      final recents = RecentRecordsStore(
+        store: a.store,
+        session: a.session,
+        sodium: sodium,
+      );
+      await recents.save(
+        RecentRecords.empty.touch(
+          (await a.store.allRecords()).single.id,
+          otp: false,
+          at: now,
+        ),
+      );
+      await a.sync();
+      final b = await second(a, 'b2c3d4');
+      await b.sync();
+
+      final file = BackupCodec(sodium)
+          .parse(folder.files['keykey-sync-a1b2c3.keykey']!.bytes);
+      final contents = await BackupCodec(sodium)
+          .open(file, a.session.vaultKey.copy());
+      expect(contents.records, hasLength(1));
+      expect(
+        await b.store.readDeviceSecret(RecentRecordsStore.secretName),
+        isNull,
+      );
+      // A'da yerinde duruyor.
+      expect((await recents.load()).vault, hasLength(1));
+    },
+  );
+
   group('ana parola değişince', () {
     Future<String> uploadedHeader(String device) async =>
         BackupCodec(sodium)
@@ -602,7 +639,7 @@ void main() {
     final codec = BackupCodec(sodium);
     final file = codec.parse(folder.files.values.single.bytes);
     final contents = await codec.open(file, a.session.vaultKey);
-    expect(contents.version, 6);
+    expect(contents.version, 7);
     expect(contents.sync!.device, 'a1b2c3');
     expect(contents.sync!.deviceName, 'Telefon a1b2c3');
     expect([for (final r in contents.records) r.type], ['login']);

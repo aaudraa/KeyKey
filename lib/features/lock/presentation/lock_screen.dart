@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -17,6 +18,7 @@ import 'package:keykey/core/vault/biometric_bridge.dart';
 import 'package:keykey/core/vault/vault_service.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/lock/presentation/biometric_words.dart';
+import 'package:keykey/features/lock/presentation/lock_dial.dart';
 import 'package:keykey/features/lock/presentation/wait_countdown.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
 
@@ -65,25 +67,72 @@ class _LockScreenState extends ConsumerState<LockScreen> {
   /// açmaz. Parola kutusu açık kalır ki pencere kaybolursa yine girilebilsin.
   bool _biometricPending = false;
   bool _biometricReady = false;
+
+  /// Parola kutusu odaklansın mı (klavye açılır). Telefonda parmak izi
+  /// hazırsa önce onun penceresi gelir; klavye açılıp hemen kapanınca
+  /// pencerenin yarısı bir an kararıyordu (proje sahibi, 2026-12-04).
+  /// Kutu ancak parmak izi kullanılamıyorsa, iptal edilirse ya da başarısız
+  /// olursa odaklanır. Masaüstünde ekran klavyesi yok; hemen odaklanır.
+  late bool _focusField = !_softKeyboard;
+
+  static bool get _softKeyboard => switch (defaultTargetPlatform) {
+    TargetPlatform.android || TargetPlatform.iOS => true,
+    _ => false,
+  };
+
+  void _showKeyboard() {
+    if (mounted && !_focusField) setState(() => _focusField = true);
+  }
+
   String? _error;
+
+  /// Son deneme yanlış paroladı; kadran başa sarıp sallandı. Yeniden
+  /// yazılınca kalkar.
+  bool _rejected = false;
+
+  /// Kadranın çevirdiği çentik: kutudaki karakter sayısı.
+  int _turns = 0;
 
   @override
   void initState() {
     super.initState();
+    _password.addListener(_onTyped);
     unawaited(_loadWait());
     unawaited(_loadBiometric());
   }
+
+  void _onTyped() {
+    final turns = _password.text.characters.length;
+    final rejected = _rejected && turns == 0;
+    if (turns == _turns && rejected == _rejected) return;
+    setState(() {
+      _turns = turns;
+      _rejected = rejected;
+    });
+  }
+
+  LockDialState get _dialState => _busy
+      ? LockDialState.opening
+      : _rejected
+      ? LockDialState.rejected
+      : LockDialState.idle;
 
   /// Parmak izi açıksa pencereyi bir kez kendiliğinden gösterir.
   Future<void> _loadBiometric() async {
     final ready = await ref
         .read(vaultControllerProvider.notifier)
         .isBiometricUsable();
-    if (!mounted || !ready) return;
+    if (!mounted) return;
+    if (!ready) {
+      _showKeyboard();
+      return;
+    }
     setState(() => _biometricReady = true);
     final lifecycle = WidgetsBinding.instance.lifecycleState;
     if (lifecycle == null || lifecycle == AppLifecycleState.resumed) {
       await _unlockWithBiometric();
+    } else {
+      _showKeyboard();
     }
   }
 
@@ -115,11 +164,13 @@ class _LockScreenState extends ConsumerState<LockScreen> {
           _biometricPending = false;
           _error = _words(l10n).failed;
         });
+        _showKeyboard();
       }
       return;
     }
     if (!mounted) return;
     setState(() => _biometricPending = false);
+    if (outcome is! BiometricSuccess) _showKeyboard();
     switch (outcome) {
       case BiometricSuccess() || BiometricCancelled():
         break;
@@ -139,7 +190,9 @@ class _LockScreenState extends ConsumerState<LockScreen> {
   void dispose() {
     _countdown.dispose();
     _shake.dispose();
-    _password.dispose();
+    _password
+      ..removeListener(_onTyped)
+      ..dispose();
     _passwordFocus.dispose();
     super.dispose();
   }
@@ -160,6 +213,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
     final l10n = AppLocalizations.of(context);
     setState(() {
       _busy = true;
+      _rejected = false;
       _error = null;
     });
     try {
@@ -172,7 +226,10 @@ class _LockScreenState extends ConsumerState<LockScreen> {
           _password.clear();
         case PasswordRejected(:final wait):
           _password.clear();
-          setState(() => _error = l10n.lockWrongPassword);
+          setState(() {
+            _error = l10n.lockWrongPassword;
+            _rejected = true;
+          });
           _shake.shake();
           _startWait(wait);
           _passwordFocus.requestFocus();
@@ -188,137 +245,235 @@ class _LockScreenState extends ConsumerState<LockScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final ambient =
         !widget.compact &&
         ref.watch(ambientMotionProvider) &&
         !MediaQuery.disableAnimationsOf(context);
-    final logo = KeyKeyLogo(size: widget.compact ? 56 : 88);
-    final field = KkShake(
-      controller: _shake,
-      child: GlassSurface(
-        padding: const EdgeInsets.all(4),
-        child: SecretField(
-          controller: _password,
-          focusNode: _passwordFocus,
-          label: l10n.lockPasswordLabel,
-          autofocus: true,
-          enabled: !_busy,
-          errorText: _error,
-          onSubmitted: (_) => _submit(),
+    return widget.compact
+        ? _buildCompact(context, ambient: ambient)
+        : _buildScreen(context, ambient: ambient);
+  }
+
+  Widget _biometricButton(AppLocalizations l10n, {required bool ambient}) =>
+      _Breathing(
+        enabled: ambient,
+        child: KkCircleButton(
+          icon: ref.read(platformCapabilitiesProvider).windowsHello
+              ? Icons.face_rounded
+              : Icons.fingerprint_rounded,
+          tooltip: _words(l10n).useButton,
+          size: 56,
+          onPressed: _busy || _biometricPending ? null : _unlockWithBiometric,
         ),
+      );
+
+  Widget _forgot(AppLocalizations l10n) => TextButton(
+    onPressed: _busy ? null : () => context.push(AppRoutes.recovery),
+    child: Text(l10n.lockForgot),
+  );
+
+  /// Tam ekran (tasarım belgesi, "Kilit ekranı"): üstte kasa kadranı ve
+  /// karşılama; altta, başparmağın yetiştiği yerde parola kutusu, parmak
+  /// izi ve "Kasayı aç". Klavye açılınca kadran küçülür, açıklama gizlenir;
+  /// yer yetmezse alt kısım görünür kalır, üst kısım kayar.
+  Widget _buildScreen(BuildContext context, {required bool ambient}) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final waiting = _wait > Duration.zero;
+    // Bekleme süresi açıklamanın yerinde yazar; klavye açıkken de görünür.
+    final showLine = waiting || !keyboard;
+    final line = Text(
+      waiting
+          ? l10n.lockWait(formatWait(_wait))
+          : widget.subtitle ?? l10n.lockWelcomeBody,
+      textAlign: TextAlign.center,
+      style: theme.textTheme.bodyMedium?.copyWith(
+        color: waiting ? null : theme.colorScheme.onSurfaceVariant,
       ),
     );
-    final content = Column(
+    Widget top(double dial) => Column(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(
-          child: _LogoIntro(child: ambient ? _FloatingLogo(child: logo) : logo),
-        ),
-        const SizedBox(height: 16),
+        LockDial(turns: _turns, state: _dialState, size: dial),
+        const SizedBox(height: 20),
         // Ekran okuyucuda başlık: Windows'ta H ile bulunur.
         Semantics(
           header: true,
           child: Text(
-            l10n.lockTitle,
+            l10n.lockWelcome,
             textAlign: TextAlign.center,
-            style: theme.textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w800,
+            style: theme.textTheme.headlineMedium?.copyWith(
+              fontSize: 30,
+              height: 38 / 30,
+              fontWeight: FontWeight.w700,
+              color: theme.colorScheme.onSurface,
             ),
           ),
         ),
-        if (widget.subtitle != null) ...[
-          const SizedBox(height: 8),
-          Text(widget.subtitle!, textAlign: TextAlign.center),
-        ],
-        const SizedBox(height: 24),
-        field,
-        if (_wait > Duration.zero) ...[
-          const SizedBox(height: 12),
-          Text(l10n.lockWait(formatWait(_wait)), textAlign: TextAlign.center),
-        ],
-        const SizedBox(height: 16),
-        FilledButton(
-          onPressed: _canSubmit ? _submit : null,
-          child: Text(_busy ? l10n.lockOpening : l10n.lockOpen),
-        ),
-        if (_biometricReady) ...[
-          const SizedBox(height: 16),
-          Center(
-            child: _Breathing(
-              enabled: ambient,
-              child: KkCircleButton(
-                icon: Icons.fingerprint_rounded,
-                tooltip: _words(l10n).useButton,
-                size: 56,
-                onPressed: _busy || _biometricPending
-                    ? null
-                    : _unlockWithBiometric,
-              ),
-            ),
-          ),
-        ],
-        if (widget.allowRecovery) ...[
-          const SizedBox(height: 8),
-          TextButton(
-            onPressed: _busy ? null : () => context.push(AppRoutes.recovery),
-            child: Text(l10n.lockForgot),
-          ),
-        ],
+        if (showLine) ...[const SizedBox(height: 8), line],
       ],
     );
-    if (widget.compact) {
-      return SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-        child: content,
-      );
-    }
+    final open = FilledButton(
+      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+      onPressed: _canSubmit ? _submit : null,
+      child: Text(_busy ? l10n.lockOpening : l10n.lockOpenVault),
+    );
+    final bottom = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        KkShake(
+          controller: _shake,
+          child: SecretField(
+            controller: _password,
+            focusNode: _passwordFocus,
+            label: l10n.lockPasswordLabel,
+            autofocus: _focusField,
+            enabled: !_busy,
+            errorText: _error,
+            onSubmitted: (_) => _submit(),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            if (_biometricReady) ...[
+              _biometricButton(l10n, ambient: ambient),
+              const SizedBox(width: 12),
+            ],
+            Expanded(child: open),
+          ],
+        ),
+        if (widget.allowRecovery) ...[const SizedBox(height: 4), _forgot(l10n)],
+      ],
+    );
     return KkScaffold(
-      livelyBackdrop: true,
+      glow: KkGlass.of(context).glow,
       body: SafeArea(
         child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: content,
+          child: ConstrainedBox(
+            // Geniş pencerede ortada tek sütun.
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  if (constraints.maxHeight < _scrollBelow) {
+                    // Yer yok: en küçük kadran; liste alttan başlar ki
+                    // parola kutusu klavyenin üstünde kalsın.
+                    return SingleChildScrollView(
+                      reverse: true,
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Center(child: top(LockDial.minSize)),
+                          const SizedBox(height: 16),
+                          bottom,
+                        ],
+                      ),
+                    );
+                  }
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: LayoutBuilder(
+                          builder: (context, area) {
+                            final text = showLine ? 96.0 : 60.0;
+                            final dial = (area.maxHeight - text - 32).clamp(
+                              LockDial.minSize,
+                              LockDial.defaultSize,
+                            );
+                            return Center(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: top(dial),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                      bottom,
+                      const SizedBox(height: 12),
+                    ],
+                  );
+                },
+              ),
+            ),
           ),
         ),
       ),
     );
   }
-}
 
-/// Logonun yavaşça yukarı aşağı süzülmesi (3 saniyede bir tur, 4 dp).
-class _FloatingLogo extends StatefulWidget {
-  const new({required this.child});
+  /// Bu yükseklikten kısa alanda ekran kayar.
+  static const double _scrollBelow = 400;
 
-  final Widget child;
-
-  @override
-  State<_FloatingLogo> createState() => _FloatingLogoState();
-}
-
-class _FloatingLogoState extends State<_FloatingLogo>
-    with SingleTickerProviderStateMixin {
-  late final _float = AnimationController(vsync: this, duration: KkMotion.float)
-    ..repeat();
-
-  @override
-  void dispose() {
-    _float.dispose();
-    super.dispose();
+  /// Doldurmanın yarım penceresi: küçük logo, kendi sayfası yok.
+  Widget _buildCompact(BuildContext context, {required bool ambient}) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    const logo = KeyKeyLogo(size: 56);
+    final field = KkShake(
+      controller: _shake,
+      child: SecretField(
+        controller: _password,
+        focusNode: _passwordFocus,
+        label: l10n.lockPasswordLabel,
+        autofocus: _focusField,
+        enabled: !_busy,
+        errorText: _error,
+        onSubmitted: (_) => _submit(),
+      ),
+    );
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Center(child: _LogoIntro(child: logo)),
+          const SizedBox(height: 16),
+          Semantics(
+            header: true,
+            child: Text(
+              l10n.lockTitle,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+          if (widget.subtitle != null) ...[
+            const SizedBox(height: 8),
+            Text(widget.subtitle!, textAlign: TextAlign.center),
+          ],
+          const SizedBox(height: 24),
+          field,
+          if (_wait > Duration.zero) ...[
+            const SizedBox(height: 12),
+            Text(l10n.lockWait(formatWait(_wait)), textAlign: TextAlign.center),
+          ],
+          const SizedBox(height: 16),
+          FilledButton(
+            onPressed: _canSubmit ? _submit : null,
+            child: Text(_busy ? l10n.lockOpening : l10n.lockOpen),
+          ),
+          if (_biometricReady) ...[
+            const SizedBox(height: 16),
+            Center(child: _biometricButton(l10n, ambient: ambient)),
+          ],
+          if (widget.allowRecovery) ...[
+            const SizedBox(height: 8),
+            _forgot(l10n),
+          ],
+        ],
+      ),
+    );
   }
-
-  @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-    animation: _float,
-    builder: (context, child) => Transform.translate(
-      offset: Offset(0, math.sin(_float.value * 2 * math.pi) * 2),
-      child: child,
-    ),
-    child: widget.child,
-  );
 }
 
 /// Açılışta K logosu %80 ölçekten ve solarak belirir (madde 4.1).

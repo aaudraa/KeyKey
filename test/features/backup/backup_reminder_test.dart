@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:keykey/app/router.dart';
 import 'package:keykey/features/backup/application/backup_reminder.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/settings/data/app_settings.dart';
@@ -105,8 +106,10 @@ void main() {
       settings = FakeSettingsRepository();
     });
 
+    // Hatırlatma Ana sayfada.
     Future<void> pump(WidgetTester tester) => pumpKeyKey(
       tester,
+      location: AppRoutes.home,
       status: VaultOpen(service.newSession()),
       service: service,
       backups: backups,
@@ -127,7 +130,7 @@ void main() {
       await pump(tester);
       expect(find.text(neverText), findsOneWidget);
 
-      await tester.tap(find.text('Sonra'));
+      await tester.tap(find.byTooltip('Sonra'));
       await tester.pumpAndSettle();
 
       expect(

@@ -2936,6 +2936,45 @@ void AppPackagesApi::SetUp(
     }
   }
   {
+    BasicMessageChannel<> channel(binary_messenger, "dev.flutter.pigeon.keykey.AppPackagesApi.appIconWebp" + prepended_suffix, &GetCodec());
+    if (api != nullptr) {
+      channel.SetMessageHandler([api](const EncodableValue& message, const ::flutter::MessageReply<EncodableValue>& reply) {
+        try {
+          const auto& args = std::get<EncodableList>(message);
+          const auto& encodable_package_name_arg = args.at(0);
+          if (encodable_package_name_arg.IsNull()) {
+            reply(WrapError("package_name_arg unexpectedly null."));
+            return;
+          }
+          const auto& package_name_arg = std::get<std::string>(encodable_package_name_arg);
+          const auto& encodable_size_px_arg = args.at(1);
+          if (encodable_size_px_arg.IsNull()) {
+            reply(WrapError("size_px_arg unexpectedly null."));
+            return;
+          }
+          const int64_t size_px_arg = encodable_size_px_arg.LongValue();
+          ErrorOr<std::optional<std::vector<uint8_t>>> output = api->AppIconWebp(package_name_arg, size_px_arg);
+          if (output.has_error()) {
+            reply(WrapError(output.error()));
+            return;
+          }
+          EncodableList wrapped;
+          auto output_optional = std::move(output).TakeValue();
+          if (output_optional) {
+            wrapped.push_back(EncodableValue(std::move(output_optional).value()));
+          } else {
+            wrapped.push_back(EncodableValue());
+          }
+          reply(EncodableValue(std::move(wrapped)));
+        } catch (const std::exception& exception) {
+          reply(WrapError(exception.what()));
+        }
+      });
+    } else {
+      channel.SetMessageHandler(nullptr);
+    }
+  }
+  {
     BasicMessageChannel<> channel(binary_messenger, "dev.flutter.pigeon.keykey.AppPackagesApi.versionName" + prepended_suffix, &GetCodec());
     if (api != nullptr) {
       channel.SetMessageHandler([api](const EncodableValue& message, const ::flutter::MessageReply<EncodableValue>& reply) {
@@ -4012,6 +4051,46 @@ void WindowApi::SetUp(
           }
           const auto& enabled_arg = std::get<bool>(encodable_enabled_arg);
           std::optional<FlutterError> output = api->SetCaptureProtection(enabled_arg);
+          if (output.has_value()) {
+            reply(WrapError(output.value()));
+            return;
+          }
+          EncodableList wrapped;
+          wrapped.push_back(EncodableValue());
+          reply(EncodableValue(std::move(wrapped)));
+        } catch (const std::exception& exception) {
+          reply(WrapError(exception.what()));
+        }
+      });
+    } else {
+      channel.SetMessageHandler(nullptr);
+    }
+  }
+  {
+    BasicMessageChannel<> channel(binary_messenger, "dev.flutter.pigeon.keykey.WindowApi.setFrameColors" + prepended_suffix, &GetCodec());
+    if (api != nullptr) {
+      channel.SetMessageHandler([api](const EncodableValue& message, const ::flutter::MessageReply<EncodableValue>& reply) {
+        try {
+          const auto& args = std::get<EncodableList>(message);
+          const auto& encodable_caption_arg = args.at(0);
+          if (encodable_caption_arg.IsNull()) {
+            reply(WrapError("caption_arg unexpectedly null."));
+            return;
+          }
+          const int64_t caption_arg = encodable_caption_arg.LongValue();
+          const auto& encodable_text_arg = args.at(1);
+          if (encodable_text_arg.IsNull()) {
+            reply(WrapError("text_arg unexpectedly null."));
+            return;
+          }
+          const int64_t text_arg = encodable_text_arg.LongValue();
+          const auto& encodable_dark_arg = args.at(2);
+          if (encodable_dark_arg.IsNull()) {
+            reply(WrapError("dark_arg unexpectedly null."));
+            return;
+          }
+          const auto& dark_arg = std::get<bool>(encodable_dark_arg);
+          std::optional<FlutterError> output = api->SetFrameColors(caption_arg, text_arg, dark_arg);
           if (output.has_value()) {
             reply(WrapError(output.value()));
             return;

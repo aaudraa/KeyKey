@@ -24,6 +24,7 @@ import 'package:keykey/features/vault/application/records_controller.dart';
 import 'package:keykey/features/vault/data/card_number.dart';
 import 'package:keykey/features/vault/data/login_repository.dart';
 import 'package:keykey/features/vault/data/vault_record_repository.dart';
+import 'package:keykey/features/vault/presentation/kasa_screen.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sodium/sodium_sumo.dart';
 
@@ -161,10 +162,9 @@ void main() {
     // Ayrıntıda numarayı kopyala: gerçek panoya gruplanmadan gider.
     debugPrint('KKADIM Ayrıntıda numarayı kopyala.');
     await tapText(tester, 'Maaş kartı');
-    final copyNumber = find.byTooltip('Kopyala: Kart numarası');
+    // Alttaki eylem çubuğunun ana düğmesi.
+    final copyNumber = find.text('Numarayı kopyala');
     await pumpUntilFound(tester, copyNumber);
-    await tester.ensureVisible(copyNumber);
-    await tester.pump();
     await tester.tap(copyNumber);
     await settle(tester);
     expect(
@@ -191,11 +191,35 @@ void main() {
     // Her biri kendi sekmesinde çöpe atılır, kendi çöp kutusundan geri
     // alınır.
     debugPrint('KKADIM Çöpe at ve geri al.');
-    for (final (icon, name) in [
-      (Icons.sticky_note_2_outlined, 'Ev Wi-Fi'),
-      (Icons.credit_card_outlined, 'Maaş kartı'),
+
+    /// Menüden Kasa'ya (etkin sekmede bir üst ekrana döner), oradan
+    /// [label] listesine.
+    Future<void> openList(String label) async {
+      final kasa = find.byType(KasaScreen).hitTestable();
+      for (var i = 0; i < 4 && kasa.evaluate().isEmpty; i++) {
+        final outlined = find.byIcon(Icons.wallet_outlined);
+        await tester.tap(
+          outlined.evaluate().isNotEmpty
+              ? outlined
+              : find.byIcon(Icons.wallet_rounded),
+        );
+        await settle(tester);
+      }
+      // Bölüm başlığı özetin aşağısında kalabilir.
+      final header = find
+          .descendant(of: find.byType(KasaScreen), matching: find.text(label))
+          .first;
+      await tester.ensureVisible(header);
+      await settle(tester);
+      await tester.tap(header);
+      await settle(tester);
+    }
+
+    for (final (list, name) in [
+      ('Notlar', 'Ev Wi-Fi'),
+      ('Kartlar', 'Maaş kartı'),
     ]) {
-      await tester.tap(find.byIcon(icon));
+      await openList(list);
       await pumpUntilFound(tester, find.text(name));
       await tapText(tester, name);
       await pumpUntilFound(tester, find.byTooltip('Diğer işlemler'));
@@ -206,17 +230,12 @@ void main() {
       expect(find.text(name), findsNothing);
     }
 
-    // Kartlar sekmesindeyiz; önce Notlar'a geçilir ki dokunulan simge
-    // seçili olmayan sekmenin simgesi olsun.
-    for (final (icon, name, other) in [
-      (Icons.sticky_note_2_outlined, 'Ev Wi-Fi', 'Maaş kartı'),
-      (Icons.credit_card_outlined, 'Maaş kartı', 'Ev Wi-Fi'),
+    // Kasa'nın "Çöp kutusu" bölümünde her türün kendi satırı var.
+    for (final (row, name, other) in [
+      ('Silinen notlar', 'Ev Wi-Fi', 'Maaş kartı'),
+      ('Silinen kartlar', 'Maaş kartı', 'Ev Wi-Fi'),
     ]) {
-      await tester.tap(find.byIcon(icon));
-      await pumpUntilFound(tester, find.byTooltip('Diğer işlemler'));
-      await tester.tap(find.byTooltip('Diğer işlemler'));
-      await pumpUntilFound(tester, find.text('Çöp kutusu'));
-      await tapText(tester, 'Çöp kutusu');
+      await openList(row);
       await pumpUntilFound(tester, find.text(name));
       expect(find.text(other), findsNothing);
       await tester.tap(find.byTooltip('Diğer işlemler'));

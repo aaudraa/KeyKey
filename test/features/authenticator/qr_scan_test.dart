@@ -261,7 +261,7 @@ void main() {
       await settle(tester);
       expect(find.byType(QrScanScreen), findsNothing);
       expect(find.text('Yeni 2FA hesabı'), findsNothing);
-      expect(find.byIcon(Icons.shield), findsOneWidget);
+      expect(find.byIcon(Icons.shield_rounded), findsOneWidget);
     });
 
     testWidgets('kamerayla okunan hesap onaydan sonra kaydediliyor', (

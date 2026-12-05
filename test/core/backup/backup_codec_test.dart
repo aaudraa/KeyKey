@@ -185,7 +185,7 @@ void main() {
         utf8.decode([for (final m in plain) ...m.message]),
       ) as Map<String, dynamic>;
       expect(json.keys, unorderedEquals(['version', 'createdAt', 'records']));
-      expect(json['version'], 7);
+      expect(json['version'], 8);
       expect(json['createdAt'], createdAt.millisecondsSinceEpoch);
       final first = (json['records'] as List).first as Map<String, dynamic>;
       expect(
@@ -207,12 +207,12 @@ void main() {
       });
     });
 
-    test('yalnızca eski türler olsa da yedeğin içerik sürümü 7', () async {
-      // Ayar kaydının sürüm 9'unu (Drive senkronu) 1.13 okuyamaz; içerik
-      // sürümü 7 ona "daha yeni yedek" dedirtir. Şifreli kayıtların içi burada
+    test('yalnızca eski türler olsa da yedeğin içerik sürümü 8', () async {
+      // Parola kaydının sürüm 4'ünü (uygulama simgesi) 1.15 okuyamaz; içerik
+      // sürümü 8 ona "daha yeni yedek" dedirtir. Şifreli kayıtların içi burada
       // görünmediği için her yedek bu sürümle yazılır.
       final contents = await decode(await encode(sampleRecords()));
-      expect(contents.version, 7);
+      expect(contents.version, 8);
       expect(contents.sync, isNull);
     });
 
@@ -224,6 +224,7 @@ void main() {
       expect(
         {
           'login': LoginContent.currentVersion,
+          'login (simgeli)': LoginContent.iconVersion,
           'otp': OtpContent.currentVersion,
           'settings': AppSettings.currentVersion,
           'card': CardContent.currentVersion,
@@ -233,21 +234,22 @@ void main() {
         },
         {
           'login': 3,
+          'login (simgeli)': 4,
           'otp': 1,
           'settings': 9,
           'card': 1,
           'note': 1,
-          'backup': 7,
-          'sync': 6,
+          'backup': 8,
+          'sync': 7,
         },
       );
     });
 
-    test('kart ve not içerik sürümü 7 ile gidip geliyor', () async {
+    test('kart ve not içerik sürümü 8 ile gidip geliyor', () async {
       for (final type in ['card', 'note']) {
         final records = [...sampleRecords(), record(9, type: type)];
         final contents = await decode(await encode(records));
-        expect(contents.version, 7, reason: type);
+        expect(contents.version, 8, reason: type);
         expectSame(contents.records, records);
       }
     });
@@ -557,7 +559,7 @@ void main() {
 
     test('daha yeni içerik sürümü ayrı hatayla reddediliyor', () async {
       await expectLater(
-        decode(await withPayload({...payload([]), 'version': 8})),
+        decode(await withPayload({...payload([]), 'version': 9})),
         throwsA(isA<NewerBackupException>()),
       );
     });
@@ -569,19 +571,19 @@ void main() {
         // "bozuk" sanmamalı.
         await expectLater(
           decode(
-            await withPayload({...payload([]), 'version': 8, 'app': '1.5.0'}),
+            await withPayload({...payload([]), 'version': 9, 'app': '1.5.0'}),
           ),
           throwsA(isA<NewerBackupException>()),
         );
         await expectLater(
-          decode(await withPayload({'version': 8, 'items': <Object>[]})),
+          decode(await withPayload({'version': 9, 'items': <Object>[]})),
           throwsA(isA<NewerBackupException>()),
         );
       },
     );
 
-    test('sürüm 2-7 içerikte kart ve not açılıyor', () async {
-      for (final version in [2, 3, 4, 5, 6, 7]) {
+    test('sürüm 2-8 içerikte kart ve not açılıyor', () async {
+      for (final version in [2, 3, 4, 5, 6, 7, 8]) {
         final contents = await decode(
           await withPayload({
             ...payload([
@@ -783,9 +785,11 @@ void main() {
           sync: info,
         );
         final contents = await decode(bytes);
-        // Senkron dosyası ayar kaydı taşımaz; 6'da kalır ki 1.13 telefonları
-        // 1.14'ün dosyasını okumaya devam etsin.
-        expect(contents.version, 6);
+        // Senkron dosyası ayar kaydı taşımaz, ayar kaydıyla artmaz. Sürüm 7
+        // parola kaydının sürüm 4'ünü (uygulama simgesi) getirdi: 1.15 onu
+        // okuyamaz, dosyanın tamamını "okunamadı" saymak yerine "KeyKey'i
+        // güncelle" der.
+        expect(contents.version, 7);
         expect(contents.records, hasLength(2));
         expect(contents.sync?.device, 'a1b2c3');
         expect(contents.sync?.passwordChangedAt, createdAt);
