@@ -111,16 +111,25 @@ class _LinkedOtpTileState extends ConsumerState<LinkedOtpTile> {
             ? _hotpCode
             : null;
         return ListTile(
-          title: Text(l10n.loginOtpCode, style: theme.textTheme.labelMedium),
+          title: Text(
+            l10n.loginOtpCode,
+            style: theme.textTheme.labelMedium?.copyWith(
+              fontSize: 13,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
           subtitle: Semantics(
             label: code == null ? l10n.otpNoCode : spokenOtpCode(code),
             excludeSemantics: true,
+            // Alan kutusunda büyük: 28/700, rakamlar eşit genişlikte
+            // (tasarım belgesi, "Kayıt ayrıntısı").
             child: Text(
               formatOtpCode(code ?? '•' * parameters.digits),
               style: theme.textTheme.headlineMedium?.copyWith(
-                fontFamily: 'monospace',
-                fontWeight: FontWeight.w600,
-                letterSpacing: 2,
+                fontSize: 28,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1,
+                fontFeatures: const [FontFeature.tabularFigures()],
                 color: theme.colorScheme.onSurface,
               ),
             ),
@@ -133,6 +142,7 @@ class _LinkedOtpTileState extends ConsumerState<LinkedOtpTile> {
                 OtpRing(
                   remaining: OtpGenerator.remaining(now, parameters.period!),
                   period: parameters.period!,
+                  size: 36,
                 )
               else
                 IconButton(

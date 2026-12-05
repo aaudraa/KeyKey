@@ -28,6 +28,7 @@ import 'package:keykey/features/vault/presentation/login_ids.dart';
 import 'package:keykey/features/vault/presentation/password_report_screen.dart';
 import 'package:sodium/sodium_sumo.dart';
 
+import '../support/detail_nav.dart';
 import '../support/fake_range_source.dart';
 import '../support/fake_sync_service.dart';
 import '../support/fake_vault_service.dart';
@@ -569,6 +570,7 @@ void main() {
       expect(find.bySemanticsLabel('Parola\nGizli'), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp('•')), findsNothing);
 
+      await showAboveDetailBar(tester, find.byTooltip('Göster'));
       await tester.tap(find.byTooltip('Göster'));
       await tester.pump();
       expect(

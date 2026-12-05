@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:keykey/app/router.dart';
+import 'package:keykey/app/ui/kk_round_action.dart';
 import 'package:keykey/features/authenticator/presentation/otp_trash_screen.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/vault/data/card_content.dart';
@@ -99,7 +100,7 @@ void main() {
   ) async {
     await pumpApp(tester);
     await push(tester, AppRoutes.vaultItem(loginId()));
-    await tester.tap(find.byTooltip('Düzenle'));
+    await tester.tap(find.widgetWithText(KkRoundAction, 'Düzenle'));
     await tester.pumpAndSettle();
     expect(find.byType(LoginEditScreen), findsOneWidget);
 
@@ -112,7 +113,7 @@ void main() {
   testWidgets('değişmiş formda geri hareketi önce soruyor', (tester) async {
     await pumpApp(tester);
     await push(tester, AppRoutes.vaultItem(loginId()));
-    await tester.tap(find.byTooltip('Düzenle'));
+    await tester.tap(find.widgetWithText(KkRoundAction, 'Düzenle'));
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextField, 'Ad'), 'Yeni');
     await tester.pump();

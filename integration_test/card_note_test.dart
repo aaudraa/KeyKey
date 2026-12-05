@@ -162,10 +162,9 @@ void main() {
     // Ayrıntıda numarayı kopyala: gerçek panoya gruplanmadan gider.
     debugPrint('KKADIM Ayrıntıda numarayı kopyala.');
     await tapText(tester, 'Maaş kartı');
-    final copyNumber = find.byTooltip('Kopyala: Kart numarası');
+    // Alttaki eylem çubuğunun ana düğmesi.
+    final copyNumber = find.text('Numarayı kopyala');
     await pumpUntilFound(tester, copyNumber);
-    await tester.ensureVisible(copyNumber);
-    await tester.pump();
     await tester.tap(copyNumber);
     await settle(tester);
     expect(

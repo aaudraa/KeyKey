@@ -6,6 +6,7 @@ import 'package:keykey/app/app_shell.dart';
 import 'package:keykey/app/router.dart';
 import 'package:keykey/app/ui/glass_nav_bar.dart';
 import 'package:keykey/app/ui/kk_glass.dart';
+import 'package:keykey/app/ui/kk_round_action.dart';
 import 'package:keykey/app/ui/kk_split_view.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
@@ -151,7 +152,7 @@ void main() {
     await pump(tester, size: const Size(1200, 800));
     await tester.tap(find.text('Posta'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Düzenle'));
+    await tester.tap(find.widgetWithText(KkRoundAction, 'Düzenle'));
     await tester.pumpAndSettle();
     final name = find.widgetWithText(TextField, 'Posta');
     await tester.enterText(name, 'Posta kutusu');

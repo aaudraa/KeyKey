@@ -120,6 +120,21 @@
   "cardsEmpty": "Henüz kart yok. Banka kartı eklemek için alttaki + düğmesine dokun.",
   "notesEmpty": "Henüz not yok. Güvenli not eklemek için alttaki + düğmesine dokun.",
   "vaultNoResults": "Eşleşen kayıt yok.",
+  "detailFavorite": "Favori",
+  "detailCopyUsername": "Kullanıcı adını kopyala",
+  "detailCopyNumber": "Numarayı kopyala",
+  "detailCopyExpiry": "Son kullanma tarihini kopyala",
+  "detailInFolder": "{folder} klasöründe",
+  "@detailInFolder": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "detailCustomFields": "Özel alanlar",
+  "detailPasskeys": "Passkey'ler",
+  "detailApps": "Bağlı uygulamalar",
   "greetingMorning": "Günaydın",
   "greetingDay": "İyi günler",
   "greetingEvening": "İyi akşamlar",
@@ -740,7 +755,7 @@
   "noteNewTitle": "Yeni not",
   "noteText": "Metin",
   "noteTooLong": "Not en çok 64 KiB olabilir. Fazlası eklenmedi.",
-  "noteCopy": "Metni kopyala",
+  "noteCopy": "Notu kopyala",
   "restoreSummaryAll": "{date} tarihli yedek: {logins} parola, {otps} 2FA hesabı, {cards} kart ve {notes} not.",
   "restoreNewerVersion": "Bu yedek KeyKey'in daha yeni bir sürümüyle alınmış. Uygulamayı güncelleyip yeniden dene.",
   "backupTooLarge": "Kasa tek yedek dosyasına sığmıyor (64 MB sınırı). Büyük notları kısaltıp yeniden dene.",

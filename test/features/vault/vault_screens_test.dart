@@ -14,7 +14,8 @@ import 'package:keykey/app/ui/kk_backdrop.dart';
 import 'package:keykey/app/ui/kk_card.dart';
 import 'package:keykey/app/ui/kk_done_mark.dart';
 import 'package:keykey/app/ui/kk_form.dart';
-import 'package:keykey/app/ui/kk_glass.dart';
+import 'package:keykey/app/ui/kk_group.dart';
+import 'package:keykey/app/ui/kk_round_action.dart';
 import 'package:keykey/app/ui/kk_secret_text.dart';
 import 'package:keykey/app/ui/kk_snack.dart';
 import 'package:keykey/core/platform/document_files.dart';
@@ -37,6 +38,7 @@ import 'package:keykey/features/vault/presentation/vault_screen.dart';
 import 'package:sodium/sodium_sumo.dart';
 
 import '../../support/add_flow.dart';
+import '../../support/detail_nav.dart';
 import '../../support/fake_vault_service.dart';
 import '../../support/kasa_nav.dart';
 
@@ -574,6 +576,7 @@ void main() {
       expect(find.text('ali@example.com'), findsOneWidget);
       expect(find.text('posta-parolasi'), findsNothing);
 
+      await showAboveDetailBar(tester, find.byTooltip('Göster'));
       await tester.tap(find.byTooltip('Göster'));
       await tester.pump();
       // Karakterler sırayla açılır (madde 3.1).
@@ -627,6 +630,7 @@ void main() {
 
       // Uygulama bağlantısı web sayfası değil; onun için düğme yok.
       expect(find.byTooltip('Siteyi aç'), findsOneWidget);
+      await showAboveDetailBar(tester, find.byTooltip('Siteyi aç'));
       await tester.tap(find.byTooltip('Siteyi aç'));
       await tester.pumpAndSettle();
       expect(links.opened, [Uri.parse('https://banka.example/giris')]);
@@ -655,7 +659,8 @@ void main() {
       );
       await tester.tap(find.text('Banka'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Siteyi aç'));
+      // Yukarıdaki yuvarlak "Siteyi aç" eylemi.
+      await tester.tap(find.widgetWithText(KkRoundAction, 'Siteyi aç'));
       await tester.pump();
 
       expect(
@@ -664,7 +669,7 @@ void main() {
       );
     });
 
-    testWidgets('alanlar iki kartta toplanıyor, aralarında çizgi', (
+    testWidgets('giriş alanları bir kutuda; özel alanlar ve not başlıklı', (
       tester,
     ) async {
       logins = FakeLoginRepository(
@@ -687,22 +692,35 @@ void main() {
       await tester.tap(find.text('Dolu'));
       await tester.pumpAndSettle();
 
-      Element cardOf(String label) => tester.element(
+      Element groupOf(String label) => tester.element(
         find
-            .ancestor(of: find.text(label), matching: find.byType(GlassSurface))
+            .ancestor(of: find.text(label), matching: find.byType(KkGroup))
             .first,
       );
-      final access = cardOf('Kullanıcı adı');
-      expect(cardOf('Parola'), same(access));
-      expect(cardOf('Web adresi'), same(access));
-      final extra = cardOf('Klasör');
-      expect(extra, isNot(same(access)));
-      expect(cardOf('PIN'), same(extra));
-      expect(cardOf('Notlar'), same(extra));
-      // İlk kartta üç satır: iki ayraç.
+      final access = groupOf('Kullanıcı adı');
+      expect(groupOf('Parola'), same(access));
+      expect(groupOf('Web adresi'), same(access));
+      final accessWidget = access.widget;
+      await tester.scrollUntilVisible(
+        find.textContaining('İş klasöründe · '),
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(LoginDetailScreen),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      final custom = groupOf('PIN');
+      expect(custom, isNot(same(access)));
+      expect(groupOf('bir not'), isNot(same(custom)));
+      expect(find.text('Özel alanlar'), findsOneWidget);
+      // Klasör alan değil, en alttaki satırda.
+      expect(find.textContaining('İş klasöründe · '), findsOneWidget);
+      // İlk kutuda üç satır: iki ayraç.
       expect(
         find.descendant(
-          of: find.byWidget(access.widget),
+          of: find.byWidget(accessWidget),
           matching: find.byType(Divider),
         ),
         findsNWidgets(2),
@@ -765,11 +783,9 @@ void main() {
       await tester.pumpAndSettle();
 
       final passwordTile = find
-          .ancestor(
-            of: find.text('Parola'),
-            matching: find.byType(GlassSurface),
-          )
+          .ancestor(of: find.text('Parola'), matching: find.byType(ListTile))
           .first;
+      await showAboveDetailBar(tester, passwordTile);
       await tester.tap(
         find.descendant(
           of: passwordTile,
@@ -787,21 +803,6 @@ void main() {
         find.textContaining('30 saniye sonra temizlenecek'),
         findsOneWidget,
       );
-    });
-
-    testWidgets('favori menüden değişiyor', (tester) async {
-      await openPosta(tester);
-      expect(find.byTooltip('Favorilere ekle'), findsNothing);
-
-      await tester.tap(find.byTooltip('Diğer işlemler'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Favorilere ekle'));
-      await tester.pumpAndSettle();
-
-      expect(logins.items.first.content.favorite, isTrue);
-      await tester.tap(find.byTooltip('Diğer işlemler'));
-      await tester.pumpAndSettle();
-      expect(find.text('Favorilerden çıkar'), findsOneWidget);
     });
 
     testWidgets('üstte simge kutusu, ad ve site; altta son değişiklik', (
@@ -835,7 +836,7 @@ void main() {
       tester,
     ) async {
       await openPosta(tester);
-      await tester.tap(find.byTooltip('Düzenle'));
+      await tester.tap(find.widgetWithText(KkRoundAction, 'Düzenle'));
       await tester.pumpAndSettle();
       await tester.enterText(find.widgetWithText(TextField, 'Ad'), 'Posta 2');
       await tester.pump();
@@ -856,7 +857,7 @@ void main() {
     ) async {
       await openPosta(tester);
       expect(find.byType(GlassNavBar), findsNothing);
-      await tester.tap(find.byTooltip('Düzenle'));
+      await tester.tap(find.widgetWithText(KkRoundAction, 'Düzenle'));
       await tester.pumpAndSettle();
       expect(find.byType(LoginEditScreen), findsOneWidget);
       expect(find.byType(GlassNavBar), findsNothing);
@@ -1005,7 +1006,7 @@ void main() {
       await pumpVault(tester);
       await tester.tap(find.text('Tek'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Düzenle'));
+      await tester.tap(find.widgetWithText(KkRoundAction, 'Düzenle'));
       await tester.pumpAndSettle();
       await tester.enterText(find.widgetWithText(TextField, 'Klasör'), 'İş');
       await tester.pumpAndSettle();
@@ -1024,7 +1025,7 @@ void main() {
         await pumpVault(tester);
         await tester.tap(find.text('Tek'));
         await tester.pumpAndSettle();
-        await tester.tap(find.byTooltip('Düzenle'));
+        await tester.tap(find.widgetWithText(KkRoundAction, 'Düzenle'));
         await tester.pumpAndSettle();
         // Senkron ya da öne gelme listeyi yeniden okudu: kimlik aynı baytlar,
         // yeni bir nesne.
@@ -1087,7 +1088,7 @@ void main() {
       await pumpVault(tester);
       await tester.tap(find.text('Dolu'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Düzenle'));
+      await tester.tap(find.widgetWithText(KkRoundAction, 'Düzenle'));
       await tester.pumpAndSettle();
 
       expect(find.widgetWithText(TextField, 'Klasör'), findsOneWidget);
@@ -1115,7 +1116,7 @@ void main() {
       await pumpVault(tester);
       await tester.tap(find.text('Notlu'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Düzenle'));
+      await tester.tap(find.widgetWithText(KkRoundAction, 'Düzenle'));
       await tester.pumpAndSettle();
 
       final notesCard = find.ancestor(
@@ -1171,7 +1172,7 @@ void main() {
       await pumpVault(tester);
       await tester.tap(find.text('Posta'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Düzenle'));
+      await tester.tap(find.widgetWithText(KkRoundAction, 'Düzenle'));
       await tester.pumpAndSettle();
 
       await tester.enterText(
@@ -1273,7 +1274,7 @@ void main() {
       await pumpVault(tester);
       await tester.tap(find.text('Posta'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Düzenle'));
+      await tester.tap(find.widgetWithText(KkRoundAction, 'Düzenle'));
       await tester.pumpAndSettle();
     }
 
@@ -1486,9 +1487,7 @@ void main() {
       await pumpVault(tester);
       await tester.tap(find.text('Posta'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Diğer işlemler'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Favorilere ekle'));
+      await tester.tap(find.widgetWithText(KkRoundAction, 'Favori'));
       await tester.pumpAndSettle();
 
       expect(find.text('Değişiklik kaydedilemedi. Yeniden dene.'), findsOne);

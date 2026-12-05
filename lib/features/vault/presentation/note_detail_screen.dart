@@ -9,18 +9,22 @@ import 'package:keykey/app/ui/kk_backdrop.dart';
 import 'package:keykey/app/ui/kk_bars.dart';
 import 'package:keykey/app/ui/kk_glass.dart';
 import 'package:keykey/app/ui/kk_menu.dart';
-import 'package:keykey/app/ui/kk_snack.dart';
+import 'package:keykey/app/ui/kk_metrics.dart';
+import 'package:keykey/app/ui/kk_palette.dart';
+import 'package:keykey/app/ui/kk_round_action.dart';
 import 'package:keykey/app/ui/sensitive_selectable_text.dart';
 import 'package:keykey/features/vault/application/records_controller.dart';
 import 'package:keykey/features/vault/data/note_content.dart';
+import 'package:keykey/features/vault/presentation/detail_action_bar.dart';
 import 'package:keykey/features/vault/presentation/detail_fields.dart';
+import 'package:keykey/features/vault/presentation/detail_header.dart';
 import 'package:keykey/features/vault/presentation/mark_used_on_open.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
 
-enum _DetailAction { favorite, trash }
+enum _DetailAction { folder, trash }
 
-/// Bir güvenli notun ayrıntısı. Metin seçilebilir; kopyalama hep hassas
-/// pano kuralından geçer.
+/// Bir güvenli notun ayrıntısı (tasarım belgesi, "Kayıt ayrıntısı"). Metin
+/// seçilebilir; kopyalama hep hassas pano kuralından geçer.
 class NoteDetailScreen extends ConsumerWidget {
   const new({required this.idHex, super.key});
 
@@ -44,29 +48,30 @@ class NoteDetailScreen extends ConsumerWidget {
     }
     final content = item.content;
     final controller = ref.read(notesControllerProvider.notifier);
-    final name = content.name.trim();
+    final bar = content.text.isEmpty
+        ? null
+        : DetailActionBar(
+            primaryLabel: l10n.noteCopy,
+            onPrimary: () =>
+                unawaited(copyRecordField(context, ref, item.id, content.text)),
+          );
 
     return MarkUsedOnOpen(
       id: item.id,
       child: KkScaffold(
+        glow: itemToneOf(itemColorFor(item.id), theme.brightness).glow,
         appBar: kkAppBar(
           context,
           actions: [
-            KkCircleButton(
-              icon: Icons.edit_rounded,
-              tooltip: l10n.loginEdit,
-              onPressed: () => context.push(AppRoutes.noteItemEdit(idHex)),
-            ),
             KkMenuButton<_DetailAction>(
               tooltip: l10n.screenMore,
               onSelected: (action) => switch (action) {
-                _DetailAction.favorite => unawaited(
-                  runRecordAction(
+                _DetailAction.folder => unawaited(
+                  moveRecordToFolderFromDetail(
                     context,
-                    () => controller.setFavorite(
-                      item,
-                      favorite: !content.favorite,
-                    ),
+                    ref,
+                    item.id,
+                    (folder) => controller.moveToFolder(item, folder),
                   ),
                 ),
                 _DetailAction.trash => unawaited(
@@ -75,13 +80,9 @@ class NoteDetailScreen extends ConsumerWidget {
               },
               items: [
                 KkMenuItem(
-                  value: _DetailAction.favorite,
-                  label: content.favorite
-                      ? l10n.loginUnfavorite
-                      : l10n.loginFavorite,
-                  icon: content.favorite
-                      ? Icons.star_rounded
-                      : Icons.star_outline_rounded,
+                  value: _DetailAction.folder,
+                  label: l10n.moveToFolder,
+                  icon: Icons.drive_file_move_outline,
                 ),
                 KkMenuItem(
                   value: _DetailAction.trash,
@@ -92,61 +93,76 @@ class NoteDetailScreen extends ConsumerWidget {
             ),
           ],
         ),
-        body: ListView(
-          padding: EdgeInsets.fromLTRB(16, 4, 16, navClearance(context)),
+        body: Stack(
           children: [
-            Icon(
-              Icons.sticky_note_2_outlined,
-              size: 48,
-              color: KkGlass.of(context).accent,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              name.isEmpty ? '—' : name,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w700,
+            ListView(
+              padding: EdgeInsets.only(
+                top: 4,
+                bottom: bar == null
+                    ? navClearance(context)
+                    : DetailActionBar.clearance(context),
               ),
-            ),
-            const SizedBox(height: 20),
-            if (content.text.isNotEmpty) ...[
-              GlassSurface(
-                padding: const EdgeInsets.all(16),
-                child: SensitiveSelectableText(
-                  content.text,
-                  style: theme.textTheme.bodyLarge,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: DetailHeader(
+                    id: item.id,
+                    name: content.name,
+                    icon: Icons.sticky_note_2_rounded,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 8),
-              Center(
-                child: TextButton.icon(
-                  icon: const Icon(Icons.copy_rounded),
-                  label: Text(l10n.noteCopy),
-                  onPressed: () =>
-                      unawaited(copySensitive(context, ref, content.text)),
+                const SizedBox(height: 20),
+                DetailRoundActions(
+                  children: [
+                    KkRoundAction(
+                      icon: Icons.edit_rounded,
+                      label: l10n.loginEdit,
+                      onPressed: () =>
+                          context.push(AppRoutes.noteItemEdit(idHex)),
+                    ),
+                    KkRoundAction(
+                      icon: content.favorite
+                          ? Icons.star_rounded
+                          : Icons.star_outline_rounded,
+                      label: l10n.detailFavorite,
+                      selected: content.favorite,
+                      onPressed: () => unawaited(
+                        runRecordAction(
+                          context,
+                          () => controller.setFavorite(
+                            item,
+                            favorite: !content.favorite,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(height: 12),
-            ],
-            if (content.folder != null) ...[
-              DetailFieldGroup(
-                rows: [
-                  DetailField(label: l10n.loginFolder, value: content.folder!),
-                ],
-              ),
-              const SizedBox(height: 12),
-            ],
-            const SizedBox(height: 6),
-            Text(
-              l10n.loginLastChanged(
-                MaterialLocalizations.of(context)
-                    .formatMediumDate(item.updatedAt.toLocal()),
-              ),
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
+                const SizedBox(height: 20),
+                if (content.text.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: KkGlass.of(context).fill,
+                        borderRadius: const BorderRadius.all(
+                          Radius.circular(KkMetrics.cardRadius),
+                        ),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: SensitiveSelectableText(
+                          content.text,
+                          style: theme.textTheme.bodyLarge,
+                        ),
+                      ),
+                    ),
+                  ),
+                DetailFooter(folder: content.folder, updatedAt: item.updatedAt),
+              ],
             ),
+            if (bar != null)
+              Positioned(left: 0, right: 0, bottom: 0, child: bar),
           ],
         ),
       ),

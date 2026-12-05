@@ -1,47 +1,133 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:keykey/app/ui/kk_copy_icon.dart';
 import 'package:keykey/app/ui/kk_glass.dart';
-import 'package:keykey/app/ui/kk_metrics.dart';
+import 'package:keykey/app/ui/kk_group.dart';
 import 'package:keykey/app/ui/kk_secret_text.dart';
 import 'package:keykey/app/ui/kk_snack.dart';
 import 'package:keykey/app/web_page.dart';
 import 'package:keykey/core/vault/vault_session.dart';
+import 'package:keykey/features/vault/application/recent_records_controller.dart';
 import 'package:keykey/features/vault/application/records_controller.dart';
+import 'package:keykey/features/vault/application/vault_entries.dart';
 import 'package:keykey/features/vault/data/record_content.dart';
 import 'package:keykey/features/vault/data/vault_record_repository.dart';
+import 'package:keykey/features/vault/presentation/folder_picker.dart';
+import 'package:keykey/features/vault/presentation/login_ids.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
 
-/// Tek kartta, aralarında ince çizgi olan satırlar.
+/// Alan kutusu: grup kutusunda, aralarında ince çizgi olan satırlar;
+/// [title] verilirse üstünde bölüm başlığı (özel alanlar, passkey'ler,
+/// bağlı uygulamalar, parola geçmişi, not).
 class DetailFieldGroup extends StatelessWidget {
-  const new({required this.rows, super.key});
+  const new({required this.rows, this.title, super.key});
 
   final List<Widget> rows;
+  final String? title;
 
   @override
   Widget build(BuildContext context) {
-    return GlassSurface(
-      child: ClipRRect(
-        borderRadius: const BorderRadius.all(
-          Radius.circular(KkMetrics.cardRadius),
-        ),
-        child: Material(
-          type: MaterialType.transparency,
-          child: Column(
-            children: [
-              for (var i = 0; i < rows.length; i++) ...[
-                if (i > 0) const Divider(height: 1, indent: 16),
-                rows[i],
-              ],
-            ],
+    final title = this.title;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (title != null) KkSectionHeader(title: title),
+        KkGroup(dividerIndent: 16, children: rows),
+      ],
+    );
+  }
+}
+
+/// Ayrıntıdaki yuvarlak eylemler: yan yana, ortalanmış.
+class DetailRoundActions extends StatelessWidget {
+  const new({required this.children, super.key});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisAlignment: MainAxisAlignment.center,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      for (final (i, child) in children.indexed) ...[
+        if (i > 0) const SizedBox(width: 12),
+        child,
+      ],
+    ],
+  );
+}
+
+/// Ayrıntının en altındaki soluk satır: klasör ve son değişiklik.
+class DetailFooter extends StatelessWidget {
+  const new({required this.folder, required this.updatedAt, super.key});
+
+  final String? folder;
+  final DateTime updatedAt;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final folder = this.folder;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+      child: Text(
+        [
+          if (folder != null) l10n.detailInFolder(folder),
+          l10n.loginLastChanged(
+            MaterialLocalizations.of(context)
+                .formatMediumDate(updatedAt.toLocal()),
           ),
+        ].join(' · '),
+        textAlign: TextAlign.center,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
         ),
       ),
     );
   }
+}
+
+/// Eylem çubuğundan kopyalama: hassas panoya yazar ve kayıt son
+/// kullanılanlara girer.
+Future<bool> copyRecordField(
+  BuildContext context,
+  WidgetRef ref,
+  Uint8List id,
+  String value,
+) {
+  markUsed(ref, id);
+  return copySensitive(context, ref, value);
+}
+
+/// "⋮ > Klasöre taşı": klasör penceresini açar ve seçilen klasöre taşır.
+/// Yeni ad öteki kayıtların klasörleriyle harf büyüklüğüne bakmadan
+/// eşlenir.
+Future<void> moveRecordToFolderFromDetail(
+  BuildContext context,
+  WidgetRef ref,
+  Uint8List id,
+  Future<void> Function(String? folder) move,
+) async {
+  final entries = switch (ref.read(vaultEntriesProvider)) {
+    VaultEntriesLoaded(:final entries) =>
+      entries.where((entry) => !entry.isTrashed).toList(),
+    VaultEntriesLoading() || VaultEntriesFailed() => const <VaultEntry>[],
+  };
+  final idHex = loginIdHex(id);
+  final choice = await showFolderPicker(
+    context,
+    folders: foldersOfEntries(entries),
+    matchAgainst: foldersOfEntries(
+      entries.where((entry) => loginIdHex(entry.id) != idHex),
+    ),
+  );
+  if (choice == null || !context.mounted) return;
+  await runRecordAction(context, () => move(choice.folder));
 }
 
 /// Etiketli bir değer. [hidden] ise göster düğmesine basılana kadar gizlidir.
@@ -93,8 +179,20 @@ class _DetailFieldState extends ConsumerState<DetailField> {
     final l10n = AppLocalizations.of(context);
     final accent = KkGlass.of(context).accent;
     final concealed = widget.hidden && !_revealed;
+    final theme = Theme.of(context);
+    // Etiket 13 ve soluk, değer 16 (tasarım belgesi, "Kayıt ayrıntısı").
     return ListTile(
-      title: Text(widget.label, style: Theme.of(context).textTheme.labelMedium),
+      title: Text(
+        widget.label,
+        style: theme.textTheme.labelMedium?.copyWith(
+          fontSize: 13,
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
+      subtitleTextStyle: theme.textTheme.bodyLarge?.copyWith(
+        fontSize: 16,
+        color: theme.colorScheme.onSurface,
+      ),
       // Gizliyken ekran okuyucu noktaları değil "gizli" okur.
       subtitle: Semantics(
         label: concealed ? l10n.secretConcealed : null,

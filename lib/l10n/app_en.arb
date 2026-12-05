@@ -508,6 +508,21 @@
     "description": "Empty Notes tab."
   },
   "vaultNoResults": "Nothing matches.",
+  "detailFavorite": "Favorite",
+  "detailCopyUsername": "Copy username",
+  "detailCopyNumber": "Copy number",
+  "detailCopyExpiry": "Copy expiry date",
+  "detailInFolder": "In {folder}",
+  "@detailInFolder": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "detailCustomFields": "Custom fields",
+  "detailPasskeys": "Passkeys",
+  "detailApps": "Linked apps",
   "greetingMorning": "Good morning",
   "greetingDay": "Good afternoon",
   "greetingEvening": "Good evening",
@@ -2841,7 +2856,7 @@
   "@noteTooLong": {
     "description": "Shown when typed or pasted text would make a secure note longer than 64 KiB."
   },
-  "noteCopy": "Copy text",
+  "noteCopy": "Copy note",
   "restoreSummaryAll": "Backup from {date}: {logins, plural, =1{1 password} other{{logins} passwords}}, {otps, plural, =1{1 2FA account} other{{otps} 2FA accounts}}, {cards, plural, =1{1 card} other{{cards} cards}} and {notes, plural, =1{1 note} other{{notes} notes}}.",
   "@restoreSummaryAll": {
     "description": "Summary of an opened backup that has cards or notes.",
