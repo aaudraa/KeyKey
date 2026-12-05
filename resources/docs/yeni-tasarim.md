@@ -565,7 +565,7 @@ Planı yazacak olana yol göstermek için:
 ## Sürüm
 
 - **Sürüm numarası:** 1.16.0, Android'de ve Windows'ta.
-- **Yayın sırası:** 1.16.0 hazır olunca Play'in kapalı test kanalına ve Microsoft Store'a çıkar. Play'in herkese açılması bu sürümü beklemez, bu sürüm yüzünden ertelenmez de; açıldığı gün hangi sürüm güncelse o yayına girer. Faz PR'larının sırası değişmez: Play herkese açıldıktan sonra 1 → 2 → 3 → 4.
+- **Yayın sırası:** 1.16.0 hazır olunca Play'in kapalı test kanalına ve Microsoft Store'a çıkar. Play'in herkese açılması bu sürümü beklemez, bu sürüm yüzünden ertelenmez de; açıldığı gün hangi sürüm güncelse o yayına girer. Faz PR'larının sırası değişmez: 1 → 2 → 3 → 4. (2026-12-05'te PR'lar Play'i beklemeden birleşti; bkz. yol haritası, Akış.)
 - **Uyumluluk:** yedek ve senkron biçimi değişmez. Eski sürümler yeni yedekleri açmaya devam eder; biri 1.15, öteki 1.16 kullanan iki cihaz eşitlenmeyi sürdürür.
 - **Veritabanı:** şema değişmez (3). 1.15'e dönülürse son kullanılanlar satırı kullanılmadan durur.
 

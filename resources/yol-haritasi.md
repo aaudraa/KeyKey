@@ -35,7 +35,7 @@ KeyKey `1.13.0` ile şunları yapıyor (ayrıntılar [kullanım kılavuzunda](do
 | Dağıtım | Android'de yalnızca Google Play; Windows'ta Microsoft Store ve GitHub'da imzasız kurucu | Kullanıcıların uygulama bulduğu yer. Windows'ta Store sürümünü Microsoft imzalar; kod imzalama sertifikası alınmadı, GitHub kurucusunun yanında SHA-256 özeti yayımlanır ([Windows](docs/windows.md)). Uygulamanın imza anahtarı Play App Signing'de, bizde yalnızca yükleme anahtarı var ([yayın](docs/yayin.md)). |
 | En düşük sürüm | Android 11 (API 30) | Elimizdeki en eski emülatör bu; test edemediğimiz sürümü desteklemiyoruz. Satır içi doldurma önerileri de bu sürümle geldi. |
 | Veri | Cihazda ve kullanıcının seçtiği yerde; bizim sunucumuz ve hesabımız yok | Saldırı yüzeyi küçülür, başkasının verisini koruma yükü doğmaz. Senkronda veri kullanıcının kendi sunucusuna uçtan uca şifreli gider. |
-| İnternet | Yalnızca kullanıcının açtığı özellikler için | Her biri kullanıcı açınca çalışır, varsayılan kapalıdır; kasadan çıkan veri uçtan uca şifrelidir ya da parolayı göndermeyen bir yöntemle (k-anonimlik) gider. Ağ kodu üç dosyada, bir test başka yerde olmadığını denetliyor. |
+| İnternet | Yalnızca kullanıcının açtığı özellikler için | Her biri kullanıcı açınca çalışır, varsayılan kapalıdır; kasadan çıkan veri uçtan uca şifrelidir ya da parolayı göndermeyen bir yöntemle (k-anonimlik) gider. Ağ kodu beş dosyada, bir test başka yerde olmadığını denetliyor. |
 | Lisans | GPL-3.0 | Değiştirip dağıtan herkes kaynak kodunu da açmak zorunda. |
 | Dil | Repo Türkçe, koddaki adlar İngilizce, arayüz Türkçe ve İngilizce | Proje Türkçe yürüyor; kodda İngilizce ad Dart ve Flutter dünyasının standardı. |
 | Paket kimliği | `io.github.aaudraa.keykey` | Play'de kalıcıdır, değiştirilemez. |
