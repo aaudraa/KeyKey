@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:keykey/app/ui/kk_backdrop.dart';
 import 'package:keykey/app/ui/kk_bars.dart';
-import 'package:keykey/app/ui/kk_glass.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/lock/presentation/new_password_fields.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
@@ -72,15 +71,12 @@ class _NewPasswordScreenState extends ConsumerState<NewPasswordScreen> {
             children: [
               Text(l10n.newPasswordIntro),
               const SizedBox(height: 16),
-              GlassSurface(
-                padding: const EdgeInsets.all(12),
-                child: NewPasswordFields(
-                  password: _password,
-                  confirmation: _confirmation,
-                  enabled: !_busy,
-                  autofocus: true,
-                  onSubmitted: _submit,
-                ),
+              NewPasswordFields(
+                password: _password,
+                confirmation: _confirmation,
+                enabled: !_busy,
+                autofocus: true,
+                onSubmitted: _submit,
               ),
               if (_error != null) ...[
                 const SizedBox(height: 12),

@@ -175,8 +175,19 @@ class _AppShellState extends ConsumerState<AppShell>
     final inner = index == AppShell.kasaTab
         ? widget.kasaNavigator?.currentState
         : null;
-    (inner ?? shell.route.branches[index].navigatorKey.currentState)
-        ?.maybePop();
+    final navigator =
+        inner ?? shell.route.branches[index].navigatorKey.currentState;
+    unawaited(_popOrKasa(index, navigator));
+  }
+
+  /// Bir üst ekrana döner. Kartlar ve Notlar listesi Kasa'nın altında
+  /// değil, yanında durur (ör. + ile eklenen notun listesi); dönülecek ekran
+  /// yoksa Kasa açılır.
+  Future<void> _popOrKasa(int index, NavigatorState? navigator) async {
+    final popped = await navigator?.maybePop() ?? false;
+    if (popped || !mounted || index != AppShell.kasaTab) return;
+    final router = GoRouter.of(context);
+    if (router.state.uri.path != AppRoutes.vault) router.go(AppRoutes.vault);
   }
 
   @override

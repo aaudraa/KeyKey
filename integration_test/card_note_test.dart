@@ -230,15 +230,12 @@ void main() {
       expect(find.text(name), findsNothing);
     }
 
-    for (final (list, name, other) in [
-      ('Notlar', 'Ev Wi-Fi', 'Maaş kartı'),
-      ('Kartlar', 'Maaş kartı', 'Ev Wi-Fi'),
+    // Kasa'nın "Çöp kutusu" bölümünde her türün kendi satırı var.
+    for (final (row, name, other) in [
+      ('Silinen notlar', 'Ev Wi-Fi', 'Maaş kartı'),
+      ('Silinen kartlar', 'Maaş kartı', 'Ev Wi-Fi'),
     ]) {
-      await openList(list);
-      await pumpUntilFound(tester, find.byTooltip('Diğer işlemler'));
-      await tester.tap(find.byTooltip('Diğer işlemler'));
-      await pumpUntilFound(tester, find.text('Çöp kutusu'));
-      await tapText(tester, 'Çöp kutusu');
+      await openList(row);
       await pumpUntilFound(tester, find.text(name));
       expect(find.text(other), findsNothing);
       await tester.tap(find.byTooltip('Diğer işlemler'));

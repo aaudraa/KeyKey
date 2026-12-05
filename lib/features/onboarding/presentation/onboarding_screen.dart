@@ -5,7 +5,6 @@ import 'package:keykey/app/router.dart';
 import 'package:keykey/app/ui/keykey_logo.dart';
 import 'package:keykey/app/ui/kk_backdrop.dart';
 import 'package:keykey/app/ui/kk_bars.dart';
-import 'package:keykey/app/ui/kk_glass.dart';
 import 'package:keykey/app/ui/kk_metrics.dart';
 import 'package:keykey/app/ui/kk_motion.dart';
 import 'package:keykey/core/crypto/crypto_exceptions.dart';
@@ -230,21 +229,19 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   List<Widget> _passwordStep(AppLocalizations l10n) {
     return [
+      const SizedBox(height: 16),
       const Center(child: KeyKeyLogo(size: 72)),
       const SizedBox(height: 16),
       Text(l10n.setupIntro),
       const SizedBox(height: 12),
       RecoveryWarningCard(text: l10n.setupPasswordWarning),
       const SizedBox(height: 16),
-      GlassSurface(
-        padding: const EdgeInsets.all(12),
-        child: NewPasswordFields(
-          password: _password,
-          confirmation: _confirmation,
-          enabled: !_busy,
-          autofocus: true,
-          onSubmitted: _create,
-        ),
+      NewPasswordFields(
+        password: _password,
+        confirmation: _confirmation,
+        enabled: !_busy,
+        autofocus: true,
+        onSubmitted: _create,
       ),
       if (_error != null) ...[const SizedBox(height: 12), _ErrorText(_error!)],
       const SizedBox(height: 8),

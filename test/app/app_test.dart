@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keykey/app/app.dart';
+import 'package:keykey/app/router.dart';
+import 'package:keykey/app/ui/glass_nav_bar.dart';
 import 'package:keykey/app/ui/kk_snack.dart';
 import 'package:keykey/features/home/presentation/home_screen.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
+import 'package:keykey/features/vault/presentation/kasa_screen.dart';
 import 'package:sodium/sodium_sumo.dart';
 
 import '../support/fake_vault_service.dart';
@@ -52,17 +55,37 @@ void main() {
     expect(find.byType(KkSnack), findsNothing);
   });
 
+  // Telefon denemesinde değil, uçtan uca testte görüldü (2026-12-05): +
+  // ile kaydedilen notun listesinde Kasa sekmesine dokunmak Kasa'ya
+  // dönmüyordu; listenin altında Kasa ekranı yoktu.
+  for (final location in [AppRoutes.notes, AppRoutes.cards, AppRoutes.logins]) {
+    testWidgets('$location altında Kasa yokken Kasa sekmesi Kasaya döner', (
+      tester,
+    ) async {
+      await pumpKeyKey(
+        tester,
+        status: VaultOpen(service.newSession()),
+        service: service,
+        location: location,
+      );
+      expect(find.byType(KasaScreen), findsNothing);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(GlassNavBar),
+          matching: find.byIcon(Icons.wallet_rounded),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(KasaScreen).hitTestable(), findsOneWidget);
+    });
+  }
+
   testWidgets('alt menüden ekranlar arasında geçiliyor', (tester) async {
     await pumpApp(tester, locale: const Locale('tr'));
 
     await tester.tap(find.byIcon(Icons.shield_outlined));
     await tester.pumpAndSettle();
-    expect(
-      find.text(
-        'Henüz 2FA hesabı yok. İlkini kurmak için alttaki + düğmesine dokun.',
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('Henüz 2FA hesabı yok'), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.settings_outlined));
     await tester.pumpAndSettle();

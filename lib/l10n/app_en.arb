@@ -1334,9 +1334,13 @@
       }
     }
   },
-  "otpEmpty": "No 2FA accounts yet. Tap + below to set up the first one.",
+  "otpEmpty": "No 2FA accounts yet",
   "@otpEmpty": {
-    "description": "Empty state of the 2FA list."
+    "description": "Empty state title of the 2FA list."
+  },
+  "otpEmptyBody": "Tap + below to set up the first one.",
+  "@otpEmptyBody": {
+    "description": "Empty state line under otpEmpty."
   },
   "otpDuplicateTitle": "This account is already added",
   "@otpDuplicateTitle": {

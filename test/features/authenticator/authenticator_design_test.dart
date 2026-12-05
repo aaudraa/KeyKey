@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keykey/app/router.dart';
 import 'package:keykey/app/ui/kk_animated_items.dart';
+import 'package:keykey/app/ui/kk_empty_state.dart';
 import 'package:keykey/app/ui/kk_rolling_text.dart';
 import 'package:keykey/app/ui/kk_status_card.dart';
 import 'package:keykey/features/authenticator/data/otp_content.dart';
@@ -106,6 +107,33 @@ void main() {
     await open(tester);
     expect(inScreen(find.byKey(KkItemsView.groupKey)), findsOneWidget);
     expect(inScreen(find.text('Koda dokun, kopyalansın.')), findsOneWidget);
+  });
+
+  testWidgets('hesap yokken simgeli boş durum ve aktarma kısayolu', (
+    tester,
+  ) async {
+    await open(tester, otps: FakeOtpRepository());
+
+    final empty = inScreen(find.byType(KkEmptyState));
+    expect(empty, findsOneWidget);
+    expect(
+      find.descendant(of: empty, matching: find.text('Henüz 2FA hesabı yok')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: empty,
+        matching: find.text('İlkini kurmak için alttaki + düğmesine dokun.'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: empty,
+        matching: find.text('Başka uygulamadan aktar'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('dokununca kopyalar ve son kullanılan 2FA olur', (tester) async {

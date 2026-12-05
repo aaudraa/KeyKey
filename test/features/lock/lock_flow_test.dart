@@ -35,8 +35,7 @@ void main() {
 
   const lockedTitle = 'Tekrar hoş geldin';
   const vaultText = 'Henüz parola yok. Eklemek için alttaki + düğmesine dokun.';
-  const otpEmptyText =
-      'Henüz 2FA hesabı yok. İlkini kurmak için alttaki + düğmesine dokun.';
+  const otpEmptyText = 'Henüz 2FA hesabı yok';
 
   setUpAll(() async {
     sodium = await SodiumSumoInit.init();

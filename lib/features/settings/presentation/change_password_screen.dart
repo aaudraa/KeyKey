@@ -7,7 +7,6 @@ import 'package:keykey/app/secret_field.dart';
 import 'package:keykey/app/ui/kk_backdrop.dart';
 import 'package:keykey/app/ui/kk_bars.dart';
 import 'package:keykey/app/ui/kk_form.dart';
-import 'package:keykey/app/ui/kk_glass.dart';
 import 'package:keykey/app/ui/kk_sheet.dart';
 import 'package:keykey/app/ui/kk_snack.dart';
 import 'package:keykey/core/vault/vault_service.dart';
@@ -177,14 +176,11 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                 textInputAction: TextInputAction.next,
               ),
             ),
-            GlassSurface(
-              padding: const EdgeInsets.all(12),
-              child: NewPasswordFields(
-                password: _password,
-                confirmation: _confirmation,
-                enabled: !_busy,
-                onSubmitted: _submit,
-              ),
+            NewPasswordFields(
+              password: _password,
+              confirmation: _confirmation,
+              enabled: !_busy,
+              onSubmitted: _submit,
             ),
           ],
         ),

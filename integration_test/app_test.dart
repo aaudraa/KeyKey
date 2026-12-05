@@ -59,25 +59,31 @@ void main() {
     );
   }
 
+  /// Alt menüdeki simge; ekranların kendi simgeleriyle karışmasın.
+  Finder inNav(IconData icon) => find.descendant(
+    of: find.byType(GlassNavBar),
+    matching: find.byIcon(icon),
+  );
+
   testWidgets('uygulama açılıyor ve ekranlar arasında geçiliyor', (
     tester,
   ) async {
     await tester.pumpWidget(openApp());
     await tester.pumpAndSettle();
     // Açılışta Ana sayfa seçili; sekmeler sırayla.
-    expect(find.byIcon(Icons.home_rounded), findsOneWidget);
+    expect(inNav(Icons.home_rounded), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.wallet_outlined));
+    await tester.tap(inNav(Icons.wallet_outlined));
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.wallet_rounded), findsOneWidget);
+    expect(inNav(Icons.wallet_rounded), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.shield_outlined));
+    await tester.tap(inNav(Icons.shield_outlined));
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.shield_rounded), findsOneWidget);
+    expect(inNav(Icons.shield_rounded), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await tester.tap(inNav(Icons.settings_outlined));
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.settings_rounded), findsOneWidget);
+    expect(inNav(Icons.settings_rounded), findsOneWidget);
   });
 
   testWidgets('tema sistem ayarını izliyor', (tester) async {

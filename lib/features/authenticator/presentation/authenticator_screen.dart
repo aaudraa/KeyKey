@@ -13,6 +13,7 @@ import 'package:keykey/app/ui/glass_nav_bar.dart';
 import 'package:keykey/app/ui/kk_animated_items.dart';
 import 'package:keykey/app/ui/kk_backdrop.dart';
 import 'package:keykey/app/ui/kk_bars.dart';
+import 'package:keykey/app/ui/kk_empty_state.dart';
 import 'package:keykey/app/ui/kk_glass.dart';
 import 'package:keykey/app/ui/kk_load_failed.dart';
 import 'package:keykey/app/ui/kk_menu.dart';
@@ -367,17 +368,15 @@ class _EmptyAccounts extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(l10n.otpEmpty, textAlign: TextAlign.center),
-        const SizedBox(height: 16),
-        TextButton.icon(
-          icon: const Icon(Icons.download_rounded),
-          label: Text(l10n.otpAddImport),
-          onPressed: () => unawaited(importFromFile(context, ref)),
-        ),
-      ],
+    return KkEmptyState(
+      icon: Icons.shield_outlined,
+      title: l10n.otpEmpty,
+      body: l10n.otpEmptyBody,
+      action: TextButton.icon(
+        icon: const Icon(Icons.download_rounded),
+        label: Text(l10n.otpAddImport),
+        onPressed: () => unawaited(importFromFile(context, ref)),
+      ),
     );
   }
 }

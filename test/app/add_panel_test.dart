@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:keykey/app/router.dart';
 import 'package:keykey/app/ui/add_panel.dart';
 import 'package:keykey/app/ui/glass_nav_bar.dart';
+import 'package:keykey/app/ui/kk_glass.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/vault/data/login_repository.dart';
@@ -248,6 +249,39 @@ void main() {
     final generator = tester.getRect(inBox('Güçlü parola üret'));
     expect(generator.top, greaterThan(card.dy));
   });
+
+  // Emülatörde görüldü (2026-12-05): üretici simgesi koyu zeminde
+  // kayboluyordu, kutucuklar zeminden ayrılmıyordu.
+  for (final dark in [false, true]) {
+    testWidgets('kutucuklar ve üretici simgesi görünür (koyu: $dark)', (
+      tester,
+    ) async {
+      tester.platformDispatcher.platformBrightnessTestValue = dark
+          ? Brightness.dark
+          : Brightness.light;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      await pumpApp(tester);
+      await openPanel(tester);
+      final box = find.byKey(AddPanel.boxKey);
+      final context = tester.element(box);
+      final ink = Theme.of(context).colorScheme.onSurface;
+      final icon = find.descendant(
+        of: box,
+        matching: find.byIcon(Icons.auto_awesome_rounded),
+      );
+      final shown = IconTheme.of(tester.element(icon)).color;
+      expect(tester.widget<Icon>(icon).color ?? shown, ink);
+      final tile = tester.widget<Material>(
+        find
+            .descendant(
+              of: find.byKey(AddPanel.tileKey(AddChoice.password)),
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+      expect(tile.color, KkGlass.of(context).surface2);
+    });
+  }
 
   testWidgets('"Güçlü parola üret" üreticiyi açar, parola kopyalanır', (
     tester,

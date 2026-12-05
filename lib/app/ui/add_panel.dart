@@ -234,6 +234,7 @@ class _AddPanelState extends State<AddPanel> {
                   minimumSize: const Size.fromHeight(52),
                   backgroundColor: glass.surface2,
                   foregroundColor: theme.colorScheme.onSurface,
+                  iconColor: theme.colorScheme.onSurface,
                 ),
                 onPressed: () => widget.onChosen(AddChoice.generator),
                 icon: const Icon(Icons.auto_awesome_rounded),
@@ -415,7 +416,7 @@ class _PanelTile extends StatelessWidget {
     return Opacity(
       opacity: onTap == null ? 0.45 : 1,
       child: Material(
-        color: glass.fill.withValues(alpha: 0.55),
+        color: glass.surface2,
         borderRadius: radius,
         child: InkWell(
           onTap: onTap,
