@@ -16,6 +16,8 @@ import 'package:keykey/features/backup/application/restore_service.dart';
 import 'package:keykey/features/settings/data/app_settings.dart';
 import 'package:keykey/features/sync/application/sync_merger.dart';
 import 'package:keykey/features/sync/application/sync_service.dart';
+import 'package:keykey/features/sync/data/sync_marks.dart';
+import 'package:keykey/features/sync/data/sync_stop_note.dart';
 import 'package:keykey/features/vault/application/recent_records.dart';
 import 'package:keykey/features/vault/data/login_content.dart';
 import 'package:keykey/features/vault/data/login_repository.dart';
@@ -29,6 +31,7 @@ final class FakeSyncTransport implements SyncTransport {
   int writes = 0;
   bool failReads = false;
   bool failWrites = false;
+  bool failDeletes = false;
 
   /// Listelendikten sonra, okunmadan silinecek dosya (başka telefon o an
   /// senkronu kapattı).
@@ -78,6 +81,9 @@ final class FakeSyncTransport implements SyncTransport {
 
   @override
   Future<void> delete(String name) async {
+    if (failDeletes) {
+      throw const SyncTransportException(SyncFailureKind.server);
+    }
     files.remove(name);
   }
 }
@@ -627,8 +633,8 @@ void main() {
   });
 
   test('dur notları senkron dosyası sayılmıyor', () async {
-    // Taşıyıcılar keykey- önekli her dosyayı listeler; notlar okunmaz,
-    // birleştirilmez, cihaz listesine girmez.
+    // Taşıyıcılar keykey- önekli her dosyayı listeler; notlar birleştirilmez,
+    // cihaz listesine girmez.
     final a = await first('a1b2c3');
     await addLogin(a, 1);
     folder
@@ -643,7 +649,9 @@ void main() {
 
     expect(result.issues, isEmpty);
     expect(result.devices.single.self, isTrue);
-    expect(folder.reads, 0);
+    // Yalnızca hepsi notu okunur (açılamadığı için yok sayılır); başka
+    // cihazın notu okunmaz.
+    expect(folder.reads, 1);
   });
 
   test('boş klasöre bu telefonun dosyası yükleniyor', () async {
@@ -861,5 +869,156 @@ void main() {
       a.service.removeDevice(a.settings, '../x'),
       throwsArgumentError,
     );
+  });
+
+  group('dur notu', () {
+    // Tasarım: resources/docs/senkron-durdurma.md, "Eşitlemede not denetimi".
+    late _Phone a;
+    late _Phone b;
+    const bName = 'keykey-sync-b2c3d4.keykey';
+    const bNote = 'keykey-dur-b2c3d4.keykey';
+
+    setUp(() async {
+      a = await first('a1b2c3');
+      await addLogin(a, 1);
+      b = await second(a, 'b2c3d4');
+      await a.sync();
+      await b.sync();
+      expect(await loginIds(b), [1]);
+      await addLogin(a, 2);
+      await a.sync();
+    });
+
+    SyncMarks marks(_Phone phone) =>
+        SyncMarks(store: phone.store, session: phone.session, sodium: sodium);
+
+    void putNote(
+      String name, {
+      Map<String, DateTime>? targets,
+      bool wipe = false,
+      _Phone? by,
+    }) {
+      final writer = by ?? a;
+      final cipher = SyncStopNoteCipher(
+        sodium,
+        writer.session.vaultKey,
+        writer.session.header.vaultId,
+      );
+      try {
+        folder.put(
+          name,
+          cipher.seal(
+            name,
+            SyncStopNote(
+              by: 'a1b2c3',
+              byName: 'Telefon a1b2c3',
+              at: now,
+              wipe: wipe,
+              targets: targets ?? {'b2c3d4': now},
+            ),
+          ),
+        );
+      } finally {
+        cipher.dispose();
+      }
+    }
+
+    Matcher stops({required bool wipe}) => throwsA(
+      isA<SyncStoppedException>()
+          .having((e) => e.wipe, 'wipe', wipe)
+          .having((e) => e.note.by, 'by', 'a1b2c3')
+          .having((e) => e.note.byName, 'byName', 'Telefon a1b2c3'),
+    );
+
+    test('kendi notu olan cihaz duruyor, hiçbir şey indirmiyor', () async {
+      await marks(b).writeEnabledAt(now.subtract(const Duration(hours: 1)));
+      putNote(bNote, wipe: true);
+
+      await expectLater(b.sync(), stops(wipe: true));
+
+      expect(await loginIds(b), [1]);
+      expect(folder.files.keys, isNot(contains(bName)));
+      expect(folder.files.keys, isNot(contains(bNote)));
+      expect(folder.files.keys, contains('keykey-sync-a1b2c3.keykey'));
+    });
+
+    test('hepsi notu duruyor, notu silinmiyor', () async {
+      putNote(SyncStopNote.allFileName);
+
+      await expectLater(b.sync(), stops(wipe: false));
+
+      expect(folder.files.keys, contains(SyncStopNote.allFileName));
+      expect(folder.files.keys, isNot(contains(bName)));
+    });
+
+    test('eski not geri konunca durmuyor', () async {
+      // Sunucu, senkron yeniden açılmadan önceki bir notu geri koydu.
+      await marks(b).writeEnabledAt(now);
+      putNote(
+        bNote,
+        wipe: true,
+        targets: {'b2c3d4': now.subtract(const Duration(seconds: 1))},
+      );
+      putNote(
+        SyncStopNote.allFileName,
+        wipe: true,
+        targets: {'b2c3d4': now.subtract(const Duration(seconds: 1))},
+      );
+
+      await b.sync();
+
+      expect(await loginIds(b), [1, 2]);
+    });
+
+    test('açılış anıyla aynı andaki not geçerli', () async {
+      await marks(b).writeEnabledAt(now);
+      putNote(bNote);
+      await expectLater(b.sync(), stops(wipe: false));
+    });
+
+    test('açılış anı yoksa not geçerli', () async {
+      putNote(bNote, wipe: true);
+      await expectLater(b.sync(), stops(wipe: true));
+    });
+
+    test('hedeflerde olmayan cihaz hepsi notunda yalnızca duruyor', () async {
+      putNote(SyncStopNote.allFileName, wipe: true, targets: {});
+      await expectLater(b.sync(), stops(wipe: false));
+    });
+
+    test(
+      'hedeflerde olmayan cihazı açılışından eski hepsi notu durdurmuyor',
+      () async {
+        await marks(b).writeEnabledAt(now.add(const Duration(minutes: 1)));
+        putNote(SyncStopNote.allFileName, wipe: true, targets: {});
+        await b.sync();
+        expect(await loginIds(b), [1, 2]);
+      },
+    );
+
+    test('hedefi olmayan cihaz notu yok sayılıyor', () async {
+      putNote(bNote, wipe: true, targets: {'0f0f0f': now});
+      await b.sync();
+      expect(await loginIds(b), [1, 2]);
+    });
+
+    test('başka cihazın, başka kasanın ve bozuk not durdurmuyor', () async {
+      putNote('keykey-dur-0f0f0f.keykey', targets: {'0f0f0f': now});
+      final stranger = await first('0f0f0f');
+      putNote(SyncStopNote.allFileName, by: stranger);
+      folder.put(bNote, Uint8List.fromList([1, 2, 3]));
+
+      await b.sync();
+
+      expect(await loginIds(b), [1, 2]);
+      expect(folder.files.keys, contains(bNote));
+    });
+
+    test('silme başarısız olsa da duruyor', () async {
+      putNote(bNote);
+      folder.failDeletes = true;
+      await expectLater(b.sync(), stops(wipe: false));
+      expect(await loginIds(b), [1]);
+    });
   });
 }
