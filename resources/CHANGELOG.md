@@ -31,6 +31,7 @@ KeyKey'deki kullanıcıya görünen değişiklikler. Sürüm numaraları [anlams
 - Parmak izi açıkken doldurmada ve kilit ekranında klavye, parmak izi penceresinden önce bir an açılıp kapanıyor, ekranın yarısı kararıyordu. Klavye artık yalnızca parmak izi iptal edilince ya da başarısız olunca açılır.
 - %200 yazı boyunda arama kutusu yazılanı kırpıyordu.
 - Telefonda kayıt ayrıntısının alttaki düğmeleri ekranın altına oturmuyor, boşlukta duruyordu.
+- Senkron başka cihazdan gelen bir değişikliği yazarken tam o saniyelerde bir kaydı favoriye, çöp kutusuna ya da klasöre almak o değişikliği bu cihazda ezebiliyordu; notlarda ezilen metin kayboluyordu. HOTP de aynı kodu ikinci kez üretebiliyordu.
 
 ## 1.15.1
 

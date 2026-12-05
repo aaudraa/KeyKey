@@ -5,4 +5,4 @@ KeyKey yepyeni bir görünümle karşında!
 • Kilit ekranında parolanı yazdıkça dönen bir kasa kadranı.
 • + panelinden tek dokunuşla güçlü parola üret.
 
-Kasan olduğu gibi duruyor; yalnızca görünüm değişti.
+Senkron kullanıyorsan bütün cihazlarında KeyKey'i güncelle.

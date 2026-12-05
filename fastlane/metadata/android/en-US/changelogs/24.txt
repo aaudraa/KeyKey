@@ -5,4 +5,4 @@ KeyKey has a brand new look!
 • A vault dial on the lock screen that turns as you type your password.
 • Generate a strong password with one tap from the + panel.
 
-Your vault stays exactly as it was; only the look changed.
+If you use sync, update KeyKey on all your devices.
