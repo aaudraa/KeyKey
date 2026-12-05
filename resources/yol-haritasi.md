@@ -284,7 +284,7 @@ Proje sahibinin 2026-12-05'te istediği üç iş. Sürüm 1.17.0. Tasarım: [Sen
 - [x] Kaldır ve Bütün cihazlarda kapat (verileri koru / sil)
 - [x] Duran cihaz: durma bilgisi, kasanın silinmesi
 - [x] Ayarlar ekranının yeni bölümleri
-- [ ] Belgeler (güvenlik tasarımı, senkron, Google Drive, kılavuz), testler, son inceleme
+- [x] Belgeler (güvenlik tasarımı, senkron, Google Drive, kılavuz), testler, son inceleme
 - [ ] Telefon ve Windows arasında Drive ile deneme (proje sahibi) ve 1.17.0 yayını
 
 **Bitti sayılması için:** Kaldırılan ya da "hepsini kapat"la durdurulan cihaz bir sonraki eşitlemede kapanıyor, "sil" seçildiyse kasası siliniyor; eski not geri konunca hiçbir cihazın kasası silinmiyor, hedeflenen cihaz durmuyor; ayarlar yeni düzende; kontroller ve CI yeşil.
