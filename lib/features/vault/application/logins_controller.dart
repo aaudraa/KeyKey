@@ -239,6 +239,20 @@ class LoginsController extends Notifier<LoginsState> {
   Future<void> restore(LoginItem item) =>
       _updateMetadata(item, (content) => content.copyWith(trashedAt: null));
 
+  /// Bağlı uygulamaların simgelerini kaydın en son haline ekler. Kayıt
+  /// artık yoksa (silindi) yazmaz: arka plandaki bir iş silinen kaydı geri
+  /// getirmesin.
+  Future<void> attachAppIcons(
+    LoginItem item,
+    Map<String, Uint8List> icons,
+  ) async {
+    await _settled();
+    final current = this.current(item);
+    if (current == null) return;
+    final updated = await _openRepository.attachAppIcons(current, icons);
+    if (updated != null && this.current(updated) != null) _swap(updated);
+  }
+
   /// Kaydın durumdaki en son hali; liste yüklü değilse ya da kayıt artık
   /// yoksa (kalıcı silindi) `null`.
   LoginItem? current(LoginItem item) {

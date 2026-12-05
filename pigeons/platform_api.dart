@@ -240,6 +240,10 @@ abstract class AppPackagesApi {
   /// KeyKey onu göremiyorsa (ana ekranda simgesi yok) `null`.
   Uint8List? appIcon(String packageName, int sizePx);
 
+  /// Kayda konacak simge: [sizePx] boyutunda, küçük olsun diye kayıplı
+  /// WebP. Uygulama yoksa `null`. Windows'ta her zaman `null`.
+  Uint8List? appIconWebp(String packageName, int sizePx);
+
   /// KeyKey'in sürüm adı.
   String versionName();
 

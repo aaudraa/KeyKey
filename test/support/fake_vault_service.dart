@@ -335,6 +335,15 @@ class FakeAppPackages implements AppPackages {
   Future<Uint8List?> appIcon(String packageName) async =>
       installed.contains(packageName) ? fakeIconPng : null;
 
+  /// [recordIcon]'a sorulan paketler.
+  final List<String> recordIconCalls = [];
+
+  @override
+  Future<Uint8List?> recordIcon(String packageName) async {
+    recordIconCalls.add(packageName);
+    return installed.contains(packageName) ? fakeIconPng : null;
+  }
+
   @override
   Future<String> versionName() async => version;
 
@@ -497,6 +506,28 @@ class FakeLoginRepository implements LoginRepository {
     if (metadataError case final error?) throw error;
     return await _replace(item, content);
   }
+
+  @override
+  Future<LoginItem?> attachAppIcons(
+    LoginItem item,
+    Map<String, Uint8List> icons,
+  ) async {
+    final content = item.content.withAppIcons(icons);
+    if (content == null) return null;
+    attachedIcons++;
+    final updated = LoginItem(
+      id: item.id,
+      content: content,
+      createdAt: item.createdAt,
+      updatedAt: item.updatedAt.add(const Duration(milliseconds: 1)),
+    );
+    final index = items.indexWhere((other) => listEquals(other.id, item.id));
+    if (index >= 0) items[index] = updated;
+    return updated;
+  }
+
+  /// [attachAppIcons]'ın kaç kez yazdığı.
+  int attachedIcons = 0;
 
   @override
   Future<void> deletePermanently(LoginItem item) async {

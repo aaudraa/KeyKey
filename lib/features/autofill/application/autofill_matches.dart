@@ -50,7 +50,7 @@ final autofillMatchesProvider = FutureProvider<LoginMatches>((ref) async {
   // başka bir siteye ait olabilir); ağa da çıkılmaz.
   final usesAppSites = target.certsSha256.isNotEmpty && !target.showsWebPage;
   final appSites = usesAppSites
-      ? await _appDomains(bridge, target.packageName)
+      ? await appDomainsOf(bridge, target.packageName)
       : const <AppDomain>[];
   final verifyOnline = usesAppSites && await verifySitesOnlineEnabled(ref);
   if (appSites.isEmpty && !verifyOnline) {
@@ -115,7 +115,8 @@ final autofillMatchesProvider = FutureProvider<LoginMatches>((ref) async {
   return await match();
 });
 
-Future<List<AppDomain>> _appDomains(
+/// Uygulamanın bildirdiği alan adları; okunamazsa boş.
+Future<List<AppDomain>> appDomainsOf(
   AutofillBridge bridge,
   String packageName,
 ) async {

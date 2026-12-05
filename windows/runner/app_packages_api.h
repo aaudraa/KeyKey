@@ -15,6 +15,8 @@ class WindowsAppPackages : public AppPackagesApi {
  public:
   ErrorOr<std::optional<std::vector<uint8_t>>> AppIcon(
       const std::string& package_name, int64_t size_px) override;
+  ErrorOr<std::optional<std::vector<uint8_t>>> AppIconWebp(
+      const std::string& package_name, int64_t size_px) override;
   ErrorOr<std::string> VersionName() override;
   ErrorOr<std::string> DeviceModel() override;
 };

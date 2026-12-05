@@ -48,9 +48,13 @@ class RecordAvatar extends ConsumerWidget {
     final packageName = (login == null || login.apps.isEmpty)
         ? null
         : login.apps.first.packageName;
-    final appIcon = packageName == null
-        ? null
-        : ref.watch(appIconProvider(packageName)).value;
+    // Önce telefondaki güncel simge; yoksa (masaüstü, uygulama kaldırılmış)
+    // kayıtla taşınan simge.
+    final appIcon =
+        (packageName == null
+            ? null
+            : ref.watch(appIconProvider(packageName)).value) ??
+        login?.apps.map((app) => app.icon).nonNulls.firstOrNull;
 
     final Widget child;
     if (appIcon != null) {

@@ -33,6 +33,9 @@ final class _FakePackages implements AppPackages {
   }
 
   @override
+  Future<Uint8List?> recordIcon(String packageName) async => null;
+
+  @override
   Future<String> versionName() async => '1.0.0';
 
   @override
@@ -106,6 +109,34 @@ void main() {
     );
     expect(find.byType(Image), findsNothing);
     expect(find.text('O'), findsOneWidget);
+  });
+
+  // Proje sahibi (2026-12-04): telefonda bağlanan uygulamaların logoları
+  // bilgisayarda gelmiyordu. Simge kayıtla taşınır; uygulama burada yoksa
+  // (masaüstü, kaldırılmış uygulama) kayıttaki simge gösterilir.
+  testWidgets('uygulama burada yoksa kayıttaki simge gösterilir', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _FakePackages({}),
+      LoginContent(name: 'Oyun', apps: [_app.withIcon(_png)]),
+      'Oyun',
+    );
+    expect(find.byType(Image), findsOneWidget);
+    expect(find.text('O'), findsNothing);
+  });
+
+  testWidgets('telefondaki simge okunamazsa kayıttaki gösterilir', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _FakePackages({}, fail: true),
+      LoginContent(name: 'Oyun', apps: [_app.withIcon(_png)]),
+      'Oyun',
+    );
+    expect(find.byType(Image), findsOneWidget);
   });
 
   testWidgets('bağlı uygulama yoksa baş harf, ekran okuyucu okumaz', (

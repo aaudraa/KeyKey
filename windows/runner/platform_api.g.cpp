@@ -2936,6 +2936,45 @@ void AppPackagesApi::SetUp(
     }
   }
   {
+    BasicMessageChannel<> channel(binary_messenger, "dev.flutter.pigeon.keykey.AppPackagesApi.appIconWebp" + prepended_suffix, &GetCodec());
+    if (api != nullptr) {
+      channel.SetMessageHandler([api](const EncodableValue& message, const ::flutter::MessageReply<EncodableValue>& reply) {
+        try {
+          const auto& args = std::get<EncodableList>(message);
+          const auto& encodable_package_name_arg = args.at(0);
+          if (encodable_package_name_arg.IsNull()) {
+            reply(WrapError("package_name_arg unexpectedly null."));
+            return;
+          }
+          const auto& package_name_arg = std::get<std::string>(encodable_package_name_arg);
+          const auto& encodable_size_px_arg = args.at(1);
+          if (encodable_size_px_arg.IsNull()) {
+            reply(WrapError("size_px_arg unexpectedly null."));
+            return;
+          }
+          const int64_t size_px_arg = encodable_size_px_arg.LongValue();
+          ErrorOr<std::optional<std::vector<uint8_t>>> output = api->AppIconWebp(package_name_arg, size_px_arg);
+          if (output.has_error()) {
+            reply(WrapError(output.error()));
+            return;
+          }
+          EncodableList wrapped;
+          auto output_optional = std::move(output).TakeValue();
+          if (output_optional) {
+            wrapped.push_back(EncodableValue(std::move(output_optional).value()));
+          } else {
+            wrapped.push_back(EncodableValue());
+          }
+          reply(EncodableValue(std::move(wrapped)));
+        } catch (const std::exception& exception) {
+          reply(WrapError(exception.what()));
+        }
+      });
+    } else {
+      channel.SetMessageHandler(nullptr);
+    }
+  }
+  {
     BasicMessageChannel<> channel(binary_messenger, "dev.flutter.pigeon.keykey.AppPackagesApi.versionName" + prepended_suffix, &GetCodec());
     if (api != nullptr) {
       channel.SetMessageHandler([api](const EncodableValue& message, const ::flutter::MessageReply<EncodableValue>& reply) {

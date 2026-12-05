@@ -56,4 +56,60 @@ void main() {
       expect(siteFromPackageName('com.kötü_ad!', psl), isNull);
     });
   });
+
+  group('saveSiteCandidates', () {
+    test('bildirilen doğrulanmamış alan adları ve türetilen site', () {
+      expect(
+        saveSiteCandidates(
+          packageName: 'com.github.android',
+          domains: [
+            AppDomain(host: '*.github.com', verified: false),
+            AppDomain(host: 'gist.github.com', verified: false),
+            AppDomain(host: 'githubusercontent.com', verified: true),
+          ],
+          suffixes: psl,
+        ),
+        ['gist.github.com'],
+      );
+    });
+
+    test('bildirilen yoksa türetilen site; IP ve geçersiz atılır', () {
+      expect(
+        saveSiteCandidates(
+          packageName: 'tr.com.garanti.cep',
+          domains: [
+            AppDomain(host: '10.0.0.1', verified: false),
+            AppDomain(host: 'com', verified: false),
+          ],
+          suffixes: psl,
+        ),
+        ['garanti.com.tr'],
+      );
+    });
+
+    test('en fazla dört site, site adına göre sıralı', () {
+      expect(
+        saveSiteCandidates(
+          packageName: 'x.y',
+          domains: [
+            for (final name in ['e', 'd', 'c', 'b', 'a'])
+              AppDomain(host: '$name.com', verified: false),
+          ],
+          suffixes: psl,
+        ),
+        ['a.com', 'b.com', 'c.com', 'd.com'],
+      );
+    });
+  });
+
+  group('preferredSite', () {
+    test('türetilen site aralarındaysa o, yoksa alfabetik ilk', () {
+      expect(
+        preferredSite({'b.com', 'github.com'}, 'github.com'),
+        'github.com',
+      );
+      expect(preferredSite({'b.com', 'a.com'}, 'github.com'), 'a.com');
+      expect(preferredSite(const {}, 'github.com'), isNull);
+    });
+  });
 }

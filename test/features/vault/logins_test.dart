@@ -58,6 +58,15 @@ void main() {
     clock: () => now,
   );
 
+  final icon = Uint8List.fromList([
+    0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 7, //
+  ]);
+  LoginApp app({Uint8List? withIcon}) => LoginApp(
+    packageName: 'com.github.android',
+    certsSha256: ['a' * 64],
+    icon: withIcon,
+  );
+
   group('depo', () {
     late VaultSession session;
     late LoginRepository repository;
@@ -104,6 +113,26 @@ void main() {
       expect(read.content.passwordHistory.single.changedAt, now);
       expect(read.updatedAt, now);
       expect(read.createdAt, item.createdAt);
+    });
+
+    // Arka planda eklenen simge, başka cihazda sonradan yapılmış gerçek
+    // bir düzenlemeyi senkronda ezmesin: zaman yalnızca 1 ms ilerler.
+    test('simge eklemek kaydın zamanını yalnızca 1 ms ilerletir', () async {
+      final item = await repository.add(
+        LoginContent(name: 'GitHub', password: 'p', apps: [app()]),
+      );
+      now = now.add(const Duration(days: 3));
+
+      await repository.attachAppIcons(item, {'com.github.android': icon});
+
+      final read = (await repository.loadAll()).items.single;
+      expect(read.content.apps.single.icon, icon);
+      expect(read.content.password, 'p');
+      expect(read.content.passwordHistory, isEmpty);
+      expect(
+        read.updatedAt,
+        item.updatedAt.add(const Duration(milliseconds: 1)),
+      );
     });
 
     test('favori ve çöp kutusu geçmişe dokunmuyor', () async {
@@ -339,6 +368,61 @@ void main() {
 
     LoginsController controller() =>
         container.read(loginsControllerProvider.notifier);
+
+    test('simge kaydın en son haline eklenir', () async {
+      await loaded();
+      final stale = await controller().add(
+        LoginContent(name: 'GitHub', password: 'eski', apps: [app()]),
+      );
+      await repositoryFor(session)
+          .update(stale, stale.content.copyWith(password: 'yeni'));
+      await controller().reload();
+
+      await controller().attachAppIcons(stale, {'com.github.android': icon});
+
+      final saved = (await repositoryFor(session).loadAll()).items.single;
+      expect(saved.content.password, 'yeni');
+      expect(saved.content.apps.single.icon, icon);
+      final state = await loaded();
+      expect(state.items.single.content.apps.single.icon, icon);
+    });
+
+    test(
+      'simgesi zaten olan ya da bağlı olmayan uygulamaya dokunmaz',
+      () async {
+        await loaded();
+        final item = await controller().add(
+          LoginContent(
+            name: 'GitHub',
+            apps: [app(withIcon: icon)],
+          ),
+        );
+        final other = Uint8List.fromList([...icon, 1]);
+
+        await controller().attachAppIcons(item, {
+          'com.github.android': other,
+          'com.baska.uygulama': other,
+        });
+
+        final saved = (await repositoryFor(session).loadAll()).items.single;
+        expect(saved.content.apps.single.icon, icon);
+        expect(saved.updatedAt, item.updatedAt);
+      },
+    );
+
+    test('silinmiş kayda simge eklenmez, kayıt geri gelmez', () async {
+      await loaded();
+      final item = await controller().add(
+        LoginContent(name: 'GitHub', apps: [app()]),
+      );
+      await repositoryFor(session).deletePermanently(item);
+      await controller().reload();
+
+      await controller().attachAppIcons(item, {'com.github.android': icon});
+
+      expect((await repositoryFor(session).loadAll()).items, isEmpty);
+      expect((await loaded()).items, isEmpty);
+    });
 
     test('kasa açılınca kayıtlar yükleniyor', () async {
       await repositoryFor(session).add(const LoginContent(name: 'A'));

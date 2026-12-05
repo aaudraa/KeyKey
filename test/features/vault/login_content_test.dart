@@ -527,4 +527,92 @@ void main() {
       expect(copy.isTrashed, isFalse);
     });
   });
+
+  // Bağlı uygulamanın simgesi kayıtla (şifreli) taşınır; masaüstünde ve
+  // uygulama kaldırılınca da görünür (proje sahibi, 2026-12-04).
+  group('uygulama simgesi', () {
+    final png = Uint8List.fromList([
+      0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3, //
+    ]);
+    final webp = Uint8List.fromList([
+      ...ascii.encode('RIFF'), 4, 0, 0, 0, ...ascii.encode('WEBP'), 9, //
+    ]);
+
+    LoginContent withIcon(Uint8List? icon) => full.copyWith(
+      apps: [
+        LoginApp(
+          packageName: 'com.example.app',
+          certsSha256: [digest(1)],
+          icon: icon,
+        ),
+      ],
+    );
+
+    test('simgeli kayıt sürüm 4 yazılır ve aynen okunur', () {
+      for (final icon in [png, webp]) {
+        final content = withIcon(icon);
+        final written = json(content);
+        expect(written['version'], LoginContent.iconVersion);
+        final app = (written['apps']! as List).single as Map;
+        expect(app['icon'], base64.encode(icon));
+        final read = LoginContent.fromJsonBytes(content.toJsonBytes());
+        expect(read.apps.single.icon, icon);
+        expectSame(read, content);
+      }
+    });
+
+    test('simgesiz kayıt sürüm 3 kalır; eski sürümler açabilsin', () {
+      final written = json(withIcon(null));
+      expect(written['version'], 3);
+      expect((written['apps']! as List).single, isNot(contains('icon')));
+    });
+
+    test('simge eşitliğe girer', () {
+      expect(withIcon(png).apps, isNot(withIcon(null).apps));
+      expect(withIcon(png).apps, withIcon(Uint8List.fromList(png)).apps);
+    });
+
+    test('sürüm 3 kayıtta simge alanı olamaz', () {
+      final map = json(withIcon(png))..['version'] = 3;
+      expect(
+        () => LoginContent.fromJsonBytes(bytes(map)),
+        throwsA(isA<InvalidLoginContentException>()),
+      );
+    });
+
+    test('sürüm 4 kayıtta simgesiz uygulama da okunur', () {
+      final map = json(withIcon(null))..['version'] = 4;
+      ((map['apps']! as List).single as Map)['icon'] = null;
+      final read = LoginContent.fromJsonBytes(bytes(map));
+      expect(read.apps.single.icon, isNull);
+    });
+
+    test('PNG ya da WebP olmayan, bozuk ya da çok büyük simge okunamaz', () {
+      for (final bad in <Object>[
+        base64.encode([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]),
+        'base64 değil!',
+        base64.encode([...png, ...Uint8List(LoginApp.maxIconBytes)]),
+        42,
+      ]) {
+        final map = json(withIcon(png));
+        ((map['apps']! as List).single as Map)['icon'] = bad;
+        expect(
+          () => LoginContent.fromJsonBytes(bytes(map)),
+          throwsA(isA<InvalidLoginContentException>()),
+          reason: '$bad',
+        );
+      }
+    });
+
+    test('geçersiz simgeyle LoginApp kurulamaz', () {
+      expect(
+        () => LoginApp(
+          packageName: 'com.example.app',
+          certsSha256: [digest(1)],
+          icon: Uint8List.fromList([1, 2, 3]),
+        ),
+        throwsArgumentError,
+      );
+    });
+  });
 }

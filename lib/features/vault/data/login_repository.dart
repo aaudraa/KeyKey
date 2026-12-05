@@ -109,6 +109,28 @@ class LoginRepository {
     return updated;
   }
 
+  /// Bağlı uygulamaların simgelerini ekler (bkz. [LoginContent.withAppIcons]);
+  /// değişen bir şey yoksa yazmaz ve `null` döndürür.
+  ///
+  /// Simge yalnızca görünüş içindir ve arka planda eklenir. Zaman yalnızca
+  /// 1 ms ilerler: senkronda başka cihazda sonradan yapılmış gerçek bir
+  /// düzenlemeyi ezmesin, ama öteki cihazlar simgeli sürümü alsın.
+  Future<LoginItem?> attachAppIcons(
+    LoginItem item,
+    Map<String, Uint8List> icons,
+  ) async {
+    final content = item.content.withAppIcons(icons);
+    if (content == null) return null;
+    final updated = LoginItem(
+      id: item.id,
+      content: content,
+      createdAt: item.createdAt,
+      updatedAt: item.updatedAt.add(const Duration(milliseconds: 1)),
+    );
+    await _write(updated);
+    return updated;
+  }
+
   Future<void> deletePermanently(LoginItem item) =>
       _store.deleteRecord(item.id, deletedAt: _clock());
 

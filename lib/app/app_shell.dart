@@ -19,6 +19,7 @@ import 'package:keykey/features/generator/presentation/generator_sheet.dart';
 import 'package:keykey/features/lock/presentation/lock_dial.dart';
 import 'package:keykey/features/sync/application/sync_controller.dart';
 import 'package:keykey/features/sync/presentation/sync_screen.dart';
+import 'package:keykey/features/vault/application/app_icon_backfill.dart';
 import 'package:keykey/features/vault/application/logins_controller.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
 
@@ -193,6 +194,8 @@ class _AppShellState extends ConsumerState<AppShell>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    // Bağlı uygulamaların simgeleri kayda eklenir (masaüstünde görünsün).
+    ref.watch(appIconBackfillProvider);
     final passwordEnabled = ref.watch(loginsControllerProvider) is LoginsLoaded;
     final otpEnabled = ref.watch(otpsControllerProvider) is OtpsLoaded;
     final showPanel = _open || _panel.isAnimating || _panel.value > 0;

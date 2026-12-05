@@ -1173,6 +1173,11 @@ class AppPackagesApi {
   virtual ErrorOr<std::optional<std::vector<uint8_t>>> AppIcon(
     const std::string& package_name,
     int64_t size_px) = 0;
+  // Kayda konacak simge: [sizePx] boyutunda, küçük olsun diye kayıplı
+  // WebP. Uygulama yoksa `null`. Windows'ta her zaman `null`.
+  virtual ErrorOr<std::optional<std::vector<uint8_t>>> AppIconWebp(
+    const std::string& package_name,
+    int64_t size_px) = 0;
   // KeyKey'in sürüm adı.
   virtual ErrorOr<std::string> VersionName() = 0;
   // Telefonun modeli (`Build.MODEL`); senkron cihaz listesinde gösterilir.

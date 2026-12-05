@@ -14,6 +14,8 @@ KeyKey'deki kullanıcıya görünen değişiklikler. Sürüm numaraları [anlams
 - **+ paneli:** Parola, 2FA kodu, Kart ve Not iri kutucuklarda; altında tek dokunuşla **Güçlü parola üret**.
 - **Kayıt ayrıntısı:** Düzenle, Favori ve Siteyi aç adın altında yuvarlak düğmeler; kullanıcı adını ve parolayı kopyalayan düğmeler en altta.
 - Ana sayfa, Kasa, 2FA ve Ayarlar'ın sağ üstünde kilit düğmesi.
+- **Uygulamadan kaydederken site:** bir uygulamaya kayıt olup girişi KeyKey'e kaydedince uygulamanın doğrulanmış sitesi de kayda adres olarak girer; kayıt o sitede tarayıcıda ve Windows'ta da bulunur. İnternetle doğrulama yalnızca "Siteleri internetten doğrula" açıksa yapılır ve yalnızca uygulamanın kendi sitesine sorulur.
+- **Uygulama logoları her yerde:** bağlı uygulamanın simgesi kayıtla (şifreli) taşınır; Windows'ta ve uygulama telefondan kaldırılınca da görünür. Önceden bağlanmış kayıtlara simge, KeyKey telefonda açıkken kendiliğinden eklenir. Simgeli kayıtları 1.15 ve öncesi okuyamaz; bilgisayardaki KeyKey'i de güncelle.
 
 ### Değişenler
 
@@ -25,6 +27,9 @@ KeyKey'deki kullanıcıya görünen değişiklikler. Sürüm numaraları [anlams
 
 - + ile eklenen bir kartın ya da notun listesindeyken Kasa sekmesine dokunmak Kasa'ya dönmüyordu.
 - + panelinden açılan formlarda ilk kutu bazen klavyeyle odaklanmıyordu.
+- Parmak izi açıkken doldurmada ve kilit ekranında klavye, parmak izi penceresinden önce bir an açılıp kapanıyor, ekranın yarısı kararıyordu. Klavye artık yalnızca parmak izi iptal edilince ya da başarısız olunca açılır.
+- %200 yazı boyunda arama kutusu yazılanı kırpıyordu.
+- Telefonda kayıt ayrıntısının alttaki düğmeleri ekranın altına oturmuyor, boşlukta duruyordu.
 
 ## 1.15.1
 

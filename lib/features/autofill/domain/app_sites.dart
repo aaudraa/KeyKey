@@ -38,3 +38,45 @@ String? siteFromPackageName(String packageName, PublicSuffixList suffixes) {
   }
   return null;
 }
+
+/// Yeni kaydedilen girişe eklenecek site için internetle sorulacak alan
+/// adları: uygulamanın bildirdiği ama Android'in doğrulamadığı alan adları
+/// (joker atılmış) ve paket adından türetilen site. Site başına bir alan
+/// adı (bildirilen, yoksa türetilen; alfabetik ilk), site adına göre sıralı,
+/// en fazla [limit].
+///
+/// Doldurmadaki adaylardan farkı kasaya göre süzülmemesidir: sorulan
+/// yalnızca uygulamanın kendi sitesidir, kasadaki sitelerin listesi ağa
+/// gitmez.
+List<String> saveSiteCandidates({
+  required String packageName,
+  required Iterable<AppDomain> domains,
+  required PublicSuffixList suffixes,
+  int limit = 4,
+}) {
+  final declared = <String, String>{};
+  void add(String host) {
+    final name = DomainName.normalize(host);
+    if (name == null || DomainName.isIpAddress(name)) return;
+    final site = suffixes.registrableDomain(name);
+    if (site == null) return;
+    final current = declared[site];
+    if (current == null || name.compareTo(current) < 0) declared[site] = name;
+  }
+
+  for (final domain in domains) {
+    if (!domain.verified) add(withoutWildcard(domain.host));
+  }
+  final derived = siteFromPackageName(packageName, suffixes);
+  if (derived != null) declared.putIfAbsent(derived, () => derived);
+  final sites = declared.keys.toList()..sort();
+  return [for (final site in sites.take(limit)) declared[site]!];
+}
+
+/// Birden çok doğrulanmış site arasından kayda eklenecek olan: paket
+/// adından türetilen site aralarındaysa o, yoksa alfabetik ilk.
+String? preferredSite(Set<String> sites, String? derived) {
+  if (sites.isEmpty) return null;
+  if (derived != null && sites.contains(derived)) return derived;
+  return (sites.toList()..sort()).first;
+}

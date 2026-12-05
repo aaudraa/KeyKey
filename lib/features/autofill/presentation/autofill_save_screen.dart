@@ -5,9 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:keykey/app/secret_field.dart';
 import 'package:keykey/app/ui/kk_glass.dart';
 import 'package:keykey/app/ui/kk_snack.dart';
+import 'package:keykey/core/platform/app_packages.dart';
 import 'package:keykey/core/vault/vault_session.dart';
 import 'package:keykey/features/autofill/application/autofill_bridge.dart';
 import 'package:keykey/features/autofill/application/autofill_matches.dart';
+import 'package:keykey/features/autofill/application/save_site.dart';
 import 'package:keykey/features/autofill/domain/login_matcher.dart';
 import 'package:keykey/features/autofill/domain/save_draft.dart';
 import 'package:keykey/features/autofill/presentation/autofill_app.dart';
@@ -53,8 +55,10 @@ class _AutofillSaveScreenState extends ConsumerState<AutofillSaveScreen> {
 
   Future<void> _addNew() => _run((controller) async {
     final binding = _binding;
-    final url = binding.url;
-    final app = binding.app;
+    // Tarayıcıda sitenin adresi; uygulamada, bulunduysa uygulamanın
+    // doğrulanmış sitesi.
+    final url = binding.url ?? ref.read(saveSiteProvider).value;
+    final app = await _withIcon(binding.app);
     await controller.add(
       LoginContent(
         name: _name.text.trim(),
@@ -65,6 +69,22 @@ class _AutofillSaveScreenState extends ConsumerState<AutofillSaveScreen> {
       ),
     );
   });
+
+  /// Uygulamanın simgesi kayda girer: masaüstünde ve uygulama kaldırılınca
+  /// da görünsün. Okunamazsa simgesiz bağlanır.
+  Future<LoginApp?> _withIcon(LoginApp? app) async {
+    if (app == null) return null;
+    try {
+      final icon = await ref
+          .read(appPackagesProvider)
+          .recordIcon(app.packageName);
+      return icon != null && LoginApp.isValidIcon(icon)
+          ? app.withIcon(icon)
+          : app;
+    } on Object {
+      return app;
+    }
+  }
 
   /// Eşleşen kaydın parolasını değiştirir; eskisi geçmişe girer.
   Future<void> _updateExisting(LoginItem item) => _run(
@@ -109,7 +129,7 @@ class _AutofillSaveScreenState extends ConsumerState<AutofillSaveScreen> {
     };
     final existing = existingLoginFor(matches, widget.save);
     final app = _binding.app;
-    final url = _binding.url;
+    final url = _binding.url ?? ref.watch(saveSiteProvider).value;
     void cancel() => unawaited(ref.read(autofillBridgeProvider).cancel());
     return AutofillSheetFrame(
       onDismiss: cancel,

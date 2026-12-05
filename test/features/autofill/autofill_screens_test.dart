@@ -743,6 +743,119 @@ void main() {
     AppSettings verifyOnline() =>
         AppSettings.defaults.copyWith(autofillVerifySites: true);
 
+    // Proje sahibi (2026-12-04): bir uygulamaya ilk kez kayıt olurken
+    // KeyKey uygulamayı daha iyi tanısın. Uygulamanın doğrulanmış sitesi
+    // yeni kayda adres olarak girer: kayıt tarayıcıda ve masaüstünde de
+    // eşleşir.
+    group('kaydederken', () {
+      const githubSave = AutofillTarget(
+        packageName: 'com.github.android',
+        appLabel: 'GitHub',
+        certsSha256: [githubCert],
+        save: AutofillSave(username: 'furkan', password: 'yeni-github-1'),
+      );
+
+      LoginItem savedItem() =>
+          logins.items.singleWhere((i) => i.content.username == 'furkan');
+
+      Future<void> save(WidgetTester tester) async {
+        await tester.tap(find.widgetWithText(FilledButton, 'Kaydet'));
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('Android doğruladıysa site internetsiz eklenir', (
+        tester,
+      ) async {
+        final links = FakeAssetLinks({'github.com': approving});
+        await pumpAutofill(
+          tester,
+          status: VaultOpen(service.newSession()),
+          target: githubSave,
+          domains: [AppDomain(host: '*.github.com', verified: true)],
+          assetLinks: links,
+        );
+        expect(
+          find.text('Bağlanacak site: https://github.com'),
+          findsOneWidget,
+        );
+        await save(tester);
+        expect(savedItem().content.urls, ['https://github.com']);
+        expect(
+          savedItem().content.apps.single.packageName,
+          githubSave.packageName,
+        );
+        expect(links.asked, isEmpty);
+      });
+
+      testWidgets('ayar açıkken uygulamanın sitesi internetten doğrulanır', (
+        tester,
+      ) async {
+        settings.settings = verifyOnline();
+        final links = FakeAssetLinks({'github.com': approving});
+        await pumpAutofill(
+          tester,
+          status: VaultOpen(service.newSession()),
+          target: githubSave,
+          assetLinks: links,
+        );
+        expect(links.asked, ['github.com']);
+        await save(tester);
+        expect(savedItem().content.urls, ['https://github.com']);
+      });
+
+      testWidgets('ayar kapalıyken internete çıkılmaz, site eklenmez', (
+        tester,
+      ) async {
+        final links = FakeAssetLinks({'github.com': approving});
+        await pumpAutofill(
+          tester,
+          status: VaultOpen(service.newSession()),
+          target: githubSave,
+          assetLinks: links,
+        );
+        await save(tester);
+        expect(links.asked, isEmpty);
+        expect(savedItem().content.urls, isEmpty);
+      });
+
+      testWidgets('site uygulamayı onaylamıyorsa eklenmez', (tester) async {
+        settings.settings = verifyOnline();
+        await pumpAutofill(
+          tester,
+          status: VaultOpen(service.newSession()),
+          target: githubSave,
+          domains: [AppDomain(host: 'github.com', verified: false)],
+          assetLinks: FakeAssetLinks({'github.com': null}),
+        );
+        expect(find.textContaining('Bağlanacak site'), findsNothing);
+        await save(tester);
+        expect(savedItem().content.urls, isEmpty);
+      });
+
+      testWidgets('web sayfası gösteren uygulamada site eklenmez', (
+        tester,
+      ) async {
+        settings.settings = verifyOnline();
+        final links = FakeAssetLinks({'github.com': approving});
+        await pumpAutofill(
+          tester,
+          status: VaultOpen(service.newSession()),
+          target: const AutofillTarget(
+            packageName: 'com.github.android',
+            appLabel: 'GitHub',
+            certsSha256: [githubCert],
+            inWebView: true,
+            save: AutofillSave(username: 'furkan', password: 'yeni-github-1'),
+          ),
+          domains: [AppDomain(host: 'github.com', verified: true)],
+          assetLinks: links,
+        );
+        await save(tester);
+        expect(links.asked, isEmpty);
+        expect(savedItem().content.urls, isEmpty);
+      });
+    });
+
     testWidgets('Android doğruladıysa liste açılmadan doldurulup bağlanıyor', (
       tester,
     ) async {
