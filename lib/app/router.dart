@@ -323,11 +323,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.unavailable,
         builder: (context, state) => const UnavailableScreen(),
       ),
-      StatefulShellRoute.indexedStack(
+      StatefulShellRoute(
         builder: (context, state, navigationShell) => AppShell(
           navigationShell: navigationShell,
           kasaNavigator: desktop ? kasaNavigator : null,
         ),
+        navigatorContainerBuilder: _branchStack,
         branches: [
           StatefulShellBranch(
             routes: [
@@ -720,3 +721,28 @@ List<RouteBase> _kasaSplit({
         ),
       ]
     : routes;
+
+/// Sekmeler üst üste durur, yalnızca etkini görünür (`indexedStack` gibi).
+/// Gizli sekmelerin Hero'ları da kapalıdır: kök gezginde açılan bir ayrıntı
+/// (ör. ana sayfa aramasından) Kasa sekmesinde açık kalan listedeki aynı
+/// kaydın avatarıyla çakışıyordu.
+Widget _branchStack(
+  BuildContext context,
+  StatefulNavigationShell navigationShell,
+  List<Widget> children,
+) {
+  final current = navigationShell.currentIndex;
+  return IndexedStack(
+    index: current,
+    children: [
+      for (final (index, child) in children.indexed)
+        Offstage(
+          offstage: index != current,
+          child: TickerMode(
+            enabled: index == current,
+            child: HeroMode(enabled: index == current, child: child),
+          ),
+        ),
+    ],
+  );
+}

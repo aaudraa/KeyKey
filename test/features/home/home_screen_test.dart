@@ -247,6 +247,27 @@ void main() {
     expect(inHome(find.text('GitLab')), findsOneWidget);
   });
 
+  // Son inceleme (2026-12-05): Parolalar listesi Kasa sekmesinde açık
+  // kalmışken ana sayfa aramasından aynı kayıt açılınca iki Hero aynı
+  // etiketi taşıyordu (hata ayıklamada çerçeve hatası, yayında avatar gizli
+  // sekmeden uçuyordu).
+  testWidgets('Kasada liste açıkken aramadan ayrıntı açılır, Hero çakışmaz', (
+    tester,
+  ) async {
+    await pumpHome(tester, logins: [login(1, 'GitHub')]);
+    final router = GoRouter.of(tester.element(find.byType(HomeScreen)))
+      ..go(AppRoutes.logins);
+    await settle(tester);
+    router.go(AppRoutes.home);
+    await settle(tester);
+    await tester.enterText(inHome(find.byType(TextField)), 'git');
+    await settle(tester);
+    await tester.tap(inHome(find.text('GitHub')));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(LoginDetailScreen), findsOneWidget);
+  });
+
   for (final (width, scale) in [(320.0, 1.0), (360.0, 2.0)]) {
     testWidgets('$width dp ve ${scale}x yazıda taşma yok', (tester) async {
       tester.view.physicalSize = Size(width * 3, 800 * 3);

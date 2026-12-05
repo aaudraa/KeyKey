@@ -43,6 +43,51 @@ void main() {
     expect(tester.getSize(find.byType(TextField)).height, 52);
   });
 
+  // Son inceleme (2026-12-05): %200 yazıda kutu 52'de sabit kalıyor,
+  // yazılan 20 boya sıkışıp kırpılıyor, ipucu kutunun üstüne taşıyordu.
+  testWidgets('%200 yazıda arama kutusu büyür, yazı ve ipucu içinde kalır', (
+    tester,
+  ) async {
+    final search = TextEditingController(text: 'github');
+    addTearDown(search.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          theme: AppTheme.light,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: MediaQuery(
+            data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+            child: Scaffold(
+              body: Center(
+                child: SecretField(
+                  controller: search,
+                  label: 'Kasada ara',
+                  obscure: false,
+                  search: true,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final box = tester.getRect(find.byType(TextField));
+    final text = tester.getRect(find.byType(EditableText));
+    final style = tester.widget<EditableText>(find.byType(EditableText)).style;
+    final line =
+        const TextScaler.linear(2).scale(style.fontSize!) *
+        (style.height ?? 1.2);
+    expect(text.height, greaterThanOrEqualTo(line - 1));
+    expect(text.top, greaterThanOrEqualTo(box.top));
+    expect(text.bottom, lessThanOrEqualTo(box.bottom));
+    search.clear();
+    await tester.pump();
+    final hint = tester.getRect(find.text('Kasada ara'));
+    expect(hint.top, greaterThanOrEqualTo(box.top));
+    expect(hint.bottom, lessThanOrEqualTo(box.bottom));
+  });
+
   late RecordingClipboard clipboard;
   late List<MethodCall> platformCalls;
   late TextEditingController controller;

@@ -8,8 +8,9 @@ import 'package:keykey/app/ui/kk_split_view.dart';
 
 /// Kayıt ayrıntısının altında sabit duran eylem çubuğu: ikincil düğme
 /// solda, ana düğme sağda ve daha geniş; arkasında zemine doğru bir geçiş
-/// (tasarım belgesi, "Kayıt ayrıntısı"). Telefonda alttaki menünün üstünde
-/// durur.
+/// (tasarım belgesi, "Kayıt ayrıntısı"). Telefonda ayrıntı menünün üstünü
+/// örter, çubuk ekranın altına oturur; menü görünürken (masaüstünün dar
+/// penceresi) menünün üstünde durur.
 class DetailActionBar extends StatelessWidget {
   const new({
     required this.primaryLabel,
@@ -37,9 +38,15 @@ class DetailActionBar extends StatelessWidget {
   final String? primarySemantics;
   final String? secondarySemantics;
 
-  static double _bottom(BuildContext context) => kkIsWide(context)
-      ? math.max(16, MediaQuery.paddingOf(context).bottom)
-      : navClearance(context);
+  static double _bottom(BuildContext context) {
+    final navigator = Navigator.maybeOf(context);
+    final coversNav =
+        navigator == null ||
+        navigator == Navigator.maybeOf(context, rootNavigator: true);
+    return kkIsWide(context) || coversNav
+        ? math.max(16, MediaQuery.paddingOf(context).bottom)
+        : navClearance(context);
+  }
 
   @override
   Widget build(BuildContext context) {

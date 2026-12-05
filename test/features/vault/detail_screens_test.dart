@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:keykey/app/router.dart';
+import 'package:keykey/app/ui/glass_nav_bar.dart';
 import 'package:keykey/app/ui/kk_backdrop.dart';
 import 'package:keykey/app/ui/kk_palette.dart';
 import 'package:keykey/app/ui/kk_round_action.dart';
@@ -359,6 +360,31 @@ void main() {
       );
     });
   });
+
+  // Son inceleme (2026-12-05): telefonda ayrıntı menünün üstünü örter;
+  // eylem çubuğu menü yokken de menünün yüksekliği kadar havada duruyordu.
+  for (final (kind, location) in [
+    ('parola', () => AppRoutes.vaultItem(loginIdHex(logins.items.first.id))),
+    ('kart', () => AppRoutes.cardItem(loginIdHex(cards.items.first.id))),
+    ('not', () => AppRoutes.noteItem(loginIdHex(notes.items.first.id))),
+  ]) {
+    testWidgets('telefonda $kind ayrıntısının eylem çubuğu ekranın altında', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(390, 844) * 3
+        ..devicePixelRatio = 3
+        ..padding = const FakeViewPadding(bottom: 34 * 3);
+      addTearDown(tester.view.reset);
+      await open(tester, location());
+      expect(find.byType(GlassNavBar).hitTestable(), findsNothing);
+      final button = find.descendant(
+        of: find.byType(DetailActionBar),
+        matching: find.bySubtype<ButtonStyleButton>(),
+      );
+      expect(tester.getRect(button.last).bottom, moreOrLessEquals(844 - 34));
+    });
+  }
 
   testWidgets('kart ayrıntısı ekran kapanınca yeni hata bırakmaz', (
     tester,
