@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:keykey/app/router.dart';
 import 'package:keykey/app/ui/add_panel.dart';
 import 'package:keykey/app/ui/glass_nav_bar.dart';
+import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/vault/data/login_repository.dart';
 import 'package:keykey/features/vault/presentation/card_edit_screen.dart';
@@ -179,6 +180,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Parola'), findsOneWidget);
     expect(find.text('QR kodu tara'), findsNothing);
+  });
+
+  testWidgets('kamerası olmayan platformda "QR kodu tara" yok', (tester) async {
+    await pumpKeyKey(
+      tester,
+      status: VaultOpen(service.newSession()),
+      service: service,
+      extraOverrides: [
+        platformCapabilitiesProvider.overrideWithValue(
+          PlatformCapabilities.windows,
+        ),
+      ],
+    );
+    await openPanel(tester);
+    await tester.tap(find.text('2FA kodu'));
+    await tester.pumpAndSettle();
+    expect(find.text('QR kodu tara'), findsNothing);
+    expect(find.text('Görseldeki QR kodunu oku'), findsOneWidget);
+    expect(find.text('Anahtarı elle gir'), findsOneWidget);
   });
 
   testWidgets('"Anahtarı elle gir" 2FA formunu, "QR kodu tara" taramayı açar', (

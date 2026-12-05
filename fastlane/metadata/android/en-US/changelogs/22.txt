@@ -1,0 +1,6 @@
+What's new
+• Sync with Google Drive: pick your Google account and your vault stays encrypted in your own Drive.
+• Windows version: open the same vault on your computer.
+• Many fixes in autofill, import and sync.
+
+When you open the app, you'll be asked once to accept the updated terms of use.

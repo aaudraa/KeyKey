@@ -21,6 +21,9 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 private object PlatformApiPigeonUtils {
 
+  fun createConnectionError(channelName: String): FlutterError {
+    return FlutterError("channel-error",  "Unable to establish connection on channel: '$channelName'.", "")  }
+
   fun wrapResult(result: Any?): List<Any?> {
     return listOf(result)
   }
@@ -466,6 +469,51 @@ data class AppDomain (
 }
 
 /**
+ * Kullanıcının forma yazıp kaydetmeyi onayladığı değerler.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class AutofillSaveValues (
+  val username: String,
+  val password: String
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): AutofillSaveValues {
+      val username = pigeonVar_list[0] as String
+      val password = pigeonVar_list[1] as String
+      return AutofillSaveValues(username, password)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      username,
+      password,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as AutofillSaveValues
+    return PlatformApiPigeonUtils.deepEquals(this.username, other.username) && PlatformApiPigeonUtils.deepEquals(this.password, other.password)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.username)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.password)
+    return result
+  }
+  override fun toString(): String {
+    return "AutofillSaveValues(username=$username, password=$password)"
+  }
+}
+
+/**
  * Doldurma ekranını açan isteğin, kasaya bakmadan bilinen özeti.
  *
  * Kurallar güvenlik tasarımı belgesinin Otomatik doldurma bölümündedir.
@@ -564,51 +612,6 @@ data class AutofillRequestInfo (
   }
   override fun toString(): String {
     return "AutofillRequestInfo(packageName=$packageName, appLabel=$appLabel, certsSha256=$certsSha256, webDomain=$webDomain, webScheme=$webScheme, untrustedWebDomain=$untrustedWebDomain, inWebView=$inWebView, hasUsernameField=$hasUsernameField, hasPasswordField=$hasPasswordField, forCard=$forCard, save=$save)"
-  }
-}
-
-/**
- * Kullanıcının forma yazıp kaydetmeyi onayladığı değerler.
- *
- * Generated class from Pigeon that represents data sent in messages.
- */
-data class AutofillSaveValues (
-  val username: String,
-  val password: String
-)
- {
-  companion object {
-    fun fromList(pigeonVar_list: List<Any?>): AutofillSaveValues {
-      val username = pigeonVar_list[0] as String
-      val password = pigeonVar_list[1] as String
-      return AutofillSaveValues(username, password)
-    }
-  }
-  fun toList(): List<Any?> {
-    return listOf(
-      username,
-      password,
-    )
-  }
-  override fun equals(other: Any?): Boolean {
-    if (other == null || other.javaClass != javaClass) {
-      return false
-    }
-    if (this === other) {
-      return true
-    }
-    val other = other as AutofillSaveValues
-    return PlatformApiPigeonUtils.deepEquals(this.username, other.username) && PlatformApiPigeonUtils.deepEquals(this.password, other.password)
-  }
-
-  override fun hashCode(): Int {
-    var result = javaClass.hashCode()
-    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.username)
-    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.password)
-    return result
-  }
-  override fun toString(): String {
-    return "AutofillSaveValues(username=$username, password=$password)"
   }
 }
 
@@ -1092,12 +1095,12 @@ private open class PlatformApiPigeonCodec : StandardMessageCodec() {
       }
       138.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          AutofillRequestInfo.fromList(it)
+          AutofillSaveValues.fromList(it)
         }
       }
       139.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          AutofillSaveValues.fromList(it)
+          AutofillRequestInfo.fromList(it)
         }
       }
       140.toByte() -> {
@@ -1181,11 +1184,11 @@ private open class PlatformApiPigeonCodec : StandardMessageCodec() {
         stream.write(137)
         writeValue(stream, value.toList())
       }
-      is AutofillRequestInfo -> {
+      is AutofillSaveValues -> {
         stream.write(138)
         writeValue(stream, value.toList())
       }
-      is AutofillSaveValues -> {
+      is AutofillRequestInfo -> {
         stream.write(139)
         writeValue(stream, value.toList())
       }
@@ -1336,6 +1339,18 @@ interface BiometricApi {
  */
 interface ClipboardApi {
   fun copySensitive(text: String, clearAfterMillis: Long)
+  /**
+   * Panodaki görsel, PNG olarak; görsel yoksa `null`. Yalnızca Windows'ta
+   * (panodan QR); Android her zaman `null` döner.
+   */
+  fun readImagePng(): ByteArray?
+  /**
+   * Son [readImagePng]'nin okuduğu görsel panoda hâlâ duruyorsa panoyu
+   * temizler: QR'daki 2FA anahtarı panoda ve pano geçmişinde kalmasın.
+   * Kullanıcı bu arada başka bir şey kopyaladıysa dokunmaz. Android'de
+   * bir şey yapmaz.
+   */
+  fun clearReadImage()
 
   companion object {
     /** The codec used by ClipboardApi. */
@@ -1355,6 +1370,37 @@ interface ClipboardApi {
             val clearAfterMillisArg = args[1] as Long
             val wrapped: List<Any?> = try {
               api.copySensitive(textArg, clearAfterMillisArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.keykey.ClipboardApi.readImagePng$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.readImagePng())
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.keykey.ClipboardApi.clearReadImage$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              api.clearReadImage()
               listOf(null)
             } catch (exception: Throwable) {
               PlatformApiPigeonUtils.wrapError(exception)
@@ -2365,6 +2411,123 @@ interface DriveAuthApi {
         } else {
           channel.setMessageHandler(null)
         }
+      }
+    }
+  }
+}
+/**
+ * Windows penceresinin koruması. Tasarım: `resources/docs/windows.md`,
+ * "Ekran koruması".
+ *
+ * Generated interface from Pigeon that represents a handler of messages from Flutter.
+ */
+interface WindowApi {
+  /**
+   * Pencere ekran görüntüsünde, kayıtta ve paylaşımda görünmez
+   * (`WDA_EXCLUDEFROMCAPTURE`). Varsayılan açık.
+   */
+  fun setCaptureProtection(enabled: Boolean)
+
+  companion object {
+    /** The codec used by WindowApi. */
+    val codec: MessageCodec<Any?> by lazy {
+      PlatformApiPigeonCodec()
+    }
+    /** Sets up an instance of `WindowApi` to handle messages through the `binaryMessenger`. */
+    @JvmOverloads
+    fun setUp(binaryMessenger: BinaryMessenger, api: WindowApi?, messageChannelSuffix: String = "") {
+      val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.keykey.WindowApi.setCaptureProtection$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val enabledArg = args[0] as Boolean
+            val wrapped: List<Any?> = try {
+              api.setCaptureProtection(enabledArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+    }
+  }
+}
+/**
+ * Windows'un kasayı hemen kilitlemesi gereken olayları. Tasarım:
+ * `resources/docs/windows.md`, "Kilit".
+ *
+ * Generated class from Pigeon that represents Flutter messages that can be called from Kotlin.
+ */
+class WindowEventsApi(private val binaryMessenger: BinaryMessenger, private val messageChannelSuffix: String = "") {
+  companion object {
+    /** The codec used by WindowEventsApi. */
+    val codec: MessageCodec<Any?> by lazy {
+      PlatformApiPigeonCodec()
+    }
+  }
+  /** Windows oturumu kilitlendi (Win+L). */
+  suspend fun onSessionLocked()
+{
+    val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+    return suspendCancellableCoroutine { continuation ->
+      val channelName = "dev.flutter.pigeon.keykey.WindowEventsApi.onSessionLocked$separatedMessageChannelSuffix"
+      val channel = BasicMessageChannel<Any?>(binaryMessenger, channelName, codec)
+      channel.send(null) {
+        if (it is List<*>) {
+          if (it.size > 1) {
+            continuation.resumeWithException(FlutterError(it[0] as String, it[1] as String, it[2] as String?))
+          } else {
+            continuation.resume(Unit)
+          }
+        } else {
+          continuation.resumeWithException(PlatformApiPigeonUtils.createConnectionError(channelName))
+        } 
+      }
+    }
+  }
+  /** Ekran kapandı. */
+  suspend fun onDisplayOff()
+{
+    val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+    return suspendCancellableCoroutine { continuation ->
+      val channelName = "dev.flutter.pigeon.keykey.WindowEventsApi.onDisplayOff$separatedMessageChannelSuffix"
+      val channel = BasicMessageChannel<Any?>(binaryMessenger, channelName, codec)
+      channel.send(null) {
+        if (it is List<*>) {
+          if (it.size > 1) {
+            continuation.resumeWithException(FlutterError(it[0] as String, it[1] as String, it[2] as String?))
+          } else {
+            continuation.resume(Unit)
+          }
+        } else {
+          continuation.resumeWithException(PlatformApiPigeonUtils.createConnectionError(channelName))
+        } 
+      }
+    }
+  }
+  /** Bilgisayar uykuya geçiyor. */
+  suspend fun onSuspend()
+{
+    val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+    return suspendCancellableCoroutine { continuation ->
+      val channelName = "dev.flutter.pigeon.keykey.WindowEventsApi.onSuspend$separatedMessageChannelSuffix"
+      val channel = BasicMessageChannel<Any?>(binaryMessenger, channelName, codec)
+      channel.send(null) {
+        if (it is List<*>) {
+          if (it.size > 1) {
+            continuation.resumeWithException(FlutterError(it[0] as String, it[1] as String, it[2] as String?))
+          } else {
+            continuation.resume(Unit)
+          }
+        } else {
+          continuation.resumeWithException(PlatformApiPigeonUtils.createConnectionError(channelName))
+        } 
       }
     }
   }

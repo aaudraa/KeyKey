@@ -11,6 +11,8 @@ Play Console → Büyüme → Mağaza varlığı → **Ana mağaza girişi**. Va
 | Tam açıklama | `full_description.txt` | 4000 karakter |
 | Bu sürümdeki yenilikler | `changelogs/<derleme numarası>.txt` | 500 karakter |
 
+Son güncelleme 2026-12-04: tam açıklama bölüm başlıklarında birer emojiyle, kısa açıklama iki dilde yenilendi; proje sahibi Play Console'a yapıştırıp incelemeye gönderdi.
+
 Play'in metin kuralları: "en iyi", "1 numara" gibi üstünlük iddiaları, başka uygulamaların adlarını anahtar kelime olarak sıralamak ve emoji yığını yasak. İçe aktarma kaynaklarının (Bitwarden, KeePass, Aegis…) adları yalnızca ne yapıldığını anlatmak için geçer.
 
 ## Görseller

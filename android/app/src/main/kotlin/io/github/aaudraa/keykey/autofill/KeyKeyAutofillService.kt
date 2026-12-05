@@ -62,6 +62,22 @@ class KeyKeyAutofillService : AutofillService() {
         callback.onSuccess(lockedResponse(request.id, parsed, inlineSpecs))
     }
 
+    private fun page(parsed: ParsedStructure) = SaveUsername.Page(
+        packageName = parsed.packageName,
+        webDomain = parsed.webDomain,
+        username = parsed.firstValue(FieldKind.USERNAME),
+    )
+
+    /** Son sayfadan önceki doldurma bağlamları (iki adımlı giriş). */
+    private fun earlierPages(request: SaveRequest): List<SaveUsername.Page> =
+        request.fillContexts.dropLast(1).mapNotNull { context ->
+            try {
+                page(StructureParser.parse(context.structure, readValues = true))
+            } catch (error: RuntimeException) {
+                null
+            }
+        }
+
     override fun onSaveRequest(request: SaveRequest, callback: SaveCallback) {
         val structure = request.fillContexts.lastOrNull()?.structure
         val parsed = try {
@@ -79,7 +95,7 @@ class KeyKeyAutofillService : AutofillService() {
             return
         }
         val save = AutofillSaveValues(
-            username = parsed.firstValue(FieldKind.USERNAME).orEmpty(),
+            username = SaveUsername.pick(earlierPages(request) + page(parsed)),
             password = password,
         )
         val token = PendingSaves.put(PendingSave(parsed.withoutValues(), save))

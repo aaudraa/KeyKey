@@ -206,7 +206,15 @@ class SyncService {
       final etag = remote.etag;
       if (etag != null && memory._etags[remote.name] == etag) continue;
       final device = _deviceOf(remote.name);
-      final bytes = await transport.read(remote.name);
+      final Uint8List bytes;
+      try {
+        bytes = await transport.read(remote.name);
+      } on SyncTransportException catch (error) {
+        // Listeyle okuma arasında silindi (o telefon senkronu kapattı ya da
+        // kaldırıldı); tur bu yüzden düşmez.
+        if (error.kind == SyncFailureKind.notFound) continue;
+        rethrow;
+      }
       try {
         downloaded.add((remote, _codec.parse(bytes)));
       } on NewerBackupException {
@@ -252,16 +260,26 @@ class SyncService {
       );
     }
 
-    // Okuma, birleştirme ve yazma tek işlemde: arada kaydedilen bir
-    // değişiklik eski bir plana ezilmez, yerine başka kasa konmuşsa yazılmaz.
-    final (local, plan) = await _store.transaction(() async {
+    // Okuma, birleştirme, yazma ve birleşmiş halin okunması tek işlemde:
+    // arada kaydedilen bir değişiklik eski bir plana ezilmez, yerine başka
+    // kasa konmuşsa yazılmaz. Üst bilgi ile yuva zamanları da aynı anın
+    // görüntüsüdür; araya giren parola değişikliği eski yuvayı yeni zamanla
+    // yükletmez. Oturumun üst bilgisi de işlem içinde güncellenir, böylece
+    // sonra biten bir parola değişikliğinin yazdığını ezmez.
+    final (state, plan) = await _store.transaction(() async {
       final local = await _localState(session);
       final plan = SyncMerger(
         cipher: session.records,
         now: _now(),
       ).merge(local, sources);
-      if (!plan.isEmpty) await _store.applyChanges(plan.changes);
-      return (local, plan);
+      if (plan.isEmpty) {
+        session.header = local.header;
+        return (local, plan);
+      }
+      await _store.applyChanges(plan.changes);
+      final merged = await _localState(session);
+      session.header = merged.header;
+      return (merged, plan);
     });
     issues.addAll(plan.issues);
 
@@ -278,8 +296,6 @@ class SyncService {
       }
     }
 
-    final state = plan.isEmpty ? local : await _localState(session);
-    session.header = state.header;
     final digest = _digest(state);
     final ownListed = listed.any((f) => f.name == _ownName);
     var uploaded = false;

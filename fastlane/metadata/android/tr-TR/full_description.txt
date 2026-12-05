@@ -1,27 +1,37 @@
-KeyKey parolalarını, passkey'lerini ve iki adımlı doğrulama kodlarını telefonunda, şifreli olarak tutar. Hesap yok, KeyKey'in sunucusu yok, reklam ve analitik yok. İnternete yalnızca senin açtığın özellikler çıkar.
+Parolaların, 2FA kodların, kartların ve notların tek bir yerde: telefonundaki şifreli kasada. 🔐
 
-PAROLALAR
-• Kayıt ekleme, düzenleme ve arama; klasörler, sık kullanılanlar, çöp kutusu, özel alanlar
-• Parola üretici ve güç ölçer
-• Zayıf ve tekrar eden parolaları gösteren rapor; isteğe bağlı sızıntı kontrolü (Have I Been Pwned): parolanın kendisi değil, özetinin ilk 5 karakteri gider
-• Banka kartları ve güvenli notlar
+KeyKey için hesap açmazsın. KeyKey'in bir sunucusu yok, reklam ve takip de yok. Kasanı yalnızca senin ana parolan açar.
 
-2FA KODLARI
-• TOTP, HOTP ve Steam Guard kodları; QR tarayarak ya da resimden ekleme
-• Google Authenticator, Aegis ve 2FAS'tan aktarım
+✨ NEDEN KEYKEY
+• Hesap yok: indir, ana parolanı belirle, hemen başla.
+• Verilerin sende kalır: kasa telefonunda durur. Eşitlemek istersen kendi Google Drive'ını ya da kendi sunucunu seçersin; dosya oraya da şifreli gider.
+• Açık kaynak: kodu herkes inceleyebilir (GPL-3.0).
 
-OTOMATİK DOLDURMA VE PASSKEY
-• Android uygulamalarında ve tarayıcılarda parola doldurma ve kaydetme
-• Ödeme formlarında kart doldurma
-• Uygulamalar imza sertifikasıyla eşleşir; şüpheli durumlarda uyarı çıkar
-• Android 14 ve üstünde passkey sağlayıcısı: passkey oluşturma ve onunla giriş
+🔑 GİRİŞLER ZAHMETSİZ
+• Uygulamalarda ve tarayıcıda kullanıcı adını ve parolanı senin yerine doldurur, yeni girişlerini kaydetmeyi önerir.
+• Ödeme sayfalarında kart bilgilerini doldurur.
+• Android 14 ve üstünde passkey oluşturur, passkey ile giriş yapar.
+• Sahte bir uygulama ya da site parolanı isterse seni uyarır: uygulamalar imza sertifikasıyla eşleştirilir.
 
-KİLİT, YEDEK VE SENKRON
-• Ana parola, parmak iziyle açma, otomatik kilitlenme, kurtarma anahtarı
-• Seçtiğin klasöre şifreli yedek ve otomatik yedek
-• Kendi WebDAV sunucun (Nextcloud, ownCloud) üzerinden telefonlar arasında isteğe bağlı, uçtan uca şifreli senkron
-• Bitwarden, KeePass (.kdbx), KeePassXC, Chrome ve Firefox'tan içe aktarma; ayrılmak istersen dışa aktarma
+🔢 2FA KODLARIN DA BURADA
+• TOTP, HOTP ve Steam Guard kodları.
+• QR kodu tara ya da ekran görüntüsünden ekle.
+• Google Authenticator, Aegis ve 2FAS'taki kodlarını tek seferde taşı.
 
-Kasadaki veriler XChaCha20-Poly1305 ile şifrelenir, ana parola Argon2id ile güçlendirilir (libsodium). Kaynak kodu açık (GPL-3.0).
+🛡️ PAROLALARIN NE DURUMDA, GÖR
+• Güçlü parolalar üret, ne kadar güçlü olduğunu anında gör.
+• Zayıf ve tekrar eden parolalarını rapordan bul.
+• İstersen parolalarının bilinen veri sızıntılarında geçip geçmediğine bak (Have I Been Pwned). Bu kontrolde parolanın kendisi gönderilmez; yalnızca özetinin ilk 5 karakteri gider.
 
-KeyKey'in kodunun büyük kısmı bir yapay zekâ kodlama asistanıyla yazıldı. Proje kendi güvenlik denetiminden geçti, ama bağımsız bir denetimden geçmedi. Kasanın şifreli yedeğini düzenli al.
+💻 TELEFON VE BİLGİSAYAR
+• Kasanı telefonların ve bilgisayarın arasında eşitle: Google Drive ya da kendi WebDAV sunucun (Nextcloud, ownCloud).
+• Windows sürümüyle aynı kasayı bilgisayarında da aç.
+
+🔒 KİLİT VE YEDEK
+• Ana parolanla ya da parmak izinle aç; seçtiğin sürenin sonunda kasa kendiliğinden kilitlenir.
+• Ana parolanı unutursan kurtarma anahtarınla yeniden girersin.
+• Seçtiğin klasöre şifreli yedek al ya da otomatik yedeği aç.
+• Bitwarden, KeePass, KeePassXC, Chrome ve Firefox'tan içe aktar; istediğin zaman dışa aktarıp ayrıl.
+
+GÜVENLİK
+Kasa XChaCha20-Poly1305 ile şifrelenir, ana parola Argon2id ile güçlendirilir (libsodium). KeyKey kendi güvenlik incelemesinden geçti ama henüz bağımsız bir denetimden geçmedi; kasanın şifreli yedeğini düzenli almanı öneririz.

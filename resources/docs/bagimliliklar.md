@@ -14,7 +14,7 @@ KeyKey GPL-3.0 ile yayımlanır. Bu yüzden içine giren her şeyin lisansı GPL
 | Güncellik | Doğrudan bağımlılıkların hepsi son kararlı sürümde, biri hariç: `androidx.biometric`'in 1.1.0'dan yeni kararlı sürümü yok. Bekleyen dolaylı paketler ve nedenleri [Güncellik](#güncellik) bölümünde. |
 | Derlemede indirilen | Uygulamaya giren hazır yerel kütüphane yok. SQLite repodaki kaynaktan derleniyor. Ayrıntı: [Derlemede indirilenler](#derlemede-indirilenler). |
 | Lisanslar ekranı | Android kütüphaneleri ve SQLite eksikti, eklendi. Ayrıntı: [Lisanslar ekranı](#lisanslar-ekranı). |
-| Ağ | Hiçbir bağımlılık ağa çıkmıyor. Ağ kodu KeyKey'in kendi üç dosyasında, Dart'ın `dart:io` `HttpClient`'ıyla: `lib/core/network/pwned_passwords_client.dart` (sızıntı kontrolü), `lib/core/network/webdav_client.dart` (senkron) ve `lib/core/network/asset_links_client.dart` (uygulamanın sitesini doğrulama). Senkron için yalnızca XML okuyucu `xml` eklendi (saf Dart). Başka yerde ağ kodu olmadığını `test/core/network/network_audit_test.dart` denetler. Pwned Passwords verisi uygulamaya gömülmez; atıfı (CC BY 4.0) parola raporunda. |
+| Ağ | Hiçbir bağımlılık ağa çıkmıyor. Ağ kodu KeyKey'in kendi beş dosyasında, Dart'ın `dart:io` `HttpClient`'ıyla: `lib/core/network/pwned_passwords_client.dart` (sızıntı kontrolü), `lib/core/network/webdav_client.dart` (senkron), `lib/core/network/drive_client.dart` (Google Drive senkronu), `lib/core/network/asset_links_client.dart` (uygulamanın sitesini doğrulama) ve `lib/core/network/google_desktop_auth.dart` (Windows'ta Google girişi; `dart:io` `HttpServer` yalnızca `127.0.0.1`'de). Windows'un C++ kodunda ağ yok; bunu da aynı test denetler. Senkron için yalnızca XML okuyucu `xml` eklendi (saf Dart). Başka yerde ağ kodu olmadığını `test/core/network/network_audit_test.dart` denetler. Pwned Passwords verisi uygulamaya gömülmez; atıfı (CC BY 4.0) parola raporunda. |
 | Bilinen açıklar | Bir tane vardı (Guava), düzeltilmiş sürüme geçildi. Şu an bilinen açık yok. Ayrıntı: [Bilinen açıklar](#bilinen-açıklar). |
 
 ## Doğrudan Dart bağımlılıkları
@@ -32,7 +32,8 @@ KeyKey GPL-3.0 ile yayımlanır. Bu yüzden içine giren her şeyin lisansı GPL
 | `camera` | 0.12.2 | BSD-3-Clause | 2FA QR kodunu kamerayla okuma |
 | `flutter_zxing` | 4.0.0 | MIT; içindeki zxing-cpp Apache-2.0, zint BSD-3-Clause, stb_image MIT | QR kodunu çözme |
 | `image_picker` | 1.2.4 | BSD-3-Clause, Apache-2.0 | QR kodunu galerideki görselden okuma |
-| `file_selector` | 1.1.0 | BSD-3-Clause | Yedek ve içe aktarma dosyası seçme, dışa aktarmayı kaydetme |
+| `file_selector` | 1.1.0 | BSD-3-Clause | Yedek ve içe aktarma dosyası seçme, dışa aktarmayı kaydetme; Windows'ta otomatik yedek klasörü seçme |
+| `ffi` | 2.2.0 | BSD-3-Clause | Kilit saati (`CLOCK_BOOTTIME`, Windows'ta `GetTickCount64`) ve Windows'ta `keykey.exe`'deki içe aktarma kriptosunu çağırma |
 | `path_provider` | 2.1.6 | BSD-3-Clause | Kasa dosyasının uygulama klasöründeki yeri |
 | `xml` | 7.1.0 | MIT; getirdiği `petitparser` 7.1.0 MIT | Senkronda WebDAV klasör listesinin (`PROPFIND` yanıtı) okunması (1.8.0); KeePass dosyalarının ve anahtar dosyalarının XML'i (1.9.0). Saf Dart, ağa çıkmaz, yerel kod yok |
 | `flutter`, `flutter_localizations` | SDK | BSD-3-Clause | Arayüz çerçevesi |
@@ -50,7 +51,7 @@ node resources/scripts/dart-lisanslari.mjs deps.json
 
 Okurken bilinmesi gerekenler:
 
-- Paketlerin bir kısmı başka platformlar içindir (`_ios`, `_web`, `_windows`, `objective_c` ...). Listede görünürler, ama Android derlemesine kodları girmez.
+- Paketlerin bir kısmı başka platformlar içindir (`_ios`, `_web`, `objective_c` ...). Listede görünürler, ama uygulamaya kodları girmez. `_windows` paketleri 1.15.0'dan beri Windows sürümüne girer, Android'e girmez.
 - `hooks`, `code_assets`, `native_toolchain_c` ve `archive` derleme sırasında yerel kütüphaneleri hazırlamak için çalışır; uygulamada kullanılmaz.
 - `flutter_test` ve onun getirdikleri (`leak_tracker`, `matcher`, `test_api` ...) `flutter_riverpod`'un bağımlılığı olduğu için listede. KeyKey kodu bunları kullanmadığı için Dart derleyicisi onları uygulamaya koymaz.
 
@@ -76,7 +77,7 @@ Okurken bilinmesi gerekenler:
 | `cupertino_ui` | 1.1.7 | dolaylı | BSD-3-Clause |
 | `drift` | 2.35.4 | doğrudan | MIT |
 | `fake_async` | 1.3.3 | dolaylı | Apache-2.0 |
-| `ffi` | 2.2.0 | dolaylı | BSD-3-Clause |
+| `ffi` | 2.2.0 | doğrudan | BSD-3-Clause |
 | `file` | 7.0.1 | dolaylı | BSD-3-Clause |
 | `file_selector` | 1.1.0 | doğrudan | BSD-3-Clause |
 | `file_selector_android` | 0.5.2+11 | dolaylı | BSD-3-Clause, Apache-2.0 |
@@ -196,7 +197,22 @@ Testlerde kullanılan `junit` (EPL-1.0) ve `org.json:json` (JSON License; Androi
 | Flutter motoru (`libflutter.so`) | BSD-3-Clause ve motorun üçüncü taraf lisansları | Flutter aracının indirdiği motor dosyaları |
 | Dart kodu (`libapp.so`) | KeyKey ve paketler | Derlemenin kendisi |
 
+**Windows (1.15.0).** Paketteki dosyaların tam listesini yayın denetimi ([`check-windows-release.ps1`](../scripts/check-windows-release.ps1)) tutar; fazlası ya da eksiği yayını durdurur.
+
+| Dosya | Lisans | Nereden |
+|---|---|---|
+| `libsodium.dll` | ISC | `sodium` paketinin kaynak arşivinden, derleme kancasıyla Visual Studio'nun derleyicisiyle |
+| `sqlite3.dll` | Kamu malı | Repodaki kaynaktan, Android'deki gibi (`pubspec.yaml`'da `windows: source`) |
+| `fzx.dll` | Apache-2.0, BSD-3-Clause, MIT | `flutter_zxing`'in kaynağından |
+| `keykey.exe` | GPL-3.0 (KeyKey); içindeki Argon2 CC0 1.0 ya da Apache-2.0 | Çalıştırıcı: C++ köprüleri, Windows CNG ile içe aktarma kriptosu ve Argon2 başvuru kaynağı (Android'dekiyle aynı) |
+| `flutter_windows.dll`, `data/app.so`, `data/icudtl.dat` | BSD-3-Clause ve motorun üçüncü taraf lisansları | Flutter motoru ve Dart kodu |
+| `file_selector_windows_plugin.dll` | BSD-3-Clause | `file_selector_windows` eklentisi |
+| `dartjni.dll` | BSD-3-Clause | `jni` paketi (Android'deki `path_provider_android`'in bağımlılığı); derleme kancası her hedefte derliyor, Windows'ta yüklenmez |
+| `vcruntime140*.dll`, `msvcp140*.dll`, `concrt140.dll` | Microsoft Visual C++ yeniden dağıtılabilir paketinin lisansı | Visual Studio'nun çalışma kitaplıkları, CMake'in `InstallRequiredSystemLibraries`'iyle uygulamanın yanına; Microsoft'un yeniden dağıtılmasına izin verdiği dosyalar. GPL-3.0'ın sistem kitaplığı istisnasına girer |
+
 ## Derlemede indirilenler
+
+Windows sürümü GitHub'ın `windows-2025` makinesinde derlenir; Visual Studio ve Windows SDK makinenin imajından, Inno Setup imajda yoksa Chocolatey'den gelir. Bunlar paketleme araçlarıdır, uygulamaya girmez.
 
 Derleme şunları internetten alır. Her biri bir sürüme ya da özete sabit:
 

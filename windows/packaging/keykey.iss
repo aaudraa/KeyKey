@@ -1,0 +1,64 @@
+; KeyKey'in GitHub'daki Windows kurucusu (Inno Setup 6).
+; resources/scripts/windows-paketle.ps1 çalıştırır:
+;   ISCC /DAppVersion=1.15.0 /DSourceDir=<Release klasörü> /DOutputDir=<çıktı> keykey.iss
+; Yönetici izni istemez; kullanıcının kendi klasörüne kurar. Kaldırıcı
+; yalnızca kurulum klasörünü siler: kasa ve ayarlar (%APPDATA%\aaudraa\KeyKey)
+; kalır, kullanıcı isterse kendisi siler.
+
+#ifndef AppVersion
+  #error AppVersion verilmedi
+#endif
+#ifndef SourceDir
+  #error SourceDir verilmedi
+#endif
+#ifndef OutputDir
+  #define OutputDir "."
+#endif
+
+[Setup]
+; Kimlik sabit kalmalı: güncelleme kurulumu aynı kaydın üstüne yazar.
+AppId={{6F0B8E4C-3C1A-4E5B-9D2A-7B1C4A8E2F31}
+AppName=KeyKey
+AppVersion={#AppVersion}
+AppVerName=KeyKey {#AppVersion}
+AppPublisher=aaudraa
+AppPublisherURL=https://github.com/aaudraa/KeyKey
+AppSupportURL=https://github.com/aaudraa/KeyKey/issues
+AppUpdatesURL=https://github.com/aaudraa/KeyKey/releases
+VersionInfoVersion={#AppVersion}
+PrivilegesRequired=lowest
+DefaultDirName={localappdata}\Programs\KeyKey
+DisableProgramGroupPage=yes
+DisableDirPage=auto
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+MinVersion=10.0.22000
+; Açık KeyKey'i görür (main.cpp'deki tek örnek kilidi) ve kapatılmasını ister.
+AppMutex=Local\KeyKey-io.github.aaudraa.keykey
+CloseApplications=yes
+UninstallDisplayIcon={app}\keykey.exe
+UninstallDisplayName=KeyKey
+SetupIconFile=..\runner\resources\app_icon.ico
+WizardStyle=modern
+Compression=lzma2/max
+SolidCompression=yes
+OutputDir={#OutputDir}
+OutputBaseFilename=KeyKey-{#AppVersion}-windows-x64-kurulum
+
+[Languages]
+Name: "tr"; MessagesFile: "compiler:Languages\Turkish.isl"
+Name: "en"; MessagesFile: "compiler:Default.isl"
+
+[Tasks]
+Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
+
+[Files]
+; Derleme artıkları (.exp, .lib) kurulmaz; yayın denetimi aynı listeye bakar.
+Source: "{#SourceDir}\*"; DestDir: "{app}"; Excludes: "*.exp,*.lib,*.pdb"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+[Icons]
+Name: "{autoprograms}\KeyKey"; Filename: "{app}\keykey.exe"
+Name: "{autodesktop}\KeyKey"; Filename: "{app}\keykey.exe"; Tasks: desktopicon
+
+[Run]
+Filename: "{app}\keykey.exe"; Description: "{cm:LaunchProgram,KeyKey}"; Flags: nowait postinstall skipifsilent

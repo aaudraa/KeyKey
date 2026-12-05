@@ -300,6 +300,35 @@ void main() {
       expect(settings.autoBackupFolder, isNull);
     });
 
+    test(
+      'Windows klasörü file:/// adresiyle okunur, başka adresler reddedilir',
+      () {
+        expect(
+          AutoBackupFolder.tryParse({
+            'uri': 'file:///C:/Yedek/',
+            'name': 'Yedek',
+          }),
+          isNotNull,
+        );
+        for (final uri in [
+          'http://x/y',
+          r'C:\Yedek',
+          'Yedek',
+          'file://sunucu/x',
+        ]) {
+          expect(
+            AutoBackupFolder.tryParse({'uri': uri, 'name': 'Yedek'}),
+            isNull,
+            reason: uri,
+          );
+        }
+        expect(
+          AutoBackupFolder.tryParse({'uri': 'file:///C:/Yedek/', 'name': ''}),
+          isNull,
+        );
+      },
+    );
+
     test('withAutoBackupFolder(null) klasörü siliyor, gerisini koruyor', () {
       final settings = AppSettings.defaults
           .copyWith(otpRequireAuth: true, vaultSort: LoginSort.recentlyUpdated)

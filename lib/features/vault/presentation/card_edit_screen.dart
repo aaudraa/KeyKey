@@ -140,6 +140,13 @@ class _CardEditScreenState extends ConsumerState<CardEditScreen> {
     return base;
   }
 
+  /// Kayıt ve onay işareti sürerken form donar: odak alınır ve yeni odak
+  /// verilmez. Yoksa bu arada yazılanlar kaydedilmeden form kapanırdı.
+  Widget _frozen(Widget child) => ExcludeFocus(
+    excluding: _saving || _done,
+    child: IgnorePointer(ignoring: _saving || _done, child: child),
+  );
+
   Future<void> _save() async {
     if (_saving || _done || !_canSave) return;
     if (!_expiryValid) {
@@ -246,143 +253,145 @@ class _CardEditScreenState extends ConsumerState<CardEditScreen> {
           },
           onPressed: _canSave ? _save : null,
         ),
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              KkFieldCard(
-                child: SecretField(
-                  controller: _name,
-                  plain: PlainKeyboard.text,
-                  label: l10n.loginName,
-                  obscure: false,
-                  autofocus: _isNew,
-                  textInputAction: TextInputAction.next,
-                  onChanged: _changed,
+        body: _frozen(
+          SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                KkFieldCard(
+                  child: SecretField(
+                    controller: _name,
+                    plain: PlainKeyboard.text,
+                    label: l10n.loginName,
+                    obscure: false,
+                    autofocus: _isNew,
+                    textInputAction: TextInputAction.next,
+                    onChanged: _changed,
+                  ),
                 ),
-              ),
-              KkFieldCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SecretField(
-                      controller: _cardholder,
-                      label: l10n.cardholder,
-                      obscure: false,
-                      textInputAction: TextInputAction.next,
-                      onChanged: _changed,
-                    ),
-                    const SizedBox(height: 12),
-                    SecretField(
-                      controller: _number,
-                      label: l10n.cardNumber,
-                      obscure: false,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: const [CardNumberInputFormatter()],
-                      helperText: numberSuspicious
-                          ? l10n.cardNumberWarning
-                          : null,
-                      textInputAction: TextInputAction.next,
-                      onChanged: _changed,
-                      trailing: brand == null
-                          ? null
-                          : Padding(
-                              padding: const EdgeInsetsDirectional.only(
-                                end: 12,
+                KkFieldCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SecretField(
+                        controller: _cardholder,
+                        label: l10n.cardholder,
+                        obscure: false,
+                        textInputAction: TextInputAction.next,
+                        onChanged: _changed,
+                      ),
+                      const SizedBox(height: 12),
+                      SecretField(
+                        controller: _number,
+                        label: l10n.cardNumber,
+                        obscure: false,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: const [CardNumberInputFormatter()],
+                        helperText: numberSuspicious
+                            ? l10n.cardNumberWarning
+                            : null,
+                        textInputAction: TextInputAction.next,
+                        onChanged: _changed,
+                        trailing: brand == null
+                            ? null
+                            : Padding(
+                                padding: const EdgeInsetsDirectional.only(
+                                  end: 12,
+                                ),
+                                child: Text(brand.label),
                               ),
-                              child: Text(brand.label),
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: SecretField(
+                              controller: _expiry,
+                              focusNode: _expiryFocus,
+                              label: l10n.cardExpiry,
+                              obscure: false,
+                              keyboardType: TextInputType.number,
+                              inputFormatters: const [ExpiryInputFormatter()],
+                              errorText: expiryError
+                                  ? l10n.cardExpiryInvalid
+                                  : null,
+                              textInputAction: TextInputAction.next,
+                              onChanged: _changed,
                             ),
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: SecretField(
-                            controller: _expiry,
-                            focusNode: _expiryFocus,
-                            label: l10n.cardExpiry,
-                            obscure: false,
-                            keyboardType: TextInputType.number,
-                            inputFormatters: const [ExpiryInputFormatter()],
-                            errorText: expiryError
-                                ? l10n.cardExpiryInvalid
-                                : null,
-                            textInputAction: TextInputAction.next,
-                            onChanged: _changed,
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: SecretField(
-                            controller: _securityCode,
-                            label: l10n.cardSecurityCode,
-                            keyboardType: TextInputType.number,
-                            inputFormatters: [
-                              FilteringTextInputFormatter.digitsOnly,
-                              LengthLimitingTextInputFormatter(
-                                CardContent.maxSecurityCodeDigits,
-                              ),
-                            ],
-                            textInputAction: TextInputAction.next,
-                            onChanged: _changed,
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: SecretField(
+                              controller: _securityCode,
+                              label: l10n.cardSecurityCode,
+                              keyboardType: TextInputType.number,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                                LengthLimitingTextInputFormatter(
+                                  CardContent.maxSecurityCodeDigits,
+                                ),
+                              ],
+                              textInputAction: TextInputAction.next,
+                              onChanged: _changed,
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    SecretField(
-                      controller: _pin,
-                      label: l10n.cardPin,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [
-                        FilteringTextInputFormatter.digitsOnly,
-                        LengthLimitingTextInputFormatter(
-                          CardContent.maxPinDigits,
-                        ),
-                      ],
-                      textInputAction: TextInputAction.next,
-                      onChanged: _changed,
-                    ),
-                  ],
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      SecretField(
+                        controller: _pin,
+                        label: l10n.cardPin,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                          LengthLimitingTextInputFormatter(
+                            CardContent.maxPinDigits,
+                          ),
+                        ],
+                        textInputAction: TextInputAction.next,
+                        onChanged: _changed,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              KkFieldCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SecretField(
-                      controller: _folder,
-                      plain: PlainKeyboard.text,
-                      label: l10n.loginFolder,
-                      obscure: false,
-                      textInputAction: TextInputAction.next,
-                      onChanged: _changed,
-                    ),
-                    FolderSuggestions(
-                      folders: _folders,
-                      controller: _folder,
-                      onPicked: (folder) {
-                        _folder.text = folder;
-                        _changed(folder);
-                      },
-                    ),
-                  ],
+                KkFieldCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SecretField(
+                        controller: _folder,
+                        plain: PlainKeyboard.text,
+                        label: l10n.loginFolder,
+                        obscure: false,
+                        textInputAction: TextInputAction.next,
+                        onChanged: _changed,
+                      ),
+                      FolderSuggestions(
+                        folders: _folders,
+                        controller: _folder,
+                        onPicked: (folder) {
+                          _folder.text = folder;
+                          _changed(folder);
+                        },
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              KkFieldCard(
-                child: SecretField(
-                  controller: _notes,
-                  label: l10n.loginNotes,
-                  obscure: false,
-                  multiline: true,
-                  maxLines: 8,
-                  textInputAction: TextInputAction.newline,
-                  onChanged: _changed,
+                KkFieldCard(
+                  child: SecretField(
+                    controller: _notes,
+                    label: l10n.loginNotes,
+                    obscure: false,
+                    multiline: true,
+                    maxLines: 8,
+                    textInputAction: TextInputAction.newline,
+                    onChanged: _changed,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

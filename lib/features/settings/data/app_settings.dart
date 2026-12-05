@@ -13,7 +13,9 @@ import 'package:keykey/features/vault/application/login_search.dart';
 final class AutoBackupFolder {
   const new({required this.uri, required this.name});
 
-  /// `content://…/tree/…`.
+  static final _windowsFolder = RegExp('^file:///[A-Za-z]:/');
+
+  /// Android'de `content://…/tree/…`, bilgisayarda `file:///…`.
   final String uri;
 
   /// Ayarlarda gösterilen ad.
@@ -21,8 +23,9 @@ final class AutoBackupFolder {
 
   Map<String, Object?> toJson() => {'uri': uri, 'name': name};
 
-  /// Tam iki alan, ikisi de boş olmayan metin, adres `content://` ile başlar.
-  /// Uymazsa `null`.
+  /// Tam iki alan, ikisi de boş olmayan metin, adres `content://` ya da
+  /// Windows sürücüsündeki bir klasör (`file:///C:/…`). Uymazsa `null`.
+  /// Android'de düz dosya yolu kabul edilmez.
   static AutoBackupFolder? tryParse(Object? value) {
     if (value is! Map<String, Object?> ||
         value.length != 2 ||
@@ -31,7 +34,10 @@ final class AutoBackupFolder {
     }
     final uri = value['uri'];
     final name = value['name'];
-    if (uri is! String || !uri.startsWith('content://')) return null;
+    if (uri is! String ||
+        !(uri.startsWith('content://') || _windowsFolder.hasMatch(uri))) {
+      return null;
+    }
     if (name is! String || name.isEmpty) return null;
     return AutoBackupFolder(uri: uri, name: name);
   }

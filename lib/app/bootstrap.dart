@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:drift/isolate.dart' show DriftRemoteException;
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/misc.dart';
+import 'package:keykey/app/platform_services.dart';
 import 'package:keykey/core/backup/backup_codec.dart';
 import 'package:keykey/core/crypto/crypto_exceptions.dart';
 import 'package:keykey/core/platform/app_packages.dart';
@@ -10,10 +11,11 @@ import 'package:keykey/core/platform/backup_folders.dart';
 import 'package:keykey/core/platform/document_files.dart';
 import 'package:keykey/core/platform/drive_auth.dart';
 import 'package:keykey/core/platform/export_file_picker.dart';
-import 'package:keykey/core/platform/pigeon_biometric_bridge.dart';
+import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/core/platform/qr_image_reader.dart';
 import 'package:keykey/core/platform/sensitive_clipboard.dart';
 import 'package:keykey/core/platform/web_links.dart';
+import 'package:keykey/core/platform/window_events.dart';
 import 'package:keykey/core/storage/storage_exceptions.dart';
 import 'package:keykey/core/storage/vault_database.dart';
 import 'package:keykey/core/storage/vault_store.dart';
@@ -39,6 +41,7 @@ import 'package:keykey/features/sync/application/sync_service.dart';
 import 'package:keykey/features/sync/application/sync_transports.dart';
 import 'package:keykey/features/vault/application/logins_controller.dart';
 import 'package:keykey/features/vault/application/records_controller.dart';
+import 'package:keykey/features/vault/application/vault_transaction.dart';
 import 'package:keykey/features/vault/data/login_repository.dart';
 import 'package:keykey/features/vault/data/vault_record_repository.dart';
 import 'package:path_provider/path_provider.dart';
@@ -52,7 +55,7 @@ import 'package:sqlite3/sqlite3.dart' as sqlite;
 Future<List<Override>> bootstrap() async {
   final sodium = await SodiumSumoInit.init();
   final directory = await getApplicationSupportDirectory();
-  final driveAuth = PigeonDriveAuth();
+  final platform = currentPlatformServices();
 
   // Tema kasadan bağımsız: kasa dosyası açılamasa da seçilen temayla açılır.
   final themeStore = FileThemePreferenceStore(File('${directory.path}/theme'));
@@ -69,7 +72,21 @@ Future<List<Override>> bootstrap() async {
     initialTermsAcceptedProvider.overrideWithValue(await termsStore.accepted()),
   ];
 
-  final database = openVaultDatabase(File('${directory.path}/keykey.db'));
+  // Bozuk dosyada kalıcı, öteki hatalarda (meşgul, dolu disk, salt okunur)
+  // geçici hata ekranı: yakalanmazsa `runApp` hiç çağrılmaz, uygulama
+  // açılış ekranında mesajsız kalırdı.
+  final VaultDatabase? database;
+  try {
+    database = openVaultDatabase(File('${directory.path}/keykey.db'));
+  } on Exception {
+    return [
+      ...theme,
+      ...terms,
+      initialVaultStatusProvider.overrideWithValue(
+        const VaultUnavailable(transient: true),
+      ),
+    ];
+  }
   if (database == null) {
     return [
       ...theme,
@@ -89,41 +106,54 @@ Future<List<Override>> bootstrap() async {
   final service = VaultService(
     sodium: sodium,
     store: store,
-    biometric: PigeonBiometricBridge(),
+    biometric: platform.biometric,
   );
   return [
     ...theme,
     ...terms,
+    platformCapabilitiesProvider.overrideWithValue(platform.capabilities),
     randomSourceProvider.overrideWithValue(SodiumRandomSource(sodium)),
-    sensitiveClipboardProvider.overrideWithValue(PigeonSensitiveClipboard()),
-    qrImageReaderProvider.overrideWithValue(ZxingQrImageReader()),
-    exportFilePickerProvider.overrideWithValue(FileSelectorExportPicker()),
-    documentFilesProvider.overrideWithValue(PigeonDocumentFiles()),
-    backupFoldersProvider.overrideWithValue(PigeonBackupFolders()),
-    driveAuthProvider.overrideWithValue(driveAuth),
+    sensitiveClipboardProvider.overrideWithValue(platform.clipboard),
+    qrImageReaderProvider.overrideWithValue(platform.qrImages),
+    exportFilePickerProvider.overrideWithValue(platform.exportFiles),
+    documentFilesProvider.overrideWithValue(platform.documents),
+    backupFoldersProvider.overrideWithValue(platform.folders),
+    // Masaüstünde Drive izni açık kasanın anahtarıyla saklanır.
+    driveAuthProvider.overrideWith(
+      (ref) => platform.driveAuth(
+        store: store,
+        sodium: sodium,
+        session: () => switch (ref.read(vaultControllerProvider)) {
+          VaultOpen(:final session) => session,
+          _ => null,
+        },
+      ),
+    ),
     autoBackupDeviceProvider.overrideWithValue(autoBackupDevice),
-    appPackagesProvider.overrideWithValue(PigeonAppPackages()),
-    webLinksProvider.overrideWithValue(PigeonWebLinks()),
+    appPackagesProvider.overrideWithValue(platform.appPackages),
+    webLinksProvider.overrideWithValue(platform.webLinks),
+    windowEventsProvider.overrideWithValue(platform.windowEvents),
     backupServiceProvider.overrideWithValue(
       BackupService(sodium: sodium, store: store),
     ),
     restoreServiceProvider.overrideWithValue(
       RestoreService(sodium: sodium, store: store),
     ),
-    syncServiceProvider.overrideWithValue(
-      SyncService(
+    syncServiceProvider.overrideWith(
+      (ref) => SyncService(
         store: store,
         codec: BackupCodec(sodium),
         sodium: sodium,
-        transport: syncTransports(driveAuth),
+        transport: syncTransports(ref.read(driveAuthProvider)),
         device: autoBackupDevice,
-        deviceName: PigeonAppPackages().deviceModel,
+        deviceName: platform.appPackages.deviceModel,
         now: () => DateTime.now().toUtc(),
       ),
     ),
-    aesGcmProvider.overrideWithValue(PlatformAesGcm()),
-    kdbxKdfProvider.overrideWithValue(PlatformKdbxKdf()),
+    aesGcmProvider.overrideWithValue(platform.aesGcm),
+    kdbxKdfProvider.overrideWithValue(platform.kdbxKdf),
     vaultServiceProvider.overrideWithValue(service),
+    vaultTransactionProvider.overrideWithValue(store.transaction),
     loginRepositoryFactoryProvider.overrideWithValue(
       (session) =>
           LoginRepository(store: store, session: session, sodium: sodium),
@@ -162,7 +192,8 @@ VaultDatabase? openVaultDatabase(File file) {
   }
 }
 
-/// Başlangıç durumu: kurulmamış, kilitli ya da okunamıyor.
+/// Başlangıç durumu: kurulmamış, kilitli ya da okunamıyor (bozuksa kalıcı,
+/// meşgul gibi başka bir hatada geçici).
 @visibleForTesting
 Future<VaultStatus> loadVaultStatus(VaultService service) async {
   try {
@@ -172,7 +203,7 @@ Future<VaultStatus> loadVaultStatus(VaultService service) async {
     return const VaultUnavailable();
   } on Exception catch (error) {
     if (_isUnreadable(error)) return const VaultUnavailable();
-    rethrow;
+    return const VaultUnavailable(transient: true);
   }
 }
 

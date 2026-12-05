@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:keykey/app/router.dart';
 import 'package:keykey/core/network/pwned_passwords_client.dart';
+import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/features/authenticator/application/otp_import.dart';
 import 'package:keykey/features/authenticator/data/import/import_result.dart';
 import 'package:keykey/features/authenticator/data/otp_content.dart';
@@ -281,6 +282,58 @@ void main() {
         expect(find.text('Şimdi eşitle'), findsOneWidget);
         await checkGuidelines(tester, location: AppRoutes.sync, scale: scale);
       });
+
+      testWidgets('senkron kurulumu, Windows, 320 dp', (tester) async {
+        final service = await prepare(tester);
+        // En dar pencere: 320 dp.
+        tester.view.physicalSize = const Size(840, 2400);
+        await pumpKeyKey(
+          tester,
+          status: VaultOpen(service.newSession()),
+          service: service,
+          extraOverrides: [
+            platformCapabilitiesProvider.overrideWithValue(
+              PlatformCapabilities.windows,
+            ),
+          ],
+        );
+        GoRouter.of(tester.element(find.byType(Scaffold).first))
+            .go(AppRoutes.sync);
+        await settle(tester);
+        expect(find.textContaining('Tarayıcıda Google'), findsOneWidget);
+        await checkGuidelines(tester, location: AppRoutes.sync, scale: scale);
+      });
+
+      // Geniş pencere: gezinme rayı, liste ve ayrıntı yan yana.
+      for (final (name, route) in [
+        ('geniş pencere, kayıt seçilmemiş', AppRoutes.vault),
+        (
+          'geniş pencere, kayıt ayrıntısı',
+          AppRoutes.vaultItem(loginIdHex(login.id)),
+        ),
+      ]) {
+        testWidgets(name, (tester) async {
+          final service = await prepare(tester);
+          tester.view
+            ..physicalSize = const Size(1280, 800)
+            ..devicePixelRatio = 1;
+          await pumpKeyKey(
+            tester,
+            status: VaultOpen(service.newSession()),
+            service: service,
+            logins: FakeLoginRepository(items: [login]),
+            extraOverrides: [
+              platformCapabilitiesProvider.overrideWithValue(
+                PlatformCapabilities.windows,
+              ),
+            ],
+          );
+          GoRouter.of(tester.element(find.byType(Scaffold).first)).go(route);
+          await settle(tester);
+          expect(find.byType(NavigationRail), findsOneWidget);
+          await checkGuidelines(tester, location: route, scale: scale);
+        });
+      }
 
       testWidgets('başka kasaya katılma', (tester) async {
         final service = await prepare(tester);

@@ -125,6 +125,33 @@ void main() {
     ]);
   });
 
+  // Bitwarden adı zorunlu tutuyor; adsız öğe bütün dosyanın içe
+  // aktarılmasını düşürebilir. KeyKey adsız kartı ve notu kabul ediyor.
+  test('adsız kart ve not adla yazılıyor', () {
+    final text = BitwardenJsonExport.build(
+      logins: const [],
+      otps: const [],
+      cards: [
+        FakeRecordRepository.item(
+          CardContent(name: '', number: '4111111111111111'),
+          id: 4,
+        ),
+      ],
+      notes: [
+        FakeRecordRepository.item(
+          NoteContent(name: '', text: 'yalnız metin'),
+          id: 5,
+        ),
+      ],
+    );
+    final items =
+        (jsonDecode(text) as Map<String, Object?>)['items']! as List<Object?>;
+    final names = [
+      for (final item in items) (item! as Map<String, Object?>)['name'],
+    ];
+    expect(names, ['Visa •••• 1111', '--']);
+  });
+
   test("Steam hesabı Bitwarden'ın steam:// biçiminde, geri okunuyor", () {
     final steamSecret = Base32.decodeCanonical(
       '63BEDWCQZKTQWPESARIERL5DTTQFCJTK',

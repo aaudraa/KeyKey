@@ -18,11 +18,14 @@ Görüntülerdeki kayıtlar örnektir.
 - [Senkron](#senkron)
 - [Başka uygulamalardan geçiş](#başka-uygulamalardan-geçiş)
 - [Görünüm](#görünüm)
+- [Windows](#windows)
 - [Bilinen sınırlar](#bilinen-sınırlar)
 
 ## Kurulum
 
 KeyKey Android 11 ve üstünde çalışır ve Google Play'den kurulur: Play Store'da "KeyKey" diye ara ya da README'deki bağlantıyı aç, **Yükle**'ye dokun. Güncellemeler Play'den kendiliğinden gelir.
+
+Bilgisayar için Windows 11 sürümü var (1.15.0); kurulumu ve farkları [Windows](#windows) bölümünde.
 
 ## İlk kasa
 
@@ -199,7 +202,7 @@ KeyKey verilerini kendiliğinden hiçbir yere göndermediği için **telefon kay
 
 Senkron, kasanı aynı kasayı kullanan telefonların (ya da telefon ve tabletin) arasında eşitler: birinde eklediğin parola ötekinde de görünür. KeyKey'in sunucusu yoktur; eşitleme senin seçtiğin yer üzerinden olur: **Google Drive** ya da kendi **WebDAV** sunucun (Nextcloud, ownCloud ya da başka bir WebDAV sunucusu). Kasanın oraya giden kopyası ana parolanla şifrelidir; ne Google ne de sunucu içeriğini okuyabilir.
 
-**Açmak için:** Ayarlar → Telefonlar arası → **Senkron**, sonra yeri seç.
+**Açmak için:** Ayarlar → Cihazlar arası → **Senkron**, sonra yeri seç.
 
 **Google Drive ile (1.14.0):**
 
@@ -225,7 +228,7 @@ Google Play hizmetleri olmayan telefonlarda Google Drive seçilemez; kendi sunuc
 
 **Yeni telefonda:** KeyKey'i kur, ilk ekranda **Senkrondan kur**'a dokun ve öteki telefonun kullandığı yeri seç: Google Drive'da aynı Google hesabını seç; WebDAV'da aynı adresi, kullanıcı adını ve uygulama parolasını yaz (yeni telefon için ayrı bir uygulama parolası da açabilirsin). Sonra öteki telefondaki ana parolanı gir. Kasa en yeni dosyadan kurulur ve senkron açık gelir.
 
-**İki telefonda ayrı kasalar varsa:** İkincisinde senkronu açarken klasörde başka bir kasa olduğu söylenir. **Bu telefonu o kasaya kat** dersen klasördeki kasanın ana parolasını ya da kurtarma anahtarını girersin; bu telefonun kayıtları o kasaya eklenir. Bundan sonra bu telefonda o kasanın ana parolası geçerlidir; eskisi ve eski kurtarma anahtarı geçmez.
+**İki telefonda ayrı kasalar varsa:** İkincisinde senkronu açarken klasörde başka bir kasa olduğu söylenir. **Bu cihazı o kasaya kat** dersen klasördeki kasanın ana parolasını ya da kurtarma anahtarını girersin; bu telefonun kayıtları o kasaya eklenir. Bundan sonra bu telefonda o kasanın ana parolası geçerlidir; eskisi ve eski kurtarma anahtarı geçmez.
 
 **Senkron açıkken yedekten geri yükleme:** Birleştirince yedekteki kayıtlar bütün telefonlarda geri gelir. Değiştirince yedekteki kayıtlar bütün telefonlarda yedekteki haline döner; yedekte olmayan kayıtlar öteki telefonlardan geri gelir, yani senkron açıkken geri yükleme hiçbir kaydı silmez. Başka bir kasanın yedeğiyle değiştirirsen bu telefonda senkron kapanır.
 
@@ -269,13 +272,35 @@ Telefonunda "Animasyonları kaldır" erişilebilirlik ayarı açıksa KeyKey'in 
 
 Ayarlar → Hakkında → **Lisanslar**: önce KeyKey'in kendi lisansı (GPL-3.0), sonra KeyKey'in kullandığı parçalar ne işe yaradıklarıyla (şifreleme, veritabanı, QR kod okuma, sözcük listeleri…), en sonda bütün paketlerin lisans metinleri.
 
+## Windows
+
+KeyKey 1.15.0'dan itibaren Windows 11'de (x64) de çalışır. Kasa, parolalar, kartlar, notlar, 2FA kodları, yedek, içe aktarma ve senkron telefondakiyle aynıdır; otomatik doldurma, passkey ve kamerayla QR okuma yalnızca telefonda.
+
+**Kurulum.** İki yol var:
+
+- **Microsoft Store** (önerilen): [Store sayfasını](https://apps.microsoft.com/detail/9N6RL9152D21) aç ya da Store'da "KeyKey" diye ara, **Yükle**. Paketi Microsoft imzalar, güncellemeler kendiliğinden gelir.
+- **GitHub'daki kurucu:** [yayınlar](https://github.com/aaudraa/KeyKey/releases) sayfasından `KeyKey-<sürüm>-windows-x64-kurulum.exe`. Yönetici izni istemez, kendi kullanıcı klasörüne kurar. Kurucu imzasız olduğu için Windows SmartScreen "Windows bilgisayarınızı korudu" der: **Ek bilgi** → **Yine de çalıştır**. Önce dosyanın yayın notundaki SHA-256 özetiyle aynı olduğunu denetle: PowerShell'de `Get-FileHash .\KeyKey-<sürüm>-windows-x64-kurulum.exe`. Güncellemeler kendiliğinden gelmez; yeni sürümün kurucusunu çalıştırınca eskisinin üstüne kurulur.
+
+**Telefondaki kasayı bilgisayara almak.** Telefonda senkronu aç (Google Drive ya da kendi sunucun). Bilgisayarda KeyKey'i ilk açışta **Senkrondan kur**'u seç, aynı yeri seç ve ana parolanla aç. Google Drive'da Google'a giriş tarayıcında açılır; izin verince KeyKey'e dön. Bu girişi bir kez yaparsın, sonraki eşitlemeler tarayıcı açmadan olur.
+
+**Windows Hello.** Ayarlar → Güvenlik → **Windows Hello ile aç**: kasa yüzün, parmak izin ya da Hello PIN'inle açılır. Hello PIN'i her zaman kabul edilir.
+
+**Kilit.** Win+L ile Windows'u kilitlediğinde, ekran kapandığında ve bilgisayar uykuya geçtiğinde kasa hemen kilitlenir. Pencereyi simge durumuna küçültmek "Arka planda kilitlenme" ayarına uyar; başka pencereye geçmek kilitlemez.
+
+**Pano.** Kopyaladığın parola Windows'un pano geçmişine (Win+V) ve bulut panosuna girmez, 30 saniye sonra silinir.
+
+**2FA için QR.** Ekrandaki QR kodunu Win+Shift+S ile seç, sonra "+" → 2FA → **Panodaki görseli kullan** (ya da 2FA sekmesinde Ctrl+V). QR bir görsel dosyasındaysa **Görseldeki QR kodunu oku** da olur.
+
+**Geniş pencere ve kısayollar.** Pencere genişse liste solda, seçtiğin kayıt sağda durur. Ctrl+F arama, Ctrl+N yeni kayıt, Ctrl+L kilit, Esc geri; seçili parola kaydında Ctrl+C parolayı, Ctrl+B kullanıcı adını kopyalar.
+
+**Kaldırmak.** GitHub kurucusuyla kurduysan kaldırıcı kasayı silmez (`%APPDATA%\aaudraa\KeyKey`); istersen klasörü kendin sil. Store sürümünü kaldırınca kasası da silinir; ama bu Windows kullanıcısında daha önce GitHub sürümünü kullandıysan Store sürümü de aynı klasörü kullanır ve kasa kalır. Her durumda önce bir yedek al.
+
 ## Bilinen sınırlar
 
 - **Bazı uygulamalar otomatik doldurmayı desteklemiyor.** Bazı uygulamalar giriş kutularını Android'in doldurma sistemine bildirmiyor; bu ekranlarda öneri hiç çıkmaz. Aynı ekranda Google'ın ve Samsung'un parola yöneticileri de çalışmaz. Kullanıcı adını ve parolayı KeyKey'den kopyalayıp yapıştır; pano 30 saniye sonra temizlenir.
 - **Samsung Internet desteklenmiyor.** Bu tarayıcı başka bir doldurma servisine istek göndermiyor, yalnızca kendi kayıtlı parolalarını ve Samsung Pass'i öneriyor. Parolayı KeyKey'den kopyalayarak girebilir ya da Chrome gibi bir tarayıcı kullanabilirsin. Samsung klavyesiyle uygulamalarda doldurma çalışıyor.
 - **Chrome'da ayrı bir ayar gerekiyor.** [Otomatik doldurma](#otomatik-doldurma) bölümündeki ikinci adımı atlarsan Chrome kendi parola yöneticisini kullanmaya devam eder.
 - **Passkey için Android 14.** Android 13 ve öncesinde KeyKey passkey sağlayıcısı olamaz; içe aktardığın passkey'ler kasada durur ama kullanılamaz.
-- **Senkron yalnızca WebDAV ile.** Telefonlar arasında eşitlemek için Nextcloud, ownCloud ya da başka bir WebDAV sunucusu gerekir. Google Drive ile senkron henüz yok; Drive'a elle yedek alabilirsin.
 - **Ekran görüntüsü alınamaz.** KeyKey ekrandayken ekran görüntüsü ve ekran kaydı engellenir, son uygulamalar listesinde de içeriği görünmez. Bu bilerek yapılır.
 - **Kilidi açık telefon.** KeyKey açıkken telefonu eline alan biri ekrandaki kayıtları görebilir. Arka plana geçince hemen kilitlenmesi ve 2FA için ek onay bu riski azaltır; arka plan kilidine bekleme süresi verdiysen o süre boyunca kasa açık kalır.
 

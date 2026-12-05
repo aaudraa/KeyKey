@@ -56,7 +56,11 @@ List<int> _account({
   return proto.result;
 }
 
-String _uri(List<List<int>> accounts, {bool urlSafe = false}) {
+String _uri(
+  List<List<int>> accounts, {
+  bool urlSafe = false,
+  int batchId = 12345,
+}) {
   final payload = _Proto();
   for (final account in accounts) {
     payload.bytes(1, account);
@@ -65,7 +69,7 @@ String _uri(List<List<int>> accounts, {bool urlSafe = false}) {
     ..number(2, 1)
     ..number(3, 1)
     ..number(4, 0)
-    ..number(5, 12345);
+    ..number(5, batchId);
   final data = urlSafe
       ? base64Url.encode(payload.result).replaceAll('=', '')
       : Uri.encodeQueryComponent(base64.encode(payload.result));
@@ -163,6 +167,15 @@ void main() {
   test("URL'ye uygun ve dolgusuz Base64 kabul ediliyor", () {
     final batch = GoogleMigration.parse(
       _uri([_account(name: 'a')], urlSafe: true),
+    );
+    expect(batch.accounts.single.account, 'a');
+  });
+
+  // batch_id bir int32; Google eksi değerler de üretiyor ve protobuf bunları
+  // 10 baytlık varint olarak yazıyor. Alan kullanılmadığı için atlanmalı.
+  test('eksi batch_id dışa aktarmayı reddettirmiyor', () {
+    final batch = GoogleMigration.parse(
+      _uri([_account(name: 'a')], batchId: -1320898453),
     );
     expect(batch.accounts.single.account, 'a');
   });

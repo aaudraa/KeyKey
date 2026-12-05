@@ -10,6 +10,7 @@ import 'package:keykey/app/ui/kk_glass.dart';
 import 'package:keykey/app/ui/kk_load_failed.dart';
 import 'package:keykey/app/ui/kk_sheet.dart';
 import 'package:keykey/app/ui/record_avatar.dart';
+import 'package:keykey/core/vault/vault_session.dart';
 import 'package:keykey/features/authenticator/application/otps_controller.dart';
 import 'package:keykey/features/authenticator/data/otp_repository.dart';
 import 'package:keykey/features/authenticator/presentation/otp_display.dart';
@@ -44,12 +45,12 @@ class OtpTrashScreen extends ConsumerWidget {
             emptyMessage: l10n.otpTrashEmptyMessage(trashed.length),
             onRestoreAll: () async {
               for (final item in [...trashed]) {
-                await controller.restore(item);
+                await _quietly(() => controller.restore(item));
               }
             },
             onEmptyAll: () async {
               for (final item in [...trashed]) {
-                await controller.deletePermanently(item);
+                await _quietly(() => controller.deletePermanently(item));
               }
             },
           ),
@@ -92,7 +93,8 @@ class OtpTrashScreen extends ConsumerWidget {
                           Icons.restore_rounded,
                           color: KkGlass.of(context).accent,
                         ),
-                        onPressed: () => controller.restore(item),
+                        onPressed: () =>
+                            _quietly(() => controller.restore(item)),
                       ),
                       IconButton(
                         tooltip: l10n.trashDelete,
@@ -137,6 +139,20 @@ class OtpTrashScreen extends ConsumerWidget {
         child: Text(l10n.otpTrashDeleteMessage(otpTitle(item.content, l10n))),
       ),
     );
-    if (confirmed ?? false) await controller.deletePermanently(item);
+    if (confirmed ?? false) {
+      await _quietly(() => controller.deletePermanently(item));
+    }
+  }
+}
+
+/// Hesap bu sırada başka yerden (senkron) silindiyse ya da kasa kilitlendiyse
+/// sessizce geçer; liste zaten güncellenir ya da kilit ekranı gelir.
+Future<void> _quietly(Future<void> Function() action) async {
+  try {
+    await action();
+  } on OtpNotFoundException {
+    // Hesap artık yok.
+  } on VaultLockedException {
+    // Kilit ekranı geliyor.
   }
 }

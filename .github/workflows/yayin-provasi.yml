@@ -11,6 +11,7 @@ on:
       - ".github/workflows/yayin*.yml"
       - "resources/scripts/**"
       - "android/**"
+      - "windows/**"
       - "pubspec.yaml"
       - "pubspec.lock"
       - "fastlane/**"
@@ -38,6 +39,7 @@ jobs:
       - run: |
           bash resources/scripts/yeniden-dene-test.sh
           bash resources/scripts/surum-notu-test.sh
+          bash resources/scripts/windows-surum-notu-test.sh
           bash resources/scripts/surum-notu.sh "$(sed -n 's/^version: *\([^+ ]*\).*$/\1/p' pubspec.yaml)" resources/CHANGELOG.md >/dev/null
 
   zincir:

@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keykey/app/theme.dart';
@@ -57,6 +59,29 @@ void main() {
   });
 
   group('KkSwitchTile', () {
+    // Windows'ta düğme bayrağı anahtar rolünü ezer; Ekran Okuyucusu satırı
+    // "düğme" diye okuyup açık/kapalı demiyordu.
+    testWidgets('satır ekran okuyucuya düğme değil anahtar olarak gider', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        _host(
+          KkSwitchTile(
+            title: const Text('Parmak iziyle aç'),
+            value: true,
+            onChanged: (_) {},
+          ),
+        ),
+      );
+      final node = tester.getSemantics(find.text('Parmak iziyle aç'));
+      final data = node.getSemanticsData();
+      expect(data.flagsCollection.isToggled, isNot(ui.Tristate.none));
+      expect(data.flagsCollection.isButton, isFalse);
+      expect(data.label, contains('Parmak iziyle aç'));
+      handle.dispose();
+    });
+
     testWidgets('satıra dokunmak değeri çevirir', (tester) async {
       var value = false;
       await tester.pumpWidget(

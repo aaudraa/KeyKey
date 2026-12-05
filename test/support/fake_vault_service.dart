@@ -282,6 +282,7 @@ class FakeVaultService implements VaultService {
     BiometricTexts texts,
   ) async {
     biometricPrompts++;
+    await biometricGate?.future;
     return switch (nextBiometric) {
       BiometricSuccess() => BiometricSuccess(newSession()),
       BiometricCancelled() => const BiometricCancelled(),
@@ -510,7 +511,12 @@ class FakeLoginRepository implements LoginRepository {
       updatedAt: now,
     );
     final index = items.indexWhere((other) => listEquals(other.id, item.id));
-    items[index] = updated;
+    // Gerçek depo gibi: silinmiş kayıt yazılınca geri gelir.
+    if (index < 0) {
+      items.add(updated);
+    } else {
+      items[index] = updated;
+    }
     return updated;
   }
 }
@@ -518,12 +524,20 @@ class FakeLoginRepository implements LoginRepository {
 /// Seçilen görselin sonucunu testin belirlediği gibi döndürür.
 class FakeQrImageReader implements QrImageReader {
   QrImageResult next = const QrImageCancelled();
+  QrImageResult nextClipboard = const QrClipboardEmpty();
   int calls = 0;
+  int clipboardCalls = 0;
 
   @override
   Future<QrImageResult> pickAndRead() async {
     calls++;
     return next;
+  }
+
+  @override
+  Future<QrImageResult> readClipboard() async {
+    clipboardCalls++;
+    return nextClipboard;
   }
 }
 
@@ -566,8 +580,14 @@ class FakeSettingsRepository implements SettingsRepository {
   /// Doluysa kaydetme bu hatayı fırlatır (dolu disk, meşgul veritabanı).
   Exception? saveError;
 
+  /// Doluysa sıradaki okumalar bunları sırayla fırlatır.
+  final loadErrors = <Exception>[];
+
   @override
-  Future<AppSettings> load() async => settings;
+  Future<AppSettings> load() async {
+    if (loadErrors.isNotEmpty) throw loadErrors.removeAt(0);
+    return settings;
+  }
 
   @override
   Future<void> save(AppSettings settings) async {
@@ -910,8 +930,12 @@ class FakeOtpRepository implements OtpRepository {
     return LoadedOtps(items: [...items], unreadableCount: unreadableCount);
   }
 
+  /// Doluysa sıradaki eklemeler bunları sırayla fırlatır.
+  final addErrors = <Exception>[];
+
   @override
   Future<OtpItem> add(OtpContent content) async {
+    if (addErrors.isNotEmpty) throw addErrors.removeAt(0);
     final created = OtpItem(
       id: Uint8List(16)
         ..[0] = 201

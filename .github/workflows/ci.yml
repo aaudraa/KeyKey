@@ -85,6 +85,51 @@ jobs:
         working-directory: android
         run: ./gradlew :app:testDebugUnitTest --console=plain
 
+  # Biçim ve analiz platformdan bağımsız, "Kod kalitesi"nde koşar. Burada
+  # Windows'ta birim testleri, yayın derlemesi, paket denetimi ve Windows'ta
+  # koşan entegrasyon testleri. Google masaüstü istemcisi verilmez: bu
+  # derlemede Drive kapalıdır.
+  windows:
+    name: Windows derlemesi
+    runs-on: windows-2025
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .dart_tool/hooks_runner/shared
+          key: hooks-windows-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock') }}
+      - run: flutter pub get
+      - name: Test
+        run: flutter test
+      - name: Yayın derlemesi
+        run: flutter build windows --release
+      - name: Paket denetimi
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File resources/scripts/check-windows-release-test.ps1
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          powershell -NoProfile -ExecutionPolicy Bypass -File resources/scripts/check-windows-release.ps1 build\windows\x64\runner\Release
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      # Android'e özgü olmayan entegrasyon testleri; Android'e özgü
+      # bölümler dosyaların içinde atlanır. Her dosya ayrı komutla: tek
+      # komutta Flutter sonraki uygulamayı öncekini kapatmadan açıyor, tek
+      # örnek kilidi de yeni süreci kapatıyor.
+      - name: Entegrasyon testleri
+        run: |
+          $files = 'crypto', 'import', 'kdbx', 'storage', 'backup', 'auto_backup', 'lock_clock', 'clipboard', 'qr', 'vault_flow'
+          foreach ($f in $files) {
+            flutter test -d windows "integration_test/${f}_test.dart"
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
+
   gizli-bilgi:
     name: Gizli bilgi taraması
     runs-on: ubuntu-24.04

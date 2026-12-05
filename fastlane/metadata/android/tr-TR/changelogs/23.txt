@@ -1,0 +1,4 @@
+Bu sürümde
+• Windows'ta Google Drive bağlantısı düzeltildi; bilgisayarın telefonunla yeniden eşitlenebiliyor.
+
+Telefonda değişen bir şey yok, kasan olduğu gibi duruyor.

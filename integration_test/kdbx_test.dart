@@ -3,13 +3,13 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:keykey/app/platform_services.dart';
 import 'package:keykey/features/backup/data/import/kdbx/kdbx_exception.dart';
 import 'package:keykey/features/backup/data/import/kdbx/kdbx_header.dart';
 import 'package:keykey/features/backup/data/import/kdbx/kdbx_kdf.dart';
 import 'package:keykey/features/backup/data/import/kdbx/kdbx_key.dart';
 import 'package:keykey/features/backup/data/import/kdbx/kdbx_payload.dart';
 import 'package:keykey/features/backup/data/import/kdbx/kdbx_reader.dart';
-import 'package:keykey/features/backup/data/import/kdbx/platform_kdbx_kdf.dart';
 import 'package:keykey/features/backup/data/import/login_import.dart';
 
 import 'kdbx_fixtures.dart';
@@ -26,7 +26,7 @@ const _aes100003 =
 /// değerler RFC 9106'dan ve pykeepass'tan; ikisi de KeyKey'den bağımsız.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-  final kdf = PlatformKdbxKdf();
+  final kdf = currentPlatformServices().kdbxKdf;
 
   Future<String> rfc9106(Argon2Type type) async => _hex(
     await kdf.argon2(

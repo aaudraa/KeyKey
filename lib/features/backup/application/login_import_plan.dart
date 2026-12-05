@@ -118,8 +118,12 @@ LoginImportPlan planLoginImport(
   final known = [
     for (final item in existingLogins) (_fingerprint(item.content), item),
   ];
+  // Çöpteki 2FA hesabı sayılmaz: çöp boşalınca silinir. Sayılsaydı
+  // içe aktarılan kaydın 2FA'sı sessizce eklenmezdi. (Çöpteki giriş ise
+  // yinelenen sayılır ama listede görünür; kullanıcı yine seçebilir.)
   final secrets = {
-    for (final item in existingOtps) _secretKey(item.content.parameters.secret),
+    for (final item in existingOtps)
+      if (!item.content.isTrashed) _secretKey(item.content.parameters.secret),
   };
   final candidates = <LoginImportCandidate>[];
   var skippedOtps = 0;

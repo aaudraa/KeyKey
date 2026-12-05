@@ -12,9 +12,11 @@ import 'package:keykey/app/ui/kk_bars.dart';
 import 'package:keykey/app/ui/kk_glass.dart';
 import 'package:keykey/app/ui/kk_motion.dart';
 import 'package:keykey/app/ui/kk_shake.dart';
+import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/core/vault/biometric_bridge.dart';
 import 'package:keykey/core/vault/vault_service.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
+import 'package:keykey/features/lock/presentation/biometric_words.dart';
 import 'package:keykey/features/lock/presentation/wait_countdown.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
 
@@ -52,7 +54,16 @@ class _LockScreenState extends ConsumerState<LockScreen> {
   final _shake = KkShakeController();
   Duration _wait = Duration.zero;
   late final _countdown = WaitCountdown((left) => setState(() => _wait = left));
+
+  /// Masaüstünde "Aç"a fareyle tıklamak odağı kutudan alır; yanlış
+  /// paroladan sonra geri verilir ki kullanıcı hemen yeniden yazabilsin.
+  final _passwordFocus = FocusNode();
   bool _busy = false;
+
+  /// Parmak izi ya da Hello isteği sürüyor. Windows Hello penceresi kipli
+  /// değil ve KeyKey'in arkasında kalabiliyor; ikinci basış ikinci bir istek
+  /// açmaz. Parola kutusu açık kalır ki pencere kaybolursa yine girilebilsin.
+  bool _biometricPending = false;
   bool _biometricReady = false;
   String? _error;
 
@@ -76,10 +87,18 @@ class _LockScreenState extends ConsumerState<LockScreen> {
     }
   }
 
+  BiometricWords _words(AppLocalizations l10n) => BiometricWords(
+    l10n,
+    hello: ref.read(platformCapabilitiesProvider).windowsHello,
+  );
+
   Future<void> _unlockWithBiometric() async {
-    if (_busy) return;
+    if (_busy || _biometricPending) return;
     final l10n = AppLocalizations.of(context);
-    setState(() => _error = null);
+    setState(() {
+      _error = null;
+      _biometricPending = true;
+    });
     final BiometricOutcome<void> outcome;
     try {
       outcome = await ref
@@ -91,10 +110,16 @@ class _LockScreenState extends ConsumerState<LockScreen> {
             ),
           );
     } on Exception {
-      if (mounted) setState(() => _error = l10n.biometricFailed);
+      if (mounted) {
+        setState(() {
+          _biometricPending = false;
+          _error = _words(l10n).failed;
+        });
+      }
       return;
     }
     if (!mounted) return;
+    setState(() => _biometricPending = false);
     switch (outcome) {
       case BiometricSuccess() || BiometricCancelled():
         break;
@@ -103,10 +128,10 @@ class _LockScreenState extends ConsumerState<LockScreen> {
       case BiometricInvalidated():
         setState(() {
           _biometricReady = false;
-          _error = l10n.biometricInvalidated;
+          _error = _words(l10n).invalidated;
         });
       case BiometricFailed():
-        setState(() => _error = l10n.biometricFailed);
+        setState(() => _error = _words(l10n).failed);
     }
   }
 
@@ -115,6 +140,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
     _countdown.dispose();
     _shake.dispose();
     _password.dispose();
+    _passwordFocus.dispose();
     super.dispose();
   }
 
@@ -149,6 +175,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
           setState(() => _error = l10n.lockWrongPassword);
           _shake.shake();
           _startWait(wait);
+          _passwordFocus.requestFocus();
         case PasswordMustWait(:final wait):
           _startWait(wait);
       }
@@ -174,6 +201,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
         padding: const EdgeInsets.all(4),
         child: SecretField(
           controller: _password,
+          focusNode: _passwordFocus,
           label: l10n.lockPasswordLabel,
           autofocus: true,
           enabled: !_busy,
@@ -190,11 +218,15 @@ class _LockScreenState extends ConsumerState<LockScreen> {
           child: _LogoIntro(child: ambient ? _FloatingLogo(child: logo) : logo),
         ),
         const SizedBox(height: 16),
-        Text(
-          l10n.lockTitle,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w800,
+        // Ekran okuyucuda başlık: Windows'ta H ile bulunur.
+        Semantics(
+          header: true,
+          child: Text(
+            l10n.lockTitle,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
           ),
         ),
         if (widget.subtitle != null) ...[
@@ -219,9 +251,11 @@ class _LockScreenState extends ConsumerState<LockScreen> {
               enabled: ambient,
               child: KkCircleButton(
                 icon: Icons.fingerprint_rounded,
-                tooltip: l10n.lockUseBiometric,
+                tooltip: _words(l10n).useButton,
                 size: 56,
-                onPressed: _busy ? null : _unlockWithBiometric,
+                onPressed: _busy || _biometricPending
+                    ? null
+                    : _unlockWithBiometric,
               ),
             ),
           ),

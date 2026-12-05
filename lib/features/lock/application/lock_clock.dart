@@ -21,14 +21,39 @@ final class SystemLockClock implements LockClock {
   /// Dart'ın `Stopwatch`'ı `CLOCK_MONOTONIC` kullanır ve telefon uyurken
   /// durur; uyku ile saati geri almak bir araya gelince süre uzardı. Bu
   /// yüzden Android'de doğrudan `CLOCK_BOOTTIME` okunur.
+  /// Windows'ta `GetTickCount64`: açılıştan beri, uykuda da ilerler
+  /// (resources/docs/windows.md, "Kilit").
   final _BootTime? _boot = Platform.isAndroid ? _BootTime.open() : null;
+  final _TickCount? _ticks = Platform.isWindows ? _TickCount.open() : null;
   final Stopwatch _stopwatch = Stopwatch()..start();
 
   @override
   DateTime now() => DateTime.now();
 
   @override
-  Duration elapsed() => _boot?.elapsed() ?? _stopwatch.elapsed;
+  Duration elapsed() =>
+      _boot?.elapsed() ?? _ticks?.elapsed() ?? _stopwatch.elapsed;
+}
+
+typedef _GetTickCount64Native = Uint64 Function();
+typedef _GetTickCount64 = int Function();
+
+/// kernel32'nin `GetTickCount64`'ü: Windows açıldığından beri geçen
+/// milisaniye; uykuda da sayar, ayarlanamaz.
+final class _TickCount {
+  factory open() => _TickCount._(
+    DynamicLibrary.open('kernel32.dll')
+        .lookupFunction<_GetTickCount64Native, _GetTickCount64>(
+          'GetTickCount64',
+          isLeaf: true,
+        ),
+  );
+
+  new _(this._getTickCount64);
+
+  final _GetTickCount64 _getTickCount64;
+
+  Duration elapsed() => Duration(milliseconds: _getTickCount64());
 }
 
 final class _Timespec extends Struct {

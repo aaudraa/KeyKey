@@ -1,1 +1,1 @@
-Hesapsız parola yöneticisi ve 2FA. İsteğe bağlı uçtan uca şifreli senkron.
+Parolaların ve 2FA kodların şifreli kasanda. Hesap yok, reklam yok, takip yok.

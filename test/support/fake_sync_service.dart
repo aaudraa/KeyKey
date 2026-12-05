@@ -32,6 +32,9 @@ final class FakeSyncService implements SyncService {
   final removed = <String>[];
   Exception? removeError;
 
+  /// Biten eşitlemeler ve kaldırmalar, sırasıyla ("sync", "remove").
+  final events = <String>[];
+
   static final String digest = 'ab' * 32;
 
   @override
@@ -43,6 +46,7 @@ final class FakeSyncService implements SyncService {
     calls++;
     caches.add(cache);
     await gate?.future;
+    events.add('sync');
     final failure = error;
     if (failure != null) throw failure;
     return SyncResult(
@@ -68,6 +72,7 @@ final class FakeSyncService implements SyncService {
   Future<void> removeDevice(SyncSettings settings, String device) async {
     final failure = removeError;
     if (failure != null) throw failure;
+    events.add('remove');
     removed.add(device);
   }
 }
@@ -147,4 +152,10 @@ final class FakeDriveAuth implements DriveAuth {
 
   @override
   Future<void> clearToken(String token) async {}
+
+  /// `forget` çağrılarındaki hesaplar.
+  final forgotten = <String>[];
+
+  @override
+  Future<void> forget(String account) async => forgotten.add(account);
 }

@@ -1,7 +1,7 @@
 name: keykey
 description: "Android için parola yöneticisi ve 2FA doğrulama uygulaması."
 publish_to: "none"
-version: 1.14.0+21
+version: 1.15.1+23
 
 environment:
   sdk: ^3.13.7
@@ -10,6 +10,7 @@ dependencies:
   camera: ^0.12.2
   crypto: ^3.0.8
   drift: ^2.35.3
+  ffi: ^2.2.0
   file_selector: ^1.1.0
   flutter:
     sdk: flutter
@@ -67,5 +68,6 @@ hooks:
     sqlite3:
       source:
         android: source
+        windows: source
         default: sqlite3
       path: android/third_party/sqlite/sqlite3.c

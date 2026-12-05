@@ -2,6 +2,32 @@
 
 KeyKey'deki kullanıcıya görünen değişiklikler. Sürüm numaraları [anlamsal sürümlemeye](https://semver.org/lang/tr/) uyar. Yayımlanmamış değişiklikler "Yayımlanmamış" başlığı altında birikir; yayında başlık sürümün adını alır ([yayın](docs/yayin.md)).
 
+## 1.15.1
+
+### Düzeltilenler
+
+- **Windows:** Microsoft Store'dan ya da GitHub'daki kurucuyla kurulan 1.15.0 Google Drive'a bağlanamıyordu; Google girişi kabul etmiyordu. Derlemeye giren Google istemci kimliğinin başında görünmez bir karakter vardı. Android'de değişen bir şey yok.
+
+## 1.15.0
+
+### Yeni
+
+- **Windows sürümü:** KeyKey Windows 11'de de çalışıyor. Aynı kasa Google Drive ya da kendi sunucunla (WebDAV) telefonunla bilgisayarın arasında eşitlenir; yeni bilgisayar senkrondan kurulabilir. Parolalar, kartlar, notlar, 2FA kodları, yedek ve içe aktarma Windows'ta da var; otomatik doldurma ve passkey yalnızca Android'de.
+- **Windows'a özgü:** Windows Hello ile açma; kopyalanan parola Windows'un pano geçmişine ve bulut panosuna girmez; KeyKey penceresi ekran görüntüsünde ve ekran paylaşımında görünmez; oturum kilitlenince, ekran kapanınca ve uykuda kasa kilitlenir. Ekrandaki 2FA QR kodu Win+Shift+S ile seçilip panodaki görselden eklenir.
+- **Geniş pencere:** liste solda, seçilen kaydın ayrıntısı sağda; Ctrl+F arama, Ctrl+N yeni kayıt, Ctrl+L kilit, Ctrl+C parola ve Ctrl+B kullanıcı adı kısayolları. Pencere boyutu ve konumu hatırlanır.
+- **Dağıtım:** Microsoft Store'da ve GitHub'da yönetici izni istemeyen bir kurucuyla.
+
+### Değişenler
+
+- Kullanım koşulları sürüm 6: kasanın bilgisayarda da durabildiği, Windows Hello ve aynı Windows kullanıcısıyla çalışan programlar yazıldı; uygulama yeni koşulları bir kez gösterir. Gizlilik bildirimine Windows bölümü eklendi.
+- Uygulamadaki metinler telefona özgü değil: senkron, yedek ve içe aktarma ekranları "bu cihaz" diyor (Ayarlar'daki grup artık "Cihazlar arası"), çünkü eşitleme artık bilgisayarı da kapsıyor.
+- Kasa veritabanı şema 3'e geçiyor (bilgisayarda Google Drive iznini saklayan, yalnızca o cihazda duran şifreli tablo). Yedek ve senkron dosyası değişmedi: 1.14.0 ile 1.15.0 cihazlar eşitlenmeye devam eder.
+
+### Düzeltilenler
+
+- Bütün projenin gözden geçirilmesinde bulunan 33 hata düzeltildi. Öne çıkanlar: bazı Google Authenticator dışa aktarma kodları reddediliyordu; Android 14 ve üstünde parola değiştirme formlarında eski parola yeni parola kutularına da doluyordu; senkron sırasında ana parola değişirse değişiklik öteki cihazlarda geri alınabiliyordu; içe aktarma yarıda kalırsa yeniden denemede 2FA hesapları eklenmiyordu; iki adımlı girişlerde kullanıcı adı kaydedilmiyordu; kasa dosyası bir an erişilemezse uygulama mesajsız takılıyordu.
+- Ekran okuyucu ve klavye: Windows'ta anahtarlar açık/kapalı okunuyor; Tab sırası yan menü, liste ve ayrıntı arasında doğru dönüyor, odaktaki öğe ekranda kalıyor; Esc açık ayrıntıyı her yerden kapatıyor.
+
 ## 1.14.0
 
 ### Yeni

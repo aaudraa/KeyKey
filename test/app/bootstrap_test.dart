@@ -7,6 +7,7 @@ import 'package:keykey/core/storage/vault_store.dart';
 import 'package:keykey/core/vault/vault_service.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:sodium/sodium_sumo.dart';
+import 'package:sqlite3/sqlite3.dart' as sqlite;
 
 /// Kasa dosyası okunamazsa uygulama açılış ekranında donmamalı, hata
 /// ekranına düşmeli (VaultUnavailable).
@@ -45,6 +46,24 @@ void main() {
     expect(database, isNotNull);
     final service = VaultService(sodium: sodium, store: VaultStore(database!));
     expect(await loadVaultStatus(service), isA<VaultUnavailable>());
+    await database.close();
+  });
+
+  // Başka bir program dosyayı tutuyorsa (yedek yazılımı, antivirüs) uygulama
+  // mesajsız takılmamalı; bozuk dosya ekranı da depolamayı temizlemeyi
+  // önerdiği için yanlış olurdu.
+  test('meşgul kasa geçici hata ekranına düşüyor', () async {
+    final database = openVaultDatabase(file)!;
+    final service = VaultService(sodium: sodium, store: VaultStore(database));
+    expect(await loadVaultStatus(service), isA<VaultNotSetUp>());
+    final holder = sqlite.sqlite3.open(file.path)..execute('BEGIN EXCLUSIVE');
+    addTearDown(holder.close);
+
+    final status = await loadVaultStatus(service);
+
+    expect(status, isA<VaultUnavailable>());
+    expect((status as VaultUnavailable).transient, isTrue);
+    holder.execute('ROLLBACK');
     await database.close();
   });
 

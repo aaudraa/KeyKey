@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keykey/app/ui/glass_nav_bar.dart';
 import 'package:keykey/app/ui/kk_section.dart';
 import 'package:keykey/app/ui/kk_switch.dart';
+import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/core/platform/web_links.dart';
 import 'package:keykey/core/vault/biometric_bridge.dart';
 import 'package:keykey/features/autofill/application/autofill_setup.dart';
@@ -41,6 +43,91 @@ void main() {
     await tester.tap(find.byIcon(Icons.settings_outlined));
     await tester.pumpAndSettle();
   }
+
+  // Yalnızca klavyeyle gezen biri aşağı inince Tab başa dönmeli. Tembel
+  // liste ekrandan çıkan üst satırları atıyordu; Tab ve Shift+Tab onlara
+  // hiç ulaşamıyordu.
+  testWidgets('aşağı kaydırınca üst satırlar odak ağacında kalıyor', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(400, 700)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpSettings(tester);
+    await tester.drag(find.byType(Scrollable).last, const Offset(0, -5000));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Ana parolayı değiştir', skipOffstage: false),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('anahtar Boşluk ile değişince odak satırda kalıyor', (
+    tester,
+  ) async {
+    await pumpSettings(tester);
+    final title = find.text('2FA kodlarını göstermeden önce doğrula');
+    await tester.ensureVisible(title);
+    final row = Focus.of(tester.element(title))..requestFocus();
+    await tester.pumpAndSettle();
+    expect(row.hasPrimaryFocus, isTrue);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await tester.pumpAndSettle();
+
+    expect(
+      tester
+          .widget<KkSwitchTile>(
+            find.ancestor(of: title, matching: find.byType(KkSwitchTile)),
+          )
+          .value,
+      isTrue,
+    );
+    expect(
+      FocusManager.instance.primaryFocus,
+      row,
+      reason: '${FocusManager.instance.primaryFocus}',
+    );
+  });
+
+  // Yalnızca klavyeyle gezen biri Tab ile sayfanın başına dönünce ekran da
+  // oraya kaymalı; ileri giderken Flutter yukarıdaki öğeyi göstermiyordu.
+  testWidgets('odak yukarıdaki satıra geçince ekran oraya kayıyor', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(400, 700)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpKeyKey(
+      tester,
+      status: VaultOpen(service.newSession()),
+      service: service,
+      extraOverrides: [
+        platformCapabilitiesProvider.overrideWithValue(
+          PlatformCapabilities.windows,
+        ),
+      ],
+    );
+    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(Scrollable).last, const Offset(0, -6000));
+    await tester.pumpAndSettle();
+    final title = find.text('Ana parolayı değiştir', skipOffstage: false);
+    expect(tester.getRect(title).bottom, lessThan(0));
+
+    FocusManager.instance.highlightStrategy =
+        FocusHighlightStrategy.alwaysTraditional;
+    addTearDown(
+      () => FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.automatic,
+    );
+    Focus.of(tester.element(title)).requestFocus();
+    await tester.pumpAndSettle();
+
+    expect(tester.getRect(title).top, greaterThanOrEqualTo(0));
+  });
 
   Future<void> openChangePassword(WidgetTester tester) async {
     await pumpSettings(tester);
@@ -245,15 +332,11 @@ void main() {
         addTearDown(tester.view.reset);
         await pumpSettings(tester);
 
-        // Liste tembel kurulur; ilk kaydırmada uzunluğu eksik tahmin edildiği
-        // için en alta iki kaydırmada inilir.
-        for (var i = 0; i < 2; i++) {
-          await tester.drag(
-            find.byType(ListView).first,
-            const Offset(0, -3000),
-          );
-          await tester.pumpAndSettle();
-        }
+        await tester.drag(
+          find.byType(SingleChildScrollView).first,
+          const Offset(0, -6000),
+        );
+        await tester.pumpAndSettle();
 
         final last = tester.getRect(
           find.ancestor(
@@ -505,6 +588,41 @@ void main() {
         find.descendant(of: row, matching: find.text('30 saniye')),
         findsOneWidget,
       );
+    });
+
+    testWidgets('açıklama platformun arka plan kuralını anlatıyor', (
+      tester,
+    ) async {
+      for (final (capabilities, shown, hidden) in [
+        (
+          PlatformCapabilities.android,
+          'Başka bir uygulamaya geçip',
+          'simge durumuna',
+        ),
+        (
+          PlatformCapabilities.windows,
+          "KeyKey'i simge durumuna küçültüp",
+          'Başka bir uygulamaya geçip',
+        ),
+      ]) {
+        await pumpKeyKey(
+          tester,
+          status: VaultOpen(service.newSession()),
+          service: service,
+          extraOverrides: [
+            platformCapabilitiesProvider.overrideWithValue(capabilities),
+          ],
+        );
+        await tester.tap(find.byIcon(Icons.settings_outlined));
+        await tester.pumpAndSettle();
+        final row = find.widgetWithText(ListTile, 'Arka planda kilitlenme');
+        await tester.scrollUntilVisible(row, 100);
+        await tester.tap(row);
+        await tester.pumpAndSettle();
+        expect(find.textContaining(shown), findsOneWidget);
+        expect(find.textContaining(hidden), findsNothing);
+        await tester.pumpWidget(const SizedBox());
+      }
     });
 
     testWidgets('pencere seçilmeden kapanırsa süre değişmiyor', (tester) async {

@@ -5,7 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:keykey/app/app_shell.dart';
 import 'package:keykey/app/ui/kk_motion.dart';
+import 'package:keykey/app/ui/kk_split_view.dart';
 import 'package:keykey/core/backup/backup_codec.dart';
+import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/features/authenticator/application/otp_import.dart';
 import 'package:keykey/features/authenticator/data/otpauth_uri.dart';
 import 'package:keykey/features/authenticator/presentation/authenticator_screen.dart';
@@ -204,6 +206,13 @@ final routerProvider = Provider<GoRouter>((ref) {
 
   // Form ekranları kök gezginde açılır; alt menünün üstünü örterler.
   final rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'kök');
+  // Masaüstünde parola, kart ve not sekmeleri geniş pencerede liste ile
+  // ayrıntıyı yan yana gösterir; Android'in yönlendirmesi değişmez.
+  final desktop = ref.read(platformCapabilitiesProvider).wideLayout;
+  final splitKeys = [
+    for (final name in ['parolalar', 'kartlar', 'notlar'])
+      GlobalKey<NavigatorState>(debugLabel: name),
+  ];
   final router = GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: AppRoutes.vault,
@@ -273,14 +282,21 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const UnavailableScreen(),
       ),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) =>
-            AppShell(navigationShell: navigationShell),
+        builder: (context, state, navigationShell) => AppShell(
+          navigationShell: navigationShell,
+          innerNavigators: desktop ? splitKeys : const [],
+        ),
         branches: [
           StatefulShellBranch(
-            routes: [
-              kkRoute(
+            routes: _split(
+              desktop: desktop,
+              navigatorKey: splitKeys[0],
+              list: const VaultScreen(),
+              route: kkRoute(
                 path: AppRoutes.vault,
-                builder: (context, state) => const VaultScreen(),
+                builder: (context, state) => desktop
+                    ? const KkListPage(child: VaultScreen())
+                    : const VaultScreen(),
                 routes: [
                   kkRoute(
                     parentNavigatorKey: rootNavigatorKey,
@@ -310,14 +326,18 @@ final routerProvider = Provider<GoRouter>((ref) {
                   ),
                 ],
               ),
-            ],
+            ),
           ),
           StatefulShellBranch(
-            routes: [
-              kkRoute(
+            routes: _split(
+              desktop: desktop,
+              navigatorKey: splitKeys[1],
+              list: const VaultScreen(kind: VaultKind.card),
+              route: kkRoute(
                 path: AppRoutes.cards,
-                builder: (context, state) =>
-                    const VaultScreen(kind: VaultKind.card),
+                builder: (context, state) => desktop
+                    ? const KkListPage(child: VaultScreen(kind: VaultKind.card))
+                    : const VaultScreen(kind: VaultKind.card),
                 routes: [
                   // Sabit adlar kimlikten önce: `yeni` ve `cop` kimlik
                   // sanılmasın.
@@ -346,14 +366,18 @@ final routerProvider = Provider<GoRouter>((ref) {
                   ),
                 ],
               ),
-            ],
+            ),
           ),
           StatefulShellBranch(
-            routes: [
-              kkRoute(
+            routes: _split(
+              desktop: desktop,
+              navigatorKey: splitKeys[2],
+              list: const VaultScreen(kind: VaultKind.note),
+              route: kkRoute(
                 path: AppRoutes.notes,
-                builder: (context, state) =>
-                    const VaultScreen(kind: VaultKind.note),
+                builder: (context, state) => desktop
+                    ? const KkListPage(child: VaultScreen(kind: VaultKind.note))
+                    : const VaultScreen(kind: VaultKind.note),
                 routes: [
                   kkRoute(
                     parentNavigatorKey: rootNavigatorKey,
@@ -380,7 +404,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                   ),
                 ],
               ),
-            ],
+            ),
           ),
           StatefulShellBranch(
             routes: [
@@ -591,3 +615,21 @@ GoRoute kkRoute({
           ),
         },
 );
+
+/// Masaüstünde sekmenin rotalarını liste ile ayrıntının yan yana durduğu
+/// bölmeye sarar ([KkSplitView]); Android'de rotaya dokunmaz.
+List<RouteBase> _split({
+  required bool desktop,
+  required GlobalKey<NavigatorState> navigatorKey,
+  required Widget list,
+  required GoRoute route,
+}) => desktop
+    ? [
+        ShellRoute(
+          navigatorKey: navigatorKey,
+          builder: (context, state, child) =>
+              KkSplitView(list: list, detail: child),
+          routes: [route],
+        ),
+      ]
+    : [route];

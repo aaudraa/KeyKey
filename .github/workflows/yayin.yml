@@ -1,7 +1,8 @@
 name: Yayın
 
 # v ile başlayan bir etiket gönderilince Play'e gidecek AAB'yi derler,
-# yükleme anahtarıyla imzalar, denetler ve taslak bir GitHub sürümüne koyar.
+# yükleme anahtarıyla imzalar, denetler ve Windows'un MSIX'i ve kurucusuyla
+# birlikte taslak bir GitHub sürümüne koyar.
 # İmza işi "yayin" ortamında proje sahibinin onayını bekler. Yazma izni
 # yalnızca taslağı oluşturan işte; zincir okuma izniyle çalışır.
 # Ayrıntılar: resources/docs/yayin.md
@@ -42,6 +43,10 @@ jobs:
         with:
           name: dist
           path: dist
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: windows
+          path: windows
       - env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.zincir.outputs.version }}
@@ -49,6 +54,9 @@ jobs:
         run: |
           # Notlar, değişiklik günlüğünün bu sürüme ait bölümü.
           bash resources/scripts/surum-notu.sh "$VERSION" resources/CHANGELOG.md > notlar.md
+          # Windows: dosyalar ve özetleri. Kurucu imzasız (resources/docs/windows.md).
+          bash resources/scripts/windows-surum-notu.sh windows/SHA256SUMS-windows.txt >> notlar.md
+          cp windows/*.msix windows/*-kurulum.exe dist/
           prerelease=()
           [[ "$VERSION" == *-* ]] && prerelease=(--prerelease)
           gh release create "$TAG" dist/* \

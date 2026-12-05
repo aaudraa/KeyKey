@@ -177,6 +177,20 @@ class SyncController extends Notifier<SyncStatus> {
     unawaited(_request());
   }
 
+  /// Bekleyen ve süren eşitlemeler bitene kadar bekler; zamanlanmışı iptal
+  /// eder. Senkron kapatılırken ayar silindikten sonra çağrılır: süren
+  /// eşitleme kendi dosyasını yükleyebilir, dosya bundan sonra silinmeli.
+  Future<void> whenIdle() async {
+    _timer?.cancel();
+    _timer = null;
+    while (true) {
+      final pending = _queued ?? _running;
+      if (pending == null) return;
+      await pending.then<void>((_) {}, onError: (Object _) {});
+      if (identical(_queued ?? _running, pending)) return;
+    }
+  }
+
   /// Gösterilmemiş ilk bildirimi verir ve listeden çıkarır.
   SyncIssue? consumeNotice() => _notices.isEmpty ? null : _notices.removeAt(0);
 

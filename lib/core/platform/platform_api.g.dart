@@ -34,6 +34,20 @@ Object? _extractReplyValueOrThrow(
   return replyList.firstOrNull;
 }
 
+List<Object?> wrapResponse({
+  Object? result,
+  PlatformException? error,
+  bool empty = false,
+}) {
+  if (empty) {
+    return <Object?>[];
+  }
+  if (error == null) {
+    return <Object?>[result];
+  }
+  return <Object?>[error.code, error.message, error.details];
+}
+
 bool _deepEquals(Object? a, Object? b) {
   if (identical(a, b)) {
     return true;
@@ -336,6 +350,53 @@ class AppDomain {
   }
 }
 
+/// Kullanıcının forma yazıp kaydetmeyi onayladığı değerler.
+class AutofillSaveValues {
+  AutofillSaveValues({required this.username, required this.password});
+
+  String username;
+
+  String password;
+
+  List<Object?> _toList() {
+    return <Object?>[username, password];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static AutofillSaveValues decode(Object result) {
+    result as List<Object?>;
+    return AutofillSaveValues(
+      username: result[0]! as String,
+      password: result[1]! as String,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! AutofillSaveValues || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(username, other.username) &&
+        _deepEquals(password, other.password);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'AutofillSaveValues(username: $username, password: $password)';
+  }
+}
+
 /// Doldurma ekranını açan isteğin, kasaya bakmadan bilinen özeti.
 ///
 /// Kurallar güvenlik tasarımı belgesinin Otomatik doldurma bölümündedir.
@@ -453,53 +514,6 @@ class AutofillRequestInfo {
   @override
   String toString() {
     return 'AutofillRequestInfo(packageName: $packageName, appLabel: $appLabel, certsSha256: $certsSha256, webDomain: $webDomain, webScheme: $webScheme, untrustedWebDomain: $untrustedWebDomain, inWebView: $inWebView, hasUsernameField: $hasUsernameField, hasPasswordField: $hasPasswordField, forCard: $forCard, save: $save)';
-  }
-}
-
-/// Kullanıcının forma yazıp kaydetmeyi onayladığı değerler.
-class AutofillSaveValues {
-  AutofillSaveValues({required this.username, required this.password});
-
-  String username;
-
-  String password;
-
-  List<Object?> _toList() {
-    return <Object?>[username, password];
-  }
-
-  Object encode() {
-    return _toList();
-  }
-
-  static AutofillSaveValues decode(Object result) {
-    result as List<Object?>;
-    return AutofillSaveValues(
-      username: result[0]! as String,
-      password: result[1]! as String,
-    );
-  }
-
-  @override
-  // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  bool operator ==(Object other) {
-    if (other is! AutofillSaveValues || other.runtimeType != runtimeType) {
-      return false;
-    }
-    if (identical(this, other)) {
-      return true;
-    }
-    return _deepEquals(username, other.username) &&
-        _deepEquals(password, other.password);
-  }
-
-  @override
-  // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
-
-  @override
-  String toString() {
-    return 'AutofillSaveValues(username: $username, password: $password)';
   }
 }
 
@@ -1014,10 +1028,10 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is AppDomain) {
       buffer.putUint8(137);
       writeValue(buffer, value.encode());
-    } else if (value is AutofillRequestInfo) {
+    } else if (value is AutofillSaveValues) {
       buffer.putUint8(138);
       writeValue(buffer, value.encode());
-    } else if (value is AutofillSaveValues) {
+    } else if (value is AutofillRequestInfo) {
       buffer.putUint8(139);
       writeValue(buffer, value.encode());
     } else if (value is CardFillValues) {
@@ -1076,9 +1090,9 @@ class _PigeonCodec extends StandardMessageCodec {
       case 137:
         return AppDomain.decode(readValue(buffer)!);
       case 138:
-        return AutofillRequestInfo.decode(readValue(buffer)!);
-      case 139:
         return AutofillSaveValues.decode(readValue(buffer)!);
+      case 139:
+        return AutofillRequestInfo.decode(readValue(buffer)!);
       case 140:
         return CardFillValues.decode(readValue(buffer)!);
       case 141:
@@ -1238,6 +1252,47 @@ class ClipboardApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
       <Object?>[text, clearAfterMillis],
     );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  /// Panodaki görsel, PNG olarak; görsel yoksa `null`. Yalnızca Windows'ta
+  /// (panodan QR); Android her zaman `null` döner.
+  Future<Uint8List?> readImagePng() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.keykey.ClipboardApi.readImagePng$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+    return pigeonVar_replyValue as Uint8List?;
+  }
+
+  /// Son [readImagePng]'nin okuduğu görsel panoda hâlâ duruyorsa panoyu
+  /// temizler: QR'daki 2FA anahtarı panoda ve pano geçmişinde kalmasın.
+  /// Kullanıcı bu arada başka bir şey kopyaladıysa dokunmaz. Android'de
+  /// bir şey yapmaz.
+  Future<void> clearReadImage() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.keykey.ClipboardApi.clearReadImage$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
       pigeonVar_replyList,
@@ -2270,5 +2325,140 @@ class DriveAuthApi {
       pigeonVar_channelName,
       isNullValid: true,
     );
+  }
+}
+
+/// Windows penceresinin koruması. Tasarım: `resources/docs/windows.md`,
+/// "Ekran koruması".
+class WindowApi {
+  /// Constructor for [WindowApi]. The [binaryMessenger] named argument is
+  /// available for dependency injection. If it is left null, the default
+  /// BinaryMessenger will be used which routes to the host platform.
+  WindowApi({
+    BinaryMessenger? binaryMessenger,
+    String messageChannelSuffix = '',
+  }) : pigeonVar_binaryMessenger = binaryMessenger,
+       pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty
+           ? '.$messageChannelSuffix'
+           : '';
+
+  final BinaryMessenger? pigeonVar_binaryMessenger;
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  final String pigeonVar_messageChannelSuffix;
+
+  /// Pencere ekran görüntüsünde, kayıtta ve paylaşımda görünmez
+  /// (`WDA_EXCLUDEFROMCAPTURE`). Varsayılan açık.
+  Future<void> setCaptureProtection(bool enabled) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.keykey.WindowApi.setCaptureProtection$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[enabled],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+}
+
+/// Windows'un kasayı hemen kilitlemesi gereken olayları. Tasarım:
+/// `resources/docs/windows.md`, "Kilit".
+abstract class WindowEventsApi {
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  /// Windows oturumu kilitlendi (Win+L).
+  void onSessionLocked();
+
+  /// Ekran kapandı.
+  void onDisplayOff();
+
+  /// Bilgisayar uykuya geçiyor.
+  void onSuspend();
+
+  static void setUp(
+    WindowEventsApi? api, {
+    BinaryMessenger? binaryMessenger,
+    String messageChannelSuffix = '',
+  }) {
+    messageChannelSuffix = messageChannelSuffix.isNotEmpty
+        ? '.$messageChannelSuffix'
+        : '';
+    {
+      final pigeonVar_channel = BasicMessageChannel<Object?>(
+        'dev.flutter.pigeon.keykey.WindowEventsApi.onSessionLocked$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
+      if (api == null) {
+        pigeonVar_channel.setMessageHandler(null);
+      } else {
+        pigeonVar_channel.setMessageHandler((Object? message) async {
+          try {
+            api.onSessionLocked();
+            return wrapResponse(empty: true);
+          } on PlatformException catch (e) {
+            return wrapResponse(error: e);
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
+          }
+        });
+      }
+    }
+    {
+      final pigeonVar_channel = BasicMessageChannel<Object?>(
+        'dev.flutter.pigeon.keykey.WindowEventsApi.onDisplayOff$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
+      if (api == null) {
+        pigeonVar_channel.setMessageHandler(null);
+      } else {
+        pigeonVar_channel.setMessageHandler((Object? message) async {
+          try {
+            api.onDisplayOff();
+            return wrapResponse(empty: true);
+          } on PlatformException catch (e) {
+            return wrapResponse(error: e);
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
+          }
+        });
+      }
+    }
+    {
+      final pigeonVar_channel = BasicMessageChannel<Object?>(
+        'dev.flutter.pigeon.keykey.WindowEventsApi.onSuspend$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
+      if (api == null) {
+        pigeonVar_channel.setMessageHandler(null);
+      } else {
+        pigeonVar_channel.setMessageHandler((Object? message) async {
+          try {
+            api.onSuspend();
+            return wrapResponse(empty: true);
+          } on PlatformException catch (e) {
+            return wrapResponse(error: e);
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
+          }
+        });
+      }
+    }
   }
 }

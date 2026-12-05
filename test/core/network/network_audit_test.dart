@@ -2,13 +2,15 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// KeyKey'in ağ trafiği sızıntı kontrolü, senkron (WebDAV ve Google Drive)
-/// ve uygulama ile site eşleştirmesi için. Ağ kodu yalnızca bu dört dosyada
+/// KeyKey'in ağ trafiği sızıntı kontrolü, senkron (WebDAV ve Google Drive,
+/// masaüstünde Google girişi) ve uygulama ile site eşleştirmesi için. Ağ kodu
+/// yalnızca bu beş dosyada
 /// durur; başka bir yerde ağ kodu görünürse bu test kırılır ve bilinçli bir
 /// karar ister (güvenlik tasarımı, "Ağ").
 const _allowed = {
   'lib/core/network/asset_links_client.dart',
   'lib/core/network/drive_client.dart',
+  'lib/core/network/google_desktop_auth.dart',
   'lib/core/network/pwned_passwords_client.dart',
   'lib/core/network/webdav_client.dart',
 };
@@ -35,6 +37,12 @@ final _patterns = [
   RegExp(r'\bURL\('),
   RegExp(r'\.openConnection\('),
   RegExp('okhttp', caseSensitive: false),
+  // Windows C++: WinHTTP, WinINet, URL Moniker, Winsock.
+  RegExp(r'\bWinHttp'),
+  RegExp(r'\bInternetOpen'),
+  RegExp(r'\bURLDownloadToFile'),
+  RegExp(r'\bWSAStartup\b'),
+  RegExp('winsock', caseSensitive: false),
 ];
 
 /// Ağ kodu içeren satırlar, `yol:satır` biçiminde.
@@ -50,13 +58,16 @@ Iterable<File> _sources(String root, String extension) =>
         .whereType<File>()
         .where((file) => file.path.endsWith(extension));
 
-/// Taranan kaynaklar: uygulamanın Dart kodu ve Android'in Kotlin ve Java
-/// kodu, `/` ayraçlı yollarla.
+/// Taranan kaynaklar: uygulamanın Dart kodu, Android'in Kotlin ve Java
+/// kodu ve Windows çalıştırıcısının C ve C++ kodu, `/` ayraçlı yollarla.
 List<String> auditedSources() => [
   for (final file in [
     ..._sources('lib', '.dart'),
     ..._sources('android/app/src/main', '.kt'),
     ..._sources('android/app/src/main', '.java'),
+    ..._sources('windows/runner', '.cpp'),
+    ..._sources('windows/runner', '.c'),
+    ..._sources('windows/runner', '.h'),
   ])
     file.path.replaceAll(r'\', '/'),
 ];
@@ -88,6 +99,11 @@ void main() {
       ('a.dart', 'await InternetAddress.lookup(host);'),
       ('a.dart', "import 'package:dio/dio.dart';"),
       ('a.dart', "import 'dart:html';"),
+      ('a.cpp', 'HINTERNET session = WinHttpOpen(agent, 0, 0, 0, 0);'),
+      ('a.cpp', 'InternetOpenW(L"x", 0, nullptr, nullptr, 0);'),
+      ('a.cpp', 'URLDownloadToFileW(nullptr, url, path, 0, nullptr);'),
+      ('a.cpp', 'WSAStartup(MAKEWORD(2, 2), &data);'),
+      ('a.h', '#include <winsock2.h>'),
     ]) {
       expect(networkLines(path, line), ['$path:1'], reason: line);
     }
@@ -101,8 +117,17 @@ void main() {
     }
   });
 
-  test('Java kaynakları da taranır', () {
-    expect(auditedSources().any((path) => path.endsWith('.java')), isTrue);
+  test('Java ve Windows C++ kaynakları da taranır', () {
+    final sources = auditedSources();
+    expect(sources.any((path) => path.endsWith('.java')), isTrue);
+    expect(
+      sources.any((path) => path.endsWith('windows/runner/biometric_api.cpp')),
+      isTrue,
+    );
+    expect(
+      sources.any((path) => path.endsWith('windows/runner/utf8.h')),
+      isTrue,
+    );
   });
 
   test('izin verilen dosyalar dışındaki ağ kodu yakalanır', () {

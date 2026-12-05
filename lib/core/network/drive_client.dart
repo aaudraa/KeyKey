@@ -332,9 +332,27 @@ final class DriveClient implements SyncTransport {
     }
   }
 
+  /// [accessToken]'ın ait olduğu hesabın e-postası, küçük harfle. Masaüstü
+  /// girişi seçilen hesabı bundan öğrenir; hiçbir dosya isteği yapılmaz.
+  /// Olmazsa [SyncTransportException].
+  static Future<String> accountEmail(String accessToken, {Uri? apiBase}) {
+    final drive = DriveClient(
+      account: '',
+      token: ({required renew}) async => accessToken,
+      apiBase: apiBase,
+    ).._verified = true;
+    return drive._session(drive._fetchEmail);
+  }
+
   /// İzin seçilen hesaba mı ait: Drive'ın bildirdiği e-posta, büyük-küçük
   /// harf farkı gözetmeden.
   Future<void> _verifyAccount(HttpClient client) async {
+    if (await _fetchEmail(client) != _account) {
+      throw const SyncTransportException(SyncFailureKind.accountMismatch);
+    }
+  }
+
+  Future<String> _fetchEmail(HttpClient client) async {
     final response = await _send(
       client,
       'GET',
@@ -346,9 +364,7 @@ final class DriveClient implements SyncTransport {
       {'user': {'emailAddress': final String value}} => value,
       _ => throw const SyncTransportException(SyncFailureKind.badResponse),
     };
-    if (email.trim().toLowerCase() != _account) {
-      throw const SyncTransportException(SyncFailureKind.accountMismatch);
-    }
+    return email.trim().toLowerCase();
   }
 
   /// Bir istek gönderir. 401'de izin bir kez yenilenir; geçici hatada

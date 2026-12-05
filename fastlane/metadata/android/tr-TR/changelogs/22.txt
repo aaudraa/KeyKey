@@ -1,0 +1,6 @@
+Yenilikler
+• Google Drive ile eşitleme: Google hesabını seç, kasan şifreli olarak kendi Drive'ında dursun.
+• Windows sürümü: aynı kasayı bilgisayarında da aç.
+• Otomatik doldurma, içe aktarma ve eşitlemede birçok düzeltme.
+
+Uygulamayı açınca güncel kullanım koşullarını bir kez onaylaman istenecek.

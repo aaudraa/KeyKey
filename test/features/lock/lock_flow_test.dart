@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +12,7 @@ import 'package:keykey/app/router.dart';
 import 'package:keykey/app/ui/keykey_logo.dart';
 import 'package:keykey/app/ui/kk_motion.dart';
 import 'package:keykey/core/platform/document_files.dart';
+import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/core/vault/biometric_bridge.dart';
 import 'package:keykey/features/lock/application/external_activity_gate.dart';
 import 'package:keykey/features/lock/application/lock_clock.dart';
@@ -141,6 +143,21 @@ void main() {
       expect(find.text(vaultText), findsNothing);
     });
 
+    testWidgets('"KeyKey kilitli" ekran okuyucuya başlık olarak bildiriliyor', (
+      tester,
+    ) async {
+      // Windows Ekran Okuyucusu'nda H ile başlıklar arasında gezilir; Tab
+      // yalnızca düğmelerde ve kutuda durur.
+      final semantics = tester.ensureSemantics();
+      await pumpLocked(tester);
+
+      expect(
+        tester.getSemantics(find.text(lockedTitle)).flagsCollection.isHeader,
+        isTrue,
+      );
+      semantics.dispose();
+    });
+
     testWidgets('kilit ekranında logo ve tek parola kutusu var', (
       tester,
     ) async {
@@ -169,6 +186,32 @@ void main() {
       expect(find.text(vaultText), findsNothing);
       final field = tester.widget<TextField>(find.byType(TextField));
       expect(field.controller?.text, isEmpty);
+    });
+
+    testWidgets('masaüstünde "Aç"a tıklanınca yanlış paroladan sonra odak '
+        'kutuya dönüyor', (tester) async {
+      // Masaüstünde kutunun dışına tıklamak odağı kutudan alır; yeniden
+      // yazmak için kutuya tıklamak gerekmemeli.
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      await pumpLocked(tester);
+      final field = find.byType(TextField);
+
+      await tester.enterText(field, 'yanlis-parola-99');
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, 'Aç'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Parola yanlış.'), findsOneWidget);
+      expect(
+        tester
+            .state<EditableTextState>(find.byType(EditableText))
+            .widget
+            .focusNode
+            .hasFocus,
+        isTrue,
+      );
+      debugDefaultTargetPlatformOverride = null;
     });
 
     testWidgets('yanlış parolada kutu titriyor, sonra yerine dönüyor', (
@@ -732,6 +775,32 @@ void main() {
         expect(find.text(lockedTitle), findsOneWidget);
       });
 
+      testWidgets("Windows'ta süre sınırı yok: Google girişi 3 dakikayı "
+          'geçse de kasa açık', (tester) async {
+        // Tarayıcıya geçmek Windows'ta pencereyi küçültmez ve kilitlemez;
+        // 3 dakikalık sınır girişi yarıda keserdi.
+        await pumpKeyKey(
+          tester,
+          status: VaultOpen(service.newSession()),
+          service: service,
+          extraOverrides: [
+            platformCapabilitiesProvider.overrideWithValue(
+              PlatformCapabilities.windows,
+            ),
+          ],
+        );
+        final browser = Completer<String>();
+        final result = gate(tester).run(() => browser.future);
+
+        setLifecycle(tester, AppLifecycleState.inactive);
+        await tester.pump(const Duration(minutes: 4));
+        browser.complete('furkan@gmail.com');
+        expect(await result, 'furkan@gmail.com');
+        setLifecycle(tester, AppLifecycleState.resumed);
+        await tester.pump();
+        expect(find.text(lockedTitle), findsNothing);
+      });
+
       testWidgets('işlem hata verse de erteleme bitiyor', (tester) async {
         await pumpOpen(tester);
         final failing = gate(tester)
@@ -1175,6 +1244,23 @@ void main() {
       expect(find.text(lockedTitle), findsOneWidget);
     });
 
+    // Windows Hello penceresi KeyKey'in arkasında kalabiliyor; ikinci basış
+    // ikinci bir istek açıp "açılamadı" dememeli.
+    testWidgets('pencere açıkken düğme ikinci istek açmıyor', (tester) async {
+      enableFake();
+      final gate = service.biometricGate = Completer<void>();
+      await pumpLocked(tester);
+      expect(service.biometricPrompts, 1);
+
+      await tester.tap(find.byTooltip('Parmak izi kullan'));
+      await tester.pump();
+
+      expect(service.biometricPrompts, 1);
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(find.text(lockedTitle), findsOneWidget);
+    });
+
     testWidgets('başarılı olunca kasa açılıyor', (tester) async {
       enableFake();
       service.nextBiometric = const BiometricSuccess(null);
@@ -1246,6 +1332,18 @@ void main() {
       // Güncelleme dışında, dosya bozulduysa yedekten dönüş yolu da anlatılır.
       expect(find.textContaining('depolama alanını temizle'), findsOneWidget);
       expect(find.textContaining('Yedekten geri yükle'), findsOneWidget);
+    });
+
+    testWidgets('geçici hatada temizleme önerilmiyor', (tester) async {
+      await pumpKeyKey(
+        tester,
+        status: const VaultUnavailable(transient: true),
+        service: service,
+      );
+
+      expect(find.text('Kasa şu an açılamadı'), findsOneWidget);
+      expect(find.textContaining('kapatıp yeniden aç'), findsOneWidget);
+      expect(find.textContaining('depolama alanını temizle'), findsNothing);
     });
   });
 }

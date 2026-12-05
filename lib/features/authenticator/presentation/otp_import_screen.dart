@@ -11,6 +11,7 @@ import 'package:keykey/core/vault/vault_session.dart';
 import 'package:keykey/features/authenticator/application/otp_import.dart';
 import 'package:keykey/features/authenticator/application/otps_controller.dart';
 import 'package:keykey/features/authenticator/data/import/import_result.dart';
+import 'package:keykey/features/vault/application/vault_transaction.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
 
 /// Başka bir uygulamadan okunan hesapları gösterir; kullanıcı seçtiklerini
@@ -88,13 +89,19 @@ class _OtpImportScreenState extends ConsumerState<OtpImportScreen> {
         ))
           contentOf(batch.accounts[index]),
       ];
-      final count = await ref
-          .read(otpsControllerProvider.notifier)
-          .addAll(contents);
+      // Tek işlemde: yarıda kalırsa hiçbiri kalmaz, yeniden denenebilir.
+      final transaction = ref.read(vaultTransactionProvider);
+      final count = await transaction(
+        () => ref.read(otpsControllerProvider.notifier).addAll(contents),
+      );
       if (mounted) context.pop();
       snack(l10n.otpImportDone(count));
     } on VaultLockedException {
       // Kasa kilitlendi, yönlendirme kilit ekranına gidiyor.
+    } on Exception {
+      // İşlem geri alındı; liste diskteki hale döner.
+      ref.invalidate(otpsControllerProvider);
+      snack(l10n.loginSaveFailed);
     } finally {
       if (mounted) setState(() => _saving = false);
     }

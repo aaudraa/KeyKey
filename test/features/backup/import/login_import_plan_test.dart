@@ -210,6 +210,26 @@ void main() {
       expect(candidate.otpAlreadySaved, isTrue);
     });
 
+    // Çöpteki hesap çöp boşalınca silinir; içe aktarılan kaydın 2FA'sı
+    // onun yüzünden düşerse kullanıcı hesabı kaybeder.
+    test('çöpteki aynı anahtar yeniden eklemeyi engellemiyor', () {
+      final trashed = OtpContent(
+        parameters: OtpParameters.totp(
+          secret: Base32.decodeLenient('JBSWY3DPEHPK3PXP'),
+        ),
+        issuer: 'Forum',
+        account: 'ali',
+        trashedAt: DateTime.utc(2026, 11, 30),
+      );
+      final candidate = planLoginImport(
+        exportOf([forum]),
+        existingLogins: const [],
+        existingOtps: [FakeOtpRepository.item(trashed)],
+      ).candidates.single;
+      expect(candidate.otp, isNotNull);
+      expect(candidate.otpAlreadySaved, isFalse);
+    });
+
     test(
       'dosyada aynı anahtar iki kez geçse de plan ikisini de ekleyebilir',
       () {

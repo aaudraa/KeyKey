@@ -1,1 +1,1 @@
-Passwords and 2FA codes. No account; optional end-to-end encrypted sync.
+Passwords and 2FA codes in a vault only you can open. No account, no ads.

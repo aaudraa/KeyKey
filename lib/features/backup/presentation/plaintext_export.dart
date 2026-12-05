@@ -96,9 +96,11 @@ Future<void> exportPlaintext(BuildContext context, WidgetRef ref) async {
   final exporter = ref.read(plaintextExporterProvider);
   final bool hasCards;
   final bool hasPasskeys;
+  final int unreadable;
   try {
     hasCards = await exporter.hasCards(opened.session);
     hasPasskeys = await exporter.hasPasskeys(opened.session);
+    unreadable = await exporter.unreadableCount(opened.session);
   } on VaultLockedException {
     return;
   }
@@ -108,9 +110,11 @@ Future<void> exportPlaintext(BuildContext context, WidgetRef ref) async {
   final warned = await showKkConfirm(
     context,
     title: l10n.exportWarningTitle,
-    message: hasPasskeys
-        ? '${l10n.exportWarningBody}\n\n${l10n.exportPasskeysNote}'
-        : l10n.exportWarningBody,
+    message: [
+      l10n.exportWarningBody,
+      if (unreadable > 0) l10n.exportUnreadableNote(unreadable),
+      if (hasPasskeys) l10n.exportPasskeysNote,
+    ].join('\n\n'),
     confirmLabel: l10n.exportWarningContinue,
     cancelLabel: l10n.exportWarningCancel,
   );

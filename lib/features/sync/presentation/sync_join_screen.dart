@@ -11,8 +11,10 @@ import 'package:keykey/app/ui/kk_glass.dart';
 import 'package:keykey/app/ui/kk_snack.dart';
 import 'package:keykey/core/backup/backup_codec.dart';
 import 'package:keykey/core/crypto/crypto_exceptions.dart';
+import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/features/lock/application/recovery_key_text.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
+import 'package:keykey/features/lock/presentation/biometric_words.dart';
 import 'package:keykey/features/lock/presentation/recovery_key_formatter.dart';
 import 'package:keykey/features/settings/data/app_settings.dart';
 import 'package:keykey/features/sync/application/sync_join.dart';
@@ -73,7 +75,11 @@ class _SyncJoinScreenState extends ConsumerState<SyncJoinScreen> {
         return;
       }
       controller.replaceSession(session);
-      snack(l10n.syncJoinDone);
+      final words = BiometricWords(
+        l10n,
+        hello: ref.read(platformCapabilitiesProvider).windowsHello,
+      );
+      snack('${l10n.syncJoinDone} ${words.reenable}');
       if (mounted) context.go(AppRoutes.sync);
     } on InvalidRecoveryKeyException {
       _fail(l10n.recoveryKeyInvalid);

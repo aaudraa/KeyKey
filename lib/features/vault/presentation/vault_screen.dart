@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderFamily;
 import 'package:go_router/go_router.dart';
+import 'package:keykey/app/desktop_shortcuts.dart';
 import 'package:keykey/app/router.dart';
 import 'package:keykey/app/secret_field.dart';
 import 'package:keykey/app/ui/glass_nav_bar.dart';
@@ -18,6 +20,7 @@ import 'package:keykey/core/vault/vault_session.dart';
 import 'package:keykey/features/backup/presentation/backup_reminder_banner.dart';
 import 'package:keykey/features/backup/presentation/login_import_screen.dart';
 import 'package:keykey/features/backup/presentation/restore_screen.dart';
+import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/settings/application/settings_controller.dart';
 import 'package:keykey/features/vault/application/login_search.dart';
 import 'package:keykey/features/vault/application/logins_controller.dart';
@@ -45,17 +48,45 @@ class VaultScreen extends ConsumerStatefulWidget {
   ConsumerState<VaultScreen> createState() => _VaultScreenState();
 }
 
-class _VaultScreenState extends ConsumerState<VaultScreen> {
-  final _search = TextEditingController();
-  final _searchFocus = FocusNode();
-  final _scroll = ScrollController();
-  late LoginFilter _filter = LoginFilter(kind: widget.kind);
+/// Bir sekmenin liste durumu: arama, süzgeç, sıralama ve toplu seçim.
+/// Geniş ve dar pencerede liste ağacın ayrı yerlerinde kurulur; eşik geçince
+/// ekran yeniden kurulsa da durum burada kalır. Kilitte sıfırlanır.
+final class VaultListMemory {
+  new(VaultKind kind) : filter = LoginFilter(kind: kind);
+
+  LoginFilter filter;
 
   /// Bu açılışta seçilen sıralama; ayara yazılana kadar ekranda bu görünür.
-  LoginSort? _sort;
+  LoginSort? sort;
 
   /// Toplu seçimdeki kayıtların kimlikleri; boşsa seçim kapalı.
-  final Set<String> _selected = {};
+  final Set<String> selected = {};
+}
+
+final ProviderFamily<VaultListMemory, VaultKind> vaultListMemoryProvider =
+    Provider.family<VaultListMemory, VaultKind>((ref, kind) {
+      // Kasa kilitlenince (ya da yeniden açılınca) yeni ve boş durum.
+      ref.watch(
+        vaultControllerProvider.select<bool>((status) => status is VaultOpen),
+      );
+      return VaultListMemory(kind);
+    });
+
+class _VaultScreenState extends ConsumerState<VaultScreen> {
+  late final VaultListMemory _memory = ref.read(
+    vaultListMemoryProvider(widget.kind),
+  );
+  late final _search = TextEditingController(text: _memory.filter.query);
+  final _searchFocus = FocusNode();
+  final _scroll = ScrollController();
+
+  LoginFilter get _filter => _memory.filter;
+  set _filter(LoginFilter value) => _memory.filter = value;
+
+  LoginSort? get _sort => _memory.sort;
+  set _sort(LoginSort? value) => _memory.sort = value;
+
+  Set<String> get _selected => _memory.selected;
 
   /// Son çizimde görünen, süzülmüş kayıtlar. Seçim çubuğu bunlarla çalışır.
   List<VaultEntry> _visible = const [];
@@ -128,8 +159,14 @@ class _VaultScreenState extends ConsumerState<VaultScreen> {
       builder: (context) =>
           _FolderSheet(folders: folders, matchAgainst: others),
     );
-    if (!mounted || choice == null) return;
-    setState(_selected.clear);
+    if (choice == null) return;
+    // Pencere bu arada daralıp genişlediyse ekran yeniden kuruldu; seçim
+    // ortak durumda, taşıma yine yapılır (denetleyiciler önceden alındı).
+    if (mounted) {
+      setState(_selected.clear);
+    } else {
+      _selected.clear();
+    }
     try {
       final failed = await bulk.moveToFolder(entries, choice.folder);
       if (failed > 0) snack(l10n.bulkFailed(failed, entries.length));
@@ -220,8 +257,19 @@ class _VaultScreenState extends ConsumerState<VaultScreen> {
     );
   }
 
+  /// Ctrl+F: liste başa döner, arama kutusu odaklanır.
+  void _focusSearch() {
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+    _searchFocus.requestFocus();
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => DesktopCommandScope(
+    commands: DesktopCommands(search: _focusSearch),
+    child: _buildScreen(context),
+  );
+
+  Widget _buildScreen(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final kind = widget.kind;
     final state = ref.watch(vaultEntriesProvider);

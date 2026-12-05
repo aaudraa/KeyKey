@@ -15,6 +15,7 @@ import 'package:keykey/app/ui/kk_snack.dart';
 import 'package:keykey/app/ui/kk_switch.dart';
 import 'package:keykey/app/web_page.dart';
 import 'package:keykey/core/platform/app_packages.dart';
+import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/core/platform/sensitive_clipboard.dart';
 import 'package:keykey/core/vault/biometric_bridge.dart';
 import 'package:keykey/core/vault/vault_session.dart';
@@ -23,6 +24,7 @@ import 'package:keykey/features/autofill/presentation/autofill_setup_section.dar
 import 'package:keykey/features/backup/presentation/backup_section.dart';
 import 'package:keykey/features/backup/presentation/backup_status_card.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
+import 'package:keykey/features/lock/presentation/biometric_words.dart';
 import 'package:keykey/features/settings/application/recovery_renewal_notice.dart';
 import 'package:keykey/features/settings/application/settings_controller.dart';
 import 'package:keykey/features/settings/application/theme_controller.dart';
@@ -80,6 +82,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     });
   }
 
+  BiometricWords _words(AppLocalizations l10n) => BiometricWords(
+    l10n,
+    hello: ref.read(platformCapabilitiesProvider).windowsHello,
+  );
+
   Future<void> _setBiometric({required bool enable}) async {
     final l10n = AppLocalizations.of(context);
     final snack = kkSnackFor(context);
@@ -97,7 +104,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           BiometricSuccess() || BiometricCancelled() => null,
           BiometricLockedOut() => l10n.biometricEnableLockedOut,
           BiometricInvalidated() ||
-          BiometricFailed() => l10n.biometricEnableFailed,
+          BiometricFailed() => _words(l10n).enableFailed,
         };
         if (message != null) {
           snack(message);
@@ -106,7 +113,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         await controller.disableBiometric();
       }
     } on Exception {
-      snack(l10n.biometricEnableFailed);
+      snack(_words(l10n).enableFailed);
     } finally {
       // Pencere açıkken kasa kilitlenip ekran kapanmış olabilir.
       if (mounted) await _loadBiometric();
@@ -189,7 +196,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final snack = kkSnackFor(context);
     final chosen = await _choose<BackgroundLock>(
       title: l10n.settingsBackgroundLock,
-      note: l10n.settingsBackgroundLockHelp,
+      note: ref.read(platformCapabilitiesProvider).desktopLockRules
+          ? l10n.settingsBackgroundLockHelpWindows
+          : l10n.settingsBackgroundLockHelp,
       options: BackgroundLock.values,
       current: current,
       label: (lock) => _backgroundLockName(l10n, lock),
@@ -289,215 +298,229 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       if (previous is! VaultOpen && next is VaultOpen) _scheduleRenewalNotice();
     });
     final settings = ref.watch(settingsControllerProvider);
+    final capabilities = ref.watch(platformCapabilitiesProvider);
     final version = ref.watch(appVersionProvider).value;
     final themeMode = ref.watch(themeModeProvider);
     return KkScaffold(
       appBar: kkRootAppBar(context, title: l10n.navSettings),
       body: KkEntranceScope(
-        child: ListView(
+        // Tembel liste değil: ekrandan çıkan üst satırlar atılırsa yalnızca
+        // klavyeyle gezen biri Tab ve Shift+Tab ile onlara dönemiyordu.
+        child: SingleChildScrollView(
           // Altta: yüzen menü.
           padding: EdgeInsets.only(bottom: navClearance(context)),
-          children: [
-            for (final (i, section) in [
-              const BackupStatusCard(),
-              KkSection(
-                title: l10n.settingsGroupSecurity,
-                children: [
-                  ListTile(
-                    leading: const KkIconBox(icon: Icons.password_rounded),
-                    title: Text(l10n.changePasswordTitle),
-                    trailing: const Icon(Icons.chevron_right_rounded),
-                    onTap: () => context.push(AppRoutes.changePassword),
-                  ),
-                  ListTile(
-                    leading: const KkIconBox(icon: Icons.key_rounded),
-                    title: Text(l10n.newRecoveryTitle),
-                    trailing: const Icon(Icons.chevron_right_rounded),
-                    onTap: () => context.push(AppRoutes.newRecoveryKey),
-                  ),
-                  if (_support == BiometricSupport.available)
-                    KkSwitchTile(
-                      infoTitle: l10n.settingsBiometric,
-                      info: l10n.settingsBiometricHint,
-                      secondary: const KkIconBox(
-                        icon: Icons.fingerprint_rounded,
-                      ),
-                      title: Text(l10n.settingsBiometric),
-                      value: _biometricEnabled,
-                      onChanged: _busy
-                          ? null
-                          : (value) => _setBiometric(enable: value),
-                    ),
-                  if (_support == BiometricSupport.notEnrolled)
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, section) in [
+                const BackupStatusCard(),
+                KkSection(
+                  title: l10n.settingsGroupSecurity,
+                  children: [
                     ListTile(
-                      enabled: false,
-                      leading: const KkIconBox(icon: Icons.fingerprint_rounded),
-                      title: Text(l10n.settingsBiometric),
-                      subtitle: KkRowSubtitle(
-                        l10n.settingsBiometricNotEnrolled,
-                      ),
+                      leading: const KkIconBox(icon: Icons.password_rounded),
+                      title: Text(l10n.changePasswordTitle),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => context.push(AppRoutes.changePassword),
                     ),
-                  KkSwitchTile(
-                    infoTitle: l10n.settingsOtpRequireAuth,
-                    info: l10n.settingsOtpRequireAuthHelp,
-                    secondary: const KkIconBox(icon: Icons.shield_rounded),
-                    title: Text(l10n.settingsOtpRequireAuth),
-                    value: settings?.otpRequireAuth ?? false,
-                    onChanged: settings == null
-                        ? null
-                        : (value) => _setOtpRequireAuth(value: value),
-                  ),
-                  ListTile(
-                    leading: const KkIconBox(icon: Icons.timer_rounded),
-                    title: Text(l10n.settingsBackgroundLock),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          _backgroundLockName(
-                            l10n,
-                            settings?.backgroundLock ??
-                                BackgroundLock.immediately,
-                          ),
+                    ListTile(
+                      leading: const KkIconBox(icon: Icons.key_rounded),
+                      title: Text(l10n.newRecoveryTitle),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => context.push(AppRoutes.newRecoveryKey),
+                    ),
+                    if (_support == BiometricSupport.available)
+                      KkSwitchTile(
+                        infoTitle: _words(l10n).setting,
+                        info: _words(l10n).settingHint,
+                        secondary: const KkIconBox(
+                          icon: Icons.fingerprint_rounded,
                         ),
-                        const Icon(Icons.chevron_right_rounded),
-                      ],
+                        title: Text(_words(l10n).setting),
+                        value: _biometricEnabled,
+                        onChanged: _busy
+                            ? null
+                            : (value) => _setBiometric(enable: value),
+                      ),
+                    if (_support == BiometricSupport.notEnrolled)
+                      ListTile(
+                        enabled: false,
+                        leading: const KkIconBox(
+                          icon: Icons.fingerprint_rounded,
+                        ),
+                        title: Text(_words(l10n).setting),
+                        subtitle: KkRowSubtitle(_words(l10n).notEnrolled),
+                      ),
+                    KkSwitchTile(
+                      infoTitle: l10n.settingsOtpRequireAuth,
+                      info: l10n.settingsOtpRequireAuthHelp,
+                      secondary: const KkIconBox(icon: Icons.shield_rounded),
+                      title: Text(l10n.settingsOtpRequireAuth),
+                      value: settings?.otpRequireAuth ?? false,
+                      onChanged: settings == null
+                          ? null
+                          : (value) => _setOtpRequireAuth(value: value),
                     ),
-                    enabled: settings != null,
-                    onTap: settings == null
-                        ? null
-                        : () => unawaited(
-                            _chooseBackgroundLock(settings.backgroundLock),
+                    ListTile(
+                      leading: const KkIconBox(icon: Icons.timer_rounded),
+                      title: Text(l10n.settingsBackgroundLock),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            _backgroundLockName(
+                              l10n,
+                              settings?.backgroundLock ??
+                                  BackgroundLock.immediately,
+                            ),
                           ),
-                  ),
-                  KkSwitchTile(
-                    infoTitle: l10n.settingsPlainKeyboard,
-                    info: l10n.settingsPlainKeyboardHelp,
-                    secondary: const KkIconBox(icon: Icons.keyboard_rounded),
-                    title: Text(l10n.settingsPlainKeyboard),
-                    value: settings?.plainKeyboard ?? false,
-                    onChanged: settings == null
-                        ? null
-                        : (value) => unawaited(_setPlainKeyboard(value: value)),
-                  ),
-                  ListTile(
-                    leading: const KkIconBox(icon: Icons.lock_rounded),
-                    title: Text(l10n.settingsLockNow),
-                    onTap: () =>
-                        ref.read(vaultControllerProvider.notifier).lock(),
-                  ),
-                ],
-              ),
-              const BackupSection(),
-              const SyncSection(),
-              AutofillSetupSection(
-                children: [
-                  KkSwitchTile(
-                    infoTitle: l10n.settingsAutofillCopyOtp,
-                    info: l10n.settingsAutofillCopyOtpHelp(
-                      SensitiveClipboard.clearAfter.inSeconds,
+                          const Icon(Icons.chevron_right_rounded),
+                        ],
+                      ),
+                      enabled: settings != null,
+                      onTap: settings == null
+                          ? null
+                          : () => unawaited(
+                              _chooseBackgroundLock(settings.backgroundLock),
+                            ),
                     ),
-                    secondary: const KkIconBox(
-                      icon: Icons.content_paste_go_rounded,
+                    if (capabilities.plainKeyboardSetting)
+                      KkSwitchTile(
+                        infoTitle: l10n.settingsPlainKeyboard,
+                        info: l10n.settingsPlainKeyboardHelp,
+                        secondary: const KkIconBox(
+                          icon: Icons.keyboard_rounded,
+                        ),
+                        title: Text(l10n.settingsPlainKeyboard),
+                        value: settings?.plainKeyboard ?? false,
+                        onChanged: settings == null
+                            ? null
+                            : (value) =>
+                                  unawaited(_setPlainKeyboard(value: value)),
+                      ),
+                    ListTile(
+                      leading: const KkIconBox(icon: Icons.lock_rounded),
+                      title: Text(l10n.settingsLockNow),
+                      onTap: () =>
+                          ref.read(vaultControllerProvider.notifier).lock(),
                     ),
-                    title: Text(l10n.settingsAutofillCopyOtp),
-                    value: settings?.autofillCopyOtp ?? false,
-                    onChanged: settings == null
-                        ? null
-                        : (value) =>
-                              unawaited(_setAutofillCopyOtp(value: value)),
+                  ],
+                ),
+                const BackupSection(),
+                const SyncSection(),
+                if (capabilities.autofill)
+                  AutofillSetupSection(
+                    children: [
+                      KkSwitchTile(
+                        infoTitle: l10n.settingsAutofillCopyOtp,
+                        info: l10n.settingsAutofillCopyOtpHelp(
+                          SensitiveClipboard.clearAfter.inSeconds,
+                        ),
+                        secondary: const KkIconBox(
+                          icon: Icons.content_paste_go_rounded,
+                        ),
+                        title: Text(l10n.settingsAutofillCopyOtp),
+                        value: settings?.autofillCopyOtp ?? false,
+                        onChanged: settings == null
+                            ? null
+                            : (value) =>
+                                  unawaited(_setAutofillCopyOtp(value: value)),
+                      ),
+                      KkSwitchTile(
+                        infoTitle: l10n.settingsAutofillVerifySites,
+                        info: l10n.settingsAutofillVerifySitesHelp,
+                        secondary: const KkIconBox(
+                          icon: Icons.travel_explore_rounded,
+                        ),
+                        title: Text(l10n.settingsAutofillVerifySites),
+                        value: settings?.autofillVerifySites ?? false,
+                        onChanged: settings == null
+                            ? null
+                            : (value) => unawaited(
+                                _setAutofillVerifySites(value: value),
+                              ),
+                      ),
+                    ],
                   ),
-                  KkSwitchTile(
-                    infoTitle: l10n.settingsAutofillVerifySites,
-                    info: l10n.settingsAutofillVerifySitesHelp,
-                    secondary: const KkIconBox(
-                      icon: Icons.travel_explore_rounded,
+                KkSection(
+                  title: l10n.settingsGroupAppearance,
+                  children: [
+                    ListTile(
+                      leading: const KkIconBox(icon: Icons.contrast_rounded),
+                      title: Text(l10n.settingsTheme),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(_themeName(l10n, themeMode)),
+                          const Icon(Icons.chevron_right_rounded),
+                        ],
+                      ),
+                      onTap: () => unawaited(_chooseTheme(themeMode)),
                     ),
-                    title: Text(l10n.settingsAutofillVerifySites),
-                    value: settings?.autofillVerifySites ?? false,
-                    onChanged: settings == null
-                        ? null
-                        : (value) =>
-                              unawaited(_setAutofillVerifySites(value: value)),
-                  ),
-                ],
-              ),
-              KkSection(
-                title: l10n.settingsGroupAppearance,
-                children: [
-                  ListTile(
-                    leading: const KkIconBox(icon: Icons.contrast_rounded),
-                    title: Text(l10n.settingsTheme),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(_themeName(l10n, themeMode)),
-                        const Icon(Icons.chevron_right_rounded),
-                      ],
+                  ],
+                ),
+                KkSection(
+                  title: l10n.settingsGroupAbout,
+                  children: [
+                    ListTile(
+                      leading: const KkIconBox(icon: Icons.info_rounded),
+                      title: Text(l10n.settingsVersion),
+                      trailing: Text(version ?? ''),
                     ),
-                    onTap: () => unawaited(_chooseTheme(themeMode)),
-                  ),
-                ],
-              ),
-              KkSection(
-                title: l10n.settingsGroupAbout,
-                children: [
-                  ListTile(
-                    leading: const KkIconBox(icon: Icons.info_rounded),
-                    title: Text(l10n.settingsVersion),
-                    trailing: Text(version ?? ''),
-                  ),
-                  ListTile(
-                    leading: const KkIconBox(icon: Icons.auto_stories_rounded),
-                    title: Text(l10n.settingsShowIntro),
-                    trailing: const Icon(Icons.chevron_right_rounded),
-                    onTap: () => context.push(AppRoutes.intro),
-                  ),
-                  ListTile(
-                    leading: const KkIconBox(icon: Icons.code_rounded),
-                    title: Text(l10n.aboutSource),
-                    trailing: const Icon(Icons.open_in_new_rounded),
-                    onTap: () => unawaited(
-                      openWebPage(context, ref, Uri.parse(keyKeyRepository)),
+                    ListTile(
+                      leading: const KkIconBox(
+                        icon: Icons.auto_stories_rounded,
+                      ),
+                      title: Text(l10n.settingsShowIntro),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => context.push(AppRoutes.intro),
                     ),
-                  ),
-                  ListTile(
-                    leading: const KkIconBox(icon: Icons.bug_report_rounded),
-                    title: Text(l10n.aboutIssues),
-                    trailing: const Icon(Icons.open_in_new_rounded),
-                    onTap: () => unawaited(
-                      openWebPage(
-                        context,
-                        ref,
-                        Uri.parse('$keyKeyRepository/issues'),
+                    ListTile(
+                      leading: const KkIconBox(icon: Icons.code_rounded),
+                      title: Text(l10n.aboutSource),
+                      trailing: const Icon(Icons.open_in_new_rounded),
+                      onTap: () => unawaited(
+                        openWebPage(context, ref, Uri.parse(keyKeyRepository)),
                       ),
                     ),
-                  ),
-                  ListTile(
-                    leading: const KkIconBox(icon: Icons.gavel_rounded),
-                    title: Text(l10n.termsTitle),
-                    trailing: const Icon(Icons.chevron_right_rounded),
-                    onTap: () => context.push(AppRoutes.settingsTerms),
-                  ),
-                  ListTile(
-                    leading: const KkIconBox(icon: Icons.privacy_tip_rounded),
-                    title: Text(l10n.aboutPrivacy),
-                    trailing: const Icon(Icons.open_in_new_rounded),
-                    onTap: () => unawaited(
-                      openWebPage(context, ref, privacyPage(context)),
+                    ListTile(
+                      leading: const KkIconBox(icon: Icons.bug_report_rounded),
+                      title: Text(l10n.aboutIssues),
+                      trailing: const Icon(Icons.open_in_new_rounded),
+                      onTap: () => unawaited(
+                        openWebPage(
+                          context,
+                          ref,
+                          Uri.parse('$keyKeyRepository/issues'),
+                        ),
+                      ),
                     ),
-                  ),
-                  ListTile(
-                    leading: const KkIconBox(icon: Icons.description_rounded),
-                    title: Text(l10n.settingsLicenses),
-                    trailing: const Icon(Icons.chevron_right_rounded),
-                    onTap: () => context.push(AppRoutes.licenses),
-                  ),
-                ],
-              ),
-            ].indexed)
-              KkEntrance(index: i, child: section),
-          ],
+                    ListTile(
+                      leading: const KkIconBox(icon: Icons.gavel_rounded),
+                      title: Text(l10n.termsTitle),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => context.push(AppRoutes.settingsTerms),
+                    ),
+                    ListTile(
+                      leading: const KkIconBox(icon: Icons.privacy_tip_rounded),
+                      title: Text(l10n.aboutPrivacy),
+                      trailing: const Icon(Icons.open_in_new_rounded),
+                      onTap: () => unawaited(
+                        openWebPage(context, ref, privacyPage(context)),
+                      ),
+                    ),
+                    ListTile(
+                      leading: const KkIconBox(icon: Icons.description_rounded),
+                      title: Text(l10n.settingsLicenses),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => context.push(AppRoutes.licenses),
+                    ),
+                  ],
+                ),
+              ].indexed)
+                KkEntrance(index: i, child: section),
+            ],
+          ),
         ),
       ),
     );

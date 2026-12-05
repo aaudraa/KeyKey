@@ -32,7 +32,7 @@
   "@setupTitle": {
     "description": "Title of the vault creation flow."
   },
-  "setupIntro": "Your vault is protected by one master password. It stays only on this phone.",
+  "setupIntro": "Your vault is protected by one master password. It stays only on this device.",
   "@setupIntro": {
     "description": "Intro text on the first step of vault creation."
   },
@@ -121,7 +121,7 @@
   "@recoveryFileHeader": {
     "description": "First line of the saved recovery key file."
   },
-  "recoveryFileSaved": "Saved. Do not leave the file on the phone: print it or move it somewhere safe.",
+  "recoveryFileSaved": "Saved. Do not leave the file on the device: print it or move it somewhere safe.",
   "@recoveryFileSaved": {
     "description": "Shown after the recovery key file was saved."
   },
@@ -355,6 +355,14 @@
   "@settingsLockNow": {
     "description": "Settings entry: lock the vault immediately."
   },
+  "unavailableTransientTitle": "The vault can't be opened right now",
+  "@unavailableTransientTitle": {
+    "description": "Title when the vault file exists but could not be accessed at startup (busy, disk full)."
+  },
+  "unavailableTransientMessage": "KeyKey couldn't access the vault file right now: another program may be using it or the disk may be full. Your data was not changed.\n\nClose KeyKey and open it again. If the problem continues, restart the device and free up disk space. Don't clear the storage.",
+  "@unavailableTransientMessage": {
+    "description": "Message when the vault file could not be accessed at startup; it is not damaged."
+  },
   "unavailableTitle": "The vault could not be read",
   "@unavailableTitle": {
     "description": "Title when the vault file cannot be read."
@@ -412,6 +420,42 @@
     "description": "Shown when enabling while Android locks out biometrics."
   },
   "biometricEnableFailed": "Fingerprint unlock could not be turned on.",
+  "settingsBiometricHello": "Unlock with Windows Hello",
+  "@settingsBiometricHello": {
+    "description": "Windows: settings switch that unlocks the vault with Windows Hello."
+  },
+  "settingsBiometricHelloHint": "Your Windows Hello PIN, face or fingerprint is asked when the vault opens. If Windows Hello is reset, this turns off and your master password is asked.",
+  "@settingsBiometricHelloHint": {
+    "description": "Windows: explanation of the Windows Hello unlock switch."
+  },
+  "settingsBiometricHelloNotEnrolled": "Set up Windows Hello first in Windows Settings → Accounts → Sign-in options.",
+  "@settingsBiometricHelloNotEnrolled": {
+    "description": "Windows: shown when Windows Hello is not set up on this computer."
+  },
+  "lockUseBiometricHello": "Use Windows Hello",
+  "@lockUseBiometricHello": {
+    "description": "Windows: lock screen button that opens the Windows Hello prompt."
+  },
+  "biometricInvalidatedHello": "Windows Hello on this computer changed. Enter your master password. You can turn Windows Hello unlock on again in Settings.",
+  "@biometricInvalidatedHello": {
+    "description": "Windows: the Windows Hello key is gone (Hello reset), so the master password is needed."
+  },
+  "biometricFailedHello": "Windows Hello unlock failed. Use your master password.",
+  "@biometricFailedHello": {
+    "description": "Windows: Windows Hello unlock failed for another reason."
+  },
+  "biometricEnableFailedHello": "Windows Hello unlock could not be turned on.",
+  "@biometricEnableFailedHello": {
+    "description": "Windows: turning on Windows Hello unlock failed."
+  },
+  "biometricReenable": "Turn fingerprint unlock on again.",
+  "@biometricReenable": {
+    "description": "Appended to a message when fingerprint unlock was turned off."
+  },
+  "biometricReenableHello": "Turn Windows Hello unlock on again.",
+  "@biometricReenableHello": {
+    "description": "Windows: appended to a message when Windows Hello unlock was turned off."
+  },
   "@biometricEnableFailed": {
     "description": "Shown when enabling fingerprint unlock failed."
   },
@@ -901,7 +945,7 @@
   "@termsDataTitle": {
     "description": "Terms section title: where data lives."
   },
-  "termsDataBody": "Your passwords, 2FA accounts, cards and notes are kept in the vault on this phone. A backup or export file is only created when you ask for it, and saved where you choose. KeyKey has no account and no server, shows no ads and collects no usage data. It goes online only for features you turn on yourself: the breach check in the password report (your passwords themselves are never sent), sync if you turn it on, and, if you turn it on, verifying an app's website during autofill (nothing from your vault is sent to the site). When you open a link, the page opens in your browser. The developers cannot see, collect or store your data.",
+  "termsDataBody": "Your passwords, 2FA accounts, cards and notes are kept in the vault on your phone or computer. A backup or export file is only created when you ask for it, and saved where you choose. KeyKey has no account and no server, shows no ads and collects no usage data. It goes online only for features you turn on yourself: the breach check in the password report (your passwords themselves are never sent), sync if you turn it on, and, if you turn it on, verifying an app's website during autofill (nothing from your vault is sent to the site). When you open a link, the page opens in your browser. The developers cannot see, collect or store your data.",
   "@termsDataBody": {
     "description": "Terms section body: where data lives."
   },
@@ -909,7 +953,7 @@
   "@termsCryptoTitle": {
     "description": "Terms section title: encryption."
   },
-  "termsCryptoBody": "The vault is protected by a key derived from your master password with Argon2id; entries are encrypted with XChaCha20-Poly1305. Your master password is never stored. If you turn on fingerprint unlock, the vault key is protected by a key kept in the phone's secure hardware (Android Keystore).",
+  "termsCryptoBody": "The vault is protected by a key derived from your master password with Argon2id; entries are encrypted with XChaCha20-Poly1305. Your master password is never stored. If you turn on fingerprint or Windows Hello unlock, the vault key is protected by a key kept in the device's secure hardware (Android Keystore, or Windows Hello's key in the TPM).",
   "@termsCryptoBody": {
     "description": "Terms section body: encryption."
   },
@@ -925,15 +969,15 @@
   "@termsBackupTitle": {
     "description": "Terms section title: backups."
   },
-  "termsBackupBody": "If the phone is lost or broken, or KeyKey is uninstalled, the vault is gone too. Taking regular encrypted backups and keeping them somewhere safe is your responsibility. An unencrypted export file is not protected; delete it when you are done.",
+  "termsBackupBody": "If the phone or computer is lost or broken, or KeyKey is uninstalled, the vault is gone too. Taking regular encrypted backups and keeping them somewhere safe is your responsibility. An unencrypted export file is not protected; delete it when you are done.",
   "@termsBackupBody": {
     "description": "Terms section body: backups."
   },
-  "termsDeviceTitle": "Your phone's security",
+  "termsDeviceTitle": "Your device's security",
   "@termsDeviceTitle": {
     "description": "Terms section title: device security."
   },
-  "termsDeviceBody": "No app can protect your data on a compromised phone. Keep your phone updated and use a screen lock; don't use KeyKey on a rooted phone or alongside apps you don't trust. A copied password is cleared from the clipboard after 30 seconds; until then, apps that can access the clipboard may read it, and some keyboards' clipboard history may keep it longer.",
+  "termsDeviceBody": "No app can protect your data on a compromised phone or computer. Keep your device updated and use a screen lock; don't use KeyKey on a rooted phone or alongside apps you don't trust. On a computer, programs running under the same Windows user can reach your data while KeyKey is unlocked. A copied password is cleared from the clipboard after 30 seconds; until then, apps that can access the clipboard may read it, and some keyboards' clipboard history may keep it longer.",
   "@termsDeviceBody": {
     "description": "Terms section body: device security."
   },
@@ -1005,7 +1049,7 @@
   "@introWelcomeTitle": {
     "description": "Intro page 1 title."
   },
-  "introWelcomeBody": "Your passwords and 2FA codes, only on this phone.",
+  "introWelcomeBody": "Your passwords and 2FA codes, only on your devices.",
   "@introWelcomeBody": {
     "description": "Intro page 1 text."
   },
@@ -1013,7 +1057,7 @@
   "@introOfflineTitle": {
     "description": "Intro page 2 title."
   },
-  "introOfflineBody": "No account, no server. Your vault stays encrypted on this phone. Only checks you start yourself go online, and your passwords never leave.",
+  "introOfflineBody": "No account, no server. Your vault stays encrypted on this device. Only checks you start yourself go online, and your passwords never leave.",
   "@introOfflineBody": {
     "description": "Intro page 2 text."
   },
@@ -1073,7 +1117,7 @@
   "@introBackupTitle": {
     "description": "Intro page 6 title."
   },
-  "introBackupBody": "KeyKey has no server, so you make the backups. If you lose your phone, that backup is what saves you.",
+  "introBackupBody": "KeyKey has no server, so you make the backups. If you lose your device, that backup is what saves you.",
   "@introBackupBody": {
     "description": "Intro page 6 text."
   },
@@ -1191,6 +1235,10 @@
         "type": "String"
       }
     }
+  },
+  "otpCounterExhausted": "This account's counter has run out; no new code can be generated.",
+  "@otpCounterExhausted": {
+    "description": "Shown when an HOTP account is already at the largest counter value."
   },
   "otpGenerate": "Generate code",
   "@otpGenerate": {
@@ -1388,6 +1436,22 @@
   "@otpAddImage": {
     "description": "Option that picks an image and reads the QR code in it."
   },
+  "wideSelectItem": "Choose an item from the list on the left.",
+  "@wideSelectItem": {
+    "description": "Windows wide window: empty detail pane before an item is chosen."
+  },
+  "otpPasteQrImage": "Use image from clipboard",
+  "@otpPasteQrImage": {
+    "description": "Windows: option that reads the QR code in the image on the clipboard."
+  },
+  "otpPasteQrHint": "Select the QR code on screen with Win+Shift+S, then paste it here. KeyKey clears the clipboard once it is read; if clipboard history (Win+V) is on, the image stays there.",
+  "@otpPasteQrHint": {
+    "description": "Hint under the clipboard option: how to put a QR code from the screen on the clipboard."
+  },
+  "otpClipboardNoImage": "No image on the clipboard.",
+  "@otpClipboardNoImage": {
+    "description": "Shown when the clipboard has no image to read a QR code from."
+  },
   "otpScanHint": "Point the camera at the QR code the service shows.",
   "@otpScanHint": {
     "description": "Hint under the camera view."
@@ -1531,12 +1595,16 @@
   "@settingsOtpRequireAuth": {
     "description": "Setting that requires fingerprint or master password before codes are shown."
   },
-  "settingsOtpRequireAuthHelp": "Protects the codes if someone picks up your unlocked phone. It does not protect against malware on the device.",
+  "settingsOtpRequireAuthHelp": "Protects the codes if someone picks up your unlocked device. It does not protect against malware on the device.",
   "@settingsOtpRequireAuthHelp": {
     "description": "Explains what the setting protects against."
   },
   "settingsBackgroundLock": "Lock in background",
   "settingsBackgroundLockHelp": "If you switch to another app and come back before this time runs out, the vault stays open. Anyone who picks up the phone during that time also finds it open. Locking after 5 minutes without a touch still applies.",
+  "settingsBackgroundLockHelpWindows": "If you minimize KeyKey and come back before this time runs out, the vault stays open. Switching to another window does not lock it. Anyone who sits down at your computer during that time also finds it open. Locking after 5 minutes without mouse or keyboard activity still applies.",
+  "@settingsBackgroundLockHelpWindows": {
+    "description": "Windows: help under the background lock choice; on Windows only minimizing counts as the background."
+  },
   "backgroundLockImmediately": "Immediately",
   "backgroundLockSeconds30": "30 seconds",
   "backgroundLockMinute1": "1 minute",
@@ -1917,7 +1985,7 @@
       }
     }
   },
-  "autoBackupIntro": "While your vault is open, KeyKey writes an encrypted backup to the folder you choose whenever an entry changes. It is the same as a backup you make yourself: it opens with the master password or recovery key you had when it was made. The newest 5 backups and the last backup of each of the newest 14 days are kept; older ones are deleted. Backups you make yourself are never touched.\n\nSo that your backups don't disappear with your phone, choose a folder that a sync app such as Syncthing or Nextcloud copies elsewhere. Google Drive may not appear in the folder list. The sync app moves the backup; KeyKey never sends it anywhere.\n\nEvery backup in the folder is another copy on which someone who gets the file could try to guess your master password; use a strong one.",
+  "autoBackupIntro": "While your vault is open, KeyKey writes an encrypted backup to the folder you choose whenever an entry changes. It is the same as a backup you make yourself: it opens with the master password or recovery key you had when it was made. The newest 5 backups and the last backup of each of the newest 14 days are kept; older ones are deleted. Backups you make yourself are never touched.\n\nSo that your backups don't disappear with your device, choose a folder that a sync app such as Syncthing or Nextcloud copies elsewhere. Google Drive may not appear in the folder list. The sync app moves the backup; KeyKey never sends it anywhere.\n\nEvery backup in the folder is another copy on which someone who gets the file could try to guess your master password; use a strong one.",
   "@autoBackupIntro": {
     "description": "Explanation shown before choosing the automatic backup folder, and behind the (i) button."
   },
@@ -1957,6 +2025,10 @@
   "@autoBackupPickFailed": {
     "description": "Snackbar when the folder picker failed or the permission couldn't be kept."
   },
+  "autoBackupPickNetwork": "Network folders can't be used. Map the share to a drive letter in File Explorer, or choose a folder on this computer.",
+  "@autoBackupPickNetwork": {
+    "description": "Windows: the chosen automatic backup folder is a network path without a drive letter."
+  },
   "autoBackupSaved": "Backup written to the folder",
   "@autoBackupSaved": {
     "description": "Snackbar after a backup was written to the automatic backup folder."
@@ -1982,7 +2054,7 @@
   "@exportFilePrefix": {
     "description": "Start of the suggested plaintext export file name, before the date. Lowercase, no spaces."
   },
-  "backupHelp": "The backup file is encrypted. It opens with your current master password or your recovery key. If you lose this phone, it is the only way to get your data back.",
+  "backupHelp": "The backup file is encrypted. It opens with your current master password or your recovery key. If you lose this device, it is the only way to get your data back.",
   "@backupHelp": {
     "description": "Explains what a backup is and how it opens."
   },
@@ -2117,7 +2189,7 @@
   "@restoreFailed": {
     "description": "Error when writing the restored data fails."
   },
-  "backupReminderNever": "You have no backup yet. If you lose this phone, everything in your vault is lost with it.",
+  "backupReminderNever": "You have no backup yet. If you lose this device, everything in your vault is lost with it.",
   "@backupReminderNever": {
     "description": "Backup reminder when no backup was ever taken."
   },
@@ -2320,15 +2392,15 @@
   "@keepassOld": {
     "description": "Shown when a KeePass 1 .kdb file is chosen."
   },
-  "keepassTooHeavy": "This file is set up too heavily to open on a phone (key derivation memory, rounds or file size).",
+  "keepassTooHeavy": "This file is set up too heavily to open on this device (key derivation memory, rounds or file size).",
   "@keepassTooHeavy": {
     "description": "Error when key derivation parameters or size exceed the phone limits."
   },
-  "keepassOutOfMemory": "The phone does not have enough memory to open this file.",
+  "keepassOutOfMemory": "The device does not have enough memory to open this file.",
   "@keepassOutOfMemory": {
     "description": "Error when Argon2 cannot allocate memory."
   },
-  "keepassDeviceFailure": "This file could not be opened on this phone: KeyKey's key derivation code did not run. The file is not damaged; it can be opened in KeePass or KeePassXC on a computer.",
+  "keepassDeviceFailure": "This file could not be opened on this device: KeyKey's key derivation code did not run. The file is not damaged; it can be opened in KeePass or KeePassXC.",
   "@keepassDeviceFailure": {
     "description": "Error when the native key derivation code fails (library not loaded, Java memory, thread)."
   },
@@ -2390,6 +2462,15 @@
   "exportWarningCancel": "Cancel",
   "@exportWarningCancel": {
     "description": "Cancels the export."
+  },
+  "exportUnreadableNote": "{count, plural, =1{1 entry could not be read and will not be written to this file. An encrypted backup still carries it.} other{{count} entries could not be read and will not be written to this file. An encrypted backup still carries them.}}",
+  "@exportUnreadableNote": {
+    "description": "Export warning: some vault entries could not be decrypted and are left out.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "exportPasskeysNote": "Passkeys are not written to this file. You will need to add passkeys to your sites again in the new password manager.",
   "@exportPasskeysNote": {
@@ -2462,7 +2543,7 @@
   "@breachTitle": {
     "description": "Title of the breach check card in the password report."
   },
-  "breachIntro": "Asks Have I Been Pwned whether your passwords have appeared in data breaches. Your passwords are never sent: only the first 5 characters of their hash go out, and the comparison happens on this phone. Have I Been Pwned sees your IP address.",
+  "breachIntro": "Asks Have I Been Pwned whether your passwords have appeared in data breaches. Your passwords are never sent: only the first 5 characters of their hash go out, and the comparison happens on this device. Have I Been Pwned sees your IP address.",
   "@breachIntro": {
     "description": "Explains what the breach check sends, shown above its button."
   },
@@ -2494,7 +2575,7 @@
   "@breachRetry": {
     "description": "Button to repeat a failed breach check."
   },
-  "listLoadFailed": "Your items could not be read. The phone's storage may have a temporary problem.",
+  "listLoadFailed": "Your items could not be read. The device's storage may have a temporary problem.",
   "@listLoadFailed": {
     "description": "Shown instead of a list when items cannot be loaded from storage."
   },
@@ -2726,7 +2807,7 @@
   "@syncTitle": {
     "description": "Title of the sync settings row and screen."
   },
-  "syncRowOff": "Off. Keeps your phones in step through Google Drive or your own WebDAV server.",
+  "syncRowOff": "Off. Keeps your devices in step through Google Drive or your own WebDAV server.",
   "@syncRowOff": {
     "description": "Settings row subtitle while sync is off."
   },
@@ -2774,7 +2855,7 @@
       }
     }
   },
-  "syncIntro": "Your vault is end-to-end encrypted with your master password, written to your own WebDAV folder (Nextcloud, ownCloud or another WebDAV server) and kept in step between the phones that use the same folder. The server cannot see your entries.",
+  "syncIntro": "Your vault is end-to-end encrypted with your master password, written to your own WebDAV folder (Nextcloud, ownCloud or another WebDAV server) and kept in step between the devices that use the same folder. The server cannot see your entries.",
   "@syncIntro": {
     "description": "Text above the sync setup form."
   },
@@ -2798,7 +2879,7 @@
   "@syncAppPasswordLabel": {
     "description": "Label of the WebDAV app password field."
   },
-  "syncAppPasswordHelp": "Nextcloud: Settings → Security → App password. Give each phone its own app password.",
+  "syncAppPasswordHelp": "Nextcloud: Settings → Security → App password. Give each device its own app password.",
   "@syncAppPasswordHelp": {
     "description": "Helper under the app password field."
   },
@@ -2810,7 +2891,7 @@
   "@syncConfirmTitle": {
     "description": "Title of the sheet shown before sync is turned on."
   },
-  "syncConfirmBody": "• Files leave encrypted with your master password; the server cannot see your entries.\n• The server sees file names, sizes, times and your IP address.\n• Someone who gets a file can try to guess your master password offline; use a strong one.\n• Sync is not a backup: an entry deleted on one phone is deleted on the others too. Keep making backups.\n• Give each phone its own app password; if a phone is lost you revoke only its password.",
+  "syncConfirmBody": "• Files leave encrypted with your master password; the server cannot see your entries.\n• The server sees file names, sizes, times and your IP address.\n• Someone who gets a file can try to guess your master password offline; use a strong one.\n• Sync is not a backup: an entry deleted on one device is deleted on the others too. Keep making backups.\n• Give each device its own app password; if a device is lost you revoke only its password.",
   "@syncConfirmBody": {
     "description": "Body of the sheet shown before sync is turned on."
   },
@@ -2834,7 +2915,7 @@
   "@syncOtherVaultTitle": {
     "description": "Title when the folder belongs to another vault."
   },
-  "syncOtherVaultBody": "You can join this phone to that vault: you need that vault's master password, and this phone's records are added to it. Otherwise choose an empty folder.",
+  "syncOtherVaultBody": "You can join this device to that vault: you need that vault's master password, and this device's records are added to it. Otherwise choose an empty folder.",
   "@syncOtherVaultBody": {
     "description": "Body when the folder belongs to another vault."
   },
@@ -2874,11 +2955,11 @@
   "@syncDevices": {
     "description": "Title of the device list."
   },
-  "syncThisPhone": "This phone",
+  "syncThisPhone": "This device",
   "@syncThisPhone": {
     "description": "Name of this phone in the device list."
   },
-  "syncUnknownPhone": "Phone",
+  "syncUnknownPhone": "Device",
   "@syncUnknownPhone": {
     "description": "Name of a phone whose model is unknown."
   },
@@ -2895,11 +2976,11 @@
       }
     }
   },
-  "syncRemoveBody": "That phone's file is deleted from the server. If the phone is still in use it uploads its file again at its next sync. To stop a lost or stolen phone, revoke its app password on the server. KeyKey cannot reach copies in the server's file history or trash.",
+  "syncRemoveBody": "That device's file is deleted from the server. If the device is still in use it uploads its file again at its next sync. To stop a lost or stolen device, revoke its app password on the server. KeyKey cannot reach copies in the server's file history or trash.",
   "@syncRemoveBody": {
     "description": "Body of the remove-phone sheet."
   },
-  "syncRemoved": "Phone removed",
+  "syncRemoved": "Device removed",
   "@syncRemoved": {
     "description": "Snack after removing a phone."
   },
@@ -2911,11 +2992,11 @@
   "@syncTurnOffTitle": {
     "description": "Title of the turn-off sheet."
   },
-  "syncTurnOffBody": "This phone stops syncing. The entries in your vault are not touched.",
+  "syncTurnOffBody": "This device stops syncing. The entries in your vault are not touched.",
   "@syncTurnOffBody": {
     "description": "Body of the turn-off sheet."
   },
-  "syncTurnOffDeleteFile": "Also delete this phone's file on the server",
+  "syncTurnOffDeleteFile": "Also delete this device's file on the server",
   "@syncTurnOffDeleteFile": {
     "description": "Checkbox in the turn-off sheet."
   },
@@ -2979,11 +3060,11 @@
   "@syncErrorGoogleUnavailable": {
     "description": "Sync error: Google Play services unavailable (Drive)."
   },
-  "syncChooseIntro": "Your vault is end-to-end encrypted with your master password and kept in step between your phones through the place you choose. Neither Google nor the server can see your entries.",
+  "syncChooseIntro": "Your vault is end-to-end encrypted with your master password and kept in step between your devices through the place you choose. Neither Google nor the server can see your entries.",
   "@syncChooseIntro": {
     "description": "Intro on the sync location choice."
   },
-  "syncChooseSetupIntro": "Choose what your other phone syncs with. The vault is set up from the newest file there and opens with that vault's master password.",
+  "syncChooseSetupIntro": "Choose what your other device syncs with. The vault is set up from the newest file there and opens with that vault's master password.",
   "@syncChooseSetupIntro": {
     "description": "Intro on the sync location choice when setting up a new phone."
   },
@@ -3011,11 +3092,19 @@
   "@syncDriveUnavailable": {
     "description": "Shown when Google Play services are missing."
   },
+  "syncDriveOptionHelpDesktop": "You sign in to your Google account in the browser once; after that it syncs on its own.",
+  "@syncDriveOptionHelpDesktop": {
+    "description": "Windows: subtitle of the Google Drive sync option."
+  },
+  "syncDriveUnavailableDesktop": "This build has no Google Drive. You can sync with your own server (WebDAV).",
+  "@syncDriveUnavailableDesktop": {
+    "description": "Windows: shown when the build was made without the Google client ID."
+  },
   "syncDriveConfirmTitle": "Sync with Google Drive",
   "@syncDriveConfirmTitle": {
     "description": "Title of the explanation before connecting Google Drive."
   },
-  "syncDriveConfirmBody": "• Files leave encrypted with your master password; Google cannot see your entries.\n• Files are written to a hidden folder in your Google Drive set aside for KeyKey; KeyKey cannot see your other Drive files.\n• Google sees file names, sizes, times, your Google account and your IP address.\n• Someone who gets a file can try to guess your master password offline; use a strong one.\n• Sync is not a backup: an entry deleted on one phone is deleted on the others too. Keep making backups.\n• If a phone is lost, sign that device out of your Google account.",
+  "syncDriveConfirmBody": "• Files leave encrypted with your master password; Google cannot see your entries.\n• Files are written to a hidden folder in your Google Drive set aside for KeyKey; KeyKey cannot see your other Drive files.\n• Google sees file names, sizes, times, your Google account and your IP address.\n• Someone who gets a file can try to guess your master password offline; use a strong one.\n• Sync is not a backup: an entry deleted on one device is deleted on the others too. Keep making backups.\n• If a device is lost, sign that device out of your Google account.",
   "@syncDriveConfirmBody": {
     "description": "Explanation before connecting Google Drive."
   },
@@ -3040,7 +3129,7 @@
   "@syncReconnect": {
     "description": "Button that asks Google for Drive access again."
   },
-  "syncTurnOffDriveNote": "Google access is not removed from this phone, because the other phones using the same account would stop too. To remove it: Google Account → Security → Third-party connections.",
+  "syncTurnOffDriveNote": "Google access is not removed from this device, because the other devices using the same account would stop too. To remove it: Google Account → Security → Third-party connections.",
   "@syncTurnOffDriveNote": {
     "description": "Note in the turn-off sheet for Google Drive."
   },
@@ -3048,7 +3137,7 @@
   "@syncMixedDriveTitle": {
     "description": "Title when Drive's app folder holds several vaults."
   },
-  "syncMixedDriveBody": "Sync was not turned on. To delete them all and start over, on the Google Drive website go to Settings → Manage apps → KeyKey → Options → Delete hidden app data. This deletes every KeyKey sync file in that account; the vaults stay on the phones.",
+  "syncMixedDriveBody": "Sync was not turned on. To delete them all and start over, on the Google Drive website go to Settings → Manage apps → KeyKey → Options → Delete hidden app data. This deletes every KeyKey sync file in that account; the vaults stay on the devices.",
   "@syncMixedDriveBody": {
     "description": "Explanation when Drive's app folder holds several vaults."
   },
@@ -3099,7 +3188,7 @@
       }
     }
   },
-  "syncIssueSlots": "This phone and {device} use different master passwords. Set the master password again on the phone with the right one; the others will follow.",
+  "syncIssueSlots": "This device and {device} use different master passwords. Set the master password again on the device with the right one; the others will follow.",
   "@syncIssueSlots": {
     "description": "Sync issue. {device} is a phone name.",
     "placeholders": {
@@ -3108,15 +3197,15 @@
       }
     }
   },
-  "syncNoticePassword": "The master password was changed on another phone. Use the new password the next time you open your vault.",
+  "syncNoticePassword": "The master password was changed on another device. Use the new password the next time you open your vault.",
   "@syncNoticePassword": {
     "description": "One-time notice after sync adopted a new password."
   },
-  "syncNoticeRecovery": "The recovery key was renewed on another phone. Your old recovery key no longer works.",
+  "syncNoticeRecovery": "The recovery key was renewed on another device. Your old recovery key no longer works.",
   "@syncNoticeRecovery": {
     "description": "One-time notice after sync adopted a new recovery key."
   },
-  "settingsGroupSync": "Across phones",
+  "settingsGroupSync": "Across devices",
   "@settingsGroupSync": {
     "description": "Settings group that holds the sync row."
   },
@@ -3124,7 +3213,7 @@
   "@setupFromSync": {
     "description": "Setup screen button that sets the vault up from a sync folder."
   },
-  "syncSetupIntro": "Enter the address of the sync folder your other phone uses, the username and the app password. The vault is set up from the newest file in the folder and opens with that vault's master password.",
+  "syncSetupIntro": "Enter the address of the sync folder your other device uses, the username and the app password. The vault is set up from the newest file in the folder and opens with that vault's master password.",
   "@syncSetupIntro": {
     "description": "Intro on the set-up-from-sync form."
   },
@@ -3132,15 +3221,15 @@
   "@syncNoFiles": {
     "description": "Shown when the folder has no sync file to set up from."
   },
-  "syncMixedSetupBody": "It is not clear which vault to set up. Check the folder from your other phone or set the vault up from a backup.",
+  "syncMixedSetupBody": "It is not clear which vault to set up. Check the folder from your other device or set the vault up from a backup.",
   "@syncMixedSetupBody": {
     "description": "Body when the folder holds files of several vaults on a new phone."
   },
-  "restoreSyncIntro": "The vault opens with the master password on your other phone, or with your recovery key.",
+  "restoreSyncIntro": "The vault opens with the master password on your other device, or with your recovery key.",
   "@restoreSyncIntro": {
     "description": "Intro on the unlock step when setting up from sync."
   },
-  "restoreSyncWrongPassword": "This password does not open the vault. Try the master password on your other phone.",
+  "restoreSyncWrongPassword": "This password does not open the vault. Try the master password on your other device.",
   "@restoreSyncWrongPassword": {
     "description": "Wrong password when setting up from sync."
   },
@@ -3152,11 +3241,11 @@
   "@restoreSyncDone": {
     "description": "Snack after the vault was set up from sync."
   },
-  "restoreSyncOnNote": "Sync is on: the records in the backup return to their backed-up state on every phone; records that are not in the backup are not deleted.",
+  "restoreSyncOnNote": "Sync is on: the records in the backup return to their backed-up state on every device; records that are not in the backup are not deleted.",
   "@restoreSyncOnNote": {
     "description": "Note on the restore summary while sync is on."
   },
-  "syncJoinButton": "Join this phone to that vault",
+  "syncJoinButton": "Join this device to that vault",
   "@syncJoinButton": {
     "description": "Button on the other-vault sheet."
   },
@@ -3164,7 +3253,7 @@
   "@syncJoinWarnTitle": {
     "description": "Title of the warning before joining another vault."
   },
-  "syncJoinWarnBody": "This phone's master password and recovery key will stop working; the sync vault's will work instead.",
+  "syncJoinWarnBody": "This device's master password and recovery key will stop working; the sync vault's will work instead.",
   "@syncJoinWarnBody": {
     "description": "Warning before joining another vault."
   },
@@ -3176,7 +3265,7 @@
   "@syncJoinTitle": {
     "description": "Title of the join screen."
   },
-  "syncJoinIntro": "Enter the master password or the recovery key of the vault in the folder. This phone's records are added to that vault.",
+  "syncJoinIntro": "Enter the master password or the recovery key of the vault in the folder. This device's records are added to that vault.",
   "@syncJoinIntro": {
     "description": "Intro of the join screen."
   },
@@ -3192,11 +3281,11 @@
   "@syncJoinWrongRecoveryKey": {
     "description": "Wrong recovery key on the join screen."
   },
-  "syncJoinFailed": "Could not join; this phone's vault has not changed.",
+  "syncJoinFailed": "Could not join; this device's vault has not changed.",
   "@syncJoinFailed": {
     "description": "Join failed."
   },
-  "syncJoinDone": "The sync vault's master password now works on this phone. Turn fingerprint unlock on again.",
+  "syncJoinDone": "The sync vault's master password now works on this device.",
   "@syncJoinDone": {
     "description": "Snack after joining."
   },
@@ -3204,7 +3293,7 @@
   "@termsSyncTitle": {
     "description": "Title of the terms section about sync."
   },
-  "termsSyncBody": "If you turn on sync, an encrypted copy of your vault is written to the place you choose, your Google Drive or your own WebDAV server, and synced with your phones that use the same place. The copy is encrypted with your master password; neither Google nor the server can read it. KeyKey and its developers have no access to it. You use Google Drive under Google's own terms; keeping your Google account and your own server secure, and storing the app password, are up to you or the provider. Sync is not a backup: a record deleted on one phone is deleted on the other phones too, so keep taking backups.",
+  "termsSyncBody": "If you turn on sync, an encrypted copy of your vault is written to the place you choose, your Google Drive or your own WebDAV server, and synced with your phones and computers that use the same place. The copy is encrypted with your master password; neither Google nor the server can read it. KeyKey and its developers have no access to it. You use Google Drive under Google's own terms; keeping your Google account and your own server secure, and storing the app password, are up to you or the provider. Sync is not a backup: a record deleted on one device is deleted on the other devices too, so keep taking backups.",
   "@termsSyncBody": {
     "description": "Terms section about sync."
   },

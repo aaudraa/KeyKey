@@ -71,6 +71,20 @@ class BiometricSlot extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+/// Yalnızca bu cihazda duran şifreli sırlar (ör. masaüstündeki Drive
+/// yenileme belirteci). Kasa anahtarından türetilen ayrı anahtarla şifreli
+/// (`DeviceSecretCipher`); yedeğe ve senkron dosyasına girmez.
+@DataClassName('DeviceSecretRow')
+class DeviceSecrets extends Table {
+  TextColumn get name => text().customConstraint(
+    'NOT NULL CHECK (length(name) BETWEEN 1 AND 64)',
+  )();
+  BlobColumn get payload => blob().named('blob')();
+
+  @override
+  Set<Column<Object>> get primaryKey => {name};
+}
+
 /// Hatalı parola denemeleri. Uygulama yeniden başlayınca sıfırlanmaz.
 @DataClassName('UnlockStateRow')
 class UnlockState extends Table {
@@ -95,7 +109,14 @@ void configureConnection(sqlite.Database database) {
 }
 
 @DriftDatabase(
-  tables: [VaultMeta, Records, BiometricSlot, UnlockState, Tombstones],
+  tables: [
+    VaultMeta,
+    Records,
+    BiometricSlot,
+    UnlockState,
+    Tombstones,
+    DeviceSecrets,
+  ],
 )
 final class VaultDatabase extends _$VaultDatabase {
   new(super.e);
@@ -113,7 +134,7 @@ final class VaultDatabase extends _$VaultDatabase {
   }
 
   /// Üst bilgi biçiminin sürümünden bağımsızdır.
-  static const currentSchemaVersion = 2;
+  static const currentSchemaVersion = 3;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -157,6 +178,11 @@ final class VaultDatabase extends _$VaultDatabase {
     }
   }
 
+  Future<Set<String>> _columnsOf(String table) async {
+    final rows = await customSelect('PRAGMA table_info("$table")').get();
+    return {for (final row in rows) row.read<String>('name')};
+  }
+
   static const _busyLimit = Duration(seconds: 5);
 
   @override
@@ -165,12 +191,27 @@ final class VaultDatabase extends _$VaultDatabase {
     // Yalnızca bilinen göçler. Daha yeni bir sürümün yazdığı dosya da buraya
     // düşer ve açılmaz, çünkü eski kod bilmediği bir şemayı bozabilir.
     onUpgrade: (migrator, from, to) async {
-      if (from != 1 || to != 2) {
+      if (from < 1 || to != currentSchemaVersion || from >= to) {
         throw UnsupportedSchemaException(from: from, to: to);
       }
-      await migrator.createTable(tombstones);
-      await migrator.addColumn(vaultMeta, vaultMeta.passwordChangedAt);
-      await migrator.addColumn(vaultMeta, vaultMeta.recoveryChangedAt);
+      // Tek işlemde ve tekrar çalıştırılabilir: drift göçü işleme sarmıyor,
+      // sürümü sonra ayrıca yazıyor. Eski sürümler arada ölünce sütunu
+      // eklenmiş ama sürümü eski bir dosya bırakmış olabilir.
+      await transaction(() async {
+        if (from < 2) {
+          await migrator.createTable(tombstones);
+          final existing = await _columnsOf(vaultMeta.actualTableName);
+          for (final column in [
+            vaultMeta.passwordChangedAt,
+            vaultMeta.recoveryChangedAt,
+          ]) {
+            if (!existing.contains(column.name)) {
+              await migrator.addColumn(vaultMeta, column);
+            }
+          }
+        }
+        if (from < 3) await migrator.createTable(deviceSecrets);
+      });
     },
   );
 }

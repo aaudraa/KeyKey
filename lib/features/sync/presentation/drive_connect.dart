@@ -7,7 +7,8 @@ import 'package:keykey/features/settings/data/app_settings.dart';
 /// Google hesabını seçtirir ve Drive izni alır. Yalnızca kullanıcının
 /// dokunduğu bir düğmeden çağrılır: hesap seçici ve Google'ın izin ekranı
 /// açılır. İkisi de ayrı etkinlik olduğundan [ExternalActivityGate] içinde
-/// yürür; kasa en fazla 3 dakika kilitlenmeden bekler.
+/// yürür; Android'de kasa en fazla 3 dakika kilitlenmeden bekler (Windows'ta
+/// erteleme gerekmez).
 ///
 /// Vazgeçilirse `null`. Google Play hizmetleri yoksa ya da izin alınamazsa
 /// [SyncTransportException] (`googleUnavailable`, `unauthorized`).

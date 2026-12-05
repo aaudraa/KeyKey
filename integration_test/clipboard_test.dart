@@ -6,8 +6,8 @@ import 'package:integration_test/integration_test.dart';
 import 'package:keykey/core/platform/platform_api.g.dart';
 import 'package:path_provider/path_provider.dart';
 
-/// Güvenli panoyu gerçek Android'de sınar. Süreler testi kısaltmak için
-/// uygulamadakinden (30 saniye) kısadır.
+/// Güvenli panoyu gerçek Android'de ve Windows'ta sınar. Süreler testi
+/// kısaltmak için uygulamadakinden (30 saniye) kısadır.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -40,6 +40,18 @@ void main() {
 
     await Future<void>.delayed(const Duration(seconds: 6));
     expect(await read(), anyOf(isNull, isEmpty));
+  });
+
+  testWidgets('süre dolmadan kopyalanan başka metin silinmiyor', (
+    tester,
+  ) async {
+    await api.copySensitive('kk-deneme-bizim', 2000);
+    // Kullanıcı bu arada başka bir uygulamada başka bir şey kopyaladı.
+    await Clipboard.setData(const ClipboardData(text: 'kk-deneme-baskasi'));
+
+    await Future<void>.delayed(const Duration(seconds: 4));
+    expect(await read(), 'kk-deneme-baskasi');
+    await Clipboard.setData(const ClipboardData(text: ''));
   });
 
   testWidgets('uygulama arka plandayken de siliniyor', (tester) async {

@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:keykey/app/app.dart';
+import 'package:keykey/app/platform_services.dart';
 import 'package:keykey/app/ui/glass_nav_bar.dart';
 import 'package:keykey/app/ui/kk_motion.dart';
 import 'package:keykey/core/platform/document_files.dart';
@@ -141,7 +142,7 @@ void main() {
                 noteRepository(store: store, session: session, sodium: sodium),
           ),
           documentFilesProvider.overrideWithValue(picker),
-          kdbxKdfProvider.overrideWithValue(PlatformKdbxKdf()),
+          kdbxKdfProvider.overrideWithValue(currentPlatformServices().kdbxKdf),
           initialVaultStatusProvider.overrideWithValue(VaultOpen(session)),
         ],
         child: const KeyKeyApp(),
@@ -168,7 +169,11 @@ void main() {
     );
 
     debugPrint('KKADIM Doğru parola.');
-    await tester.enterText(find.byType(TextField).first, 'keykey');
+    // Windows'ta aynı alana ikinci enterText metni değiştirmiyor (test
+    // aracının masaüstündeki metin bağlantısı); parola alanın denetleyicisine
+    // yazılır.
+    tester.widget<TextField>(find.byType(TextField).first).controller!.text =
+        'keykey';
     await tester.pump();
     await tapText(tester, 'Aç');
     await pumpUntilFound(

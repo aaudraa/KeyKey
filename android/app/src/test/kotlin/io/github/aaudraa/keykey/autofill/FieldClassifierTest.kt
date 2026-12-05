@@ -41,6 +41,63 @@ class FieldClassifierTest {
     }
 
     @Test
+    fun başkaÇerçevedekiEpostaKullanıcıAdıTahmininiKapatmıyor() {
+        // Ana sayfada bülten kutusu, giriş formu iframe'de ve kullanıcı adı
+        // kutusunda anahtar sözcük yok.
+        val form = FormParser.parse(
+            listOf(
+                FieldInfo(inputType = 0x1 or 0x20, hint = "Bülten", frameDomain = "site.example"),
+                FieldInfo(inputType = text, frameDomain = "giris.site.example"),
+                FieldInfo(inputType = textPassword, frameDomain = "giris.site.example"),
+            ),
+        )
+        assertEquals(listOf(0, 1), form.of(FieldKind.USERNAME))
+        val scoped = CredentialFrame.restrict(
+            form,
+            listOf(
+                FieldInfo(inputType = 0x1 or 0x20, hint = "Bülten", frameDomain = "site.example"),
+                FieldInfo(inputType = text, frameDomain = "giris.site.example"),
+                FieldInfo(inputType = textPassword, frameDomain = "giris.site.example"),
+            ),
+        ).form
+        assertEquals(listOf(1), scoped.of(FieldKind.USERNAME))
+    }
+
+    @Test
+    fun sisteminParolaIpucuYeniParolayıGizlemiyor() {
+        // Sistem ipucu geliştiriciden gelmez; parola değiştirme formunda yeni
+        // parola kutuları giriş parolası sayılırsa yeni parola kaydedilmezdi.
+        assertEquals(
+            FieldKind.NEW_PASSWORD,
+            kind(FieldInfo(autofillHints = listOf("passwordAuto"), inputType = textPassword, hint = "Yeni şifre")),
+        )
+        assertEquals(
+            FieldKind.NEW_PASSWORD,
+            kind(FieldInfo(autofillHints = listOf("passwordAuto"), inputType = textPassword, hint = "Yeni şifre tekrar")),
+        )
+        assertEquals(
+            FieldKind.PASSWORD,
+            kind(FieldInfo(autofillHints = listOf("passwordAuto"), inputType = textPassword, hint = "Mevcut şifre")),
+        )
+        // Türü bildirilmemiş olsa da sistem ipucu tek başına parola demektir.
+        assertEquals(FieldKind.PASSWORD, kind(FieldInfo(autofillHints = listOf("passwordAuto"))))
+    }
+
+    @Test
+    fun maskeliSmsKoduParolaSayılmıyor() {
+        assertEquals(FieldKind.OTP, kind(FieldInfo(inputType = numberPassword, hint = "SMS kodu")))
+        assertEquals(FieldKind.OTP, kind(FieldInfo(inputType = textPassword, hint = "Doğrulama kodu")))
+        assertEquals(
+            FieldKind.OTP,
+            kind(FieldInfo(autofillHints = listOf("passwordAuto"), inputType = numberPassword, hint = "SMS kodu")),
+        )
+        assertEquals(FieldKind.OTP, kind(FieldInfo(inputType = text, hint = "SMS Şifresi")))
+        assertEquals(FieldKind.OTP, kind(FieldInfo(inputType = numberPassword, hint = "SMS ŞİFRESİ")))
+        // Bankaların sayısal internet şubesi şifresi yine parola.
+        assertEquals(FieldKind.PASSWORD, kind(FieldInfo(inputType = numberPassword, hint = "Şifre")))
+    }
+
+    @Test
     fun başkaBirIpucuVarsaTahminEdilmiyor() {
         // Adres alanının kimliğinde "user" geçse bile doldurulmaz.
         assertNull(kind(FieldInfo(autofillHints = listOf("postalAddress"), idEntry = "user_address")))

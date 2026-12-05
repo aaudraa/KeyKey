@@ -76,6 +76,19 @@ void main() {
       expect(filesRequests(), isEmpty);
     });
 
+    test('masaüstü girişi için iznin hesabı soruluyor', () async {
+      server.email = 'Furkan@Gmail.com';
+      expect(
+        await DriveClient.accountEmail('izin-1', apiBase: server.apiBase),
+        'furkan@gmail.com',
+      );
+      expect(filesRequests(), isEmpty);
+      await expectLater(
+        DriveClient.accountEmail('gecersiz', apiBase: server.apiBase),
+        fails(SyncFailureKind.unauthorized),
+      );
+    });
+
     test('e-postasız about yanıtı anlaşılmıyor', () async {
       server.faults.add(
         FakeDriveFault((r) => r.path.endsWith('/about'), HttpStatus.ok),

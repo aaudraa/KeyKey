@@ -94,6 +94,28 @@ void main() {
     },
   );
 
+  test('cihaza özel sırlar yedeğe girmiyor', () async {
+    await putLogin(1);
+    final secret = Uint8List.fromList(List.filled(40, 0x5A));
+    await store.writeDeviceSecret(VaultStore.driveRefreshToken, secret);
+
+    final bytes = await BackupService(
+      sodium: sodium,
+      store: store,
+    ).create(session, DateTime.utc(2026, 11, 7));
+    final codec = BackupCodec(sodium);
+    final file = codec.parse(bytes);
+    final key = await VaultCrypto(sodium)
+        .unlockWithPassword(file.header, password);
+    final contents = await codec.open(file, key);
+    key.dispose();
+
+    expect(contents.records, hasLength((await store.allRecords()).length));
+    for (final record in contents.records) {
+      expect(record.blob, isNot(secret));
+    }
+  });
+
   test('kurtarma anahtarıyla da açılıyor', () async {
     await putLogin(1);
     final bytes = await BackupService(

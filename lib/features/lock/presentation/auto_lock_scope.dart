@@ -1,7 +1,10 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:keykey/core/platform/platform_capabilities.dart';
+import 'package:keykey/core/platform/window_events.dart';
 import 'package:keykey/features/lock/application/external_activity_gate.dart';
 import 'package:keykey/features/lock/application/lock_clock.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
@@ -41,6 +44,7 @@ class _AutoLockScopeState extends ConsumerState<AutoLockScope>
     with WidgetsBindingObserver {
   Timer? _idleTimer;
   Timer? _backgroundTimer;
+  StreamSubscription<WindowEvent>? _windowEvents;
 
   /// Son dokunma ya da yazma; dönüşte dokunmama süresi buna göre denetlenir.
   LockInstant? _lastActivity;
@@ -55,6 +59,13 @@ class _AutoLockScopeState extends ConsumerState<AutoLockScope>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    HardwareKeyboard.instance.addHandler(_onKey);
+    // Windows: oturum kilidi, ekranın kapanması ve uyku her ayarda hemen
+    // kilitler (resources/docs/windows.md, "Kilit").
+    _windowEvents = ref
+        .read(windowEventsProvider)
+        .events
+        .listen((_) => _lock());
     _syncTimer(ref.read(vaultControllerProvider));
   }
 
@@ -62,6 +73,8 @@ class _AutoLockScopeState extends ConsumerState<AutoLockScope>
   void dispose() {
     _idleTimer?.cancel();
     _backgroundTimer?.cancel();
+    unawaited(_windowEvents?.cancel());
+    HardwareKeyboard.instance.removeHandler(_onKey);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -134,6 +147,15 @@ class _AutoLockScopeState extends ConsumerState<AutoLockScope>
 
   void _restart() => _syncTimer(ref.read(vaultControllerProvider));
 
+  /// Bilgisayarda donanım klavyesinden her tuş kullanım sayılır; tuş
+  /// başkasına da gider. Android'de yalnızca dokunma ve yazma sayılır.
+  bool _onKey(KeyEvent event) {
+    if (_desktop) _restart();
+    return false;
+  }
+
+  bool get _desktop => ref.read(platformCapabilitiesProvider).desktopLockRules;
+
   void _syncTimer(VaultStatus status) {
     _idleTimer?.cancel();
     _lastActivity = _clock.read();
@@ -155,6 +177,13 @@ class _AutoLockScopeState extends ConsumerState<AutoLockScope>
     return Listener(
       behavior: HitTestBehavior.translucent,
       onPointerDown: (_) => _restart(),
+      // Bilgisayarda fare hareketi ve tekerlek de kullanımdır.
+      onPointerHover: (_) {
+        if (_desktop) _restart();
+      },
+      onPointerSignal: (_) {
+        if (_desktop) _restart();
+      },
       child: widget.child,
     );
   }

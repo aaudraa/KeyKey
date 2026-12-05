@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:keykey/app/last_saved.dart';
 import 'package:keykey/app/router.dart';
 import 'package:keykey/app/ui/kk_card.dart';
 import 'package:keykey/app/ui/kk_copy_icon.dart';
 import 'package:keykey/app/ui/kk_glass.dart';
 import 'package:keykey/app/ui/kk_snack.dart';
+import 'package:keykey/app/ui/kk_split_view.dart';
 import 'package:keykey/app/ui/record_avatar.dart';
 import 'package:keykey/features/vault/data/card_content.dart';
 import 'package:keykey/features/vault/data/card_number.dart';
@@ -115,7 +115,7 @@ class LoginTile extends ConsumerWidget {
             ),
       onTap: selection != null
           ? selection.onToggle
-          : () => context.push(AppRoutes.vaultItem(idHex)),
+          : () => kkOpenItem(context, AppRoutes.vaultItem(idHex)),
     );
   }
 }
@@ -205,7 +205,7 @@ class CardTile extends ConsumerWidget {
             ),
       onTap: selection != null
           ? selection.onToggle
-          : () => context.push(AppRoutes.cardItem(idHex)),
+          : () => kkOpenItem(context, AppRoutes.cardItem(idHex)),
     );
   }
 }
@@ -246,7 +246,7 @@ class NoteTile extends ConsumerWidget {
             ),
       onTap: selection != null
           ? selection.onToggle
-          : () => context.push(AppRoutes.noteItem(idHex)),
+          : () => kkOpenItem(context, AppRoutes.noteItem(idHex)),
     );
   }
 }

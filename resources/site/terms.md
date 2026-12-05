@@ -7,7 +7,7 @@ other: /kosullar/
 
 # Terms of use
 
-**Version:** 5 · **Date:** 2026-11-30 · Türkçe: [Kullanım koşulları](kosullar.md)
+**Version:** 6 · **Date:** 2026-11-30 · Türkçe: [Kullanım koşulları](kosullar.md)
 
 KeyKey shows these terms once before a vault is created or opened; you cannot continue without ticking "I have read and understood this, and I accept it." They can be read again under Settings → About → **Terms of use**. This page matches the text in the app; if the terms change, the version number goes up and the app asks once more. Data details are in the [privacy policy](privacy.md); the full license is the [GPL-3.0 text](https://www.gnu.org/licenses/gpl-3.0.html).
 
@@ -15,11 +15,11 @@ Please read this before you start using KeyKey. We kept it short; every point de
 
 ## Your data is in your hands
 
-Your passwords, 2FA accounts, cards and notes are kept in the vault on this phone. A backup or export file is only created when you ask for it, and saved where you choose. KeyKey has no account and no server, shows no ads and collects no usage data. It goes online only for features you turn on yourself: the breach check in the password report (your passwords themselves are never sent), sync if you turn it on, and, if you turn it on, verifying an app's website during autofill (nothing from your vault is sent to the site). When you open a link, the page opens in your browser. The developers cannot see, collect or store your data.
+Your passwords, 2FA accounts, cards and notes are kept in the vault on your phone or computer. A backup or export file is only created when you ask for it, and saved where you choose. KeyKey has no account and no server, shows no ads and collects no usage data. It goes online only for features you turn on yourself: the breach check in the password report (your passwords themselves are never sent), sync if you turn it on, and, if you turn it on, verifying an app's website during autofill (nothing from your vault is sent to the site). When you open a link, the page opens in your browser. The developers cannot see, collect or store your data.
 
 ## How the vault is protected
 
-The vault is protected by a key derived from your master password with Argon2id; entries are encrypted with XChaCha20-Poly1305. Your master password is never stored. If you turn on fingerprint unlock, the vault key is protected by a key kept in the phone's secure hardware (Android Keystore).
+The vault is protected by a key derived from your master password with Argon2id; entries are encrypted with XChaCha20-Poly1305. Your master password is never stored. If you turn on fingerprint or Windows Hello unlock, the vault key is protected by a key kept in the device's secure hardware (Android Keystore, or Windows Hello's key in the TPM).
 
 ## Only you hold the master password and recovery key
 
@@ -27,15 +27,15 @@ Only you know your master password and recovery key. If you lose both, your vaul
 
 ## Backups are up to you
 
-If the phone is lost or broken, or KeyKey is uninstalled, the vault is gone too. Taking regular encrypted backups and keeping them somewhere safe is your responsibility. An unencrypted export file is not protected; delete it when you are done.
+If the phone or computer is lost or broken, or KeyKey is uninstalled, the vault is gone too. Taking regular encrypted backups and keeping them somewhere safe is your responsibility. An unencrypted export file is not protected; delete it when you are done.
 
 ## If you turn on sync
 
-If you turn on sync, an encrypted copy of your vault is written to the place you choose, your Google Drive or your own WebDAV server, and synced with your phones that use the same place. The copy is encrypted with your master password; neither Google nor the server can read it. KeyKey and its developers have no access to it. You use Google Drive under Google's own terms; keeping your Google account and your own server secure, and storing the app password, are up to you or the provider. Sync is not a backup: a record deleted on one phone is deleted on the other phones too, so keep taking backups.
+If you turn on sync, an encrypted copy of your vault is written to the place you choose, your Google Drive or your own WebDAV server, and synced with your phones and computers that use the same place. The copy is encrypted with your master password; neither Google nor the server can read it. KeyKey and its developers have no access to it. You use Google Drive under Google's own terms; keeping your Google account and your own server secure, and storing the app password, are up to you or the provider. Sync is not a backup: a record deleted on one device is deleted on the other devices too, so keep taking backups.
 
-## Your phone's security
+## Your device's security
 
-No app can protect your data on a compromised phone. Keep your phone updated and use a screen lock; don't use KeyKey on a rooted phone or alongside apps you don't trust. A copied password is cleared from the clipboard after 30 seconds; until then, apps that can access the clipboard may read it, and some keyboards' clipboard history may keep it longer.
+No app can protect your data on a compromised phone or computer. Keep your device updated and use a screen lock; don't use KeyKey on a rooted phone or alongside apps you don't trust. On a computer, programs running under the same Windows user can reach your data while KeyKey is unlocked. A copied password is cleared from the clipboard after 30 seconds; until then, apps that can access the clipboard may read it, and some keyboards' clipboard history may keep it longer.
 
 ## Open source, not independently audited
 

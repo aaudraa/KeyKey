@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:drift/drift.dart'
+    show ApplyInterceptor, QueryExecutor, QueryInterceptor, TransactionExecutor;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keykey/core/backup/backup_codec.dart';
@@ -25,6 +27,10 @@ final class FakeSyncTransport implements SyncTransport {
   int writes = 0;
   bool failReads = false;
   bool failWrites = false;
+
+  /// Listelendikten sonra, okunmadan silinecek dosya (başka telefon o an
+  /// senkronu kapattı).
+  String? vanishOnRead;
   var _counter = 0;
   DateTime clock = DateTime.utc(2026, 11, 20, 12);
 
@@ -51,6 +57,10 @@ final class FakeSyncTransport implements SyncTransport {
     if (failReads) {
       throw const SyncTransportException(SyncFailureKind.offline);
     }
+    if (name == vanishOnRead) {
+      files.remove(name);
+      throw const SyncTransportException(SyncFailureKind.notFound);
+    }
     reads++;
     return files[name]!.bytes;
   }
@@ -67,6 +77,26 @@ final class FakeSyncTransport implements SyncTransport {
   @override
   Future<void> delete(String name) async {
     files.remove(name);
+  }
+}
+
+/// İşlem dışında üst bilgi tablosunu okuyan sorguları sayar.
+final class _MetaReads extends QueryInterceptor {
+  bool recording = false;
+  int outside = 0;
+
+  @override
+  Future<List<Map<String, Object?>>> runSelect(
+    QueryExecutor executor,
+    String statement,
+    List<Object?> args,
+  ) {
+    if (recording &&
+        statement.contains('vault_meta') &&
+        executor is! TransactionExecutor) {
+      outside++;
+    }
+    return super.runSelect(executor, statement, args);
   }
 }
 
@@ -131,8 +161,11 @@ void main() {
   );
 
   /// Yeni bir kasa kurar.
-  Future<_Phone> first(String device) async {
-    final database = VaultDatabase(NativeDatabase.memory());
+  Future<_Phone> first(String device, {QueryInterceptor? interceptor}) async {
+    final executor = NativeDatabase.memory();
+    final database = VaultDatabase(
+      interceptor == null ? executor : executor.interceptWith(interceptor),
+    );
     final store = VaultStore(database);
     final vaults = VaultService(sodium: sodium, store: store);
     final pending = await vaults.prepareVault('Ana-Parola-2026');
@@ -254,6 +287,28 @@ void main() {
       await edit;
 
       expect(await loginName(a, 1), 'A yeni');
+    });
+
+    // Üst bilgi ve yuva zamanları ayrı ayrı okunursa araya giren bir parola
+    // değişikliği eski yuvayı yeni zamanla yükletir; öteki telefonlar
+    // parolayı geri alabilir. Birleşmiş durum da aynı işlemde okunmalı.
+    test('birleşmiş durum işlem içinde okunuyor', () async {
+      final recorder = _MetaReads();
+      final a = await first('a1b2c3', interceptor: recorder);
+      await addLogin(a, 1);
+      await a.sync();
+      final b = await second(a, 'b2c3d4');
+      await addLogin(b, 2);
+      await b.sync();
+
+      recorder
+        ..outside = 0
+        ..recording = true;
+      final result = await a.sync();
+      recorder.recording = false;
+
+      expect(result.changedLocal, isTrue);
+      expect(recorder.outside, 0);
     });
 
     test('kasa bu arada başka bir kasayla değiştirildiyse hiçbir şey '
@@ -514,6 +569,24 @@ void main() {
       expect((await record(a, 5)).updatedAt, createdAt);
       expect((await settingsOf(a, keyOf: c)).sync, isNull);
     });
+  });
+
+  test('listeyle okuma arasında silinen dosya turu düşürmüyor', () async {
+    final a = await first('a1b2c3');
+    await addLogin(a, 1);
+    await a.sync();
+    final b = await second(a, 'b2c3d4');
+    await addLogin(b, 2);
+    await b.sync();
+    final c = await second(a, 'c3d4e5');
+    await c.sync();
+
+    folder.vanishOnRead = SyncService.fileName('b2c3d4');
+    final result = await a.sync();
+
+    // B'nin dosyası atlandı; C'nin dosyası yine birleşti.
+    expect(result.uploaded, isTrue);
+    expect(await loginIds(a), [1, 2]);
   });
 
   test('boş klasöre bu telefonun dosyası yükleniyor', () async {

@@ -29,17 +29,29 @@ abstract interface class ExportFilePicker {
   Future<ExportFileResult> pickAndRead();
 }
 
-/// Android'in belge seçicisini kullanır, depolama izni gerekmez.
+/// Android'in belge seçicisini ya da Windows'un dosya açma penceresini
+/// kullanır, depolama izni gerekmez.
 ///
-/// `file_selector` seçilen dosyayı uygulamanın önbelleğine kopyalar. Dosyada
-/// gizli anahtarlar olduğu için kopya okunur okunmaz silinir.
+/// Android'de `file_selector` seçilen dosyayı uygulamanın önbelleğine
+/// kopyalar. Dosyada gizli anahtarlar olduğu için kopya okunur okunmaz
+/// silinir. Windows'ta seçici kullanıcının kendi dosyasını verir; o
+/// silinmez ([deletePickedFile] `false`).
 final class FileSelectorExportPicker implements ExportFilePicker {
+  new({Future<XFile?> Function()? chooseFile, this.deletePickedFile = true})
+    : _chooseFile = chooseFile ?? openFile;
+
+  final Future<XFile?> Function() _chooseFile;
+
+  /// Seçilen dosya KeyKey'in geçici kopyası mı; öyleyse okunduktan sonra
+  /// silinir.
+  final bool deletePickedFile;
+
   /// Dışa aktarma dosyaları birkaç KB'tır. Daha büyüğü belleğe alınmaz.
   static const int maxSize = 10 * 1024 * 1024;
 
   @override
   Future<ExportFileResult> pickAndRead() async {
-    final file = await openFile();
+    final file = await _chooseFile();
     if (file == null) return const ExportFileCancelled();
     try {
       if (await file.length() > maxSize) return const ExportFileTooLarge();
@@ -47,7 +59,7 @@ final class FileSelectorExportPicker implements ExportFilePicker {
       // sıfırlayabilsin diye kopyalanır.
       return ExportFileRead(Uint8List.fromList(await file.readAsBytes()));
     } finally {
-      await _delete(file.path);
+      if (deletePickedFile) await _delete(file.path);
     }
   }
 

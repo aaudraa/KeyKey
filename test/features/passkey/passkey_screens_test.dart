@@ -307,6 +307,38 @@ void main() {
       expect(logins.items.last.content.apps, isEmpty);
     });
 
+    // Doğrulanmamış bir uygulama sitenin kullanıcı kimliğini bilerek aynı
+    // hesap için passkey isteyebilir; gerçek passkey'in yerine yazarsa özel
+    // anahtar geri dönmemek üzere silinirdi.
+    testWidgets("doğrulanmamış uygulama var olan passkey'in yerine yazmıyor", (
+      tester,
+    ) async {
+      final real = LoginPasskey(
+        credentialId: Uint8List.fromList(List.filled(16, 7)),
+        rpId: 'github.com',
+        userHandle: base64UrlDecodeNoPad('NTA0NTEyMw'),
+        userName: 'furkan',
+        userDisplayName: '',
+        privateKey: Uint8List.fromList([4, 2]),
+        createdAt: DateTime.utc(2026),
+      );
+      logins.items[0] = FakeLoginRepository.item(
+        logins.items[0].content.copyWith(passkeys: [real]),
+        id: 1,
+      );
+      await pump(
+        tester,
+        status: VaultOpen(service.newSession()),
+        request: create(githubApp),
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Passkey oluştur'));
+      await tester.pumpAndSettle();
+
+      final passkeys = logins.items.first.content.passkeys;
+      expect(passkeys, hasLength(2));
+      expect(passkeys.first.privateKey, [4, 2]);
+    });
+
     testWidgets('Android doğruladıysa uygulama kayda bağlanıyor', (
       tester,
     ) async {

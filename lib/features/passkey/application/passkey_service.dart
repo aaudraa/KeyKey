@@ -144,7 +144,10 @@ final class PasskeyService {
     } else {
       await controller.changePasskeys(
         target,
-        (content) => withPasskey(content, passkey, app: app),
+        // Sitenin olduğu doğrulanmamış bir uygulama aynı kullanıcının
+        // gerçek passkey'inin yerine yazamaz; yenisi yanına eklenir.
+        (content) =>
+            withPasskey(content, passkey, app: app, replaceSameUser: bindApp),
       );
     }
     return registrationResponse(

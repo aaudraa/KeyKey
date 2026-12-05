@@ -116,7 +116,7 @@ abstract final class BitwardenJsonExport {
         ..._common(
           id: card.id,
           type: 3,
-          name: content.name,
+          name: content.displayName,
           notes: content.notes,
           folderId: folderId(content.folder),
           favorite: content.favorite,
@@ -178,7 +178,9 @@ abstract final class BitwardenJsonExport {
     'folderId': folderId,
     'type': type,
     'reprompt': 0,
-    'name': name,
+    // Bitwarden adı zorunlu tutuyor, kendi içe aktarıcısı da boş adı "--"
+    // yapıyor; adsız öğe bütün dosyayı reddettirebilirdi.
+    'name': name.trim().isEmpty ? '--' : name,
     'notes': _orNull(notes),
     'favorite': favorite,
     'fields': fields,

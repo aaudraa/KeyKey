@@ -5,7 +5,9 @@ import 'dart:io';
 /// senkron (şifreli kopya kullanıcının seçtiği sunucuda). Sürüm 4: açarsa
 /// otomatik doldurmada uygulamanın sitesinin internetten doğrulanması. Sürüm
 /// 5: Google Drive senkronu (kopya Google'da, Google'ın koşullarıyla).
-const currentTermsVersion = 5;
+/// Sürüm 6: Windows (bilgisayardaki kasa, Windows Hello, aynı Windows
+/// kullanıcısının programları).
+const currentTermsVersion = 6;
 
 /// Dosyadaki metni kabul edilen sürüme çevirir. Boş ya da tanınmayan
 /// içerik hiç kabul edilmemiş (0) sayılır.
