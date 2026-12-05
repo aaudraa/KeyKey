@@ -210,6 +210,11 @@ abstract final class AppTheme {
       fluent ? 32 : KkMetrics.buttonHeight,
     );
     final buttonPadding = EdgeInsets.symmetric(horizontal: fluent ? 12 : 24);
+    // Flutter masaüstünde varsayılan yoğunluğu sıkı yapar ve düğmenin en
+    // küçük yüksekliğinden 8 piksel düşer; Windows'ta metinli düğmeler 24
+    // pikselde, yanlarındaki 32'lik simge düğmelerinden kısa kalıyordu.
+    // Düğmelerin ölçüsü yukarıda zaten sıkı; yoğunluk ikinci kez düşmez.
+    const buttonDensity = VisualDensity.standard;
     final buttonShape = fluent
         ? fluentShape as OutlinedBorder
         : const StadiumBorder();
@@ -296,6 +301,7 @@ abstract final class AppTheme {
           minimumSize: WidgetStatePropertyAll(buttonSize),
           padding: WidgetStatePropertyAll(buttonPadding),
           shape: WidgetStatePropertyAll(buttonShape),
+          visualDensity: buttonDensity,
           elevation: const WidgetStatePropertyAll(0),
           backgroundColor: WidgetStateProperty.resolveWith(
             (states) =>
@@ -323,6 +329,7 @@ abstract final class AppTheme {
           minimumSize: WidgetStatePropertyAll(buttonSize),
           padding: WidgetStatePropertyAll(buttonPadding),
           shape: WidgetStatePropertyAll(buttonShape),
+          visualDensity: buttonDensity,
           // Windows'un ikincil düğmesi: açık dolgu, 1 piksel çizgi.
           side: WidgetStatePropertyAll(
             fluent ? BorderSide(color: stroke) : BorderSide.none,
@@ -346,6 +353,7 @@ abstract final class AppTheme {
           minimumSize: fluent
               ? const Size(32, 32)
               : const Size(48, KkMetrics.buttonHeightSmall),
+          visualDensity: buttonDensity,
           shape: buttonShape,
           foregroundColor: ink,
           textStyle: base.textTheme.labelLarge?.copyWith(
