@@ -3403,6 +3403,15 @@
   "@syncNoticeRecovery": {
     "description": "One-time notice after sync adopted a new recovery key."
   },
+  "syncStoppedBy": "Sync was turned off from {device}",
+  "@syncStoppedBy": {
+    "description": "Shown when another device stopped sync on this one.",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
   "settingsGroupSync": "Across devices",
   "@settingsGroupSync": {
     "description": "Settings group that holds the sync row."

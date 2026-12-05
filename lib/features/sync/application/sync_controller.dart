@@ -2,13 +2,16 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:keykey/core/network/sync_transport.dart';
+import 'package:keykey/core/platform/drive_auth.dart';
 import 'package:keykey/core/vault/vault_session.dart';
 import 'package:keykey/features/authenticator/application/otps_controller.dart';
 import 'package:keykey/features/backup/application/auto_backup_controller.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/settings/application/settings_controller.dart';
+import 'package:keykey/features/settings/data/app_settings.dart';
 import 'package:keykey/features/sync/application/sync_merger.dart';
 import 'package:keykey/features/sync/application/sync_service.dart';
+import 'package:keykey/features/sync/data/sync_marks.dart';
 import 'package:keykey/features/vault/application/logins_controller.dart';
 import 'package:keykey/features/vault/application/records_controller.dart';
 
@@ -262,6 +265,9 @@ class SyncController extends Notifier<SyncStatus> {
     } on OtherVaultException {
       _finish(generation, failure: null, otherVault: true);
       return;
+    } on SyncStoppedException catch (stop) {
+      await _applyStop(generation, vault.session, sync, stop);
+      return;
     } on SyncTransportException catch (error) {
       _finish(generation, failure: error.kind);
       return;
@@ -307,6 +313,52 @@ class SyncController extends Notifier<SyncStatus> {
       issues: result.issues,
       devices: result.devices,
     );
+  }
+
+  /// Başka bir cihaz bu cihazı durdurdu: ayar silinir, cihaz klasörden çıkar,
+  /// Drive izni bu cihazda unutulur, neden söylenir. Kasa kilitlendiyse
+  /// hiçbir şey yapılmaz; not klasörde kaldığı için sonraki açılışta yine
+  /// durur. Tasarım: resources/docs/senkron-durdurma.md.
+  Future<void> _applyStop(
+    int generation,
+    VaultSession session,
+    SyncSettings sync,
+    SyncStoppedException stop,
+  ) async {
+    if (generation != _generation) {
+      _afterLock(generation);
+      return;
+    }
+    final note = stop.note;
+    try {
+      await ref
+          .read(syncMarksProvider)(session)
+          .writeStopped(
+            SyncStopped(by: note.by, byName: note.byName, at: note.at),
+          );
+    } on Object {
+      // Bilgi kutusu gösterilemez; durma yine uygulanır.
+    }
+    try {
+      await ref.read(settingsControllerProvider.notifier).setSync(null);
+    } on VaultLockedException {
+      return;
+    } on Exception {
+      _finish(generation, failure: SyncFailureKind.badResponse);
+      return;
+    }
+    await ref.read(syncServiceProvider).leaveFolder(sync);
+    if (sync is DriveSyncSettings) {
+      try {
+        await ref.read(driveAuthProvider).forget(sync.account);
+      } on Exception {
+        // İzin bu cihazda kalır; senkron kapalı olduğu için kullanılmaz.
+      }
+    }
+    if (generation != _generation || !ref.mounted) return;
+    _notices.add(StoppedByDevice(note.byName ?? note.by));
+    _lastAttempt = ref.read(syncClockProvider)();
+    state = const SyncStatus();
   }
 
   void _finish(

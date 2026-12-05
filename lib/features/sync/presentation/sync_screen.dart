@@ -90,7 +90,7 @@ String? syncIssueText(
     TypeConflict(:final device) => l10n.syncIssueUnreadable(name(device)),
     NewerApp(:final device) => l10n.syncIssueNewer(name(device)),
     SlotsDiffer(:final device) => l10n.syncIssueSlots(name(device)),
-    PasswordAdopted() || RecoveryAdopted() => null,
+    PasswordAdopted() || RecoveryAdopted() || StoppedByDevice() => null,
   };
 }
 
@@ -99,6 +99,7 @@ String? syncNoticeText(AppLocalizations l10n, SyncIssue notice) =>
     switch (notice) {
       PasswordAdopted() => l10n.syncNoticePassword,
       RecoveryAdopted() => l10n.syncNoticeRecovery,
+      StoppedByDevice(:final name) => l10n.syncStoppedBy(name),
       _ => null,
     };
 

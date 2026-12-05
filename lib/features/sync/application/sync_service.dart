@@ -13,8 +13,10 @@ import 'package:keykey/features/sync/data/sync_stop_note.dart';
 import 'package:sodium/sodium_sumo.dart';
 
 /// Klasörde bu cihaza ait geçerli bir dur notu var: eşitleme hiçbir şey
-/// indirmeden durdu, cihazın kendi dosyası ve kendi notu silindi (silinemediyse
-/// de durur). [wipe] ancak cihaz notun hedeflerindeyse `true` olabilir.
+/// indirmeden durdu. Klasöre dokunulmaz; durmayı uygulayan kontrolcü ayarı
+/// sildikten sonra [SyncService.leaveFolder] ile kendi dosyasını ve notunu
+/// siler. Böylece durma uygulanamazsa (kasa kilitlendi) not yerinde kalır.
+/// [wipe] ancak cihaz notun hedeflerindeyse `true` olabilir.
 /// Tasarım: resources/docs/senkron-durdurma.md.
 final class SyncStoppedException implements Exception {
   const new({required this.note, required this.wipe});
@@ -379,8 +381,8 @@ class SyncService {
     );
   }
 
-  /// Bu cihaza ait geçerli bir not varsa kendi dosyasını ve kendi notunu
-  /// silip [SyncStoppedException] fırlatır. Önce cihaz notu, sonra hepsi notu.
+  /// Bu cihaza ait geçerli bir not varsa [SyncStoppedException] fırlatır.
+  /// Önce cihaz notu, sonra hepsi notu.
   ///
   /// Not, hedeflerindeki zaman bu cihazın senkronu açtığı andan eski değilse
   /// geçerlidir; böylece sunucunun geri koyduğu eski bir not yok sayılır.
@@ -434,13 +436,6 @@ class SyncService {
             (enabledAt == null || !note.at.isBefore(enabledAt));
       }
       if (!valid) continue;
-      for (final own in [_ownName, ownNote]) {
-        try {
-          await transport.delete(own);
-        } on Exception {
-          // Durmak silmekten önemli; kalan dosyayı sonra Kaldır siler.
-        }
-      }
       throw SyncStoppedException(note: note, wipe: note.wipe && target != null);
     }
   }
@@ -472,6 +467,20 @@ class SyncService {
     );
     await transport.delete(name);
     return RemoveOutcome.stopped;
+  }
+
+  /// Durdurulan cihaz klasörden çıkar: kendi senkron dosyasını ve kendi
+  /// notunu siler. Hepsi notu kalır (öteki cihazlar da görmeli). Hatalar
+  /// yutulur; kalan dosyayı sonra Kaldır, kalan notu yeniden açma siler.
+  Future<void> leaveFolder(SyncSettings settings) async {
+    final transport = _transport(settings);
+    for (final name in [_ownName, SyncStopNote.fileNameFor(_device)]) {
+      try {
+        await transport.delete(name);
+      } on Exception {
+        continue;
+      }
+    }
   }
 
   /// Senkron yalnızca bu cihazda kapatılırken kendi dosyasını siler; not
@@ -655,7 +664,7 @@ class SyncService {
     TypeConflict(:final device) ||
     NewerApp(:final device) ||
     SlotsDiffer(:final device) => device,
-    PasswordAdopted() || RecoveryAdopted() => null,
+    PasswordAdopted() || RecoveryAdopted() || StoppedByDevice() => null,
   };
 
   static String _clip(String name) => name.length > SyncInfo.maxDeviceNameLength

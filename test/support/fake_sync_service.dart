@@ -49,6 +49,9 @@ final class FakeSyncService implements SyncService {
   int clearedNotes = 0;
   Exception? clearError;
 
+  /// Durdurulan cihazın klasörden çıkışları.
+  int left = 0;
+
   /// Biten eşitlemeler ve kaldırmalar, sırasıyla ("sync", "remove").
   final events = <String>[];
 
@@ -98,6 +101,12 @@ final class FakeSyncService implements SyncService {
     removed.add(device);
     removeWipes.add(wipe);
     return removeOutcome;
+  }
+
+  @override
+  Future<void> leaveFolder(SyncSettings settings) async {
+    events.add('leave');
+    left++;
   }
 
   @override

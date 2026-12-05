@@ -1142,7 +1142,11 @@ void main() {
 
       await expectLater(b.sync(), stops(wipe: true));
 
+      // Klasöre dokunulmaz; kontrolcü durmayı uygulayınca çıkar.
       expect(await loginIds(b), [1]);
+      expect(folder.files.keys, containsAll([bName, bNote]));
+
+      await b.service.leaveFolder(b.settings);
       expect(folder.files.keys, isNot(contains(bName)));
       expect(folder.files.keys, isNot(contains(bNote)));
       expect(folder.files.keys, contains('keykey-sync-a1b2c3.keykey'));
@@ -1152,6 +1156,7 @@ void main() {
       putNote(SyncStopNote.allFileName);
 
       await expectLater(b.sync(), stops(wipe: false));
+      await b.service.leaveFolder(b.settings);
 
       expect(folder.files.keys, contains(SyncStopNote.allFileName));
       expect(folder.files.keys, isNot(contains(bName)));
@@ -1220,11 +1225,12 @@ void main() {
       expect(folder.files.keys, contains(bNote));
     });
 
-    test('silme başarısız olsa da duruyor', () async {
+    test('klasörden çıkarken silme hatası yutuluyor', () async {
       putNote(bNote);
       folder.failDeletes = true;
       await expectLater(b.sync(), stops(wipe: false));
-      expect(await loginIds(b), [1]);
+      await b.service.leaveFolder(b.settings);
+      expect(folder.files.keys, containsAll([bName, bNote]));
     });
   });
 }
