@@ -2,6 +2,30 @@
 
 KeyKey'deki kullanıcıya görünen değişiklikler. Sürüm numaraları [anlamsal sürümlemeye](https://semver.org/lang/tr/) uyar. Yayımlanmamış değişiklikler "Yayımlanmamış" başlığı altında birikir; yayında başlık sürümün adını alır ([yayın](docs/yayin.md)).
 
+## 1.16.0
+
+### Yeni
+
+- **Yeni tasarım:** KeyKey baştan çizildi. Daha sıcak renkler, Figtree yazı tipi, büyük başlıklar, yuvarlak köşeli kutular ve her kayıt için kendi rengi. Açık ve koyu temada, telefonda ve Windows'ta aynı dil.
+- **Yeni menü:** alttaki menü tek, yalnızca simgeli bir hap: Ana sayfa, Kasa, ortada **+**, 2FA ve Ayarlar.
+- **Ana sayfa:** selamlama, kasanın sağlığı (dokununca parola raporu), son kullandığın kayıtlar ve 2FA kodların bir arada.
+- **Kasa:** arama, Favoriler, Parolalar, Kartlar (cüzdandaki gibi yan yana), Notlar, klasörler ve çöp kutusu tek ekranda; bölüm başlığına dokununca bütün liste açılır.
+- **Kilit ekranında kasa kadranı:** parolanı yazdıkça kadran döner, doğru parolada bir tur atıp açılır, yanlışta geri sarar.
+- **+ paneli:** Parola, 2FA kodu, Kart ve Not iri kutucuklarda; altında tek dokunuşla **Güçlü parola üret**.
+- **Kayıt ayrıntısı:** Düzenle, Favori ve Siteyi aç adın altında yuvarlak düğmeler; kullanıcı adını ve parolayı kopyalayan düğmeler en altta.
+- Ana sayfa, Kasa, 2FA ve Ayarlar'ın sağ üstünde kilit düğmesi.
+
+### Değişenler
+
+- 2FA kodları büyük ve eşit genişlikli rakamlarla; koda dokununca kopyalanır.
+- Ayarlar'ın en üstünde yedek ve senkron durumunu tek bakışta gösteren bir kart.
+- Tanıtımdaki "Nerede ne var" yeni menüyü anlatıyor.
+
+### Düzeltilenler
+
+- + ile eklenen bir kartın ya da notun listesindeyken Kasa sekmesine dokunmak Kasa'ya dönmüyordu.
+- + panelinden açılan formlarda ilk kutu bazen klavyeyle odaklanmıyordu.
+
 ## 1.15.1
 
 ### Düzeltilenler

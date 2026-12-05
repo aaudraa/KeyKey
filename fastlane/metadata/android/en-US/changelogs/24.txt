@@ -1,0 +1,8 @@
+KeyKey has a brand new look!
+• Everything one tap away: Home, Vault, +, 2FA and Settings in one menu at the bottom.
+• Home shows your vault health, recently used items and 2FA codes together.
+• Vault keeps passwords, cards and notes on one screen, with cards like in a wallet.
+• A vault dial on the lock screen that turns as you type your password.
+• Generate a strong password with one tap from the + panel.
+
+Your vault stays exactly as it was; only the look changed.
