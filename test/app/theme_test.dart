@@ -257,4 +257,17 @@ void main() {
         .group(0)!;
     expect(main, contains('android:enableOnBackInvokedCallback="true"'));
   });
+
+  test('durum çubuğu simgeleri zemine göre: açıkta koyu, koyuda açık', () {
+    // Üst çubuk saydam; Flutter saydam rengi koyu sayıp simgeleri beyaz
+    // yapıyordu (emülatör, Görev 9).
+    expect(
+      AppTheme.light.appBarTheme.systemOverlayStyle?.statusBarIconBrightness,
+      Brightness.dark,
+    );
+    expect(
+      AppTheme.dark.appBarTheme.systemOverlayStyle?.statusBarIconBrightness,
+      Brightness.light,
+    );
+  });
 }

@@ -94,4 +94,17 @@ void main() {
     expect(find.byType(InkWell), findsNothing);
     expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
   });
+
+  testWidgets('kısa başlıkta da › sağ kenarda', (tester) async {
+    // Flexible başlık ile Spacer boş alanı paylaşınca "›" ortaya kayıyordu
+    // (emülatör, Görev 9).
+    await tester.pumpWidget(
+      _host(KkSectionHeader(title: 'A', count: 1, onMore: () {})),
+    );
+    final width = tester.getSize(find.byType(ListView)).width;
+    expect(
+      tester.getRect(find.byIcon(Icons.chevron_right_rounded)).right,
+      width - 12,
+    );
+  });
 }

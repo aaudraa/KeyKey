@@ -102,22 +102,31 @@ class KkSectionHeader extends StatelessWidget {
       padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 12, 8),
       child: Row(
         children: [
-          Flexible(
-            child: Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: style,
+          // Başlık ve sayı kalan genişliği alır; "›" hep sağ kenarda.
+          // (Flexible ile Spacer boş alanı paylaşınca "›" ortaya kayıyordu.)
+          Expanded(
+            child: Row(
+              children: [
+                Flexible(
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: style,
+                  ),
+                ),
+                if (count != null) ...[
+                  const SizedBox(width: 8),
+                  Text(
+                    '$count',
+                    style: style?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
-          if (count != null) ...[
-            const SizedBox(width: 8),
-            Text(
-              '$count',
-              style: style?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-            ),
-          ],
-          const Spacer(),
           if (this.onMore != null)
             Icon(
               Icons.chevron_right_rounded,

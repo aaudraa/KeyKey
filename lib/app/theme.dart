@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:keykey/app/ui/kk_field_border.dart';
 import 'package:keykey/app/ui/kk_glass.dart';
 import 'package:keykey/app/ui/kk_metrics.dart';
@@ -149,6 +150,11 @@ abstract final class AppTheme {
         builders: {TargetPlatform.android: RootPredictiveBackTransitions()},
       ),
       appBarTheme: AppBarTheme(
+        // Çubuk saydam: Flutter saydamı koyu sayıp durum çubuğu simgelerini
+        // açık temada da beyaz yapardı.
+        systemOverlayStyle: isDark
+            ? SystemUiOverlayStyle.light
+            : SystemUiOverlayStyle.dark,
         backgroundColor: Colors.transparent,
         foregroundColor: ink,
         elevation: 0,
