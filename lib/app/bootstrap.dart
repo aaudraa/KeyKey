@@ -40,6 +40,7 @@ import 'package:keykey/features/settings/data/theme_preference.dart';
 import 'package:keykey/features/sync/application/sync_controller.dart';
 import 'package:keykey/features/sync/application/sync_service.dart';
 import 'package:keykey/features/sync/application/sync_transports.dart';
+import 'package:keykey/features/sync/data/sync_marks.dart';
 import 'package:keykey/features/vault/application/logins_controller.dart';
 import 'package:keykey/features/vault/application/recent_records_controller.dart';
 import 'package:keykey/features/vault/application/records_controller.dart';
@@ -180,6 +181,9 @@ Future<List<Override>> bootstrap() async {
     recentRecordsStoreFactoryProvider.overrideWithValue(
       (session) =>
           RecentRecordsStore(store: store, session: session, sodium: sodium),
+    ),
+    syncMarksProvider.overrideWithValue(
+      (session) => SyncMarks(store: store, session: session, sodium: sodium),
     ),
     initialVaultStatusProvider.overrideWithValue(
       await loadVaultStatus(service),
