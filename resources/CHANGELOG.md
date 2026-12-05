@@ -16,7 +16,7 @@ KeyKey'deki kullanıcıya görünen değişiklikler. Sürüm numaraları [anlams
 - Ana sayfa, Kasa, 2FA ve Ayarlar'ın sağ üstünde kilit düğmesi.
 - **Windows'ta Windows görünümü:** bilgisayar sürümü artık bir Windows programı gibi. Solda adlı gezinme bölmesi (☰ ile daralıp genişler; üstte **+ Yeni** menüsü, altta Kilitle ve Ayarlar), Segoe UI yazı tipi, Windows'un renkleri ve sıkı ölçüleri, uygulamayla aynı renkte başlık çubuğu (Windows 11). Kayıt ayrıntısında başlığın altında komut satırı; listelerde 48 piksellik satırlar ve parola satırına sağ tıklayınca kopyalama, düzenleme, favori ve çöp kutusu menüsü. Telefondaki görünüm değişmedi.
 - **Uygulamadan kaydederken site:** bir uygulamaya kayıt olup girişi KeyKey'e kaydedince uygulamanın doğrulanmış sitesi de kayda adres olarak girer; kayıt o sitede tarayıcıda ve Windows'ta da bulunur. İnternetle doğrulama yalnızca "Siteleri internetten doğrula" açıksa yapılır ve yalnızca uygulamanın kendi sitesine sorulur.
-- **Uygulama logoları her yerde:** bağlı uygulamanın simgesi kayıtla (şifreli) taşınır; Windows'ta ve uygulama telefondan kaldırılınca da görünür. Önceden bağlanmış kayıtlara simge, KeyKey telefonda açıkken kendiliğinden eklenir. Simgeli kayıtları 1.15 ve öncesi okuyamaz; bilgisayardaki KeyKey'i de güncelle.
+- **Uygulama logoları her yerde:** bağlı uygulamanın simgesi kayıtla (şifreli) taşınır; Windows'ta ve uygulama telefondan kaldırılınca da görünür. Önceden bağlanmış kayıtlara simge, KeyKey telefonda açıkken kendiliğinden eklenir. 1.16.0'ın senkron dosyasını ve yedeğini 1.15 ve öncesi okuyamaz, "KeyKey'i güncelle" der: eşitlediğin bütün cihazları (bilgisayar dahil) güncelle.
 
 ### Değişenler
 

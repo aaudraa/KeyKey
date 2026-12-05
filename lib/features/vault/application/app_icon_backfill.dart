@@ -68,6 +68,9 @@ final class _AppIconBackfill {
     if (state is! LoginsLoaded) return;
     for (final item in state.items) {
       if (_disposed) return;
+      // Çöp kutusundakine yazılmaz: 1 ms'lik ilerleme başka cihazın kalıcı
+      // silmesini yenip kaydı geri getirebilir.
+      if (item.content.trashedAt != null) continue;
       final icons = <String, Uint8List>{};
       for (final app in item.content.apps) {
         if (app.icon != null) continue;

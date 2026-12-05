@@ -157,7 +157,7 @@ Bağlanan uygulamanın simgesi kayda girer (`LoginApp.icon`, 96 piksel kayıplı
 - **Yeni kayıt:** kaydetme ekranı simgeyi doğrudan koyar.
 - **Önceden bağlanmış kayıtlar** ve doldururken bağlananlar: ana uygulama açıkken arka planda simgesi olmayan bağlı uygulamalara bakılır; uygulama telefonda kuruluysa simgesi eklenir. Her paket oturumda bir kez sorulur.
 - **Senkron:** Bu arka plan yazımı kaydın zamanını yalnızca 1 ms ilerletir. Böylece öteki cihazlar simgeli sürümü alır, ama başka cihazda sonradan yapılmış gerçek bir düzenleme ezilmez (son yazan kazanır kuralı).
-- **Uyumluluk:** Simgeli kayıt [içerik sürümü 4](guvenlik-tasarimi.md#kayıt-biçimi) ile yazılır; simgesiz kayıtlar sürüm 3 kalır. 1.15 ve öncesi simgeli kaydı okunamayan kayıt sayar ve ona dokunmaz; masaüstünü de 1.16.0'a güncellemek gerekir.
+- **Uyumluluk:** Simgeli kayıt [içerik sürümü 4](guvenlik-tasarimi.md#kayıt-biçimi) ile yazılır; simgesiz kayıtlar sürüm 3 kalır. 1.15 ve öncesi sürüm 4 kaydı okuyamaz; senkron ve geri yükleme tek okunamayan kayıtta dosyanın tamamını reddettiği için 1.16.0'ın senkron dosyası sürüm 7, yedeği sürüm 8 ile yazılır ve 1.15 "KeyKey'i güncelle" der (ilk incelemede bulunan hata: dosya önceki sürümle yazılsaydı 1.15 telefonun dosyasını sessizce "okunamadı" sayardı). Eşitlenen bütün cihazlar 1.16.0'a güncellenmeli.
 - Simge yalnızca görünüş içindir; eşleşmede hiçbir zaman kullanılmaz.
 
 ### Seçilmeyen yollar

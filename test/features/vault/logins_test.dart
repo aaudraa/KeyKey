@@ -135,6 +135,27 @@ void main() {
       );
     });
 
+    // Son inceleme: senkron, başka cihazın parola değişikliğini veritabanına
+    // yazdıktan sonra dosyasını yüklerken liste henüz yenilenmemiştir. Arka
+    // plandaki simge yazımı bellekteki eski kopyayı yazıp yeni parolayı
+    // ezmesin; satır değiştiyse yazmaz (sonraki yüklemede yeniden dener).
+    test('satır bu arada değiştiyse simge yazılmıyor', () async {
+      final item = await repository.add(
+        LoginContent(name: 'GitHub', password: 'eski', apps: [app()]),
+      );
+      now = now.add(const Duration(days: 1));
+      await repository.update(item, item.content.copyWith(password: 'yeni'));
+
+      final written = await repository.attachAppIcons(item, {
+        'com.github.android': icon,
+      });
+
+      expect(written, isNull);
+      final read = (await repository.loadAll()).items.single;
+      expect(read.content.password, 'yeni');
+      expect(read.content.apps.single.icon, isNull);
+    });
+
     test('favori ve çöp kutusu geçmişe dokunmuyor', () async {
       final item = await repository.add(
         const LoginContent(name: 'A', password: 'eski'),

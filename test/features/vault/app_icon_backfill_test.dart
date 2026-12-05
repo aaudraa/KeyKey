@@ -90,6 +90,26 @@ void main() {
     expect(logins.attachedIcons, 0);
   });
 
+  // Son inceleme: çöp kutusundaki kayda yazmak gereksiz, 1 ms'lik ilerleme
+  // başka cihazın kalıcı silmesini de yenebilir.
+  testWidgets('çöp kutusundaki kayda simge eklenmez', (tester) async {
+    final trashed = FakeLoginRepository.item(
+      LoginContent(
+        name: 'GitHub',
+        apps: [app('com.github.android')],
+        trashedAt: DateTime.utc(2026, 12),
+      ),
+      id: 1,
+    );
+    final logins = FakeLoginRepository(items: [trashed]);
+    await pump(
+      tester,
+      logins,
+      FakeAppPackages(installed: {'com.github.android'}),
+    );
+    expect(logins.attachedIcons, 0);
+  });
+
   testWidgets('aynı uygulamaya bağlı iki kayıt da simgeyi alır', (
     tester,
   ) async {

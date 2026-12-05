@@ -115,6 +115,10 @@ class LoginRepository {
   /// Simge yalnızca görünüş içindir ve arka planda eklenir. Zaman yalnızca
   /// 1 ms ilerler: senkronda başka cihazda sonradan yapılmış gerçek bir
   /// düzenlemeyi ezmesin, ama öteki cihazlar simgeli sürümü alsın.
+  ///
+  /// Arka planda çalışır: [item] okunduktan sonra satır değiştiyse (ör.
+  /// senkron başka cihazın düzenlemesini yazdı, liste henüz yenilenmedi)
+  /// yazmaz ve `null` döner; bellekteki eski kopya yeni içeriği ezmesin.
   Future<LoginItem?> attachAppIcons(
     LoginItem item,
     Map<String, Uint8List> icons,
@@ -127,8 +131,15 @@ class LoginRepository {
       createdAt: item.createdAt,
       updatedAt: item.updatedAt.add(const Duration(milliseconds: 1)),
     );
-    await _write(updated);
-    return updated;
+    return await _store.transaction(() async {
+      final stored = await _store.getRecord(item.id);
+      if (stored == null ||
+          !stored.updatedAt.isAtSameMomentAs(item.updatedAt)) {
+        return null;
+      }
+      await _write(updated);
+      return updated;
+    });
   }
 
   Future<void> deletePermanently(LoginItem item) =>

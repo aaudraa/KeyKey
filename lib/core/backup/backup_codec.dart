@@ -89,15 +89,19 @@ final class BackupCodec {
   /// hesaplarını, sürüm 4 ayar kaydının sürüm 7'sini ve senkron dosyasının
   /// `sync` nesnesini, sürüm 5 ayar kaydının sürüm 8'ini, sürüm 6 parola
   /// kaydının sürüm 3'ünü (passkey), sürüm 7 ayar kaydının sürüm 9'unu (Drive
-  /// senkronu) getirdi. Kayıtlar şifreli olduğundan içleri burada görünmez;
+  /// senkronu), sürüm 8 parola kaydının sürüm 4'ünü (uygulama simgesi)
+  /// getirdi. Kayıtlar şifreli olduğundan içleri burada görünmez;
   /// her yedek bu sürümle yazılır ve eski uygulamalar onu "daha yeni" diye
   /// reddeder.
-  static const backupPayloadVersion = 7;
+  static const backupPayloadVersion = 8;
 
   /// Senkron dosyasının yazılan içerik sürümü. Senkron dosyası ayar kaydı
   /// taşımadığı için ayar kaydının sürümüyle artmaz; böylece güncelleme
   /// yayılırken eski telefonlar yeni telefonların dosyasını okumaya devam eder.
-  static const syncPayloadVersion = 6;
+  /// Kayıt içeriğinin sürümü artınca artar: sürüm 6 passkey'i, sürüm 7 parola
+  /// kaydının sürüm 4'ünü (uygulama simgesi) getirdi. Eski uygulama dosyanın
+  /// tamamını "okunamadı" saymak yerine "KeyKey'i güncelle" der.
+  static const syncPayloadVersion = 7;
 
   /// `sync` nesnesinin taşınabildiği ilk içerik sürümü. 1.8.0-1.10.x
   /// telefonların sürüm 4 senkron dosyaları okunmaya devam eder.
@@ -415,7 +419,7 @@ final class BackupCodec {
     // Sürüm, alan denetiminden önce okunur: daha yeni bir sürüm kök alanlarını
     // değiştirebilir ve bu "bozuk" değil "daha yeni" diye bildirilmeli. İçerik
     // AEAD ile doğrulanmış olduğundan buraya yalnızca KeyKey'in yazdığı gelir.
-    // Senkron dosyasının sürümü yedekten ayrı yürür (şu an 6 ve 7).
+    // Senkron dosyasının sürümü yedekten ayrı yürür (şu an 7 ve 8).
     if (decoded is Map<String, Object?>) {
       final version = decoded['version'];
       final newest = decoded.containsKey('sync')
