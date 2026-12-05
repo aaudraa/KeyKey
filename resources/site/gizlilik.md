@@ -2,6 +2,7 @@
 title: Gizlilik bildirimi
 lang: tr
 permalink: /gizlilik/
+other: /privacy/
 ---
 
 # Gizlilik bildirimi
