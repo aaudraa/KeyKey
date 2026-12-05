@@ -10,13 +10,17 @@ import 'package:keykey/app/ui/kk_bars.dart';
 import 'package:keykey/app/ui/kk_snack.dart';
 import 'package:keykey/core/backup/backup_codec.dart';
 import 'package:keykey/core/crypto/crypto_exceptions.dart';
+import 'package:keykey/core/network/sync_transport.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/features/lock/application/recovery_key_text.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/lock/presentation/biometric_words.dart';
 import 'package:keykey/features/lock/presentation/recovery_key_formatter.dart';
 import 'package:keykey/features/settings/data/app_settings.dart';
+import 'package:keykey/features/sync/application/sync_controller.dart';
 import 'package:keykey/features/sync/application/sync_join.dart';
+import 'package:keykey/features/sync/data/sync_marks.dart';
+import 'package:keykey/features/sync/presentation/sync_screen.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
 
 /// Bu telefonu klasördeki kasaya katar: o kasanın ana parolası ya da
@@ -55,6 +59,21 @@ class _SyncJoinScreenState extends ConsumerState<SyncJoinScreen> {
       _busy = true;
       _error = null;
     });
+    // Bu cihazı ya da bütün cihazları durduran eski notlar önce silinir;
+    // silinemezse katılınmaz. Tasarım: resources/docs/senkron-durdurma.md.
+    try {
+      await ref.read(syncServiceProvider).clearStopNotes(widget.sync);
+    } on SyncTransportException catch (error) {
+      _fail(
+        syncFailureText(
+          l10n,
+          error.kind,
+          drive: widget.sync is DriveSyncSettings,
+        ),
+      );
+      if (mounted) setState(() => _busy = false);
+      return;
+    }
     try {
       final session = await ref
           .read(syncJoinProvider)
@@ -72,6 +91,15 @@ class _SyncJoinScreenState extends ConsumerState<SyncJoinScreen> {
         session.dispose();
         controller.lockReplaced(header);
         return;
+      }
+      // İlk eşitlemeden önce: bundan eski notlar bu cihazı durdurmaz.
+      // Yazılamazsa notlar yine geçerli sayılır (1.17 öncesi gibi).
+      try {
+        await ref
+            .read(syncMarksProvider)(session)
+            .writeEnabledAt(ref.read(syncClockProvider)());
+      } on Exception {
+        // Katılma yine tamam.
       }
       controller.replaceSession(session);
       final words = BiometricWords(

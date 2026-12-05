@@ -43,6 +43,7 @@ import 'package:keykey/features/lock/application/lock_clock.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/settings/application/settings_controller.dart';
 import 'package:keykey/features/settings/data/app_settings.dart';
+import 'package:keykey/features/sync/data/sync_marks.dart';
 import 'package:keykey/features/vault/application/logins_controller.dart';
 import 'package:keykey/features/vault/application/recent_records.dart';
 import 'package:keykey/features/vault/application/recent_records_controller.dart';
@@ -1117,6 +1118,7 @@ Future<void> pumpKeyKey(
   FakeDocumentFiles? documents,
   FakeBackupFolders? folders,
   DriveAuth? driveAuth,
+  FakeSyncMarks? syncMarks,
   FakeBackupService? backups,
   FakeRestoreService? restores,
   AppPackages? packages,
@@ -1133,6 +1135,7 @@ Future<void> pumpKeyKey(
   final cardRepository = cards ?? FakeRecordRepository<CardContent>();
   final noteRepository = notes ?? FakeRecordRepository<NoteContent>();
   final recentsStore = recents ?? FakeRecentRecordsStore();
+  final marks = syncMarks ?? FakeSyncMarks();
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -1160,6 +1163,7 @@ Future<void> pumpKeyKey(
         ),
         backupFoldersProvider.overrideWithValue(folders ?? FakeBackupFolders()),
         driveAuthProvider.overrideWithValue(driveAuth ?? FakeDriveAuth()),
+        syncMarksProvider.overrideWithValue((_) => marks),
         autoBackupDeviceProvider.overrideWithValue('a1b2c3'),
         kdbxKdfProvider.overrideWithValue(const DartKdbxKdf()),
         backupServiceProvider.overrideWithValue(backups ?? FakeBackupService()),

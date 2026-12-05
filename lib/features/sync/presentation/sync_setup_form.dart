@@ -25,6 +25,7 @@ import 'package:keykey/features/settings/application/settings_controller.dart';
 import 'package:keykey/features/settings/data/app_settings.dart';
 import 'package:keykey/features/sync/application/sync_controller.dart';
 import 'package:keykey/features/sync/application/sync_service.dart';
+import 'package:keykey/features/sync/data/sync_marks.dart';
 import 'package:keykey/features/sync/presentation/drive_connect.dart';
 import 'package:keykey/features/sync/presentation/sync_screen.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
@@ -291,7 +292,29 @@ class _SyncSetupFormState extends ConsumerState<SyncSetupForm> {
     final snack = kkSnackFor(context);
     // Ekrandan çıkılsa da kullanılabilsin diye önceden alınır.
     final controller = ref.read(syncControllerProvider.notifier);
+    final vault = ref.read(vaultControllerProvider);
+    if (vault is! VaultOpen) return;
+    // Bu cihazı ya da bütün cihazları durduran eski notlar önce silinir;
+    // silinemezse açılmaz, yoksa ilk eşitleme hemen yeniden durdururdu.
+    // Tasarım: resources/docs/senkron-durdurma.md.
     try {
+      await ref.read(syncServiceProvider).clearStopNotes(settings);
+    } on SyncTransportException catch (error) {
+      if (mounted) {
+        setState(
+          () => _error = syncFailureText(
+            l10n,
+            error.kind,
+            drive: settings is DriveSyncSettings,
+          ),
+        );
+      }
+      return;
+    }
+    try {
+      final marks = ref.read(syncMarksProvider)(vault.session);
+      await marks.writeEnabledAt(ref.read(syncClockProvider)());
+      await marks.clearStopped();
       await ref.read(settingsControllerProvider.notifier).setSync(settings);
     } on VaultLockedException {
       return;

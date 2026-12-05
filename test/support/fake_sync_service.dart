@@ -8,6 +8,7 @@ import 'package:keykey/features/settings/data/app_settings.dart';
 import 'package:keykey/features/sync/application/sync_join.dart';
 import 'package:keykey/features/sync/application/sync_merger.dart';
 import 'package:keykey/features/sync/application/sync_service.dart';
+import 'package:keykey/features/sync/data/sync_marks.dart';
 
 /// Ağa çıkmayan eşitleme: çağrıları sayar, istenirse kapıda bekler.
 final class FakeSyncService implements SyncService {
@@ -218,4 +219,25 @@ final class FakeDriveAuth implements DriveAuth {
 
   @override
   Future<void> forget(String account) async => forgotten.add(account);
+}
+
+/// Bellekte senkron işaretleri (açılış anı, durma bilgisi).
+final class FakeSyncMarks implements SyncMarks {
+  DateTime? enabledAt;
+  SyncStopped? stopped;
+
+  @override
+  Future<DateTime?> readEnabledAt() async => enabledAt;
+
+  @override
+  Future<void> writeEnabledAt(DateTime at) async => enabledAt = at;
+
+  @override
+  Future<SyncStopped?> readStopped() async => stopped;
+
+  @override
+  Future<void> writeStopped(SyncStopped value) async => stopped = value;
+
+  @override
+  Future<void> clearStopped() async => stopped = null;
 }

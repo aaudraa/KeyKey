@@ -18,6 +18,7 @@ import 'package:keykey/features/sync/application/sync_controller.dart';
 import 'package:keykey/features/sync/application/sync_join.dart';
 import 'package:keykey/features/sync/application/sync_merger.dart';
 import 'package:keykey/features/sync/application/sync_service.dart';
+import 'package:keykey/features/sync/data/sync_marks.dart';
 import 'package:sodium/sodium_sumo.dart';
 
 import '../../support/fake_sync_service.dart';
@@ -29,6 +30,7 @@ void main() {
   late FakeSettingsRepository settings;
   late FakeSyncJoin join;
   late FakeDriveAuth drive;
+  late FakeSyncMarks marks;
 
   final enabled = WebDavSyncSettings(
     folder: Uri.parse('https://bulut.example.com/dav/KeyKey/'),
@@ -45,6 +47,7 @@ void main() {
     settings = FakeSettingsRepository();
     join = FakeSyncJoin();
     drive = FakeDriveAuth();
+    marks = FakeSyncMarks();
   });
 
   Future<FakeVaultService> openSync(
@@ -59,6 +62,7 @@ void main() {
       service: service,
       settings: settings,
       driveAuth: drive,
+      syncMarks: marks,
       extraOverrides: [
         platformCapabilitiesProvider.overrideWithValue(capabilities),
         syncServiceProvider.overrideWithValue(sync),
@@ -142,6 +146,39 @@ void main() {
       expect(find.text('Bu cihaz'), findsOneWidget);
     });
 
+    // Tasarım: resources/docs/senkron-durdurma.md, "Senkronu yeniden açmak".
+    testWidgets('açılırken eski dur notları siliniyor, açılış anı yazılıyor', (
+      tester,
+    ) async {
+      marks.stopped = SyncStopped(by: 'b2c3d4', at: DateTime.utc(2026, 11));
+      await openSync(tester);
+      await fill(tester);
+      await connect(tester);
+      await tester.tap(find.text('Aç'));
+      await tester.pumpAndSettle();
+
+      expect(sync.events.take(2), ['clearNotes', 'sync']);
+      expect(marks.enabledAt, DateTime.utc(2026, 11, 20, 12, 2));
+      expect(marks.stopped, isNull);
+    });
+
+    testWidgets('eski notlar silinemezse senkron açılmıyor', (tester) async {
+      sync.clearError = const SyncTransportException(SyncFailureKind.offline);
+      await openSync(tester);
+      await fill(tester);
+      await connect(tester);
+      await tester.tap(find.text('Aç'));
+      await tester.pumpAndSettle();
+
+      expect(settings.settings.sync, isNull);
+      expect(marks.enabledAt, isNull);
+      expect(sync.calls, 0);
+      expect(
+        find.text('Sunucuya ulaşılamadı. Bağlantını denetle.'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('vazgeçilince bir şey yazılmıyor', (tester) async {
       sync.folder = const FolderSameVault();
       await openSync(tester);
@@ -151,6 +188,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(settings.settings.sync, isNull);
       expect(sync.calls, 0);
+      expect(sync.clearedNotes, 0);
     });
 
     testWidgets('yanlış kimlikte söyleniyor, ayar yazılmıyor', (tester) async {
@@ -298,6 +336,37 @@ void main() {
       );
       expect(find.text('Şimdi eşitle'), findsOneWidget);
       expect(sync.calls, greaterThanOrEqualTo(1));
+    });
+
+    testWidgets('katılırken eski dur notları siliniyor, açılış anı yazılıyor', (
+      tester,
+    ) async {
+      join.onJoin = () =>
+          settings.settings = AppSettings.defaults.withSync(enabled);
+      await toJoin(tester);
+      await tester.tap(find.text('Kat'));
+      await tester.pumpAndSettle();
+
+      await submit(tester, 'O-Kasanin-Parolasi-1');
+
+      expect(sync.events.first, 'clearNotes');
+      expect(marks.enabledAt, DateTime.utc(2026, 11, 20, 12, 2));
+    });
+
+    testWidgets('eski notlar silinemezse katılınmıyor', (tester) async {
+      sync.clearError = const SyncTransportException(SyncFailureKind.offline);
+      await toJoin(tester);
+      await tester.tap(find.text('Kat'));
+      await tester.pumpAndSettle();
+
+      await submit(tester, 'O-Kasanin-Parolasi-1');
+
+      expect(join.joins, 0);
+      expect(marks.enabledAt, isNull);
+      expect(
+        find.text('Sunucuya ulaşılamadı. Bağlantını denetle.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('yanlış parola söyleniyor, bir şey değişmiyor', (tester) async {
