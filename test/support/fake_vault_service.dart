@@ -276,6 +276,18 @@ class FakeVaultService implements VaultService {
     biometricEnabled = false;
   }
 
+  /// Başka cihazdan istenen silme yapıldı mı.
+  int erased = 0;
+  Exception? eraseError;
+
+  @override
+  Future<void> eraseVault() async {
+    final failure = eraseError;
+    if (failure != null) throw failure;
+    erased++;
+    biometricEnabled = false;
+  }
+
   @override
   VaultSession openRestoredSession(VaultHeader header, SecureKey vaultKey) =>
       VaultSession(

@@ -875,6 +875,7 @@
   "syncNoticePassword": "Ana parola başka bir cihazda değiştirildi. Kasayı bir sonraki açışında yeni parolayı kullan.",
   "syncNoticeRecovery": "Kurtarma anahtarı başka bir cihazda yenilendi. Eski kurtarma anahtarın artık geçmez.",
   "syncStoppedBy": "Senkron {device} cihazından kapatıldı",
+  "remoteWipeNotice": "Bu cihazdaki kasa başka bir cihazdan silindi.",
   "settingsGroupSync": "Cihazlar arası",
   "setupFromSync": "Senkrondan kur",
   "syncSetupIntro": "Öteki cihazındaki senkron klasörünün adresini, kullanıcı adını ve uygulama parolasını yaz. Kasa klasördeki en yeni dosyadan kurulur ve o kasanın ana parolasıyla açılır.",

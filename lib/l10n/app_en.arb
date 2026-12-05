@@ -3404,6 +3404,10 @@
     "description": "One-time notice after sync adopted a new recovery key."
   },
   "syncStoppedBy": "Sync was turned off from {device}",
+  "remoteWipeNotice": "The vault on this device was erased from another device.",
+  "@remoteWipeNotice": {
+    "description": "Shown on the setup screen after another device erased this vault."
+  },
   "@syncStoppedBy": {
     "description": "Shown when another device stopped sync on this one.",
     "placeholders": {

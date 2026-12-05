@@ -186,6 +186,23 @@ final class VaultStore {
     );
   }
 
+  /// Kasayı tek işlemde siler: üst bilgi, kayıtlar ve ayarlar, silme
+  /// kayıtları, parmak izi yuvası, cihaz sırları ve hatalı deneme sayacı.
+  /// Veritabanı güvenli silmeyle açık olduğu için silinen sayfaların üstü
+  /// sıfırlanır. Dosya kalır; üst bilgisi olmayan kasa her yerde kurulmamış
+  /// sayılır. Yarıda kalırsa hiçbir şey değişmez. Tasarım:
+  /// resources/docs/senkron-durdurma.md, "Kasanın silinmesi".
+  Future<void> eraseVault() {
+    return _database.transaction(() async {
+      await _database.delete(_database.records).go();
+      await _database.delete(_database.tombstones).go();
+      await _database.delete(_database.biometricSlot).go();
+      await _database.delete(_database.unlockState).go();
+      await _database.delete(_database.deviceSecrets).go();
+      await _database.delete(_database.vaultMeta).go();
+    });
+  }
+
   /// Kasayı tek işlemde [header] ve [records] ile değiştirir.
   ///
   /// Kasa yoksa kurar. Var olan bütün kayıtlar, silme kayıtları, parmak izi

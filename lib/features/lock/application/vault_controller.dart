@@ -386,6 +386,16 @@ class VaultController extends Notifier<VaultStatus> {
     old.dispose();
   }
 
+  /// Başka bir cihaz kasanın silinmesini istedi: süren işler kilit
+  /// dinleyicileriyle bırakılır, oturum kapanır, kasa tek işlemde silinir ve
+  /// kurulum ekranına dönülür. Silme hata verirse kasa kilitli kalır (veri
+  /// yerinde) ve hata fırlar. Tasarım: resources/docs/senkron-durdurma.md.
+  Future<void> erase() async {
+    lock();
+    await _service.eraseVault();
+    state = const VaultNotSetUp();
+  }
+
   /// Kasa yedekle değiştirildikten sonra kilitler. Kasa artık yedeğin üst
   /// bilgisiyle, yani yedeğin ana parolasıyla açılır.
   void lockReplaced(VaultHeader header) {

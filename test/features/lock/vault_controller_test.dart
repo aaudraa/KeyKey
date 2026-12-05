@@ -53,6 +53,28 @@ void main() {
     return text;
   }
 
+  group('kasanın silinmesi (başka cihazdan)', () {
+    // Tasarım: resources/docs/senkron-durdurma.md, "Kasanın silinmesi".
+    test('oturum kapanıyor, kasa silinip kurulum ekranına dönülüyor', () async {
+      final text = await controller().prepareVault(password);
+      await controller().confirmSetup(text);
+      final session = (status() as VaultOpen).session;
+      var notified = 0;
+      controller().addLockListener(() => notified++);
+
+      await controller().erase();
+
+      expect(notified, 1);
+      expect(status(), isA<VaultNotSetUp>());
+      expect(await service.readHeader(), isNull);
+      expect(session.isDisposed, isTrue);
+      // Yeniden kurulabiliyor.
+      final again = await controller().prepareVault(newPassword);
+      await controller().confirmSetup(again);
+      expect(status(), isA<VaultOpen>());
+    });
+  });
+
   group('oturumu değiştirme (senkron kasasına katılma)', () {
     test('eski oturum kapanıyor, kasa yeni oturumla açık', () async {
       final text = await controller().prepareVault(password);

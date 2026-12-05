@@ -61,8 +61,12 @@ class FakeBridge implements BiometricBridge {
     return BiometricSuccess(plain);
   }
 
+  Exception? deleteError;
+
   @override
   Future<void> deleteKey() async {
+    final failure = deleteError;
+    if (failure != null) throw failure;
     keyDeleted = true;
   }
 }
@@ -311,6 +315,30 @@ void main() {
 
       expect(await service.isBiometricEnabled(), isFalse);
       expect(bridge.keyDeleted, isTrue);
+    });
+  });
+
+  group('kasanın silinmesi', () {
+    // Başka cihazdan istenen silme: resources/docs/senkron-durdurma.md.
+    test('kasa ve parmak izi anahtarı siliniyor', () async {
+      final session = await createVault();
+      await service.enableBiometric(session, texts);
+
+      await service.eraseVault();
+
+      expect(await service.readHeader(), isNull);
+      expect(await service.isBiometricEnabled(), isFalse);
+      expect(bridge.keyDeleted, isTrue);
+    });
+
+    test('anahtar silinemese de kasa siliniyor', () async {
+      final session = await createVault();
+      await service.enableBiometric(session, texts);
+      bridge.deleteError = Exception('Keystore');
+
+      await service.eraseVault();
+
+      expect(await service.readHeader(), isNull);
     });
   });
 }

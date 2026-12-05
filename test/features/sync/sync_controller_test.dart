@@ -12,6 +12,7 @@ import 'package:keykey/core/vault/vault_session.dart';
 import 'package:keykey/features/authenticator/application/otps_controller.dart';
 import 'package:keykey/features/backup/application/auto_backup_controller.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
+import 'package:keykey/features/onboarding/application/remote_wipe_notice_controller.dart';
 import 'package:keykey/features/settings/application/settings_controller.dart';
 import 'package:keykey/features/settings/data/app_settings.dart';
 import 'package:keykey/features/sync/application/sync_controller.dart';
@@ -175,6 +176,56 @@ void main() {
       await firstSync(container);
       expect(settings.settings.sync, isNull);
       expect(driveAuth.forgotten, ['furkan@example.com']);
+    });
+
+    test('silme isteyen not kasayı siliyor', () async {
+      sync.error = SyncStoppedException(
+        note: SyncStopNote(
+          by: 'b2c3d4',
+          byName: 'Telefon',
+          at: at,
+          wipe: true,
+          targets: {'a1b2c3': at},
+        ),
+        wipe: true,
+      );
+      final container = open();
+      final service = container.read(vaultServiceProvider) as FakeVaultService;
+      container.listen(remoteWipeNoticeProvider, (_, _) {});
+      await firstSync(container);
+      for (var i = 0; i < 100 && service.erased == 0; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+
+      expect(service.erased, 1);
+      expect(container.read(vaultControllerProvider), isA<VaultNotSetUp>());
+      expect(container.read(remoteWipeNoticeProvider), isTrue);
+      // Önce kendi dosyası, kasa silindikten sonra kendi notu.
+      expect(sync.events, ['sync', 'remove', 'leave']);
+      expect(controller(container).consumeNotice(), isNull);
+    });
+
+    test('kasa silinemezse ayar ve not yerinde kalıyor', () async {
+      sync.error = SyncStoppedException(
+        note: SyncStopNote(
+          by: 'b2c3d4',
+          at: at,
+          wipe: true,
+          targets: {'a1b2c3': at},
+        ),
+        wipe: true,
+      );
+      final container = open();
+      (container.read(vaultServiceProvider) as FakeVaultService).eraseError =
+          Exception('meşgul');
+      await firstSync(container);
+      for (var i = 0; i < 20; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+
+      // Sonraki eşitleme notu yeniden görür ve yeniden dener.
+      expect(settings.settings.sync, isNotNull);
+      expect(sync.left, 0);
     });
 
     test('kilitlenince durma uygulanmıyor, not klasörde kalıyor', () {

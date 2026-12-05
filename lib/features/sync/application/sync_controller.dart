@@ -7,6 +7,7 @@ import 'package:keykey/core/vault/vault_session.dart';
 import 'package:keykey/features/authenticator/application/otps_controller.dart';
 import 'package:keykey/features/backup/application/auto_backup_controller.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
+import 'package:keykey/features/onboarding/application/remote_wipe_notice_controller.dart';
 import 'package:keykey/features/settings/application/settings_controller.dart';
 import 'package:keykey/features/settings/data/app_settings.dart';
 import 'package:keykey/features/sync/application/sync_merger.dart';
@@ -316,9 +317,10 @@ class SyncController extends Notifier<SyncStatus> {
   }
 
   /// Başka bir cihaz bu cihazı durdurdu: ayar silinir, cihaz klasörden çıkar,
-  /// Drive izni bu cihazda unutulur, neden söylenir. Kasa kilitlendiyse
-  /// hiçbir şey yapılmaz; not klasörde kaldığı için sonraki açılışta yine
-  /// durur. Tasarım: resources/docs/senkron-durdurma.md.
+  /// Drive izni bu cihazda unutulur, neden söylenir. Silme istendiyse kasa
+  /// silinir. Kasa kilitlendiyse hiçbir şey yapılmaz; not klasörde kaldığı
+  /// için sonraki açılışta yine durur. Tasarım:
+  /// resources/docs/senkron-durdurma.md.
   Future<void> _applyStop(
     int generation,
     VaultSession session,
@@ -327,6 +329,10 @@ class SyncController extends Notifier<SyncStatus> {
   ) async {
     if (generation != _generation) {
       _afterLock(generation);
+      return;
+    }
+    if (stop.wipe) {
+      await _wipe(sync);
       return;
     }
     final note = stop.note;
@@ -348,17 +354,51 @@ class SyncController extends Notifier<SyncStatus> {
       return;
     }
     await ref.read(syncServiceProvider).leaveFolder(sync);
-    if (sync is DriveSyncSettings) {
-      try {
-        await ref.read(driveAuthProvider).forget(sync.account);
-      } on Exception {
-        // İzin bu cihazda kalır; senkron kapalı olduğu için kullanılmaz.
-      }
-    }
+    await _forgetDrive(sync);
     if (generation != _generation || !ref.mounted) return;
     _notices.add(StoppedByDevice(note.byName ?? note.by));
     _lastAttempt = ref.read(syncClockProvider)();
     state = const SyncStatus();
+  }
+
+  /// Kasayı siler. Kendi senkron dosyası önce silinir (Windows'ta Drive izni
+  /// kasada, kasa gidince erişilemez); not ise kasa silindikten sonra: silme
+  /// başarısız olursa ayar ve not yerinde kalır, sonraki eşitleme yeniden
+  /// dener.
+  Future<void> _wipe(SyncSettings sync) async {
+    final service = ref.read(syncServiceProvider);
+    final driveAuth = ref.read(driveAuthProvider);
+    try {
+      await service.deleteOwnFile(sync);
+    } on Exception {
+      // Dosya kalır; Kaldır onu sonra siler.
+    }
+    // Bayrak önce: kurulum ekranı nedenini söylesin.
+    final notice = ref.read(remoteWipeNoticeProvider.notifier);
+    await notice.show();
+    try {
+      await ref.read(vaultControllerProvider.notifier).erase();
+    } on Exception {
+      await notice.dismiss();
+      return;
+    }
+    await service.leaveFolder(sync);
+    if (sync is DriveSyncSettings) {
+      try {
+        await driveAuth.forget(sync.account);
+      } on Exception {
+        // İzin bu cihazda kalır; kasa olmadığı için kullanılmaz.
+      }
+    }
+  }
+
+  Future<void> _forgetDrive(SyncSettings sync) async {
+    if (sync is! DriveSyncSettings) return;
+    try {
+      await ref.read(driveAuthProvider).forget(sync.account);
+    } on Exception {
+      // İzin bu cihazda kalır; senkron kapalı olduğu için kullanılmaz.
+    }
   }
 
   void _finish(

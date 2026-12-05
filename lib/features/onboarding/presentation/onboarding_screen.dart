@@ -12,6 +12,7 @@ import 'package:keykey/features/backup/presentation/restore_screen.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/lock/presentation/new_password_fields.dart';
 import 'package:keykey/features/lock/presentation/recovery_key_steps.dart';
+import 'package:keykey/features/onboarding/application/remote_wipe_notice_controller.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
 
 enum _Step { password, showKey, verifyKey }
@@ -232,6 +233,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       const SizedBox(height: 16),
       const Center(child: KeyKeyLogo(size: 72)),
       const SizedBox(height: 16),
+      if (ref.watch(remoteWipeNoticeProvider)) ...[
+        RecoveryWarningCard(text: l10n.remoteWipeNotice),
+        const SizedBox(height: 12),
+      ],
       Text(l10n.setupIntro),
       const SizedBox(height: 12),
       RecoveryWarningCard(text: l10n.setupPasswordWarning),

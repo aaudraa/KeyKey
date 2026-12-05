@@ -293,6 +293,18 @@ class VaultService {
     }
   }
 
+  /// Kasayı tek işlemde siler, sonra parmak izi ya da Windows Hello
+  /// anahtarını. Anahtar silinemezse sarılmış yuva gittiği için hiçbir şey
+  /// açamaz; hata yutulur. Tasarım: resources/docs/senkron-durdurma.md.
+  Future<void> eraseVault() async {
+    await _store.eraseVault();
+    try {
+      await _biometric?.deleteKey();
+    } on Exception {
+      // Anahtar kalır ama açacağı yuva yok.
+    }
+  }
+
   /// Önce yuva silinir. Arada kesilirse kalan anahtar sarılmış bir şey açamaz.
   Future<void> disableBiometric() async {
     await _store.deleteBiometricSlot();
