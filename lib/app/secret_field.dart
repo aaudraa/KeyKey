@@ -114,6 +114,16 @@ class _SecretFieldState extends ConsumerState<SecretField> {
     }
   }
 
+  @override
+  void didUpdateWidget(SecretField old) {
+    super.didUpdateWidget(old);
+    // Sonradan açılan otomatik odak (ör. kilit ekranında parmak izi
+    // penceresi kapanınca) de aynı yoldan istenir.
+    if (widget.autofocus && !old.autofocus) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _ensureAutofocus());
+    }
+  }
+
   /// `autofocus` yalnızca ilk karede ve odak alabilen bir kapsamda işler.
   /// Başka sekmeden açılan ekranda (ör. ana sayfadan + ile parola formu)
   /// sekme o karede henüz etkin olmadığı için istek düşüyordu; sayfa

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -66,6 +67,23 @@ class _LockScreenState extends ConsumerState<LockScreen> {
   /// açmaz. Parola kutusu açık kalır ki pencere kaybolursa yine girilebilsin.
   bool _biometricPending = false;
   bool _biometricReady = false;
+
+  /// Parola kutusu odaklansın mı (klavye açılır). Telefonda parmak izi
+  /// hazırsa önce onun penceresi gelir; klavye açılıp hemen kapanınca
+  /// pencerenin yarısı bir an kararıyordu (proje sahibi, 2026-12-04).
+  /// Kutu ancak parmak izi kullanılamıyorsa, iptal edilirse ya da başarısız
+  /// olursa odaklanır. Masaüstünde ekran klavyesi yok; hemen odaklanır.
+  late bool _focusField = !_softKeyboard;
+
+  static bool get _softKeyboard => switch (defaultTargetPlatform) {
+    TargetPlatform.android || TargetPlatform.iOS => true,
+    _ => false,
+  };
+
+  void _showKeyboard() {
+    if (mounted && !_focusField) setState(() => _focusField = true);
+  }
+
   String? _error;
 
   /// Son deneme yanlış paroladı; kadran başa sarıp sallandı. Yeniden
@@ -104,11 +122,17 @@ class _LockScreenState extends ConsumerState<LockScreen> {
     final ready = await ref
         .read(vaultControllerProvider.notifier)
         .isBiometricUsable();
-    if (!mounted || !ready) return;
+    if (!mounted) return;
+    if (!ready) {
+      _showKeyboard();
+      return;
+    }
     setState(() => _biometricReady = true);
     final lifecycle = WidgetsBinding.instance.lifecycleState;
     if (lifecycle == null || lifecycle == AppLifecycleState.resumed) {
       await _unlockWithBiometric();
+    } else {
+      _showKeyboard();
     }
   }
 
@@ -140,11 +164,13 @@ class _LockScreenState extends ConsumerState<LockScreen> {
           _biometricPending = false;
           _error = _words(l10n).failed;
         });
+        _showKeyboard();
       }
       return;
     }
     if (!mounted) return;
     setState(() => _biometricPending = false);
+    if (outcome is! BiometricSuccess) _showKeyboard();
     switch (outcome) {
       case BiometricSuccess() || BiometricCancelled():
         break;
@@ -303,7 +329,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
             controller: _password,
             focusNode: _passwordFocus,
             label: l10n.lockPasswordLabel,
-            autofocus: true,
+            autofocus: _focusField,
             enabled: !_busy,
             errorText: _error,
             onSubmitted: (_) => _submit(),
@@ -397,7 +423,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
         controller: _password,
         focusNode: _passwordFocus,
         label: l10n.lockPasswordLabel,
-        autofocus: true,
+        autofocus: _focusField,
         enabled: !_busy,
         errorText: _error,
         onSubmitted: (_) => _submit(),

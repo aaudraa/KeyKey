@@ -9,6 +9,7 @@ import 'package:keykey/app/ui/keykey_logo.dart';
 import 'package:keykey/app/ui/kk_motion.dart';
 import 'package:keykey/core/network/asset_links_client.dart';
 import 'package:keykey/core/platform/sensitive_clipboard.dart';
+import 'package:keykey/core/vault/biometric_bridge.dart';
 import 'package:keykey/features/authenticator/application/otp_clock.dart';
 import 'package:keykey/features/authenticator/application/otp_generator.dart';
 import 'package:keykey/features/authenticator/application/otps_controller.dart';
@@ -317,6 +318,31 @@ void main() {
       findsOneWidget,
     );
     expect(find.byType(LockScreen), findsNothing);
+  });
+
+  testWidgets('parmak iziyle doldurmada klavye önce açılıp kapanmaz', (
+    tester,
+  ) async {
+    // Proje sahibi (2026-12-04): parmak izi penceresinden önce klavye anlık
+    // açılıp kapanıyor, pencerenin yarısı kararıyordu.
+    service
+      ..biometricSupportValue = BiometricSupport.available
+      ..biometricEnabled = true
+      ..nextBiometric = const BiometricCancelled()
+      ..biometricGate = Completer<void>();
+    await pumpAutofill(
+      tester,
+      status: VaultLocked(service.header),
+      settle: false,
+    );
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(service.biometricPrompts, 1);
+    expect(tester.testTextInput.isVisible, isFalse);
+    service.biometricGate!.complete();
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isTrue);
   });
 
   testWidgets('kilitliyken kayıt adı görünmüyor, kurtarma yok', (tester) async {

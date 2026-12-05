@@ -98,6 +98,60 @@ void main() {
     expect(tester.getCenter(finger).dx, lessThan(tester.getCenter(open).dx));
   });
 
+  // Proje sahibi (2026-12-04): doldurmada parmak izi penceresinden önce
+  // klavye anlık açılıp kapanıyor, ekranın yarısı kararıyordu.
+  bool focused(WidgetTester tester) =>
+      tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus;
+
+  testWidgets('parmak izi kapalıyken kutu odakta, klavye açık', (tester) async {
+    await pumpLocked(tester);
+    expect(focused(tester), isTrue);
+    expect(tester.testTextInput.isVisible, isTrue);
+  });
+
+  testWidgets('parmak izi isteği sürerken klavye açılmaz; iptalde açılır', (
+    tester,
+  ) async {
+    service
+      ..biometricSupportValue = BiometricSupport.available
+      ..biometricEnabled = true
+      ..nextBiometric = const BiometricCancelled()
+      ..biometricGate = Completer<void>();
+    await pumpKeyKey(
+      tester,
+      status: VaultLocked(service.header),
+      service: service,
+      settle: false,
+    );
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(service.biometricPrompts, 1);
+    expect(focused(tester), isFalse);
+    expect(tester.testTextInput.isVisible, isFalse);
+    service.biometricGate!.complete();
+    await tester.pumpAndSettle();
+    expect(focused(tester), isTrue);
+    expect(tester.testTextInput.isVisible, isTrue);
+  });
+
+  for (final outcome in <BiometricOutcome<void>>[
+    const BiometricFailed(),
+    const BiometricLockedOut(),
+    const BiometricInvalidated(),
+  ]) {
+    testWidgets('parmak izi ${outcome.runtimeType} olunca kutu odaklanır', (
+      tester,
+    ) async {
+      service
+        ..biometricSupportValue = BiometricSupport.available
+        ..biometricEnabled = true
+        ..nextBiometric = outcome;
+      await pumpLocked(tester);
+      expect(focused(tester), isTrue);
+    });
+  }
+
   for (final size in [const Size(320, 568), const Size(360, 640)]) {
     testWidgets('${size.width.toInt()}×${size.height.toInt()} klavye '
         'açıkken taşma yok, kadran küçülür, açıklama gizli', (tester) async {
