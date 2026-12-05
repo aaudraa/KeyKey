@@ -299,6 +299,16 @@ void main() {
         expect(phone.shape?.resolve({}), isA<CircleBorder>());
       });
 
+      test('$name: metin kutusu köşe 4, etiket çizginin üstüne binmez', () {
+        final input = theme.inputDecorationTheme;
+        final enabled = input.enabledBorder! as KkFieldBorder;
+        expect(enabled.borderRadius, BorderRadius.circular(4));
+        expect(enabled.borderSide.width, 1);
+        final focused = input.focusedBorder! as KkFieldBorder;
+        expect(focused.borderSide.width, 2);
+        expect(focused.borderSide.color, theme.extension<KkGlass>()!.brand);
+      });
+
       test('$name: kart köşesi 8, kapalı anahtarın izi görünür', () {
         final glass = theme.extension<KkGlass>()!;
         expect(glass.cardRadius, 8);

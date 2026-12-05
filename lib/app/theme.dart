@@ -486,7 +486,9 @@ class RootPredictiveBackTransitions extends PageTransitionsBuilder {
 }
 
 /// Windows metin kutusunun çerçevesi: köşe 4, ince çizgi.
-OutlineInputBorder _fluentBorder(Color color, {double width = 1}) =>
-    OutlineInputBorder(
-      borderSide: BorderSide(color: color, width: width),
-    );
+/// Windows'un metin kutusu: köşe 4, ince çizgi. Material'in çizgisi gibi
+/// etiketi çizginin üstüne oturtmaz; etiket kutunun içinde kalır.
+KkFieldBorder _fluentBorder(Color color, {double width = 1}) => KkFieldBorder(
+  borderSide: BorderSide(color: color, width: width),
+  borderRadius: const BorderRadius.all(Radius.circular(4)),
+);

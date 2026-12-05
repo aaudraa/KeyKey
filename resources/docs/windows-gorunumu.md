@@ -51,6 +51,8 @@ Alttaki hap menü ve dar ray yerine Windows'un gezinme bölmesi (NavigationView)
 - **Kartlar ve gruplar:** köşe 8, 1 piksel çizgi, gölge yok (WinUI'nin katmanları gölgesiz).
 - **Üst çubuk düğmeleri** (geri, ⋯, kilit): telefondaki 52'lik daireler yerine 32 piksellik, köşesi 4, dolgusuz düğmeler; fareyle üstüne gelince hafif dolgu.
 - **Anahtar** (ToggleSwitch): 40 × 20; kapalıyken boş iz, ince çizgi ve 12'lik koyu düğme; açıkken vurgu renginde iz ve beyaz düğme.
+- **Formlar:** alanların çevresinde telefondaki cam kart yok; çerçeveyi metin kutusu çizer (köşe 4, ince çizgi, etiket kutunun içinde).
+- **Alt pencereler** (parola üretici, seçimler, ayrıntılar): telefonda alttan açılır; Windows'ta ortada, en fazla 560 piksel genişliğinde bir iletişim kutusu.
 - **Denetimler fareye göre:** Material'in 48 piksellik dokunma payı Windows'ta yok (`MaterialTapTargetSize.shrinkWrap`); düğme çizildiği boyda tıklanır.
 
 ## Riskler

@@ -21,6 +21,26 @@ class KkFieldCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Windows görünümünde çerçeveyi metin kutusu çizer; ikinci kutu yok.
+    if (KkGlass.of(context).fluent) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: child),
+            if (onRemove != null)
+              IconButton(
+                tooltip:
+                    removeTooltip ??
+                    AppLocalizations.of(context).formRemoveField,
+                icon: const Icon(Icons.close_rounded, size: 18),
+                onPressed: onRemove,
+              ),
+          ],
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: GlassSurface(

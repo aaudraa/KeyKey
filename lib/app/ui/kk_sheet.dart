@@ -16,6 +16,36 @@ Future<T?> showKkSheet<T>(
   required WidgetBuilder builder,
   bool expandable = false,
 }) {
+  // Windows görünümünde alttan açılan pencere yerine ortada iletişim kutusu
+  // (resources/docs/windows-gorunumu.md).
+  if (KkGlass.of(context).fluent) {
+    return showDialog<T>(
+      context: context,
+      barrierColor: KkGlass.of(context).scrim,
+      builder: (context) {
+        final height = MediaQuery.sizeOf(context).height;
+        return Dialog(
+          insetPadding: const EdgeInsets.all(24),
+          clipBehavior: Clip.antiAlias,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: 560,
+              maxHeight: height * (expandable ? 0.85 : 0.9),
+            ),
+            child: Padding(
+              padding: EdgeInsets.only(
+                top: 16,
+                bottom: 8 + MediaQuery.viewInsetsOf(context).bottom,
+              ),
+              child: expandable
+                  ? builder(context)
+                  : SingleChildScrollView(child: builder(context)),
+            ),
+          ),
+        );
+      },
+    );
+  }
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,

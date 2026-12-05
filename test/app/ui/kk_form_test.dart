@@ -6,18 +6,34 @@ import 'package:keykey/app/ui/kk_glass.dart';
 import 'package:keykey/app/ui/kk_motion.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
 
-Widget _host(Widget child, {double textScale = 1}) => MaterialApp(
-  theme: AppTheme.light,
-  locale: const Locale('tr'),
-  localizationsDelegates: AppLocalizations.localizationsDelegates,
-  supportedLocales: AppLocalizations.supportedLocales,
-  home: MediaQuery(
-    data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
-    child: Scaffold(body: ListView(children: [child])),
-  ),
-);
+Widget _host(Widget child, {double textScale = 1, ThemeData? theme}) =>
+    MaterialApp(
+      theme: theme ?? AppTheme.light,
+      locale: const Locale('tr'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: MediaQuery(
+        data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
+        child: Scaffold(body: ListView(children: [child])),
+      ),
+    );
 
 void main() {
+  // Windows görünümünde alanın çevresinde ikinci bir kutu yok; çerçeveyi
+  // metin kutusu çizer (resources/docs/windows-gorunumu.md).
+  testWidgets('Windows: alan kartı kutu çizmiyor', (tester) async {
+    await tester.pumpWidget(
+      _host(const KkFieldCard(child: TextField()), theme: AppTheme.fluentLight),
+    );
+    expect(
+      find.descendant(
+        of: find.byType(KkFieldCard),
+        matching: find.byType(GlassSurface),
+      ),
+      findsNothing,
+    );
+  });
+
   testWidgets('kapalıyken yongalar yok, açılınca görünür ve ekler', (
     tester,
   ) async {
