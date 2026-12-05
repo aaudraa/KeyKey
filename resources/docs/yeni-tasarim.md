@@ -369,7 +369,7 @@ Yukarıdan aşağıya:
 
 - **Kasa boşken** (ne kayıt ne 2FA hesabı var): kasa sağlığı kartının yerine bir hoş geldin kartı çıkar. Kartta "Parola ekle" ana düğmesi ve "Başka bir uygulamadan aktar" metin düğmesi bulunur; ikincisi Ayarlar'daki içe aktarmaya gider. Son kullanılanlar ve 2FA bölümleri görünmez.
 - **Yalnızca 2FA hesabı varken:** kasa boş sayılmaz. Hoş geldin kartı çıkmaz, 2FA bölümü görünür. Parola olmadığı için kasa sağlığı kartı görünmez.
-- **Tepedeki ışık:** kök ekranların hepsinin tepesinde sıcak ışık durur.
+- **Tepedeki ışık:** kök ekranların hepsinin tepesinde sıcak ışık durur. Işık içerikle birlikte kayar: aşağı kaydırınca üstteki sabit başlık şeridi zeminle aynı renk olur, en üste dönünce ışık geri gelir (proje sahibi, 2026-12-05; YouTube'daki gibi). Işık ayrı katmanda durur ve yalnızca kaydırılır, kaydırırken yeniden çizilmez.
 
 #### Kasa
 

@@ -3,34 +3,61 @@ import 'package:flutter/material.dart';
 import 'package:keykey/app/ui/kk_glass.dart';
 
 /// Ekranların zemini: düz renk; [glow] verilirse tepede yumuşak, sıcak bir
-/// ışık (tasarım belgesi, "Tepedeki sıcak ışık"). Işık zeminin parçasıdır,
-/// içerikle birlikte kaymaz ve hareket etmez; kare istemez.
+/// ışık (tasarım belgesi, "Tepedeki sıcak ışık"). Işık kendiliğinden hareket
+/// etmez, kare istemez. [scrollOffset] verilirse ışık içerikle birlikte
+/// yukarı kayar (YouTube'daki gibi): kaydırınca üstteki sabit şerit zeminle
+/// aynı renk olur, en üste dönünce ışık geri gelir. Işık ayrı bir katmanda
+/// çizilir ve yalnızca kaydırılır; kaydırırken yeniden çizilmez.
 class KkBackdrop extends StatelessWidget {
-  const new({this.glow, super.key});
+  const new({this.glow, this.scrollOffset, super.key});
 
   /// Tepedeki ışığın rengi; `null` ise zemin düz.
   final Color? glow;
+
+  /// Ana listenin kaydırma konumu; `null` ise ışık yerinde durur.
+  final ValueListenable<double>? scrollOffset;
 
   @override
   Widget build(BuildContext context) {
     final glass = KkGlass.of(context);
     // Windows'ta içerik katmanı düz; tepedeki ışık telefonun dili.
-    return RepaintBoundary(
+    final glow = glass.fluent ? null : this.glow;
+    final ground = glass.fluent ? glass.layer : glass.ground;
+    if (glow == null) return ColoredBox(color: ground);
+    final light = RepaintBoundary(
       child: CustomPaint(
-        painter: glass.fluent
-            ? _GlowPainter(glass.layer, null)
-            : _GlowPainter(glass.ground, glow),
+        painter: _GlowPainter(glow),
         child: const SizedBox.expand(),
+      ),
+    );
+    final offset = scrollOffset;
+    return ColoredBox(
+      color: ground,
+      child: ClipRect(
+        child: offset == null
+            ? light
+            : ValueListenableBuilder<double>(
+                valueListenable: offset,
+                // Işık ekrandan çıkınca daha fazla kaydırmak bir şey
+                // değiştirmez; yukarı esneme (eksi konum) ışığı indirmez.
+                builder: (context, value, child) => Transform.translate(
+                  offset: Offset(
+                    0,
+                    -value.clamp(0, _GlowPainter.height * 1.5).toDouble(),
+                  ),
+                  child: child,
+                ),
+                child: light,
+              ),
       ),
     );
   }
 }
 
 class _GlowPainter extends CustomPainter {
-  new(this.ground, this.glow);
+  new(this.glow);
 
-  final Color ground;
-  final Color? glow;
+  final Color glow;
 
   /// Işığın merkezinin yüksekliği için ölçü; geniş pencerede de tepede
   /// kalır.
@@ -39,9 +66,6 @@ class _GlowPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    canvas.drawRect(rect, Paint()..color = ground);
-    final glow = this.glow;
-    if (glow == null) return;
     // Yatayda geniş, dikeyde basık bir elips: daireyi dikeyde ölçekle.
     final radius = size.width * 0.8;
     const squash = 0.55;
@@ -63,8 +87,7 @@ class _GlowPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_GlowPainter old) =>
-      old.ground != ground || old.glow != glow;
+  bool shouldRepaint(_GlowPainter old) => old.glow != glow;
 }
 
 /// Ekrandaki ana listenin kaydırma durumu: konum (küçülen başlık için) ve
@@ -146,7 +169,9 @@ class _KkScaffoldState extends State<KkScaffold> {
       scrolling: _scrolling,
       child: Stack(
         children: [
-          Positioned.fill(child: KkBackdrop(glow: widget.glow)),
+          Positioned.fill(
+            child: KkBackdrop(glow: widget.glow, scrollOffset: _offset),
+          ),
           Scaffold(
             backgroundColor: Colors.transparent,
             appBar: widget.appBar,

@@ -119,6 +119,48 @@ void main() {
     expect(tester.binding.hasScheduledFrame, isFalse);
   });
 
+  // Proje sahibi (2026-12-05): YouTube'daki gibi ışık içerikle birlikte
+  // kayar; kaydırınca üstteki sabit şerit zeminle aynı renk olur, en üste
+  // dönünce ışık geri gelir.
+  testWidgets('ışık içerikle kayar, en üste dönünce geri gelir', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final glass = AppTheme.light.extension<KkGlass>()!;
+    final key = GlobalKey();
+    await tester.pumpWidget(
+      _host(
+        AppTheme.light,
+        RepaintBoundary(
+          key: key,
+          child: KkScaffold(
+            glow: glass.glow,
+            body: ListView(children: const [SizedBox(height: 3000)]),
+          ),
+        ),
+      ),
+    );
+    final ground = _colorLuminance(glass.ground);
+    bool warmAtTop(ByteData bytes) {
+      const i = (20 * 360 + 180) * 4;
+      return bytes.getUint8(i) - bytes.getUint8(i + 1) > 4;
+    }
+
+    expect(warmAtTop(await _pixels(tester, key)), isTrue);
+
+    await tester.drag(find.byType(ListView), const Offset(0, -700));
+    await tester.pumpAndSettle();
+    final scrolled = await _pixels(tester, key);
+    expect(warmAtTop(scrolled), isFalse);
+    expect(_lumAt(scrolled, 360, 180, 20), closeTo(ground, 0.003));
+
+    await tester.drag(find.byType(ListView), const Offset(0, 2000));
+    await tester.pumpAndSettle();
+    expect(warmAtTop(await _pixels(tester, key)), isTrue);
+  });
+
   testWidgets('KkScaffold ışığı zemine iletir', (tester) async {
     await tester.pumpWidget(
       _host(
