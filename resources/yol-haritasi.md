@@ -268,7 +268,7 @@ Arayüzün görünüşünün ve kullanımının baştan tasarlanması: ana sayfa
 - [x] Taze bir alt ajanla son inceleme (2026-12-05; ardından bütün projenin incelemesi: simgeli kayıtlar için senkron ve yedek dosya sürümleri, senkron sırasında eski kopyanın yazılması düzeltildi)
 - [x] Proje sahibinin gece listesi (2026-12-05): kayıtta uygulamanın sitesi ve simgesi, doldurmada klavye titremesi, Windows görünümü ([`docs/windows-gorunumu.md`](docs/windows-gorunumu.md)), masaüstünde uygulama logoları
 - [x] Mağaza ve kılavuz görselleri, belgeler
-- [ ] Proje sahibinin telefonunda deneme ve 1.16.0 yayını
+- [x] Proje sahibinin telefonunda deneme ve 1.16.0 yayını (2026-12-05: Play kapalı testte, Microsoft Store'da yayında)
 
 **Bitti sayılması için:** 1.16.0 Play'in test kanalında ve Microsoft Store'da; her ekran yeni görünümde; bugünkü bütün özelliklere ulaşılıyor; kontroller ve CI yeşil.
 
