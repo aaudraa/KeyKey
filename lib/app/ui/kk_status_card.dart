@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:keykey/app/ui/kk_glass.dart';
-import 'package:keykey/app/ui/kk_metrics.dart';
 
 /// Durum kartının tonu: iyi (yeşil), dikkat (sarı), kötü (kırmızı).
 enum KkTone { good, warn, bad }
@@ -60,7 +59,7 @@ class KkStatusCard extends StatelessWidget {
     final theme = Theme.of(context);
     final glass = KkGlass.of(context);
     final color = colorOf(context, tone);
-    const radius = BorderRadius.all(Radius.circular(KkMetrics.cardRadius));
+    final radius = BorderRadius.circular(glass.cardRadius);
     final subtitle = this.subtitle;
     final progress = this.progress;
     final onClose = this.onClose;

@@ -35,14 +35,17 @@ class KkGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const radius = BorderRadius.all(Radius.circular(KkMetrics.cardRadius));
+    final glass = KkGlass.of(context);
+    final radius = BorderRadius.circular(glass.cardRadius);
     return Padding(
       padding: margin,
       child: DecoratedBox(
         key: surfaceKey,
         decoration: BoxDecoration(
-          color: KkGlass.of(context).fill,
+          color: glass.fill,
           borderRadius: radius,
+          // Windows'un kartı: ince çizgi.
+          border: glass.fluent ? Border.all(color: glass.border) : null,
         ),
         child: ClipRRect(
           borderRadius: radius,

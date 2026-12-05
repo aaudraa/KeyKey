@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:keykey/app/ui/kk_entrance.dart';
 import 'package:keykey/app/ui/kk_glass.dart';
 import 'package:keykey/app/ui/kk_group.dart';
-import 'package:keykey/app/ui/kk_metrics.dart';
 import 'package:keykey/app/ui/kk_motion.dart';
 import 'package:keykey/app/ui/kk_pressable.dart';
 
@@ -244,9 +243,7 @@ class KkItemsView<T> extends StatelessWidget {
     key: groupKey,
     decoration: BoxDecoration(
       color: KkGlass.of(context).fill,
-      borderRadius: const BorderRadius.all(
-        Radius.circular(KkMetrics.cardRadius),
-      ),
+      borderRadius: BorderRadius.circular(KkGlass.of(context).cardRadius),
     ),
     sliver: KkGroup.scope(
       child: KkAnimatedItems<T>(

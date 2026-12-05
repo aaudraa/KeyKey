@@ -42,8 +42,8 @@ class KkSection extends StatelessWidget {
           ),
           GlassSurface(
             child: ClipRRect(
-              borderRadius: const BorderRadius.all(
-                Radius.circular(KkMetrics.cardRadius),
+              borderRadius: BorderRadius.circular(
+                KkGlass.of(context).cardRadius,
               ),
               child: Material(
                 type: MaterialType.transparency,

@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:keykey/app/theme.dart';
 import 'package:keykey/app/ui/kk_field_border.dart';
 import 'package:keykey/app/ui/kk_glass.dart';
+import 'package:keykey/app/ui/kk_menu.dart';
 
 /// WCAG bağıl parlaklığı.
 double luminance(Color c) {
@@ -278,6 +279,35 @@ void main() {
       ('açık', AppTheme.fluentLight, false),
       ('koyu', AppTheme.fluentDark, true),
     ]) {
+      test('$name: üst çubuk düğmeleri 32, köşe 4, dolgusuz', () {
+        final glass = theme.extension<KkGlass>()!;
+        final style = kkCircleButtonStyle(glass, 52);
+        expect(style.fixedSize?.resolve({}), const Size.square(32));
+        expect(style.backgroundColor?.resolve({}), Colors.transparent);
+        expect(
+          (style.shape?.resolve({}))! as RoundedRectangleBorder,
+          const RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(4)),
+          ),
+        );
+        expect(style.tapTargetSize, MaterialTapTargetSize.shrinkWrap);
+        // Telefonda değişmedi.
+        final phone = kkCircleButtonStyle(
+          AppTheme.light.extension<KkGlass>()!,
+          52,
+        );
+        expect(phone.shape?.resolve({}), isA<CircleBorder>());
+      });
+
+      test('$name: kart köşesi 8, kapalı anahtarın izi görünür', () {
+        final glass = theme.extension<KkGlass>()!;
+        expect(glass.cardRadius, 8);
+        expect(AppTheme.light.extension<KkGlass>()!.cardRadius, 24);
+        final outline = theme.switchTheme.trackOutlineColor!;
+        expect(outline.resolve({}), isNot(Colors.transparent));
+        expect(outline.resolve({WidgetState.selected}), Colors.transparent);
+      });
+
       test('$name: Segoe UI, Mica zemini ve katmanlar', () {
         final glass = theme.extension<KkGlass>()!;
         expect(

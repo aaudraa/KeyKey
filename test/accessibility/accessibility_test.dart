@@ -316,7 +316,12 @@ void main() {
             .go(AppRoutes.sync);
         await settle(tester);
         expect(find.textContaining('Tarayıcıda Google'), findsOneWidget);
-        await checkGuidelines(tester, location: AppRoutes.sync, scale: scale);
+        await checkGuidelines(
+          tester,
+          location: AppRoutes.sync,
+          scale: scale,
+          desktop: true,
+        );
       });
 
       // Geniş pencere: gezinme rayı, liste ve ayrıntı yan yana.

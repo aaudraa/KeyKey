@@ -83,10 +83,6 @@ class KkCard extends StatefulWidget {
 }
 
 class _KkCardState extends State<KkCard> with SingleTickerProviderStateMixin {
-  static const _radius = BorderRadius.all(
-    Radius.circular(KkMetrics.cardRadius),
-  );
-
   /// Yalnızca parlayan kartta kurulur.
   AnimationController? _flash;
   bool _flashPending = false;
@@ -200,7 +196,9 @@ class _KkCardState extends State<KkCard> with SingleTickerProviderStateMixin {
         ? KkGlass.of(context).accent.withValues(alpha: 0.14)
         : null;
     final grouped = KkGroup.contains(context);
-    final radius = grouped ? BorderRadius.zero : _radius;
+    final radius = grouped
+        ? BorderRadius.zero
+        : BorderRadius.circular(KkGlass.of(context).cardRadius);
     final Widget body = AnimatedBuilder(
       animation: _flash ?? kAlwaysDismissedAnimation,
       builder: (context, child) => DecoratedBox(

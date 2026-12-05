@@ -9,7 +9,6 @@ import 'package:keykey/app/ui/kk_backdrop.dart';
 import 'package:keykey/app/ui/kk_bars.dart';
 import 'package:keykey/app/ui/kk_glass.dart';
 import 'package:keykey/app/ui/kk_menu.dart';
-import 'package:keykey/app/ui/kk_metrics.dart';
 import 'package:keykey/app/ui/kk_palette.dart';
 import 'package:keykey/app/ui/kk_round_action.dart';
 import 'package:keykey/app/ui/sensitive_selectable_text.dart';
@@ -146,8 +145,8 @@ class NoteDetailScreen extends ConsumerWidget {
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         color: KkGlass.of(context).fill,
-                        borderRadius: const BorderRadius.all(
-                          Radius.circular(KkMetrics.cardRadius),
+                        borderRadius: BorderRadius.circular(
+                          KkGlass.of(context).cardRadius,
                         ),
                       ),
                       child: Padding(

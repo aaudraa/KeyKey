@@ -48,6 +48,9 @@ Alttaki hap menü ve dar ray yerine Windows'un gezinme bölmesi (NavigationView)
 - Sayfa başlığı 28 yarı kalın, başlık satırının sağında komut düğmeleri.
 - **Kayıt ayrıntısı** (Kasa'nın sağ bölmesi): üstte avatar, ad ve alan adı; altında komut satırı: **Parolayı kopyala** (vurgu), **Kullanıcı adı** (kopyalar), sonra yalnızca simgeli 32 × 32 **Düzenle**, **Favori**, **Siteyi aç** (adları ipucunda; WinUI'nin sıkı komut düğmeleri gibi). Klasöre taşı ve Çöp kutusu sağ üstteki ⋯ menüsünde kalır. Telefondaki iri yuvarlak düğmeler ve alttaki eylem çubuğu Windows'ta yok. Bölme darsa satır alta kayar. Kart ve not ayrıntısı da aynı.
 - **Listeler:** satırlar 48 piksel, baştaki görsel 32, başlık 14, alt satır 12. Parola satırına sağ tıklayınca menü: Kullanıcı adını kopyala, Parolayı kopyala, Düzenle, Favorilere ekle/çıkar, Çöp kutusuna taşı (Geri al bildirimiyle). Toplu seçimde sağ tık menüsü yok.
+- **Kartlar ve gruplar:** köşe 8, 1 piksel çizgi, gölge yok (WinUI'nin katmanları gölgesiz).
+- **Üst çubuk düğmeleri** (geri, ⋯, kilit): telefondaki 52'lik daireler yerine 32 piksellik, köşesi 4, dolgusuz düğmeler; fareyle üstüne gelince hafif dolgu.
+- **Anahtar** (ToggleSwitch): 40 × 20; kapalıyken boş iz, ince çizgi ve 12'lik koyu düğme; açıkken vurgu renginde iz ve beyaz düğme.
 - **Denetimler fareye göre:** Material'in 48 piksellik dokunma payı Windows'ta yok (`MaterialTapTargetSize.shrinkWrap`); düğme çizildiği boyda tıklanır.
 
 ## Riskler

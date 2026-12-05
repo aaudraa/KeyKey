@@ -386,10 +386,16 @@ abstract final class AppTheme {
           (states) => states.contains(WidgetState.selected) ? onPrimary : muted,
         ),
         trackColor: WidgetStateProperty.resolveWith(
-          (states) =>
-              states.contains(WidgetState.selected) ? primaryFill : surface2,
+          (states) => states.contains(WidgetState.selected)
+              ? primaryFill
+              : (fluent ? Colors.transparent : surface2),
         ),
-        trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+        // Windows'un kapalı anahtarı: boş iz, ince çerçeve.
+        trackOutlineColor: WidgetStateProperty.resolveWith(
+          (states) => fluent && !states.contains(WidgetState.selected)
+              ? muted
+              : Colors.transparent,
+        ),
       ),
       // Pencerenin yüzeyini showKkSheet çizer.
       bottomSheetTheme: const BottomSheetThemeData(

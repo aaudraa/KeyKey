@@ -43,6 +43,9 @@ class KkGlass extends ThemeExtension<KkGlass> {
   /// Windows'ta içerik katmanı: gezinme bölmesinin yanındaki, zeminden bir
   /// ton açık yüzey (Fluent'in "layer"ı). Telefonda zeminle aynı.
   Color get layer => _layer ?? ground;
+
+  /// Kartların ve grupların köşesi: telefonda 24, Windows'ta 8.
+  double get cardRadius => fluent ? 8 : KkMetrics.cardRadius;
   final Color? _layer;
 
   /// Yüzey: grup kutusu, durum kartı ve düz alt pencereler. Saydam değil.
@@ -157,9 +160,7 @@ class KkGlass extends ThemeExtension<KkGlass> {
 class GlassSurface extends StatelessWidget {
   const new({
     required this.child,
-    this.borderRadius = const BorderRadius.all(
-      Radius.circular(KkMetrics.cardRadius),
-    ),
+    this.borderRadius,
     this.blur = false,
     this.strong = false,
     this.padding,
@@ -193,7 +194,9 @@ class GlassSurface extends StatelessWidget {
   final bool sheen;
 
   final Widget child;
-  final BorderRadius borderRadius;
+
+  /// Verilmezse kart köşesi ([KkGlass.cardRadius]).
+  final BorderRadius? borderRadius;
   final bool blur;
 
   /// "+" kutusu gibi bulanık yüzeyler için daha dolgun cam.
@@ -203,6 +206,8 @@ class GlassSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final glass = KkGlass.of(context);
+    final borderRadius =
+        this.borderRadius ?? BorderRadius.circular(glass.cardRadius);
     Widget surface = DecoratedBox(
       decoration: BoxDecoration(
         color: fill ?? (strong ? glass.panelFill : glass.fill),
@@ -262,6 +267,8 @@ class GlassSurface extends StatelessWidget {
         ),
       );
     }
+    // Windows'un katmanları gölgesiz; yalnızca ince çizgi.
+    if (glass.fluent) return surface;
     return CustomPaint(
       painter: _OuterShadowPainter(glass.shadow, borderRadius),
       child: surface,

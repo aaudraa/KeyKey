@@ -13,8 +13,12 @@ class KkSwitch extends StatelessWidget {
   /// Testler için izin anahtarı.
   static const trackKey = Key('kk-switch-track');
 
-  static const Size _track = Size(52, 32);
-  static const double _thumb = 24;
+  static const Size _phoneTrack = Size(52, 32);
+  static const double _phoneThumb = 24;
+
+  /// Windows'un ToggleSwitch'i: 40×20, kapalıyken 12'lik koyu düğme boş
+  /// izde, açıkken 14'lük beyaz düğme vurgu renginde.
+  static const Size _fluentTrack = Size(40, 20);
 
   final bool value;
   final ValueChanged<bool>? onChanged;
@@ -25,6 +29,18 @@ class KkSwitch extends StatelessWidget {
     final glass = KkGlass.of(context);
     final enabled = onChanged != null;
     final duration = KkMotion.of(context, KkMotion.base);
+    final fluent = glass.fluent;
+    final track = fluent ? _fluentTrack : _phoneTrack;
+    final thumb = fluent ? (value ? 14.0 : 12.0) : _phoneThumb;
+    final Color trackColor;
+    final Color thumbColor;
+    if (fluent) {
+      trackColor = value ? glass.brand : Colors.transparent;
+      thumbColor = value ? glass.onBrand : scheme.onSurfaceVariant;
+    } else {
+      trackColor = value ? scheme.onSurface : glass.surface2;
+      thumbColor = value ? glass.ground : scheme.onSurfaceVariant;
+    }
     return Semantics(
       toggled: value,
       enabled: enabled,
@@ -34,8 +50,8 @@ class KkSwitch extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: enabled ? () => onChanged!(!value) : null,
         child: SizedBox(
-          width: _track.width,
-          height: KkMetrics.minTouch,
+          width: track.width,
+          height: fluent ? 32 : KkMetrics.minTouch,
           child: Center(
             child: Opacity(
               opacity: enabled ? 1 : 0.38,
@@ -43,12 +59,15 @@ class KkSwitch extends StatelessWidget {
                 key: trackKey,
                 duration: duration,
                 curve: Curves.easeOutCubic,
-                width: _track.width,
-                height: _track.height,
-                padding: const EdgeInsets.all(4),
+                width: track.width,
+                height: track.height,
+                padding: EdgeInsets.all(fluent ? 3 : 4),
                 decoration: BoxDecoration(
-                  color: value ? scheme.onSurface : glass.surface2,
-                  borderRadius: BorderRadius.circular(_track.height / 2),
+                  color: trackColor,
+                  borderRadius: BorderRadius.circular(track.height / 2),
+                  border: fluent && !value
+                      ? Border.all(color: scheme.onSurfaceVariant)
+                      : null,
                 ),
                 child: AnimatedAlign(
                   duration: duration,
@@ -57,11 +76,11 @@ class KkSwitch extends StatelessWidget {
                       ? AlignmentDirectional.centerEnd
                       : AlignmentDirectional.centerStart,
                   child: Container(
-                    width: _thumb,
-                    height: _thumb,
+                    width: thumb,
+                    height: thumb,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: value ? glass.ground : scheme.onSurfaceVariant,
+                      color: thumbColor,
                     ),
                   ),
                 ),
