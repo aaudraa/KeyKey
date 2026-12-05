@@ -2,7 +2,7 @@
 
 KeyKey, Android için hesapsız, sunucusuz ve açık kaynak bir parola yöneticisi ve 2FA uygulaması. Google Play'de, Windows sürümü Microsoft Store'da dağıtılır. Bu belge neyi, hangi sırayla ve neden yaptığımızın tek kaynağıdır; her faz bittiğinde güncellenir.
 
-**Son güncelleme:** 2026-12-05 · **Şu anki faz:** 1, Google Play (`1.15.0` kapalı testte, 2026-12-04'ten beri); Faz 2 bitti, Faz 3 Microsoft Store'da yayında (2026-12-03); ikisinin PR'ı Play'in herkese açılmasını bekliyor; Faz 4 (yeni tasarım, 1.16.0) kodu bitti, son inceleme ve proje sahibinin denemesi kaldı
+**Son güncelleme:** 2026-12-05 · **Şu anki faz:** 1, Google Play (kapalı test 2026-12-04'ten beri, şu an `1.16.0`); Faz 2 bitti, Faz 3 Microsoft Store'da yayında (2026-12-03); Faz 4 (yeni tasarım) `1.16.0` ile Play kapalı testinde ve Microsoft Store'da (2026-12-05); Faz 2-4'ün PR'ları Play'in herkese açılmasını bekliyor
 
 ## Durum
 
@@ -11,7 +11,7 @@ KeyKey, Android için hesapsız, sunucusuz ve açık kaynak bir parola yönetici
 | 1 | Google Play | M | `faz/1-google-play` | Sürüyor (kapalı test, 2026-12-04'ten beri) |
 | 2 | Google Drive senkronu | L | `faz/2-google-drive` | Kod ve deneme bitti; PR Faz 1'den sonra |
 | 3 | Windows sürümü | XL | `faz/3-windows` | [Microsoft Store'da yayında](https://apps.microsoft.com/detail/9N6RL9152D21) (2026-12-03); Store sürümüyle telefon denemesi ve PR kaldı |
-| 4 | Yeni tasarım | XL | `faz/4-yeni-tasarim` | Bütün ekranlar yeni görünümde, testler ve görseller hazır; son inceleme, telefon denemesi ve 1.16.0 yayını kaldı |
+| 4 | Yeni tasarım | XL | `faz/4-yeni-tasarim` | Bitti: `1.16.0` Play kapalı testinde ve Microsoft Store'da (2026-12-05); PR Faz 3'ten sonra |
 
 Büyüklük göreli iş miktarını gösterir, takvim sözü değildir. Dal adları faz başlayınca kesinleşir. İlerlemeyi [milestone'lardan](https://github.com/aaudraa/KeyKey/milestones) da izleyebilirsin.
 
