@@ -6,6 +6,7 @@ import 'package:keykey/app/ui/kk_section.dart';
 import 'package:keykey/app/ui/kk_sheet.dart';
 import 'package:keykey/app/ui/kk_snack.dart';
 import 'package:keykey/core/network/sync_transport.dart';
+import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/settings/application/settings_controller.dart';
 import 'package:keykey/features/sync/application/sync_controller.dart';
 import 'package:keykey/features/sync/application/sync_service.dart';
@@ -83,9 +84,12 @@ class SyncDevices extends ConsumerWidget {
     );
     if (!confirmed) return;
     final sync = ref.read(settingsControllerProvider)?.sync;
-    if (sync == null) return;
+    final vault = ref.read(vaultControllerProvider);
+    if (sync == null || vault is! VaultOpen) return;
     try {
-      await ref.read(syncServiceProvider).removeDevice(sync, device.device);
+      await ref
+          .read(syncServiceProvider)
+          .removeDevice(vault.session, sync, device.device, wipe: false);
     } on SyncTransportException catch (error) {
       snack(syncFailureText(l10n, error.kind));
       return;

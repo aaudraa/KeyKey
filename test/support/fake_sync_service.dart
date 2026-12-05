@@ -28,9 +28,26 @@ final class FakeSyncService implements SyncService {
   /// Denetlemede verilen kasa kimlikleri; yeni telefonda `null`.
   final inspectedVaults = <Uint8List?>[];
 
-  /// Kaldırılan telefonlar; [removeError] verilirse kaldırma hata verir.
+  /// Kaldırılan telefonlar (kendi dosyası silinince [ownDevice]);
+  /// [removeError] verilirse kaldırma hata verir.
   final removed = <String>[];
   Exception? removeError;
+  String ownDevice = 'a1b2c3';
+
+  /// Kaldır'da istenen silme seçimleri ve sonucu.
+  final removeWipes = <bool>[];
+  RemoveOutcome removeOutcome = RemoveOutcome.stopped;
+
+  /// "Bütün cihazlarda kapat" çağrılarının silme seçimleri ve sonucu.
+  final closedEverywhere = <bool>[];
+  CloseEverywhereOutcome closeOutcome = const CloseEverywhereOutcome(
+    notified: true,
+    allDeleted: true,
+  );
+
+  /// Eski dur notlarının silinmesi; [clearError] verilirse hata verir.
+  int clearedNotes = 0;
+  Exception? clearError;
 
   /// Biten eşitlemeler ve kaldırmalar, sırasıyla ("sync", "remove").
   final events = <String>[];
@@ -69,11 +86,45 @@ final class FakeSyncService implements SyncService {
   }
 
   @override
-  Future<void> removeDevice(SyncSettings settings, String device) async {
+  Future<RemoveOutcome> removeDevice(
+    VaultSession session,
+    SyncSettings settings,
+    String device, {
+    required bool wipe,
+  }) async {
     final failure = removeError;
     if (failure != null) throw failure;
     events.add('remove');
     removed.add(device);
+    removeWipes.add(wipe);
+    return removeOutcome;
+  }
+
+  @override
+  Future<void> deleteOwnFile(SyncSettings settings) async {
+    final failure = removeError;
+    if (failure != null) throw failure;
+    events.add('remove');
+    removed.add(ownDevice);
+  }
+
+  @override
+  Future<CloseEverywhereOutcome> closeEverywhere(
+    VaultSession session,
+    SyncSettings settings, {
+    required bool wipe,
+  }) async {
+    events.add('closeEverywhere');
+    closedEverywhere.add(wipe);
+    return closeOutcome;
+  }
+
+  @override
+  Future<void> clearStopNotes(SyncSettings settings) async {
+    final failure = clearError;
+    if (failure != null) throw failure;
+    events.add('clearNotes');
+    clearedNotes++;
   }
 }
 

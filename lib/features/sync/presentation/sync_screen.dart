@@ -12,7 +12,6 @@ import 'package:keykey/app/ui/kk_snack.dart';
 import 'package:keykey/core/network/sync_transport.dart';
 import 'package:keykey/core/platform/drive_auth.dart';
 import 'package:keykey/core/vault/vault_session.dart';
-import 'package:keykey/features/backup/application/auto_backup_controller.dart';
 import 'package:keykey/features/settings/application/settings_controller.dart';
 import 'package:keykey/features/settings/data/app_settings.dart';
 import 'package:keykey/features/sync/application/sync_controller.dart';
@@ -308,7 +307,6 @@ class _TurnOffSection extends ConsumerWidget {
     if (deleteFile == null) return;
     // Ayar silinince bu bölüm ağaçtan kalkar; gerekenler önceden alınır.
     final service = ref.read(syncServiceProvider);
-    final device = ref.read(autoBackupDeviceProvider);
     final controller = ref.read(syncControllerProvider.notifier);
     final driveAuth = ref.read(driveAuthProvider);
     // Önce ayar silinir ki yeni eşitleme başlamasın; süren eşitleme kendi
@@ -322,7 +320,7 @@ class _TurnOffSection extends ConsumerWidget {
     var deleted = true;
     if (deleteFile) {
       try {
-        await service.removeDevice(sync, device);
+        await service.deleteOwnFile(sync);
       } on Exception {
         deleted = false;
       }
