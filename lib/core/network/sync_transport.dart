@@ -17,7 +17,8 @@ abstract interface class SyncTransport {
   /// Klasör yoksa oluşturur.
   Future<void> ensureFolder();
 
-  /// Klasörün doğrudan içindeki `keykey-sync-*.keykey` dosyaları.
+  /// Klasörün doğrudan içindeki `keykey-*.keykey` dosyaları: senkron
+  /// dosyaları ve dur notları.
   Future<List<RemoteFile>> list();
 
   Future<Uint8List> read(String name);

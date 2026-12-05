@@ -211,9 +211,14 @@ final class FakeDriveServer {
   }
 
   Future<void> _list(HttpResponse response, Map<String, String> query) {
+    // Gerçek Drive gibi sorgudaki `name contains '...'` süzgecine uyar.
+    final contains = RegExp(r"name contains '([^']*)'")
+        .firstMatch(query['q'] ?? '')
+        ?.group(1);
     final all = [
       for (final file in files.values)
-        if (!file.trashed && file.name.contains('keykey-sync-')) file,
+        if (!file.trashed && (contains == null || file.name.contains(contains)))
+          file,
     ];
     final start = int.tryParse(query['pageToken'] ?? '') ?? 0;
     final end = (start + pageSize).clamp(0, all.length);

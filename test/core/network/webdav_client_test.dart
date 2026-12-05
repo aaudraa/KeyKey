@@ -181,6 +181,31 @@ void main() {
       expect([for (final f in files) f.name], ['keykey-sync-a1b2c3.keykey']);
     });
 
+    test(
+      'dur notları da listeleniyor, ilgisiz dosyalar listelenmiyor',
+      () async {
+        // Senkronu öteki cihazlarda durdurmak (resources/docs/senkron-durdurma.md).
+        dav.propfindBody = '''
+<?xml version="1.0"?>
+<d:multistatus xmlns:d="DAV:">
+<d:response><d:href>/dav/Key%20Kasa/</d:href><d:propstat><d:prop><d:resourcetype><d:collection/></d:resourcetype></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>
+<d:response><d:href>/dav/Key%20Kasa/keykey-sync-a1b2c3.keykey</d:href><d:propstat><d:prop><d:resourcetype/><d:getcontentlength>200</d:getcontentlength></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>
+<d:response><d:href>/dav/Key%20Kasa/keykey-dur-hepsi.keykey</d:href><d:propstat><d:prop><d:resourcetype/><d:getcontentlength>90</d:getcontentlength></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>
+<d:response><d:href>/dav/Key%20Kasa/keykey-dur-0f0f0f.keykey</d:href><d:propstat><d:prop><d:resourcetype/><d:getcontentlength>90</d:getcontentlength></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>
+<d:response><d:href>/dav/Key%20Kasa/notlar.txt</d:href><d:propstat><d:prop><d:resourcetype/><d:getcontentlength>3</d:getcontentlength></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>
+<d:response><d:href>/dav/Key%20Kasa/baska.keykey</d:href><d:propstat><d:prop><d:resourcetype/><d:getcontentlength>3</d:getcontentlength></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>
+</d:multistatus>''';
+
+        final files = await client().list();
+
+        expect([for (final f in files) f.name]..sort(), [
+          'keykey-dur-0f0f0f.keykey',
+          'keykey-dur-hepsi.keykey',
+          'keykey-sync-a1b2c3.keykey',
+        ]);
+      },
+    );
+
     test('klasör yoksa oluşturuluyor', () async {
       dav.folderExists = false;
       await client().ensureFolder();

@@ -626,6 +626,26 @@ void main() {
     expect(await loginIds(a), [1, 2]);
   });
 
+  test('dur notları senkron dosyası sayılmıyor', () async {
+    // Taşıyıcılar keykey- önekli her dosyayı listeler; notlar okunmaz,
+    // birleştirilmez, cihaz listesine girmez.
+    final a = await first('a1b2c3');
+    await addLogin(a, 1);
+    folder
+      ..put('keykey-dur-hepsi.keykey', Uint8List.fromList([1, 2, 3]))
+      ..put('keykey-dur-0f0f0f.keykey', Uint8List.fromList([4, 5, 6]));
+
+    expect(
+      await a.service.inspect(a.settings, a.session.header.vaultId),
+      isA<FolderEmpty>(),
+    );
+    final result = await a.sync();
+
+    expect(result.issues, isEmpty);
+    expect(result.devices.single.self, isTrue);
+    expect(folder.reads, 0);
+  });
+
   test('boş klasöre bu telefonun dosyası yükleniyor', () async {
     final a = await first('a1b2c3');
     await addLogin(a, 1);
