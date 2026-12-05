@@ -2,6 +2,7 @@
 title: Privacy policy
 lang: en
 permalink: /privacy/
+other: /gizlilik/
 ---
 
 # Privacy policy

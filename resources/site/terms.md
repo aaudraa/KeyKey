@@ -2,6 +2,7 @@
 title: Terms of use
 lang: en
 permalink: /terms/
+other: /kosullar/
 ---
 
 # Terms of use
