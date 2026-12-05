@@ -13,24 +13,28 @@ Proje sahibi 2026-12-05'te iki şeyi denedi:
 
 1. **Kaldır** öteki cihazı durdursun.
 2. **Senkronu kapat** penceresinde "bütün cihazlarda kapat" seçeneği olsun.
+3. İkisinde de kullanıcıya sorulsun: öteki cihazdaki veriler silinsin mi, korunsun mu. Gerekçe (proje sahibi): cihaz zorla alınmış olabilir; verinin silinebilmesi daha güvenli.
 
 ## Hedefler
 
 - Kaldırılan cihaz bir sonraki eşitlemesinde senkronunu kendisi kapatır, dosyasını yeniden yüklemez, Windows'ta saklanan Google iznini siler.
 - "Bütün cihazlarda kapat" seçilince öteki bütün cihazlar bir sonraki eşitlemelerinde aynı şekilde kapanır.
 - Google Drive'da da WebDAV'da da, Android'de de Windows'ta da aynı davranış.
+- Kullanıcı isterse durdurulan cihazdaki kasa da silinir.
 - Durdurulan cihaz neden durduğunu söyler.
 
 ## Hedef olmayanlar
 
 - **Gerçek iptal değil.** Kasası hiç açılmayan (eşitleme yapmayan) cihaz notu görmez. Çalınan bir cihazın erişimini kesin kesmenin yolu değişmiyor: Google hesabından KeyKey'in iznini kaldırmak ya da WebDAV'da o cihazın uygulama parolasını iptal etmek. Pencereler bunu söylemeye devam eder.
-- Kasa anahtarını değiştirmek, durdurulan cihazdaki kayıtları silmek. Kayıtlar cihazda kalır.
+- Kasa anahtarını değiştirmek.
+- Kullanıcının seçtiği klasördeki otomatik yedekleri silmek: uygulamanın dışındadırlar ve şifrelidirler.
 - 1.16 ve öncesini durdurmak: eski sürümler notu tanımaz ve eşitlemeye devam eder.
 
 ## Anti-hedefler
 
 - Sunucunun ya da Google'ın sahte bir notla cihazları durdurabilmesi.
-- Durdurulan cihazın eşitlenmemiş kayıtlarını kaybetmesi.
+- Kullanıcı "koru" dediyse durdurulan cihazın kayıtlarını kaybetmesi.
+- Sunucunun eski, gerçek bir notu sonradan geri koyarak bir cihazı durdurabilmesi ya da verisini sildirebilmesi.
 - Başka bir kasanın klasöründeki notun bu kasayı durdurması.
 
 ## Yaklaşımlar
@@ -58,9 +62,19 @@ Senkron dosyalarının ad deseni (`keykey-sync-<cihaz>.keykey`) bunlara uymaz; 1
 
 - **Anahtar:** kasa anahtarından HKDF-SHA256 ile, bağlam `keykey/v1/sync-stop` (kayıt anahtarından ve cihaz sırlarının anahtarından ayrı).
 - **AD alanları:** `keykey/v1/sync-stop`, `vaultId`, dosya adı. Not başka bir kasaya ya da başka bir ada taşınamaz; başka kasanın notu açılmaz.
-- **Düz metin** (JSON): `{"v":1,"by":"<notu yazan cihaz>","byName":"<cihaz adı ya da null>","at":<ms>}`. Hedef dosya adındadır, içerikte tekrarlanmaz.
+- **Düz metin** (JSON): `{"v":1,"by":"<notu yazan cihaz>","byName":"<cihaz adı ya da null>","at":<ms>,"wipe":<true|false>,"targets":{"<cihaz>":<ms>,…}}`.
+  - `targets`: notun geçerli olduğu her cihaz için o cihazın klasördeki son senkron dosyasının oluşturulma zamanı (dosyanın şifreli içeriğindeki `createdAt`; o cihazın kendi saatiyle yazılmıştır). Kaldır'da tek cihaz, "hepsi"nde notu yazan cihazın o an okuyabildiği bütün öteki cihazlar.
+  - `wipe`: kullanıcı "verileri sil" dediyse `true`.
 
-Sunucu ve Google notu okuyamaz, uyduramaz, değiştiremez. Silebilir ya da saklayabilir; o zaman durma gecikir, kasa zarar görmez.
+Sunucu ve Google notu okuyamaz, uyduramaz, değiştiremez. Silebilir ya da saklayabilir; o zaman durma gecikir, kasa zarar görmez. Eski bir notu sonradan geri koyması da işe yaramaz ([aşağıda](#notun-tazeliği)).
+
+### Notun tazeliği
+
+Her cihaz senkronu açtığı anı kendi saatiyle bir **cihaz sırrı** olarak kaydeder (`senkron-acildi`; yedeğe ve senkron dosyasına girmez). Bir not, ancak `targets` içindeki o cihaza ait zaman bu andan sonraysa geçerlidir: yani not, cihazın bu açılıştan sonra yüklediği bir dosyayı görmüş biri tarafından yazılmıştır. İki zaman da aynı cihazın saatinden geldiği için cihazlar arası saat farkı önemsizdir.
+
+- Senkron yeniden açılınca eski notlar kendiliğinden geçersiz olur; sunucu onları geri koysa da cihaz durmaz, veri silinmez.
+- `targets` içinde olmayan cihaz (notu yazan cihazın o an göremediği ya da okuyamadığı): `hepsi` notunu yalnızca **durma** olarak uygular, `wipe` olsa bile kasasını silmez.
+- `senkron-acildi` sırrı olmayan cihaz (senkronu 1.17'den önce açılmış): zaman denetimi geçmiş sayılır. Bu geçiş durumu, cihaz senkronu bir kez yeniden açınca kapanır; bilinen sınırlarda yazılır.
 
 ### Taşıyıcılar
 
@@ -70,17 +84,18 @@ Bugün WebDAV ve Drive istemcileri yalnızca `keykey-sync-` önekli dosyaları l
 
 Cihaz listesinde başka bir cihaz için **Kaldır**:
 
-1. `keykey-dur-<cihaz>.keykey` yazılır.
-2. `keykey-sync-<cihaz>.keykey` silinir (bugünkü gibi).
+1. Pencere iki seçenek sunar: **Cihazdaki verileri koru** (varsayılan) ve **Cihazdaki verileri sil**. "Sil" seçilince onay düğmesi kırmızı olur ve metin silinecekleri sayar.
+2. `keykey-dur-<cihaz>.keykey` yazılır (`targets`: o cihazın dosyasının son `createdAt` değeri; servis bunu son eşitlemede okuduğu dosyadan bilir, bilmiyorsa dosyayı okuyup açar).
+3. `keykey-sync-<cihaz>.keykey` silinir (bugünkü gibi).
 
-Not yazılamazsa (ağ, izin) dosya da silinmez ve hata gösterilir; yarım iş kalmaz. Pencere metni yeni davranışı anlatır: cihaz bir sonraki eşitlemesinde senkronu kapatır; hiç açılmayan bir cihazı kesin durdurmanın yolu (Google izni ya da uygulama parolası) aynen söylenir.
+Not yazılamazsa (ağ, izin) dosya da silinmez ve hata gösterilir; yarım iş kalmaz. Hedef cihazın dosyası açılamıyorsa (okunamayan, daha yeni sürüm) Kaldır yalnızca bugünkü gibi dosyayı siler ve pencere cihazın durdurulamayacağını söyler. Pencere metni yeni davranışı anlatır: cihaz bir sonraki eşitlemesinde senkronu kapatır (ve "sil" seçildiyse kasasını siler); hiç açılmayan bir cihazı kesin durdurmanın yolu (Google izni ya da uygulama parolası) aynen söylenir.
 
 ### Bütün cihazlarda kapat
 
-**Senkronu kapat** penceresine "Bütün cihazlarda kapat" kutusu eklenir (varsayılan kapalı). İşaretlenince "dosyayı da sil" kutusu işaretli ve kilitli görünür. Onaylanınca:
+**Senkronu kapat** penceresine "Bütün cihazlarda kapat" kutusu eklenir (varsayılan kapalı). İşaretlenince "dosyayı da sil" kutusu işaretli ve kilitli görünür ve Kaldır'daki iki seçenek (**öteki cihazlardaki verileri koru / sil**) çıkar. Onaylanınca:
 
 1. Ayar silinir (bugünkü gibi; yeni eşitleme başlamaz) ve süren eşitleme beklenir.
-2. `keykey-dur-hepsi.keykey` yazılır.
+2. Klasör okunur, öteki cihazların dosyaları açılıp `createdAt` değerleri alınır; `keykey-dur-hepsi.keykey` yazılır.
 3. Klasördeki **bütün** senkron dosyaları (`keykey-sync-*.keykey`) ve cihaza özel notlar (`keykey-dur-<cihaz>.keykey`) silinir. Notu gören her cihaz zaten hiçbir şey okumadan duracağı için dosyaları okuyacak kimse kalmaz; hiç geri dönmeyen cihazların dosyaları da klasörde artık kalmaz.
 4. Windows'ta saklanan Google izni silinir (bugünkü gibi).
 
@@ -99,11 +114,26 @@ Her eşitlemenin başında, listeleme sonrasında ve hiçbir şey indirilmeden:
    2. kendisine ait `keykey-dur-<bu cihaz>.keykey` notunu siler (`hepsi` notu öteki cihazlar için kalır),
    3. senkron ayarını siler,
    4. Windows'ta saklanan Google iznini siler,
-   5. durma bilgisini kaydeder ve gösterir (aşağıda).
+   5. not `wipe` ise ve cihaz `targets` içindeyse kasasını siler ([aşağıda](#kasanın-silinmesi)); değilse durma bilgisini kaydeder ve gösterir.
 
    1. ve 2. adım başarısız olursa yine durur; kalan dosya ya da not, kullanıcı senkronu yeniden açana ya da başka bir cihazdan **Kaldır** ya da "Bütün cihazlarda kapat" denene kadar klasörde kalır (bilinen sınır). Durduktan sonra cihaz klasöre bir daha bağlanmaz; temizlik için izin saklanmaz.
 
-Durdurulan cihazın kayıtlarına dokunulmaz. Durma bilerek "son bir kez birleştir" yapmaz.
+Not `wipe` değilse durdurulan cihazın kayıtlarına dokunulmaz. Durma bilerek "son bir kez birleştir" yapmaz.
+
+Not denetimi yalnızca kasa açıkken yapılan eşitlemede çalışır (notu açmak için kasa anahtarı gerekir). Bu yüzden silme, cihaz kasayı açıp internete bağlandığında olur; ana parolayı bilen ve önce interneti kesen biri kasayı yine görür. Pencereler bunu söyler; kesin yol Google izni ya da uygulama parolasıdır.
+
+### Kasanın silinmesi
+
+Silme, cihazı ilk kurulum hâline döndürür:
+
+- kasa veritabanı (kayıtlar, ayarlar, silme kayıtları, cihaz sırları: Windows'taki Google izni, son kullanılanlar, `senkron-acildi`) güvenli silmeyle temizlenir ve dosyası silinir,
+- parmak izi (Android Keystore) ve Windows Hello anahtarı silinir,
+- bellekteki oturum kapanır, uygulama kasa kurma ya da senkrondan kurma ekranına döner,
+- ilk açılışta gösterilen ekran "Bu cihazdaki kasa başka bir cihazdan silindi" der (kasa kalmadığı için bilgi kasa dışında, şifresiz ve içerik taşımadan, yalnızca bir bayrak olarak tutulur).
+
+Kalanlar: kullanıcının seçtiği klasördeki otomatik yedekler, kullanım koşullarının kabulü ve tanıtımın görüldüğü bilgisi (kasa içeriği değildir). Android'in otomatik doldurma ve passkey hizmetleri kasayı okuyarak çalıştığı için kasa gidince boş döner.
+
+Silme yarıda kalırsa (dosya kilitli, uygulama kapandı) bir sonraki açılışta bayrak görülür ve silme tamamlanır: bayrak silmeden önce yazılır.
 
 ### Durma bilgisi
 
@@ -125,9 +155,7 @@ Ayar yazılınca ilk eşitleme kendiliğinden başladığı için silme ondan ö
 
 Bilinen sonuç: "hepsini kapat"tan sonra bir cihaz senkronu yeniden açarsa `hepsi` notu silinir; notu henüz görmemiş (o arada hiç eşitlememiş) bir cihaz kapanmadan eşitlemeye devam eder. Kullanıcı senkronu yeniden açtığı için bu kabul edilir. Saat karşılaştırması bilerek kullanılmaz: cihaz saatleri farklı olabilir.
 
-### Eski notun yeniden konması
-
-Sunucu (ya da Google) eski, gerçek bir notu saklayıp senkron yeniden açıldıktan sonra klasöre geri koyabilir. Not yalnızca kasaya ve dosya adına bağlı olduğu için geçerli sayılır ve cihazlar senkronu kapatır; Windows'ta Google izni yeniden istenir. Kayıtlara, gizliliğe ve bütünlüğe etkisi yoktur: sunucu bugün de dosyaları silerek ya da saklayarak senkronu durdurabiliyor. Bilinen sınır olarak yazılır. Notu bir "senkron kuşağına" bağlamak senkron dosyasının biçimini ve ayarları değiştirmeyi gerektirirdi; bu kazanç için değmez.
+Açılan cihaz `senkron-acildi` sırrını ayar ya da kasa yazıldıktan hemen sonra, ilk eşitlemeden önce yazar.
 
 ### Arayüz metinleri
 
@@ -152,6 +180,9 @@ Güvenlik tasarımının alt anahtar tablosuna `keykey/v1/sync-stop`, senkron b�
 - **Açma yolları:** Senkronu aç, Senkrondan kur ve Katıl notları ayar ya da kasa yazılmadan önce siler; vazgeçilince silmez.
 - **Arayüz:** Kaldır ve Senkronu kapat pencerelerinin yeni metinleri ve kutusu; "hepsi" seçilince dosya kutusunun kilitlenmesi; erişilebilirlik (ekran okuyucu etiketleri).
 - **Kripto:** notun AD'si ve anahtarı; başka bağlamın anahtarıyla açılmaması.
+- **Tazelik:** `targets` zamanı `senkron-acildi`'den önceyse not uygulanmaz (yeniden konan eski not); sonraysa uygulanır; sır yoksa uygulanır; `targets` dışındaki cihaz `wipe` notunda yalnızca durur.
+- **Silme:** kasa veritabanı, cihaz sırları, parmak izi ve Windows Hello anahtarı gider; uygulama ilk kurulum ekranına döner ve "başka bir cihazdan silindi" der; yarıda kalan silme sonraki açılışta tamamlanır; otomatik yedekler, koşul kabulü ve tanıtım bilgisi kalır.
+- **Ayarlar:** bölüm başlıkları ve sırası tablodaki gibi; satırlar eksiksiz (her satır yeni yerinde bulunur); Windows'ta otomatik doldurma bölümü yok.
 - **Gerçek cihaz:** telefon ve Windows arasında Drive'la iki senaryo (Kaldır, Bütün cihazlarda kapat), proje sahibiyle.
 
 ## Kurucuya bırakılanlar
@@ -164,10 +195,30 @@ Güvenlik tasarımının alt anahtar tablosuna `keykey/v1/sync-stop`, senkron b�
 
 Taze bir alt ajanın kurucu okumasından (2026-12-05) çıkan sorular, proje sahibinin "A ile devam et" onayına dayanarak şöyle kararlaştırıldı:
 
-1. **Eski notun yeniden konması** bilinen sınır; notlar bir senkron kuşağına bağlanmaz (biçim ve ayar değişikliği gerekirdi, etkisi yalnızca senkronun kapanması).
+1. **Eski notun yeniden konması:** ilk taslakta bilinen sınırdı; proje sahibi uzaktan silmeyi isteyince kapatıldı. Not, hedef cihazın son dosyasının `createdAt` değerine bağlanır ve cihaz bunu kendi açılış anıyla karşılaştırır ([Notun tazeliği](#notun-tazeliği)); senkron dosyasının biçimi ve ayarlar değişmez.
 2. **Durma bilgisi** ayarlarda değil cihaz sırrında saklanır; ayar ve yedek biçimi değişmez, kilitten sonra da görünür.
 3. **Duran cihaz son bir birleştirme yapmaz**; "hepsini kapat" da kapatmadan önce eşitlemez. Fark kalabileceği pencerede söylenir.
 4. **"Hepsini kapat" bütün senkron dosyalarını siler** (ilk taslakta her cihaz kendi dosyasını silecekti; notu gören hiçbir cihaz dosya okumadığı için gerekçesi yoktu).
 5. **Duran cihaz silmeler başarısız olsa da durur**, temizlik için izin saklamaz; kalanlar bilinen sınır.
 6. **Notlar açma onayından sonra, ayar ya da kasa yazılmadan önce silinir**; silinemezse açma durur.
 7. **Taşıyıcıların listelemesi `keykey-` önekine genişler.**
+8. **Uzaktan silmede varsayılan "koru"**; "sil" kırmızı onayla seçilir. Silme yalnızca `targets` içindeki cihazlarda olur; göremediği cihaz yalnızca durur.
+9. **Silinen cihaz ilk kurulum hâline döner**; otomatik yedekler, koşul kabulü ve tanıtım bilgisi kalır.
+
+## Ayarlar düzeni
+
+Proje sahibinin isteğiyle (2026-12-05) Ayarlar ekranının bölümleri yeniden düzenlenir; görünüm (tema, bileşenler) değişmez, yalnızca başlıklar ve satırların yeri:
+
+| Bölüm | Satırlar |
+|---|---|
+| (kart) | Kasan yedekli |
+| Kilit | Ana parolayı değiştir · Yeni kurtarma anahtarı · Parmak iziyle (Windows Hello ile) aç · Arka planda kilitlenme · Şimdi kilitle |
+| Gizlilik | 2FA kodlarını göstermeden önce doğrula · Gizli olmayan kutularda normal klavye |
+| Otomatik doldurma (yalnızca Android) | Kurulum · Passkey · Chrome · Doldurduktan sonra 2FA kodunu kopyala · Uygulamanın sitesini internetten doğrula |
+| Yedek | Geri yükle (ve yedek satırları) |
+| Senkron | Cihazlar arası eşitleme |
+| İçe ve dışa aktar | Parolaları içe aktar · 2FA içe aktar · Dışa aktar |
+| Görünüm | Tema |
+| Hakkında | Sürüm · Tanıtım · Kaynak · Sorun bildir · Koşullar · Gizlilik · Lisanslar |
+
+Proje sahibi bu düzeni onayladı ("bu düzenle devam et"). Tanıtımdaki "Nerede ne var" ve kılavuzun ayar bölümleri yeni başlıklara göre güncellenir.

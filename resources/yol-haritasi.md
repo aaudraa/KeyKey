@@ -12,6 +12,7 @@ KeyKey, Android için hesapsız, sunucusuz ve açık kaynak bir parola yönetici
 | 2 | Google Drive senkronu | L | `faz/2-google-drive` | Bitti, `main`'de |
 | 3 | Windows sürümü | XL | `faz/3-windows` | [Microsoft Store'da yayında](https://apps.microsoft.com/detail/9N6RL9152D21) (2026-12-03), `main`'de; Store sürümüyle telefon denemesi kaldı |
 | 4 | Yeni tasarım | XL | `faz/4-yeni-tasarim` | Bitti: `1.16.0` Play kapalı testinde ve Microsoft Store'da (2026-12-05), `main`'de |
+| 5 | Senkronu durdurma ve ayarlar | M | `faz/5-senkron-durdurma` | Tasarım onaylandı, plan yazılıyor |
 
 Büyüklük göreli iş miktarını gösterir, takvim sözü değildir. Dal adları faz başlayınca kesinleşir. İlerlemeyi [milestone'lardan](https://github.com/aaudraa/KeyKey/milestones) da izleyebilirsin.
 
@@ -271,6 +272,22 @@ Arayüzün görünüşünün ve kullanımının baştan tasarlanması: ana sayfa
 - [x] Proje sahibinin telefonunda deneme ve 1.16.0 yayını (2026-12-05: Play kapalı testte, Microsoft Store'da yayında)
 
 **Bitti sayılması için:** 1.16.0 Play'in test kanalında ve Microsoft Store'da; her ekran yeni görünümde; bugünkü bütün özelliklere ulaşılıyor; kontroller ve CI yeşil.
+
+### Faz 5 — Senkronu durdurma ve ayarlar
+
+Proje sahibinin 2026-12-05'te istediği üç iş. Sürüm 1.17.0. Tasarım: [Senkronu öteki cihazlarda durdurmak](docs/senkron-durdurma.md) (ayarlar düzeni de orada); takip: #20.
+
+- [x] Windows'ta metinli düğmeler (+ Yeni, koşulları onaylama, Parolayı kopyala, Kullanıcı adı) simge düğmeleriyle aynı boyda (masaüstünün sıkı yoğunluğu 32'yi 24'e düşürüyordu)
+- [x] Tasarım ve onay (A yaklaşımı: şifreli dur notu; uzaktan silme sorusu; ayarlar düzeni)
+- [ ] Plan
+- [ ] Taşıyıcıların `keykey-` önekli dosyaları görmesi; dur notu, tazelik denetimi
+- [ ] Kaldır ve Bütün cihazlarda kapat (verileri koru / sil)
+- [ ] Duran cihaz: durma bilgisi, kasanın silinmesi
+- [ ] Ayarlar ekranının yeni bölümleri
+- [ ] Belgeler (güvenlik tasarımı, senkron, Google Drive, kılavuz), testler, son inceleme
+- [ ] Telefon ve Windows arasında Drive ile deneme (proje sahibi) ve 1.17.0 yayını
+
+**Bitti sayılması için:** Kaldırılan ya da "hepsini kapat"la durdurulan cihaz bir sonraki eşitlemede kapanıyor, "sil" seçildiyse kasası siliniyor; eski not geri konunca hiçbir cihaz durmuyor; ayarlar yeni düzende; kontroller ve CI yeşil.
 
 ## Riskler
 
