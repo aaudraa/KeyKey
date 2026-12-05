@@ -234,6 +234,7 @@ class LoginDetailScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 20),
                 DetailRoundActions(
+                  bar: bar,
                   children: [
                     KkRoundAction(
                       icon: Icons.edit_rounded,

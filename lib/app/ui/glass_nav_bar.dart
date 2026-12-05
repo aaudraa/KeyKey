@@ -345,5 +345,8 @@ const double kNavClearance = GlassNavBar.height + GlassNavBar.bottomGap * 2;
 /// Listelerin sonunda bırakılacak bütün boşluk: menü ve altındaki sistem
 /// gezinme çubuğu. Android 15+ uygulamayı kenardan kenara çizer; menü
 /// çubuğun üstünde durduğu için liste de o kadar yukarıda bitmeli.
-double navClearance(BuildContext context) =>
-    kNavClearance + MediaQueryData.fromView(View.of(context)).padding.bottom;
+///
+/// Windows görünümünde alt menü yok; yalnızca 24 piksellik kenar payı.
+double navClearance(BuildContext context) => KkGlass.of(context).fluent
+    ? 24
+    : kNavClearance + MediaQueryData.fromView(View.of(context)).padding.bottom;

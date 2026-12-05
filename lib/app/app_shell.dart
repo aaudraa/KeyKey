@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:keykey/app/desktop_shortcuts.dart';
 import 'package:keykey/app/router.dart';
 import 'package:keykey/app/ui/add_panel.dart';
+import 'package:keykey/app/ui/fluent_nav_pane.dart';
 import 'package:keykey/app/ui/glass_nav_bar.dart';
 import 'package:keykey/app/ui/kk_glass.dart';
 import 'package:keykey/app/ui/kk_motion.dart';
@@ -16,6 +17,7 @@ import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/features/authenticator/application/otps_controller.dart';
 import 'package:keykey/features/authenticator/presentation/scanned_code_handler.dart';
 import 'package:keykey/features/generator/presentation/generator_sheet.dart';
+import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/lock/presentation/lock_dial.dart';
 import 'package:keykey/features/sync/application/sync_controller.dart';
 import 'package:keykey/features/sync/presentation/sync_screen.dart';
@@ -69,6 +71,14 @@ class _AppShellState extends ConsumerState<AppShell>
   );
 
   bool _open = false;
+
+  /// Windows'ta gezinme bölmesi: `null` ise pencere genişliğine göre,
+  /// ☰ ile kullanıcının seçtiği.
+  bool? _paneOpen;
+
+  /// Windows'ta **+ Yeni** menüsü ve açık olup olmadığı.
+  final _addMenu = MenuController();
+  bool _menuOpen = false;
 
   /// Bir seçim işlenirken ikinci dokunuş yok sayılır.
   bool _handling = false;
@@ -209,6 +219,8 @@ class _AppShellState extends ConsumerState<AppShell>
 
     final wide = kkIsWide(context);
     final capabilities = ref.watch(platformCapabilitiesProvider);
+    // Windows görünümü: her genişlikte soldaki gezinme bölmesi.
+    final fluent = capabilities.wideLayout;
     final items = [
       GlassNavItem(
         icon: Icons.home_outlined,
@@ -255,6 +267,22 @@ class _AppShellState extends ConsumerState<AppShell>
       ],
     );
 
+    if (fluent) {
+      return DesktopCommandScope(
+        commands: DesktopCommands(
+          add: _menuOpen ? null : _addMenu.open,
+          dismiss: _menuOpen ? _addMenu.close : null,
+        ),
+        child: _fluentScaffold(
+          context,
+          items,
+          content,
+          passwordEnabled: passwordEnabled,
+          otpEnabled: otpEnabled,
+          capabilities: capabilities,
+        ),
+      );
+    }
     return DesktopCommandScope(
       commands: DesktopCommands(
         add: _open ? null : _openPanel,
@@ -279,6 +307,83 @@ class _AppShellState extends ConsumerState<AppShell>
               ),
             ),
         ],
+      ),
+    );
+  }
+
+  /// Windows: solda gezinme bölmesi, sağda sol üst köşesi yuvarlak içerik
+  /// katmanı (`resources/docs/windows-gorunumu.md`).
+  Widget _fluentScaffold(
+    BuildContext context,
+    List<GlassNavItem> items,
+    Widget content, {
+    required bool passwordEnabled,
+    required bool otpEnabled,
+    required PlatformCapabilities capabilities,
+  }) {
+    final glass = KkGlass.of(context);
+    final expanded =
+        _paneOpen ??
+        MediaQuery.sizeOf(context).width >= FluentNavPane.expandedBreakpoint;
+    const corner = BorderRadius.only(topLeft: Radius.circular(8));
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      // Kabuk saydam: bölmenin arkası boyanmazsa Windows'un temizleme rengi
+      // (siyah) görünür.
+      body: ColoredBox(
+        key: AppShell.wideGroundKey,
+        color: glass.ground,
+        child: Focus(
+          focusNode: _shellFocus,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Listener(
+                behavior: HitTestBehavior.translucent,
+                onPointerDown: (_) => _shellFocus.requestFocus(),
+                child: FluentNavPane(
+                  items: items,
+                  selectedIndex: widget.navigationShell.currentIndex,
+                  onSelected: _selectTab,
+                  expanded: expanded,
+                  onToggle: () => setState(() => _paneOpen = !expanded),
+                  addMenu: _addMenu,
+                  onAdd: (choice) {
+                    _addMenu.close();
+                    unawaited(_choose(choice));
+                  },
+                  onLock: () =>
+                      ref.read(vaultControllerProvider.notifier).lock(),
+                  onMenuChanged: (open) {
+                    if (mounted && open != _menuOpen) {
+                      setState(() => _menuOpen = open);
+                    }
+                  },
+                  passwordEnabled: passwordEnabled,
+                  otpEnabled: otpEnabled,
+                  cameraEnabled: capabilities.cameraQr,
+                  clipboardImageEnabled: capabilities.clipboardImage,
+                ),
+              ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: DecoratedBox(
+                    position: DecorationPosition.foreground,
+                    decoration: BoxDecoration(
+                      borderRadius: corner,
+                      border: Border(
+                        left: BorderSide(color: glass.hairline),
+                        top: BorderSide(color: glass.hairline),
+                      ),
+                    ),
+                    child: ClipRRect(borderRadius: corner, child: content),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

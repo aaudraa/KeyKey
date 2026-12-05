@@ -14,9 +14,12 @@ class KkBackdrop extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final glass = KkGlass.of(context);
+    // Windows'ta içerik katmanı düz; tepedeki ışık telefonun dili.
     return RepaintBoundary(
       child: CustomPaint(
-        painter: _GlowPainter(glass.ground, glow),
+        painter: glass.fluent
+            ? _GlowPainter(glass.layer, null)
+            : _GlowPainter(glass.ground, glow),
         child: const SizedBox.expand(),
       ),
     );

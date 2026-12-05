@@ -28,6 +28,18 @@
   "@navSettings": {
     "description": "Bottom navigation label and title of the settings screen."
   },
+  "navNew": "New",
+  "@navNew": {
+    "description": "Windows navigation pane: accent button that opens the menu for adding a password, 2FA code, card or note."
+  },
+  "navLock": "Lock",
+  "@navLock": {
+    "description": "Windows navigation pane: item that locks the vault immediately."
+  },
+  "navPaneToggle": "Open or close navigation",
+  "@navPaneToggle": {
+    "description": "Windows navigation pane: tooltip of the hamburger button that widens or narrows the pane."
+  },
   "secretShow": "Show",
   "@secretShow": {
     "description": "Tooltip: reveal a hidden secret field."

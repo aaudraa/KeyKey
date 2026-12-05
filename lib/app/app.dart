@@ -6,6 +6,7 @@ import 'package:keykey/app/theme.dart';
 import 'package:keykey/app/ui/kk_ambient.dart';
 import 'package:keykey/app/ui/kk_motion.dart';
 import 'package:keykey/app/ui/kk_snack.dart';
+import 'package:keykey/app/ui/window_frame_sync.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/features/backup/application/auto_backup_controller.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
@@ -28,10 +29,12 @@ class KeyKeyApp extends ConsumerWidget {
       // ayarlar okur.
       ..listen(autoBackupControllerProvider, (_, _) {})
       ..listen(syncControllerProvider, (_, _) {});
+    // Windows'ta Fluent görünümü (resources/docs/windows-gorunumu.md).
+    final fluent = ref.watch(platformCapabilitiesProvider).wideLayout;
     return MaterialApp.router(
       title: 'KeyKey',
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
+      theme: fluent ? AppTheme.fluentLight : AppTheme.light,
+      darkTheme: fluent ? AppTheme.fluentDark : AppTheme.dark,
       themeMode: ref.watch(themeModeProvider),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
@@ -43,7 +46,7 @@ class KeyKeyApp extends ConsumerWidget {
         );
         // Klavye kısayolları yalnızca masaüstünde.
         return ref.watch(platformCapabilitiesProvider).wideLayout
-            ? DesktopShortcuts(child: app)
+            ? WindowFrameSync(child: DesktopShortcuts(child: app))
             : app;
       },
     );

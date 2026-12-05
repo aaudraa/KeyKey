@@ -542,6 +542,11 @@ abstract class WindowApi {
   /// Pencere ekran görüntüsünde, kayıtta ve paylaşımda görünmez
   /// (`WDA_EXCLUDEFROMCAPTURE`). Varsayılan açık.
   void setCaptureProtection(bool enabled);
+
+  /// Başlık çubuğunun rengi (Windows 11, `DWMWA_CAPTION_COLOR` ve
+  /// `DWMWA_TEXT_COLOR`) ve koyu çerçeve. Renkler 0xAARRGGBB. Tasarım:
+  /// `resources/docs/windows-gorunumu.md`, "Pencere".
+  void setFrameColors(int caption, int text, bool dark);
 }
 
 /// Windows'un kasayı hemen kilitlemesi gereken olayları. Tasarım:

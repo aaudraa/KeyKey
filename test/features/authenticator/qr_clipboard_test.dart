@@ -70,15 +70,24 @@ void main() {
     await settle(tester);
   }
 
+  // Windows'ta "+" paneli yerine gezinme bölmesindeki Yeni menüsü:
+  // Yeni > 2FA kodu > Panodaki görseli kullan.
+  Future<void> openOtpMenu(WidgetTester tester) async {
+    await tester.tap(find.byKey(GlassNavBar.addKey));
+    await settle(tester);
+    await tester.tap(find.text('2FA kodu'));
+    await settle(tester);
+  }
+
   Finder inPanel(String text) =>
       find.descendant(of: find.byType(AddPanel), matching: find.text(text));
 
   testWidgets('panodaki QR görseli 2FA formunu dolduruyor', (tester) async {
     images.nextClipboard = const QrImageRead(link);
     await pump(tester, PlatformCapabilities.windows);
-    await openOtpPage(tester);
-    expect(inPanel(hint), findsOneWidget);
-    await tester.tap(inPanel(row));
+    await openOtpMenu(tester);
+    expect(find.text(hint), findsOneWidget);
+    await tester.tap(find.text(row));
     await settle(tester);
 
     expect(images.clipboardCalls, 1);
@@ -88,8 +97,8 @@ void main() {
   testWidgets('panoda görsel yoksa söyleniyor', (tester) async {
     images.nextClipboard = const QrClipboardEmpty();
     await pump(tester, PlatformCapabilities.windows);
-    await openOtpPage(tester);
-    await tester.tap(inPanel(row));
+    await openOtpMenu(tester);
+    await tester.tap(find.text(row));
     await settle(tester);
 
     expect(find.text('Panoda görsel yok.'), findsOneWidget);
@@ -101,8 +110,8 @@ void main() {
   ) async {
     images.nextClipboard = const QrImageNotFound();
     await pump(tester, PlatformCapabilities.windows);
-    await openOtpPage(tester);
-    await tester.tap(inPanel(row));
+    await openOtpMenu(tester);
+    await tester.tap(find.text(row));
     await settle(tester);
 
     expect(find.text('Görselde QR kodu bulunamadı.'), findsOneWidget);

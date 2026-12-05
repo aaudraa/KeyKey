@@ -161,9 +161,9 @@ Dosya seçme, kaydetme ve klasör seçme `file_selector`'ın Windows uygulaması
 
 ### Geniş pencere düzeni
 
-- **Dar pencere** (840 mantıksal pikselin altı): Android'deki düzen aynen.
+- **Dar pencere** (840 mantıksal pikselin altı): liste ve ayrıntı Android'deki gibi üst üste; solda 48 piksellik gezinme bölmesi kalır (1.16.0'dan beri, [windows-gorunumu.md](windows-gorunumu.md)).
 - **Yalnızca Windows'ta** (platform yeteneği `wideLayout`, genişlikle birlikte): Android'de tablet ya da katlanabilir telefon 840'ın üstünde olsa da düzen değişmez; karşı hedef "Android aynı kalır" bu yüzden. Android tabletler için geniş düzen ayrı bir iştir.
-- **Geniş pencere:** alttaki gezinme çubuğu yerine soldaki gezinme rayı; kasa ve 2FA listelerinde liste solda, seçilen kaydın ayrıntısı ve düzenleme formu sağda.
+- **Geniş pencere:** soldaki gezinme bölmesi (1.16.0'a kadar dar bir rayıydı; bölmenin tasarımı [windows-gorunumu.md](windows-gorunumu.md)'de); kasa ve 2FA listelerinde liste solda, seçilen kaydın ayrıntısı ve düzenleme formu sağda.
 - **Klavye:** Ctrl+F arama, Ctrl+N yeni kayıt, Ctrl+L kilitle, Esc geri ya da kapat; seçili kayıtta Ctrl+C parolayı, Ctrl+B kullanıcı adını korunan panoyla kopyalar. Bütün ekranlar Tab ile gezilebilir.
 - En küçük pencere boyutu 360 × 600. Pencere boyutu ve konumu kasanın dışında küçük bir dosyada (tema dosyası gibi, yalnızca sayılar) hatırlanır.
 
@@ -173,7 +173,7 @@ Uygulamada verilen kararlar (Görev 10):
 - **Düzenleme ve yeni kayıt formları bütün pencereyi kaplar** (Android'deki gibi), sağ bölmeye açılmaz. Sağ bölmede açılsalardı listeden başka bir kayda tıklamak kaydedilmemiş değişiklikleri sormadan atardı. Form açıkken pencere daralıp genişlese de yazılanlar kalır.
 - **2FA sekmesi tek bölme:** 2FA'da ayrıntı sayfası yok, kodlar zaten listede görünüyor.
 - **Pencere geometrisi:** `%APPDATA%\aaudraa\KeyKey\window_geometry` (MSIX'te kasa nereye düşüyorsa oraya, Doğrulanacaklar 5) dosyasında dört tamsayı: pencerenin büyütülmemiş hâlinin sol, üst, sağ ve alt kenarı (ekran pikseli). Dosya bozuksa ya da başlık çubuğu artık hiçbir ekranda görünmüyorsa (ekran çıkarıldıysa) varsayılan boyut ve konum kullanılır. Bu bilgisayarda denendi: konum yeniden açılışta korunuyor, ekran dışı ve bozuk kayıt varsayılana dönüyor, pencere 360 × 600'ün altına küçülmüyor.
-- **Klavye:** Tab sırası ray (yukarıdan aşağı: "+", sekmeler, Ayarlar), liste, sonra ayrıntı; listenin sonundan Tab başa, rayın "+" düğmesine döner. Fareyle bir bölmeye ya da raya basmak klavye odağını oraya taşır. Esc, odak nerede olursa olsun açık ayrıntıyı kapatır. Klavyeyle gezilirken odaktaki öğe ekranda tutulur.
+- **Klavye:** Tab sırası gezinme bölmesi (yukarıdan aşağı: ☰, + Yeni, sekmeler, Kilitle, Ayarlar), liste, sonra ayrıntı; listenin sonundan Tab başa, bölmeye döner. Fareyle bir bölmeye basmak klavye odağını oraya taşır. Esc, odak nerede olursa olsun açık ayrıntıyı kapatır. Klavyeyle gezilirken odaktaki öğe ekranda tutulur.
 - **Ekran Okuyucusu** (2026-12-01, proje sahibiyle denendi): kilit ekranı, liste, ayrıntı, ray ve Ayarlar okunuyor; anahtarlar "onay kutusu, işaretli/işaretsiz" diye okunuyor ve Boşluk'la değişiyor. Bilinen sınır: Flutter'ın Windows motoru `header` işaretini başlık olarak değil "özel yer işareti" olarak iletiyor, başlık düzeyini hiç iletmiyor; başlıklar tarama modunda H ile bulunmuyor, oklarla gezerken "başlık, özel" diye okunuyor. Uygulama kodundan düzeltilemez (motor: `accessibility_bridge.cc`, `kHeader` → UIA grup).
 
 ### QR ile 2FA ekleme

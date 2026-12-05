@@ -19,6 +19,13 @@ class WindowProtection : public WindowApi {
   ~WindowProtection() override;
 
   std::optional<FlutterError> SetCaptureProtection(bool enabled) override;
+  std::optional<FlutterError> SetFrameColors(int64_t caption, int64_t text,
+                                             bool dark) override;
+
+  // Windows renkleri değişince (WM_DWMCOLORIZATIONCOLORCHANGED) Dart'ın
+  // seçtiği çerçeve renklerini yeniden uygular. Dart henüz renk
+  // göndermediyse false; o zaman sistemin teması uygulanır.
+  bool ReapplyFrame();
 
   // Üst düzey pencerenin her iletisi buraya da gelir; yalnızca izlenir.
   void OnMessage(UINT message, WPARAM wparam, LPARAM lparam);
@@ -29,6 +36,10 @@ class WindowProtection : public WindowApi {
   HPOWERNOTIFY display_notification_ = nullptr;
   HPOWERNOTIFY suspend_notification_ = nullptr;
   bool session_registered_ = false;
+  // Dart'ın son gönderdiği çerçeve renkleri (COLORREF).
+  std::optional<COLORREF> caption_;
+  COLORREF text_ = 0;
+  BOOL dark_ = FALSE;
 };
 
 }  // namespace keykey

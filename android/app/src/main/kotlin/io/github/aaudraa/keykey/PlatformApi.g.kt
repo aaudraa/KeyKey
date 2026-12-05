@@ -2450,6 +2450,12 @@ interface WindowApi {
    * (`WDA_EXCLUDEFROMCAPTURE`). Varsayılan açık.
    */
   fun setCaptureProtection(enabled: Boolean)
+  /**
+   * Başlık çubuğunun rengi (Windows 11, `DWMWA_CAPTION_COLOR` ve
+   * `DWMWA_TEXT_COLOR`) ve koyu çerçeve. Renkler 0xAARRGGBB. Tasarım:
+   * `resources/docs/windows-gorunumu.md`, "Pencere".
+   */
+  fun setFrameColors(caption: Long, text: Long, dark: Boolean)
 
   companion object {
     /** The codec used by WindowApi. */
@@ -2468,6 +2474,26 @@ interface WindowApi {
             val enabledArg = args[0] as Boolean
             val wrapped: List<Any?> = try {
               api.setCaptureProtection(enabledArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.keykey.WindowApi.setFrameColors$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val captionArg = args[0] as Long
+            val textArg = args[1] as Long
+            val darkArg = args[2] as Boolean
+            val wrapped: List<Any?> = try {
+              api.setFrameColors(captionArg, textArg, darkArg)
               listOf(null)
             } catch (exception: Throwable) {
               PlatformApiPigeonUtils.wrapError(exception)

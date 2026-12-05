@@ -19,6 +19,8 @@ void main() {
       'lib/app/ui/kk_glass.dart',
       'lib/app/ui/keykey_logo.dart',
       'lib/app/ui/glass_nav_bar.dart',
+      // Windows görünümünün vurgusu: + Yeni ve seçili satırın çizgisi.
+      'lib/app/ui/fluent_nav_pane.dart',
       'lib/features/authenticator/presentation/otp_ring.dart',
       // Tanıtımdaki menü çiziminin "+" düğmesi.
       'lib/features/onboarding/presentation/intro_art.dart',

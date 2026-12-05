@@ -2389,6 +2389,28 @@ class WindowApi {
       isNullValid: true,
     );
   }
+
+  /// Başlık çubuğunun rengi (Windows 11, `DWMWA_CAPTION_COLOR` ve
+  /// `DWMWA_TEXT_COLOR`) ve koyu çerçeve. Renkler 0xAARRGGBB. Tasarım:
+  /// `resources/docs/windows-gorunumu.md`, "Pencere".
+  Future<void> setFrameColors(int caption, int text, bool dark) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.keykey.WindowApi.setFrameColors$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[caption, text, dark],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
 }
 
 /// Windows'un kasayı hemen kilitlemesi gereken olayları. Tasarım:

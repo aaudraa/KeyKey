@@ -270,4 +270,69 @@ void main() {
       Brightness.light,
     );
   });
+
+  // Windows görünümü (resources/docs/windows-gorunumu.md): Fluent'in yazı
+  // tipi, renkleri ve sıkı ölçüleri. Android teması değişmez.
+  group('Windows teması', () {
+    for (final (name, theme, dark) in [
+      ('açık', AppTheme.fluentLight, false),
+      ('koyu', AppTheme.fluentDark, true),
+    ]) {
+      test('$name: Segoe UI, Mica zemini ve katmanlar', () {
+        final glass = theme.extension<KkGlass>()!;
+        expect(
+          theme.textTheme.bodyMedium?.fontFamily,
+          'Segoe UI Variable Text',
+        );
+        expect(
+          theme.textTheme.bodyMedium?.fontFamilyFallback,
+          contains('Segoe UI'),
+        );
+        expect(
+          glass.ground,
+          dark ? const Color(0xFF202020) : const Color(0xFFF3F3F3),
+        );
+        expect(
+          glass.layer,
+          dark ? const Color(0xFF272727) : const Color(0xFFF9F9F9),
+        );
+      });
+
+      test('$name: düğme 32 piksel, köşe 4, ana düğme vurgu renginde', () {
+        final glass = theme.extension<KkGlass>()!;
+        final style = theme.filledButtonTheme.style!;
+        expect(style.minimumSize?.resolve({})?.height, 32);
+        expect(theme.materialTapTargetSize, MaterialTapTargetSize.shrinkWrap);
+        final shape = style.shape!.resolve({})! as RoundedRectangleBorder;
+        expect(shape.borderRadius, BorderRadius.circular(4));
+        final fill = style.backgroundColor!.resolve({})!;
+        expect(fill, glass.brand);
+        final text = style.foregroundColor!.resolve({})!;
+        expect(contrast(fill, text), greaterThanOrEqualTo(4.5));
+        final outlined = theme.outlinedButtonTheme.style!;
+        expect(outlined.minimumSize?.resolve({})?.height, 32);
+      });
+
+      test('$name: yazılar katmanlarda 4.5 kontrast', () {
+        final glass = theme.extension<KkGlass>()!;
+        for (final bg in [glass.ground, glass.layer, glass.fill]) {
+          expect(contrast(theme.colorScheme.onSurface, bg), greaterThan(4.5));
+          expect(glass.muted, isNotNull);
+          expect(contrast(glass.muted, bg), greaterThanOrEqualTo(4.5));
+        }
+      });
+    }
+
+    test('Android teması Figtree ve hap düğmede kalır', () {
+      expect(AppTheme.light.textTheme.bodyMedium?.fontFamily, 'Figtree');
+      expect(
+        AppTheme.light.filledButtonTheme.style!.shape?.resolve({}),
+        isA<StadiumBorder>(),
+      );
+      expect(
+        AppTheme.light.extension<KkGlass>()!.layer,
+        AppTheme.light.extension<KkGlass>()!.ground,
+      );
+    });
+  });
 }

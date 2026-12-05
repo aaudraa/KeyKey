@@ -16,6 +16,7 @@ import 'package:keykey/features/vault/application/records_controller.dart';
 import 'package:keykey/features/vault/application/vault_entries.dart';
 import 'package:keykey/features/vault/data/record_content.dart';
 import 'package:keykey/features/vault/data/vault_record_repository.dart';
+import 'package:keykey/features/vault/presentation/detail_action_bar.dart';
 import 'package:keykey/features/vault/presentation/folder_picker.dart';
 import 'package:keykey/features/vault/presentation/login_ids.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
@@ -43,22 +44,42 @@ class DetailFieldGroup extends StatelessWidget {
 }
 
 /// Ayrıntıdaki yuvarlak eylemler: yan yana, ortalanmış.
+///
+/// Windows görünümünde komut çubuğu: solda [bar]'ın düğmeleri (ana düğme
+/// vurgu renginde), ardından aynı satırda [children]
+/// (`resources/docs/windows-gorunumu.md`, "Sayfalar").
 class DetailRoundActions extends StatelessWidget {
-  const new({required this.children, super.key});
+  const new({required this.children, this.bar, super.key});
 
   final List<Widget> children;
 
+  /// Telefonda ayrıntının altında duran eylem çubuğu; Windows'ta komut
+  /// satırına girer.
+  final DetailActionBar? bar;
+
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisAlignment: MainAxisAlignment.center,
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      for (final (i, child) in children.indexed) ...[
-        if (i > 0) const SizedBox(width: 12),
-        child,
+  Widget build(BuildContext context) {
+    if (KkGlass.of(context).fluent) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [...?bar?.commands(context), ...children],
+        ),
+      );
+    }
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (i, child) in children.indexed) ...[
+          if (i > 0) const SizedBox(width: 12),
+          child,
+        ],
       ],
-    ],
-  );
+    );
+  }
 }
 
 /// Ayrıntının en altındaki soluk satır: klasör ve son değişiklik.

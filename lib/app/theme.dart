@@ -42,33 +42,87 @@ abstract final class KkColors {
   static const onBrand = Color(0xFF1A0D05);
 }
 
+/// Windows görünümünün renkleri (Fluent, WinUI 3). Tasarım:
+/// `resources/docs/windows-gorunumu.md`.
+abstract final class KkFluentColors {
+  // Açık tema.
+  static const ground = Color(0xFFF3F3F3);
+  static const layer = Color(0xFFF9F9F9);
+  static const card = Color(0xFFFFFFFF);
+  static const control = Color(0xFFFBFBFB);
+  static const ink = Color(0xFF1B1B1B);
+  static const inkMuted = Color(0xFF5C5C5C);
+  static const stroke = Color(0xFFE5E5E5);
+
+  /// Vurgu: beyaz yazı 4.5:1 tutsun diye koyu turuncu.
+  static const Color accent = KkColors.brandStroke;
+
+  // Koyu tema.
+  static const darkGround = Color(0xFF202020);
+  static const darkLayer = Color(0xFF272727);
+  static const darkCard = Color(0xFF2B2B2B);
+  static const darkControl = Color(0xFF323232);
+  static const darkInk = Color(0xFFFFFFFF);
+  static const darkInkMuted = Color(0xFFC8C8C8);
+  static const darkStroke = Color(0xFF3A3A3A);
+  static const Color darkAccent = KkColors.darkBrand;
+}
+
 abstract final class AppTheme {
   static final ThemeData light = _build(Brightness.light);
   static final ThemeData dark = _build(Brightness.dark);
 
-  static ThemeData _build(Brightness brightness) {
+  /// Windows görünümü: Segoe UI, Mica zemini, sıkı ölçüler, vurgu renkli
+  /// ana düğme (`resources/docs/windows-gorunumu.md`).
+  static final ThemeData fluentLight = _build(Brightness.light, fluent: true);
+  static final ThemeData fluentDark = _build(Brightness.dark, fluent: true);
+
+  static ThemeData _build(Brightness brightness, {bool fluent = false}) {
     final isDark = brightness == Brightness.dark;
-    final ground = isDark ? KkColors.darkGround : KkColors.ground;
-    final surface = isDark ? KkColors.darkSurface : KkColors.surface;
-    final surface2 = isDark ? KkColors.darkSurface2 : KkColors.surface2;
-    final ink = isDark ? KkColors.darkInk : KkColors.ink;
+    final ground = fluent
+        ? (isDark ? KkFluentColors.darkGround : KkFluentColors.ground)
+        : (isDark ? KkColors.darkGround : KkColors.ground);
+    final surface = fluent
+        ? (isDark ? KkFluentColors.darkCard : KkFluentColors.card)
+        : (isDark ? KkColors.darkSurface : KkColors.surface);
+    final surface2 = fluent
+        ? (isDark ? KkFluentColors.darkControl : KkFluentColors.control)
+        : (isDark ? KkColors.darkSurface2 : KkColors.surface2);
+    final ink = fluent
+        ? (isDark ? KkFluentColors.darkInk : KkFluentColors.ink)
+        : (isDark ? KkColors.darkInk : KkColors.ink);
     final onInk = isDark ? KkColors.darkGround : Colors.white;
-    final muted = isDark ? KkColors.darkInkMuted : KkColors.inkMuted;
+    final muted = fluent
+        ? (isDark ? KkFluentColors.darkInkMuted : KkFluentColors.inkMuted)
+        : (isDark ? KkColors.darkInkMuted : KkColors.inkMuted);
     final error = isDark ? KkColors.darkError : KkColors.error;
     final onError = isDark ? KkColors.darkOnError : Colors.white;
-    final brand = isDark ? KkColors.darkBrand : KkColors.brandOrange;
+    final brand = fluent
+        ? (isDark ? KkFluentColors.darkAccent : KkFluentColors.accent)
+        : (isDark ? KkColors.darkBrand : KkColors.brandOrange);
+    // Windows'ta ana düğme vurgu renginde; üstündeki yazı.
+    final onBrand = fluent && !isDark ? Colors.white : KkColors.onBrand;
+    final stroke = isDark ? KkFluentColors.darkStroke : KkFluentColors.stroke;
 
     final glass = KkGlass(
       ground: ground,
+      layer: fluent
+          ? (isDark ? KkFluentColors.darkLayer : KkFluentColors.layer)
+          : null,
+      fluent: fluent,
       fill: surface,
       surface2: surface2,
       raised: isDark ? KkColors.darkRaised : surface,
       accent: ink,
       muted: muted,
-      hairline: isDark
+      hairline: fluent
+          ? stroke
+          : isDark
           ? const Color.fromRGBO(255, 255, 255, 0.08)
           : const Color.fromRGBO(0, 0, 0, 0.08),
-      border: isDark
+      border: fluent
+          ? stroke
+          : isDark
           ? const Color.fromRGBO(255, 255, 255, 0.08)
           : const Color.fromRGBO(0, 0, 0, 0.06),
       highlight: isDark
@@ -93,7 +147,7 @@ abstract final class AppTheme {
           ? const Color.fromRGBO(34, 34, 38, 0.72)
           : const Color.fromRGBO(255, 255, 255, 0.74),
       brand: brand,
-      onBrand: KkColors.onBrand,
+      onBrand: onBrand,
       brandStroke: isDark ? KkColors.darkBrand : KkColors.brandStroke,
       glow: isDark
           ? const Color.fromRGBO(255, 138, 76, 0.30)
@@ -133,15 +187,43 @@ abstract final class AppTheme {
       scrim: Colors.black,
     );
 
-    const cardRadius = BorderRadius.all(Radius.circular(KkMetrics.cardRadius));
-    final base = ThemeData(brightness: brightness, fontFamily: 'Figtree');
-    final labelStyle = base.textTheme.labelLarge?.copyWith(
-      fontSize: 16,
-      fontWeight: FontWeight.w700,
+    final cardRadius = BorderRadius.all(
+      Radius.circular(fluent ? 8 : KkMetrics.cardRadius),
     );
+    final fontFamily = fluent ? 'Segoe UI Variable Text' : 'Figtree';
+    final fallback = fluent ? const ['Segoe UI'] : null;
+    final base = ThemeData(
+      brightness: brightness,
+      fontFamily: fontFamily,
+      fontFamilyFallback: fallback,
+    );
+    final labelStyle = base.textTheme.labelLarge?.copyWith(
+      fontSize: fluent ? 14 : 16,
+      fontWeight: fluent ? FontWeight.w600 : FontWeight.w700,
+    );
+    // Windows: 32 piksellik denetimler, köşe 4.
+    const fluentShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.all(Radius.circular(4)),
+    );
+    final buttonSize = Size(
+      fluent ? 32 : 64,
+      fluent ? 32 : KkMetrics.buttonHeight,
+    );
+    final buttonPadding = EdgeInsets.symmetric(horizontal: fluent ? 12 : 24);
+    final buttonShape = fluent
+        ? fluentShape as OutlinedBorder
+        : const StadiumBorder();
+    final primaryFill = fluent ? brand : ink;
+    final onPrimary = fluent ? onBrand : onInk;
     Color disabledInk() => ink.withValues(alpha: 0.38);
     return ThemeData(
-      fontFamily: 'Figtree',
+      fontFamily: fontFamily,
+      fontFamilyFallback: fallback,
+      // Windows fareyle kullanılır: denetimler çizildiği boyda (32) dokunuş
+      // alır, telefonun 48'lik dokunma payı yok.
+      materialTapTargetSize: fluent
+          ? MaterialTapTargetSize.shrinkWrap
+          : MaterialTapTargetSize.padded,
       colorScheme: scheme,
       extensions: [glass],
       scaffoldBackgroundColor: Colors.transparent,
@@ -171,65 +253,82 @@ abstract final class AppTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         surfaceTintColor: Colors.transparent,
-        shape: const RoundedRectangleBorder(borderRadius: cardRadius),
+        shape: RoundedRectangleBorder(
+          borderRadius: cardRadius,
+          side: fluent ? BorderSide(color: stroke) : BorderSide.none,
+        ),
       ),
       // Etiket kutunun içinde durur, yazmaya başlayınca yukarı kayar; odakta
       // 2 px mürekkep çerçeve (tasarım belgesi, "Metin kutuları").
-      inputDecorationTheme: InputDecorationTheme(
-        contentPadding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-        filled: true,
-        fillColor: surface2,
-        border: const KkFieldBorder(),
-        enabledBorder: const KkFieldBorder(),
-        disabledBorder: const KkFieldBorder(),
-        focusedBorder: KkFieldBorder(
-          borderSide: BorderSide(color: ink, width: 2),
-        ),
-        errorBorder: KkFieldBorder(
-          borderSide: BorderSide(color: error, width: 1.5),
-        ),
-        focusedErrorBorder: KkFieldBorder(
-          borderSide: BorderSide(color: error, width: 2),
-        ),
-      ),
+      inputDecorationTheme: fluent
+          // Windows: 1 piksel çizgili, köşe 4; odakta vurgu renginde.
+          ? InputDecorationTheme(
+              contentPadding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+              isDense: true,
+              filled: true,
+              fillColor: isDark ? KkFluentColors.darkControl : Colors.white,
+              border: _fluentBorder(stroke),
+              enabledBorder: _fluentBorder(stroke),
+              disabledBorder: _fluentBorder(stroke),
+              focusedBorder: _fluentBorder(brand, width: 2),
+              errorBorder: _fluentBorder(error, width: 1.5),
+              focusedErrorBorder: _fluentBorder(error, width: 2),
+            )
+          : InputDecorationTheme(
+              contentPadding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              filled: true,
+              fillColor: surface2,
+              border: const KkFieldBorder(),
+              enabledBorder: const KkFieldBorder(),
+              disabledBorder: const KkFieldBorder(),
+              focusedBorder: KkFieldBorder(
+                borderSide: BorderSide(color: ink, width: 2),
+              ),
+              errorBorder: KkFieldBorder(
+                borderSide: BorderSide(color: error, width: 1.5),
+              ),
+              focusedErrorBorder: KkFieldBorder(
+                borderSide: BorderSide(color: error, width: 2),
+              ),
+            ),
       filledButtonTheme: FilledButtonThemeData(
         style: ButtonStyle(
-          minimumSize: const WidgetStatePropertyAll(
-            Size(64, KkMetrics.buttonHeight),
-          ),
-          padding: const WidgetStatePropertyAll(
-            EdgeInsets.symmetric(horizontal: 24),
-          ),
-          shape: const WidgetStatePropertyAll(StadiumBorder()),
+          minimumSize: WidgetStatePropertyAll(buttonSize),
+          padding: WidgetStatePropertyAll(buttonPadding),
+          shape: WidgetStatePropertyAll(buttonShape),
           elevation: const WidgetStatePropertyAll(0),
           backgroundColor: WidgetStateProperty.resolveWith(
-            (states) => states.contains(WidgetState.disabled) ? surface2 : ink,
+            (states) =>
+                states.contains(WidgetState.disabled) ? surface2 : primaryFill,
           ),
           foregroundColor: WidgetStateProperty.resolveWith(
-            (states) =>
-                states.contains(WidgetState.disabled) ? disabledInk() : onInk,
+            (states) => states.contains(WidgetState.disabled)
+                ? disabledInk()
+                : onPrimary,
           ),
           iconColor: WidgetStateProperty.resolveWith(
-            (states) =>
-                states.contains(WidgetState.disabled) ? disabledInk() : onInk,
+            (states) => states.contains(WidgetState.disabled)
+                ? disabledInk()
+                : onPrimary,
           ),
-          overlayColor: WidgetStatePropertyAll(onInk.withValues(alpha: 0.10)),
+          overlayColor: WidgetStatePropertyAll(
+            onPrimary.withValues(alpha: 0.10),
+          ),
           textStyle: WidgetStatePropertyAll(labelStyle),
         ),
       ),
       // Çerçeveli düğme artık kullanılmaz: OutlinedButton ikincil düğmedir.
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: ButtonStyle(
-          minimumSize: const WidgetStatePropertyAll(
-            Size(64, KkMetrics.buttonHeight),
+          minimumSize: WidgetStatePropertyAll(buttonSize),
+          padding: WidgetStatePropertyAll(buttonPadding),
+          shape: WidgetStatePropertyAll(buttonShape),
+          // Windows'un ikincil düğmesi: açık dolgu, 1 piksel çizgi.
+          side: WidgetStatePropertyAll(
+            fluent ? BorderSide(color: stroke) : BorderSide.none,
           ),
-          padding: const WidgetStatePropertyAll(
-            EdgeInsets.symmetric(horizontal: 24),
-          ),
-          shape: const WidgetStatePropertyAll(StadiumBorder()),
-          side: const WidgetStatePropertyAll(BorderSide.none),
           elevation: const WidgetStatePropertyAll(0),
-          backgroundColor: WidgetStatePropertyAll(surface2),
+          backgroundColor: WidgetStatePropertyAll(fluent ? surface : surface2),
           foregroundColor: WidgetStateProperty.resolveWith(
             (states) =>
                 states.contains(WidgetState.disabled) ? disabledInk() : ink,
@@ -244,8 +343,10 @@ abstract final class AppTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          minimumSize: const Size(48, KkMetrics.buttonHeightSmall),
-          shape: const StadiumBorder(),
+          minimumSize: fluent
+              ? const Size(32, 32)
+              : const Size(48, KkMetrics.buttonHeightSmall),
+          shape: buttonShape,
           foregroundColor: ink,
           textStyle: base.textTheme.labelLarge?.copyWith(
             fontSize: 14.5,
@@ -282,10 +383,11 @@ abstract final class AppTheme {
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected) ? onInk : muted,
+          (states) => states.contains(WidgetState.selected) ? onPrimary : muted,
         ),
         trackColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected) ? ink : surface2,
+          (states) =>
+              states.contains(WidgetState.selected) ? primaryFill : surface2,
         ),
         trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
       ),
@@ -301,12 +403,24 @@ abstract final class AppTheme {
       dialogTheme: DialogThemeData(
         backgroundColor: surface,
         surfaceTintColor: Colors.transparent,
-        shape: const RoundedRectangleBorder(
+        shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.all(
-            Radius.circular(KkMetrics.sheetRadius),
+            Radius.circular(fluent ? 8 : KkMetrics.sheetRadius),
           ),
+          side: fluent ? BorderSide(color: stroke) : BorderSide.none,
         ),
       ),
+      tooltipTheme: fluent
+          ? TooltipThemeData(
+              decoration: BoxDecoration(
+                color: surface,
+                borderRadius: const BorderRadius.all(Radius.circular(4)),
+                border: Border.all(color: stroke),
+              ),
+              textStyle: TextStyle(color: ink, fontSize: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+            )
+          : null,
       popupMenuTheme: const PopupMenuThemeData(
         color: Colors.transparent,
         elevation: 0,
@@ -364,3 +478,9 @@ class RootPredictiveBackTransitions extends PageTransitionsBuilder {
     );
   }
 }
+
+/// Windows metin kutusunun çerçevesi: köşe 4, ince çizgi.
+OutlineInputBorder _fluentBorder(Color color, {double width = 1}) =>
+    OutlineInputBorder(
+      borderSide: BorderSide(color: color, width: width),
+    );

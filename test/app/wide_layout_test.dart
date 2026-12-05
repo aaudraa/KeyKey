@@ -4,9 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:keykey/app/app_shell.dart';
 import 'package:keykey/app/router.dart';
+import 'package:keykey/app/ui/fluent_nav_pane.dart';
 import 'package:keykey/app/ui/glass_nav_bar.dart';
 import 'package:keykey/app/ui/kk_glass.dart';
-import 'package:keykey/app/ui/kk_round_action.dart';
 import 'package:keykey/app/ui/kk_split_view.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
@@ -65,11 +65,11 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('geniş Windows penceresinde ray var, alt çubuk yok', (
+  testWidgets('geniş Windows penceresinde gezinme bölmesi var, alt çubuk yok', (
     tester,
   ) async {
     await pump(tester, size: const Size(1200, 800));
-    expect(find.byType(NavigationRail), findsOneWidget);
+    expect(find.byType(FluentNavPane), findsOneWidget);
     expect(find.byType(GlassNavBar), findsNothing);
     // Ayrıntı seçilmedi: sağda boş bölme.
     expect(find.byKey(KkSplitView.emptyDetailKey), findsOneWidget);
@@ -85,14 +85,14 @@ void main() {
     final ground = KkGlass.of(tester.element(box)).ground;
     expect(tester.widget<ColoredBox>(box).color, ground);
     expect(ground.a, 1);
-    // Ray ve iki ayırıcı (ray ile liste, liste ile ayrıntı) zeminin içinde.
+    // Bölme ve liste ile ayrıntı arasındaki ayırıcı zeminin içinde.
     expect(
-      find.descendant(of: box, matching: find.byType(NavigationRail)),
+      find.descendant(of: box, matching: find.byType(FluentNavPane)),
       findsOneWidget,
     );
     expect(
       find.descendant(of: box, matching: find.byType(VerticalDivider)),
-      findsNWidgets(2),
+      findsOneWidget,
     );
   });
 
@@ -125,10 +125,14 @@ void main() {
     expect(find.byKey(KkSplitView.emptyDetailKey), findsOneWidget);
   });
 
-  testWidgets('dar Windows penceresinde Android düzeni', (tester) async {
+  // Windows görünümü: dar pencerede de 48 piksellik bölme; liste ve
+  // ayrıntı Android'deki gibi üst üste.
+  testWidgets('dar Windows penceresinde dar bölme, ayrıntı listenin yerine', (
+    tester,
+  ) async {
     await pump(tester, size: const Size(800, 800));
-    expect(find.byType(NavigationRail), findsNothing);
-    expect(find.byType(GlassNavBar), findsOneWidget);
+    expect(find.byType(FluentNavPane), findsOneWidget);
+    expect(find.byType(GlassNavBar), findsNothing);
     await tester.tap(find.text('Posta'));
     await tester.pumpAndSettle();
     expect(find.byType(LoginDetailScreen), findsOneWidget);
@@ -141,7 +145,7 @@ void main() {
       size: const Size(1200, 800),
       capabilities: PlatformCapabilities.android,
     );
-    expect(find.byType(NavigationRail), findsNothing);
+    expect(find.byType(FluentNavPane), findsNothing);
     expect(find.byType(GlassNavBar), findsOneWidget);
     expect(find.byKey(KkSplitView.emptyDetailKey), findsNothing);
   });
@@ -152,7 +156,7 @@ void main() {
     await pump(tester, size: const Size(1200, 800));
     await tester.tap(find.text('Posta'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(KkRoundAction, 'Düzenle'));
+    await tester.tap(find.byTooltip('Düzenle'));
     await tester.pumpAndSettle();
     final name = find.widgetWithText(TextField, 'Posta');
     await tester.enterText(name, 'Posta kutusu');
@@ -171,7 +175,7 @@ void main() {
     String? region() {
       final context = FocusManager.instance.primaryFocus?.context;
       if (context == null) return null;
-      if (context.findAncestorWidgetOfExactType<NavigationRail>() != null) {
+      if (context.findAncestorWidgetOfExactType<FluentNavPane>() != null) {
         return 'ray';
       }
       if (context.findAncestorWidgetOfExactType<VaultScreen>() != null) {

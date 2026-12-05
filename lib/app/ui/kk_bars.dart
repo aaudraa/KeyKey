@@ -49,13 +49,16 @@ PreferredSizeWidget kkRootAppBar(
   Widget? logo,
 }) {
   final theme = Theme.of(context);
+  // Windows görünümünde Fluent'in sayfa başlığı: 28, yarı kalın.
+  final fluent = KkGlass.of(context).fluent;
+  final size = fluent ? KkMetrics.subTitle : KkMetrics.rootTitle;
   final text = Text(
     title,
     style: theme.textTheme.headlineMedium?.copyWith(
-      fontSize: KkMetrics.rootTitle,
-      height: 40 / KkMetrics.rootTitle,
-      fontWeight: FontWeight.w700,
-      letterSpacing: -0.4,
+      fontSize: size,
+      height: (fluent ? 36 : 40) / size,
+      fontWeight: fluent ? FontWeight.w600 : FontWeight.w700,
+      letterSpacing: fluent ? 0 : -0.4,
       color: theme.colorScheme.onSurface,
     ),
   );

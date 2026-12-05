@@ -5,6 +5,9 @@ import 'package:keykey/app/ui/kk_pressable.dart';
 /// Kayıt ayrıntısındaki yuvarlak eylem: 52'lik daire (yüzey 2), içinde 22'lik
 /// simge, altında ad (12.5/600). Toplam genişlik 72 (tasarım belgesi,
 /// "Yuvarlak eylem düğmesi"). [selected] verilirse açılıp kapanan düğmedir.
+///
+/// Windows görünümünde ([KkGlass.fluent]) komut çubuğunun 32 piksellik,
+/// yalnızca simgeli düğmesi; ad ipucunda (`resources/docs/windows-gorunumu.md`).
 class KkRoundAction extends StatelessWidget {
   const new({
     required this.icon,
@@ -30,6 +33,33 @@ class KkRoundAction extends StatelessWidget {
     final ink = theme.colorScheme.onSurface.withValues(
       alpha: enabled ? 1 : 0.38,
     );
+    if (glass.fluent) {
+      return Semantics(
+        button: true,
+        enabled: enabled,
+        toggled: selected,
+        label: label,
+        onTap: onPressed,
+        excludeSemantics: true,
+        child: IconButton.outlined(
+          onPressed: onPressed,
+          tooltip: label,
+          icon: Icon(icon, size: 16),
+          isSelected: selected,
+          style: IconButton.styleFrom(
+            fixedSize: const Size.square(32),
+            minimumSize: const Size.square(32),
+            padding: EdgeInsets.zero,
+            foregroundColor: ink,
+            side: BorderSide(color: glass.border),
+            backgroundColor: selected ?? false ? glass.surface2 : null,
+            shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.all(Radius.circular(4)),
+            ),
+          ),
+        ),
+      );
+    }
     return SizedBox(
       width: 72,
       child: Semantics(

@@ -10,6 +10,7 @@ import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/core/platform/qr_image_reader.dart';
 import 'package:keykey/core/platform/web_links.dart';
 import 'package:keykey/core/platform/window_events.dart';
+import 'package:keykey/core/platform/window_frame.dart';
 import 'package:keykey/core/storage/vault_database.dart';
 import 'package:keykey/core/storage/vault_store.dart';
 import 'package:sodium/sodium_sumo.dart';
@@ -22,12 +23,14 @@ void main() {
     final services = androidPlatformServices();
     expect(services.capabilities, same(PlatformCapabilities.android));
     expect(services.windowEvents, isA<NoWindowEvents>());
+    expect(services.windowFrame, isA<NoWindowFrame>());
   });
 
   test('Windows servisleri Windows yetenekleriyle gelir', () {
     final services = windowsPlatformServices();
     expect(services.capabilities, same(PlatformCapabilities.windows));
     expect(services.windowEvents, isA<PigeonWindowEvents>());
+    expect(services.windowFrame, isA<PigeonWindowFrame>());
     expect(services.documents, isA<DesktopDocumentFiles>());
     expect(services.folders, isA<DesktopBackupFolders>());
     expect(

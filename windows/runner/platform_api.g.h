@@ -1474,6 +1474,13 @@ class WindowApi {
   // Pencere ekran görüntüsünde, kayıtta ve paylaşımda görünmez
   // (`WDA_EXCLUDEFROMCAPTURE`). Varsayılan açık.
   virtual std::optional<FlutterError> SetCaptureProtection(bool enabled) = 0;
+  // Başlık çubuğunun rengi (Windows 11, `DWMWA_CAPTION_COLOR` ve
+  // `DWMWA_TEXT_COLOR`) ve koyu çerçeve. Renkler 0xAARRGGBB. Tasarım:
+  // `resources/docs/windows-gorunumu.md`, "Pencere".
+  virtual std::optional<FlutterError> SetFrameColors(
+    int64_t caption,
+    int64_t text,
+    bool dark) = 0;
 
   // The codec used by WindowApi.
   static const ::flutter::StandardMessageCodec& GetCodec();

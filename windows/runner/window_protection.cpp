@@ -1,5 +1,6 @@
 #include "window_protection.h"
 
+#include <dwmapi.h>
 #include <wtsapi32.h>
 
 namespace keykey {
@@ -7,6 +8,23 @@ namespace {
 
 void Ignore() {}
 void IgnoreError(const FlutterError&) {}
+
+// Eski SDK başlıklarında olmayabilir (Windows 11, 22000).
+#ifndef DWMWA_CAPTION_COLOR
+#define DWMWA_CAPTION_COLOR 35
+#endif
+#ifndef DWMWA_TEXT_COLOR
+#define DWMWA_TEXT_COLOR 36
+#endif
+#ifndef DWMWA_USE_IMMERSIVE_DARK_MODE
+#define DWMWA_USE_IMMERSIVE_DARK_MODE 20
+#endif
+
+// Dart'ın 0xAARRGGBB rengi -> Windows'un 0x00BBGGRR rengi.
+COLORREF ToColorRef(int64_t argb) {
+  const auto value = static_cast<uint32_t>(argb);
+  return RGB((value >> 16) & 0xFF, (value >> 8) & 0xFF, value & 0xFF);
+}
 
 }  // namespace
 
@@ -43,6 +61,28 @@ std::optional<FlutterError> WindowProtection::SetCaptureProtection(
     return FlutterError("affinity-failed");
   }
   return std::nullopt;
+}
+
+std::optional<FlutterError> WindowProtection::SetFrameColors(int64_t caption,
+                                                             int64_t text,
+                                                             bool dark) {
+  caption_ = ToColorRef(caption);
+  text_ = ToColorRef(text);
+  dark_ = dark ? TRUE : FALSE;
+  ReapplyFrame();
+  // Windows 10 renkleri desteklemez; hata değil, sistem çubuğu kalır.
+  return std::nullopt;
+}
+
+bool WindowProtection::ReapplyFrame() {
+  if (!caption_) return false;
+  DwmSetWindowAttribute(window_, DWMWA_USE_IMMERSIVE_DARK_MODE, &dark_,
+                        sizeof(dark_));
+  COLORREF caption = *caption_;
+  DwmSetWindowAttribute(window_, DWMWA_CAPTION_COLOR, &caption,
+                        sizeof(caption));
+  DwmSetWindowAttribute(window_, DWMWA_TEXT_COLOR, &text_, sizeof(text_));
+  return true;
 }
 
 void WindowProtection::OnMessage(UINT message, WPARAM wparam, LPARAM lparam) {

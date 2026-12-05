@@ -6,6 +6,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:keykey/app/router.dart';
+import 'package:keykey/app/ui/fluent_nav_pane.dart';
 import 'package:keykey/core/network/pwned_passwords_client.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/features/authenticator/application/otp_import.dart';
@@ -147,17 +148,30 @@ void main() {
     }
   }
 
+  // Windows fareyle kullanılır: Fluent'in denetimleri 32 piksel, gezinme
+  // satırları 36. Dokunmatik 48 kuralı yerine WCAG 2.5.8'in 24 pikseli.
+  const desktopTapTargetGuideline = MinimumTapTargetGuideline(
+    size: Size(24, 24),
+    link: 'https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum',
+  );
+
   Future<void> checkGuidelines(
     WidgetTester tester, {
     required String location,
     required double scale,
+    bool desktop = false,
   }) async {
     final context = tester.element(find.byType(Scaffold).last);
     // Denetimin gerçekten istenen ekranda ve yazı boyutunda yapıldığı.
     expect(GoRouter.of(context).state.matchedLocation, location);
     expect(MediaQuery.textScalerOf(context).scale(10), 10 * scale);
     final handle = tester.ensureSemantics();
-    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(
+      tester,
+      meetsGuideline(
+        desktop ? desktopTapTargetGuideline : androidTapTargetGuideline,
+      ),
+    );
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     await expectLater(tester, meetsGuideline(textContrastGuideline));
     handle.dispose();
@@ -331,8 +345,13 @@ void main() {
           );
           GoRouter.of(tester.element(find.byType(Scaffold).first)).go(route);
           await settle(tester);
-          expect(find.byType(NavigationRail), findsOneWidget);
-          await checkGuidelines(tester, location: route, scale: scale);
+          expect(find.byType(FluentNavPane), findsOneWidget);
+          await checkGuidelines(
+            tester,
+            location: route,
+            scale: scale,
+            desktop: true,
+          );
         });
       }
 

@@ -29,10 +29,21 @@ class KkGlass extends ThemeExtension<KkGlass> {
     required this.glow,
     required this.good,
     required this.warn,
+    this._layer,
+    this.fluent = false,
   });
+
+  /// Windows görünümü (`resources/docs/windows-gorunumu.md`): zemin düz,
+  /// ışık ve cam yok; parçalar Fluent ölçülerine geçer.
+  final bool fluent;
 
   /// Zeminin düz rengi: ekranın arkası.
   final Color ground;
+
+  /// Windows'ta içerik katmanı: gezinme bölmesinin yanındaki, zeminden bir
+  /// ton açık yüzey (Fluent'in "layer"ı). Telefonda zeminle aynı.
+  Color get layer => _layer ?? ground;
+  final Color? _layer;
 
   /// Yüzey: grup kutusu, durum kartı ve düz alt pencereler. Saydam değil.
   final Color fill;
@@ -114,6 +125,7 @@ class KkGlass extends ThemeExtension<KkGlass> {
     Color c(Color a, Color b) => Color.lerp(a, b, t)!;
     return KkGlass(
       ground: c(ground, other.ground),
+      layer: c(layer, other.layer),
       fill: c(fill, other.fill),
       surface2: c(surface2, other.surface2),
       raised: c(raised, other.raised),
@@ -134,6 +146,7 @@ class KkGlass extends ThemeExtension<KkGlass> {
       glow: c(glow, other.glow),
       good: c(good, other.good),
       warn: c(warn, other.warn),
+      fluent: t < 0.5 ? fluent : other.fluent,
     );
   }
 }

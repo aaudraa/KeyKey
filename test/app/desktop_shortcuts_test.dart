@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:keykey/app/router.dart';
-import 'package:keykey/app/ui/add_panel.dart';
+import 'package:keykey/app/ui/fluent_nav_pane.dart';
 import 'package:keykey/app/ui/kk_split_view.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
@@ -133,23 +133,24 @@ void main() {
     expect(find.byType(LoginEditScreen), findsOneWidget);
   });
 
-  testWidgets('Ctrl+N Kasa özetinde ve Ana sayfada "+" panelini açıyor', (
+  testWidgets('Ctrl+N Kasa özetinde ve Ana sayfada Yeni menüsünü açıyor', (
     tester,
   ) async {
     await pump(tester);
     await tester.tap(_railLabel('Kasa'));
     await tester.pumpAndSettle();
     expect(find.byType(KasaScreen), findsOneWidget);
+    // Windows'ta "+" paneli yerine bölmedeki **+ Yeni** menüsü.
     await press(tester, LogicalKeyboardKey.keyN);
-    expect(find.byType(AddPanel), findsOneWidget);
+    expect(find.text('Güçlü parola üret'), findsOneWidget);
     expect(find.byType(LoginEditScreen), findsNothing);
     await press(tester, LogicalKeyboardKey.escape, control: false);
-    expect(find.byType(AddPanel), findsNothing);
+    expect(find.text('Güçlü parola üret'), findsNothing);
 
     await tester.tap(_railLabel('Ana sayfa'));
     await tester.pumpAndSettle();
     await press(tester, LogicalKeyboardKey.keyN);
-    expect(find.byType(AddPanel), findsOneWidget);
+    expect(find.text('Güçlü parola üret'), findsOneWidget);
   });
 
   testWidgets('Kartlar listesinde Ctrl+N yeni kart; solda kartlar', (
@@ -412,7 +413,7 @@ void main() {
     testWidgets('$tab: liste bitince Tab yan menüye dönüyor', (tester) async {
       await pump(tester);
       await openList(tester, tab);
-      final rail = find.byType(NavigationRail);
+      final rail = find.byType(FluentNavPane);
       var reachedRail = false;
       var leftRail = false;
       for (var i = 0; i < 30 && !reachedRail; i++) {
@@ -443,10 +444,8 @@ void main() {
 }
 
 /// Yan menüdeki sekme adı; ekranın başlığı da aynı adı taşıyor.
-Finder _railLabel(String label) => find.descendant(
-  of: find.byType(NavigationRail),
-  matching: find.text(label),
-);
+Finder _railLabel(String label) =>
+    find.descendant(of: find.byType(FluentNavPane), matching: find.text(label));
 
 /// Yan menüden Kasa'ya (etkin sekmede bir üst ekrana döner), oradan soldaki
 /// Kasa özetinde [label] listesine.

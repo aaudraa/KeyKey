@@ -14,6 +14,9 @@ import 'package:keykey/app/ui/kk_pressable.dart';
 /// başlık ve alt yazı tek satırda kesilir. Telefonun yazı boyutu büyüyünce
 /// kart da büyür, yoksa metin kesilir (erişilebilirlik). Arkasını
 /// bulanıklaştırmaz; liste takılmadan kayar.
+///
+/// Windows görünümünde ([KkGlass.fluent]) satır sıkıdır: varsayılan boyda
+/// [fluentHeight], baştaki görsel 32 piksel (`windows-gorunumu.md`).
 class KkCard extends StatefulWidget {
   const new({
     required this.title,
@@ -28,8 +31,15 @@ class KkCard extends StatefulWidget {
     this.flash = false,
     this.selected,
     this.longPressHint,
+    this.onSecondaryTapUp,
     super.key,
   });
+
+  /// Windows görünümünde varsayılan satır boyu.
+  static const double fluentHeight = 48;
+
+  /// Sağ tık (Windows'ta satırın menüsü).
+  final GestureTapUpCallback? onSecondaryTapUp;
 
   /// Toplu seçimde satırın durumu; seçim modu dışında `null`. Seçili satır
   /// hafif vurgulanır, ekran okuyucu "seçili" der.
@@ -131,6 +141,16 @@ class _KkCardState extends State<KkCard> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final fluent = KkGlass.of(context).fluent;
+    final minHeight = fluent && widget.minHeight == KkMetrics.cardHeight
+        ? KkCard.fluentHeight
+        : widget.minHeight;
+    final leading = widget.leading == null || !fluent
+        ? widget.leading
+        : SizedBox.square(
+            dimension: 32,
+            child: FittedBox(child: widget.leading),
+          );
 
     final Widget texts = Column(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -138,7 +158,7 @@ class _KkCardState extends State<KkCard> with SingleTickerProviderStateMixin {
       children: [
         DefaultTextStyle.merge(
           style: theme.textTheme.titleSmall?.copyWith(
-            fontSize: KkMetrics.cardTitle,
+            fontSize: fluent ? 14 : KkMetrics.cardTitle,
             fontWeight: FontWeight.w600,
           ),
           maxLines: 1,
@@ -148,7 +168,7 @@ class _KkCardState extends State<KkCard> with SingleTickerProviderStateMixin {
         if (widget.subtitle != null)
           DefaultTextStyle.merge(
             style: theme.textTheme.bodySmall?.copyWith(
-              fontSize: KkMetrics.cardSubtitle,
+              fontSize: fluent ? 12 : KkMetrics.cardSubtitle,
               color: theme.colorScheme.onSurfaceVariant,
             ),
             maxLines: 1,
@@ -160,17 +180,14 @@ class _KkCardState extends State<KkCard> with SingleTickerProviderStateMixin {
 
     final content = Padding(
       padding: EdgeInsetsDirectional.only(
-        start: widget.leading == null ? 16 : 11,
+        start: leading == null ? 16 : 11,
         end: widget.trailing == null ? 16 : 4,
         top: 3,
         bottom: 3,
       ),
       child: Row(
         children: [
-          if (widget.leading != null) ...[
-            widget.leading!,
-            const SizedBox(width: 12),
-          ],
+          if (leading != null) ...[leading, const SizedBox(width: 12)],
           Expanded(child: texts),
           ?widget.trailing,
         ],
@@ -208,8 +225,9 @@ class _KkCardState extends State<KkCard> with SingleTickerProviderStateMixin {
             borderRadius: radius,
             onTap: widget.onTap,
             onLongPress: widget.onLongPress,
+            onSecondaryTapUp: widget.onSecondaryTapUp,
             child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: widget.minHeight),
+              constraints: BoxConstraints(minHeight: minHeight),
               child: content,
             ),
           ),

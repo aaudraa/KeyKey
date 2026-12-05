@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:keykey/app/last_saved.dart';
@@ -13,6 +15,7 @@ import 'package:keykey/features/vault/data/card_content.dart';
 import 'package:keykey/features/vault/data/card_number.dart';
 import 'package:keykey/features/vault/data/login_repository.dart';
 import 'package:keykey/features/vault/data/vault_record_repository.dart';
+import 'package:keykey/features/vault/presentation/login_context_menu.dart';
 import 'package:keykey/features/vault/presentation/login_ids.dart';
 import 'package:keykey/features/vault/presentation/vault_screen.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
@@ -124,6 +127,12 @@ class LoginTile extends ConsumerWidget {
       onTap: selection != null
           ? selection.onToggle
           : () => kkOpenItem(context, AppRoutes.vaultItem(idHex)),
+      // Windows: sağ tık menüsü (toplu seçimde yok).
+      onSecondaryTapUp: glass.fluent && selection == null
+          ? (details) => unawaited(
+              showLoginContextMenu(context, ref, item, details.globalPosition),
+            )
+          : null,
     );
   }
 }

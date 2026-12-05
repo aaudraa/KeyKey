@@ -4066,6 +4066,46 @@ void WindowApi::SetUp(
       channel.SetMessageHandler(nullptr);
     }
   }
+  {
+    BasicMessageChannel<> channel(binary_messenger, "dev.flutter.pigeon.keykey.WindowApi.setFrameColors" + prepended_suffix, &GetCodec());
+    if (api != nullptr) {
+      channel.SetMessageHandler([api](const EncodableValue& message, const ::flutter::MessageReply<EncodableValue>& reply) {
+        try {
+          const auto& args = std::get<EncodableList>(message);
+          const auto& encodable_caption_arg = args.at(0);
+          if (encodable_caption_arg.IsNull()) {
+            reply(WrapError("caption_arg unexpectedly null."));
+            return;
+          }
+          const int64_t caption_arg = encodable_caption_arg.LongValue();
+          const auto& encodable_text_arg = args.at(1);
+          if (encodable_text_arg.IsNull()) {
+            reply(WrapError("text_arg unexpectedly null."));
+            return;
+          }
+          const int64_t text_arg = encodable_text_arg.LongValue();
+          const auto& encodable_dark_arg = args.at(2);
+          if (encodable_dark_arg.IsNull()) {
+            reply(WrapError("dark_arg unexpectedly null."));
+            return;
+          }
+          const auto& dark_arg = std::get<bool>(encodable_dark_arg);
+          std::optional<FlutterError> output = api->SetFrameColors(caption_arg, text_arg, dark_arg);
+          if (output.has_value()) {
+            reply(WrapError(output.value()));
+            return;
+          }
+          EncodableList wrapped;
+          wrapped.push_back(EncodableValue());
+          reply(EncodableValue(std::move(wrapped)));
+        } catch (const std::exception& exception) {
+          reply(WrapError(exception.what()));
+        }
+      });
+    } else {
+      channel.SetMessageHandler(nullptr);
+    }
+  }
 }
 
 EncodableValue WindowApi::WrapError(std::string_view error_message) {
