@@ -126,14 +126,14 @@ Not denetimi yalnızca kasa açıkken yapılan eşitlemede çalışır (notu aç
 
 Silme, cihazı ilk kurulum hâline döndürür:
 
-- kasa veritabanı (kayıtlar, ayarlar, silme kayıtları, cihaz sırları: Windows'taki Google izni, son kullanılanlar, `senkron-acildi`) güvenli silmeyle temizlenir ve dosyası silinir,
+- kasa veritabanının bütün tabloları (üst bilgi, kayıtlar ve ayarlar, silme kayıtları, parmak izi yuvası, cihaz sırları: Windows'taki Google izni, son kullanılanlar, `senkron-acildi`; hatalı parola sayacı) **tek bir işlemde** güvenli silmeyle (`secure_delete`) boşaltılır. Dosya silinmez: Android'de otomatik doldurma motoru aynı dosyayı açık tutabilir; üst bilgisi olmayan kasa her yerde "kurulmamış" sayılır,
 - parmak izi (Android Keystore) ve Windows Hello anahtarı silinir,
 - bellekteki oturum kapanır, uygulama kasa kurma ya da senkrondan kurma ekranına döner,
-- ilk açılışta gösterilen ekran "Bu cihazdaki kasa başka bir cihazdan silindi" der (kasa kalmadığı için bilgi kasa dışında, şifresiz ve içerik taşımadan, yalnızca bir bayrak olarak tutulur).
+- kurulum ekranı "Bu cihazdaki kasa başka bir cihazdan silindi" der (kasa kalmadığı için bilgi kasa dışında, şifresiz ve içerik taşımadan, yalnızca bir bayrak olarak tutulur).
 
 Kalanlar: kullanıcının seçtiği klasördeki otomatik yedekler, kullanım koşullarının kabulü ve tanıtımın görüldüğü bilgisi (kasa içeriği değildir). Android'in otomatik doldurma ve passkey hizmetleri kasayı okuyarak çalıştığı için kasa gidince boş döner.
 
-Silme yarıda kalırsa (dosya kilitli, uygulama kapandı) bir sonraki açılışta bayrak görülür ve silme tamamlanır: bayrak silmeden önce yazılır.
+Boşaltma tek işlem olduğu için yarıda kalmaz: ya hepsi silinir ya hiçbiri (o zaman not klasörde durduğundan sonraki eşitleme yeniden dener). Parmak izi ya da Windows Hello anahtarı işlemden sonra silinir; silinemezse sarılmış yuva gittiği için hiçbir şey açamaz. "Başka cihazdan silindi" bayrağı kasa dışında küçük bir dosyadadır (koşul kabulü gibi) ve yalnızca bilgi içindir; silmeden önce yazılır, kasa kurulunca silinir.
 
 ### Durma bilgisi
 
@@ -181,7 +181,7 @@ Güvenlik tasarımının alt anahtar tablosuna `keykey/v1/sync-stop`, senkron b�
 - **Arayüz:** Kaldır ve Senkronu kapat pencerelerinin yeni metinleri ve kutusu; "hepsi" seçilince dosya kutusunun kilitlenmesi; erişilebilirlik (ekran okuyucu etiketleri).
 - **Kripto:** notun AD'si ve anahtarı; başka bağlamın anahtarıyla açılmaması.
 - **Tazelik:** `targets` zamanı `senkron-acildi`'den önceyse not uygulanmaz (yeniden konan eski not); sonraysa uygulanır; sır yoksa uygulanır; `targets` dışındaki cihaz `wipe` notunda yalnızca durur.
-- **Silme:** kasa veritabanı, cihaz sırları, parmak izi ve Windows Hello anahtarı gider; uygulama ilk kurulum ekranına döner ve "başka bir cihazdan silindi" der; yarıda kalan silme sonraki açılışta tamamlanır; otomatik yedekler, koşul kabulü ve tanıtım bilgisi kalır.
+- **Silme:** kasa veritabanı, cihaz sırları, parmak izi ve Windows Hello anahtarı gider; uygulama ilk kurulum ekranına döner ve "başka bir cihazdan silindi" der; boşaltma tek işlemdir (yarıda kalmaz); otomatik yedekler, koşul kabulü ve tanıtım bilgisi kalır.
 - **Ayarlar:** bölüm başlıkları ve sırası tablodaki gibi; satırlar eksiksiz (her satır yeni yerinde bulunur); Windows'ta otomatik doldurma bölümü yok.
 - **Gerçek cihaz:** telefon ve Windows arasında Drive'la iki senaryo (Kaldır, Bütün cihazlarda kapat), proje sahibiyle.
 
