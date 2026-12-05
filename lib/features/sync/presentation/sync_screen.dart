@@ -140,7 +140,7 @@ class SyncSection extends ConsumerWidget {
       children: [
         ListTile(
           leading: const KkIconBox(icon: Icons.cloud_sync_rounded),
-          title: Text(l10n.syncTitle),
+          title: Text(l10n.syncRowTitle),
           subtitle: subtitle,
           trailing: const Icon(Icons.chevron_right_rounded),
           enabled: settings != null,

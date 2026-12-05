@@ -1232,7 +1232,7 @@
   "@introTourOtp": {
     "description": "Intro page 3: caption next to the 2FA tab icon."
   },
-  "introTourSettings": "Backup, autofill and theme",
+  "introTourSettings": "Lock, backup, sync and theme",
   "@introTourSettings": {
     "description": "Intro page 3: caption next to the settings tab icon."
   },
@@ -1272,13 +1272,21 @@
   "@settingsShowIntro": {
     "description": "Settings row in About that replays the intro."
   },
-  "settingsGroupSecurity": "Security",
-  "@settingsGroupSecurity": {
-    "description": "Settings group header for password, fingerprint and locking."
+  "settingsGroupLock": "Lock",
+  "@settingsGroupLock": {
+    "description": "Settings group header for password, recovery key, fingerprint and locking."
   },
-  "settingsGroupBackup": "Backup and transfer",
+  "settingsGroupPrivacy": "Privacy",
+  "@settingsGroupPrivacy": {
+    "description": "Settings group header for 2FA verification and the plain keyboard."
+  },
+  "settingsGroupBackup": "Backup",
   "@settingsGroupBackup": {
-    "description": "Settings group header for backup, restore, import and export."
+    "description": "Settings group header for automatic backup and restore."
+  },
+  "settingsGroupTransfer": "Import and export",
+  "@settingsGroupTransfer": {
+    "description": "Settings group header for importing and exporting."
   },
   "settingsGroupAutofill": "Autofill",
   "@settingsGroupAutofill": {
@@ -3473,7 +3481,11 @@
       }
     }
   },
-  "settingsGroupSync": "Across devices",
+  "settingsGroupSync": "Sync",
+  "syncRowTitle": "Sync across devices",
+  "@syncRowTitle": {
+    "description": "Settings row under the Sync group that opens the sync screen."
+  },
   "@settingsGroupSync": {
     "description": "Settings group that holds the sync row."
   },

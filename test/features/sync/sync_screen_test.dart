@@ -109,7 +109,10 @@ void main() {
       tester,
     ) async {
       await openSync(tester, route: AppRoutes.settings);
-      await tester.scrollUntilVisible(find.text('Senkron'), 200);
+      await tester.scrollUntilVisible(
+        find.text('Cihazlar arası eşitleme'),
+        200,
+      );
       expect(
         find.text(
           'Kapalı. Kasayı Google Drive ya da kendi WebDAV sunucun '
@@ -117,7 +120,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      await tester.tap(find.text('Senkron'));
+      await tester.tap(find.text('Cihazlar arası eşitleme'));
       await tester.pumpAndSettle();
       expect(find.text('Nereyle eşitlensin?'), findsOneWidget);
     });

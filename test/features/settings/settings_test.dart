@@ -211,24 +211,109 @@ void main() {
       expect(tester.getRect(bar), before);
     });
 
-    testWidgets('ayarlar dört grup başlığını gösterir', (tester) async {
-      await pumpSettings(tester);
+    List<String> sectionTitles(WidgetTester tester) => [
+      for (final section in tester.widgetList<KkSection>(
+        find.descendant(
+          of: find.byType(SettingsScreen),
+          matching: find.byType(KkSection, skipOffstage: false),
+        ),
+      ))
+        section.title,
+    ];
 
-      for (final title in [
-        'Güvenlik',
-        'Yedek ve aktarım',
-        'Otomatik doldurma',
-        'Hakkında',
-      ]) {
-        final header = find.text(title);
-        await tester.scrollUntilVisible(header, 200);
-        expect(header, findsOneWidget);
+    void expectRowsUnder(
+      WidgetTester tester,
+      String section,
+      List<String> rows,
+    ) {
+      final box = find.ancestor(
+        of: find.text(section, skipOffstage: false),
+        matching: find.byType(KkSection, skipOffstage: false),
+      );
+      for (final row in rows) {
         expect(
-          tester.getSemantics(header).flagsCollection.isHeader,
+          find.descendant(
+            of: box,
+            matching: find.text(row, skipOffstage: false),
+          ),
+          findsOneWidget,
+          reason: '$row → $section',
+        );
+      }
+    }
+
+    testWidgets('Android: bölümler sırayla, satırlar yerinde', (tester) async {
+      await pumpSettings(tester);
+      expect(sectionTitles(tester), [
+        'Kilit',
+        'Gizlilik',
+        'Otomatik doldurma',
+        'Yedek',
+        'Senkron',
+        'İçe ve dışa aktar',
+        'Görünüm',
+        'Hakkında',
+      ]);
+      expectRowsUnder(tester, 'Kilit', [
+        'Ana parolayı değiştir',
+        'Yeni kurtarma anahtarı',
+        'Arka planda kilitlenme',
+        'Şimdi kilitle',
+      ]);
+      expectRowsUnder(tester, 'Gizlilik', [
+        '2FA kodlarını göstermeden önce doğrula',
+        'Gizli olmayan kutularda normal klavye',
+      ]);
+      expectRowsUnder(tester, 'Otomatik doldurma', [
+        'Doldurduktan sonra 2FA kodunu kopyala',
+        'Uygulamanın sitesini internetten doğrula',
+      ]);
+      expectRowsUnder(tester, 'Yedek', ['Yedekten geri yükle']);
+      expectRowsUnder(tester, 'Senkron', ['Cihazlar arası eşitleme']);
+      expectRowsUnder(tester, 'İçe ve dışa aktar', [
+        'İçe aktar',
+        '2FA hesaplarını içe aktar',
+        'Şifresiz dışa aktar',
+      ]);
+      expectRowsUnder(tester, 'Görünüm', ['Tema']);
+      expectRowsUnder(tester, 'Hakkında', ['Sürüm', 'Lisanslar']);
+
+      for (final title in sectionTitles(tester)) {
+        final header = find.descendant(
+          of: find.byType(SettingsScreen),
+          matching: find.text(title, skipOffstage: false),
+        );
+        await tester.scrollUntilVisible(header.first, 200);
+        expect(
+          tester.getSemantics(header.first).flagsCollection.isHeader,
           isTrue,
           reason: title,
         );
       }
+    });
+
+    testWidgets('Windows: otomatik doldurma bölümü yok', (tester) async {
+      await pumpKeyKey(
+        tester,
+        status: VaultOpen(service.newSession()),
+        service: service,
+        extraOverrides: [
+          platformCapabilitiesProvider.overrideWithValue(
+            PlatformCapabilities.windows,
+          ),
+        ],
+      );
+      await tester.tap(find.byIcon(Icons.settings_outlined));
+      await tester.pumpAndSettle();
+      expect(sectionTitles(tester), [
+        'Kilit',
+        'Gizlilik',
+        'Yedek',
+        'Senkron',
+        'İçe ve dışa aktar',
+        'Görünüm',
+        'Hakkında',
+      ]);
     });
 
     testWidgets('parmak izi satırında açıklama satırda değil, (i) ile '
