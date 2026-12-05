@@ -3174,7 +3174,7 @@
       }
     }
   },
-  "syncRemoveBody": "That device's file is deleted from the server. If the device is still in use it uploads its file again at its next sync. To stop a lost or stolen device, revoke its app password on the server. KeyKey cannot reach copies in the server's file history or trash.",
+  "syncRemoveBody": "That device turns off sync at its next sync and its file is deleted from the server. It does not stop unless it opens its vault and goes online; to stop it for certain, remove KeyKey's access in your Google account or revoke that device's app password on the server.",
   "@syncRemoveBody": {
     "description": "Body of the remove-phone sheet."
   },
@@ -3412,6 +3412,63 @@
     "description": "Shown when another device stopped sync on this one.",
     "placeholders": {
       "device": {
+        "type": "String"
+      }
+    }
+  },
+  "syncKeepData": "Keep the data on the device",
+  "@syncKeepData": {
+    "description": "Remove dialog option: the stopped device keeps its vault."
+  },
+  "syncWipeData": "Erase the data on the device",
+  "@syncWipeData": {
+    "description": "Remove dialog option: the stopped device erases its vault."
+  },
+  "syncWipeDataHelp": "When the device stops, its vault (entries, settings, fingerprint or Windows Hello) is erased and it returns to the first setup screen. Automatic backups in the folder you chose are not deleted.",
+  "@syncWipeDataHelp": {
+    "description": "Shown under the erase option in the remove dialog."
+  },
+  "syncRemoveWipeConfirm": "Remove and erase data",
+  "@syncRemoveWipeConfirm": {
+    "description": "Confirm button of the remove dialog when erase is chosen."
+  },
+  "syncRemoveFileOnly": "The device's file was deleted, but the device could not be read, so it could not be stopped.",
+  "@syncRemoveFileOnly": {
+    "description": "Snack after removing a device whose file could not be opened."
+  },
+  "syncTurnOffEverywhere": "Turn off on all devices",
+  "@syncTurnOffEverywhere": {
+    "description": "Checkbox in the turn-off dialog."
+  },
+  "syncTurnOffEverywhereHelp": "The other devices turn off sync at their next sync. Each device keeps its own entries.",
+  "@syncTurnOffEverywhereHelp": {
+    "description": "Help under the turn-off-everywhere checkbox."
+  },
+  "syncWipeOthers": "Erase the data on the other devices",
+  "@syncWipeOthers": {
+    "description": "Turn-off-everywhere option: other devices erase their vaults."
+  },
+  "syncKeepOthers": "Keep the data on the other devices",
+  "@syncKeepOthers": {
+    "description": "Turn-off-everywhere option: other devices keep their vaults."
+  },
+  "syncWipeOthersHelp": "When the other devices stop, their vaults (entries, settings, fingerprint or Windows Hello) are erased and they return to the first setup screen. Automatic backups in the folder you chose are not deleted.",
+  "@syncWipeOthersHelp": {
+    "description": "Shown under the erase option in the turn-off dialog."
+  },
+  "syncTurnOffNotNotified": "Sync is off; the other devices could not be told.",
+  "@syncTurnOffNotNotified": {
+    "description": "Snack when the stop note could not be written."
+  },
+  "syncTurnOffSomeLeft": "Sync is off; some files on the server could not be deleted.",
+  "@syncTurnOffSomeLeft": {
+    "description": "Snack when some sync files could not be deleted."
+  },
+  "syncStoppedAt": "{date}",
+  "@syncStoppedAt": {
+    "description": "Date under the sync-stopped box; the date is already formatted.",
+    "placeholders": {
+      "date": {
         "type": "String"
       }
     }

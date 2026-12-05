@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:keykey/app/router.dart';
 import 'package:keykey/app/secret_field.dart';
 import 'package:keykey/app/ui/kk_backdrop.dart';
@@ -13,6 +14,7 @@ import 'package:keykey/app/ui/kk_glass.dart';
 import 'package:keykey/app/ui/kk_section.dart';
 import 'package:keykey/app/ui/kk_sheet.dart';
 import 'package:keykey/app/ui/kk_snack.dart';
+import 'package:keykey/app/ui/kk_status_card.dart';
 import 'package:keykey/core/backup/backup_codec.dart';
 import 'package:keykey/core/network/secure_url.dart';
 import 'package:keykey/core/network/sync_transport.dart';
@@ -66,10 +68,31 @@ class _SyncSetupFormState extends ConsumerState<SyncSetupForm> {
   /// Google Play hizmetleri var mı; öğrenilene kadar `null`.
   bool? _driveAvailable;
 
+  /// Senkronu başka bir cihaz durdurduysa kim ve ne zaman; kurulumun üstünde
+  /// gösterilir, senkron açılınca ya da ✕ ile silinir.
+  SyncStopped? _stopped;
+
   @override
   void initState() {
     super.initState();
     unawaited(_checkDrive());
+    unawaited(_readStopped());
+  }
+
+  Future<void> _readStopped() async {
+    final vault = ref.read(vaultControllerProvider);
+    if (widget.newPhone || vault is! VaultOpen) return;
+    final stopped = await ref
+        .read(syncMarksProvider)(vault.session)
+        .readStopped();
+    if (mounted) setState(() => _stopped = stopped);
+  }
+
+  Future<void> _dismissStopped() async {
+    final vault = ref.read(vaultControllerProvider);
+    if (vault is! VaultOpen) return;
+    setState(() => _stopped = null);
+    await ref.read(syncMarksProvider)(vault.session).clearStopped();
   }
 
   Future<void> _checkDrive() async {
@@ -353,6 +376,7 @@ class _SyncSetupFormState extends ConsumerState<SyncSetupForm> {
     final theme = Theme.of(context);
     final available = _driveAvailable;
     final error = _error;
+    final stopped = _stopped;
     return KkScaffold(
       appBar: kkAppBar(
         context,
@@ -366,6 +390,21 @@ class _SyncSetupFormState extends ConsumerState<SyncSetupForm> {
           16 + MediaQuery.paddingOf(context).bottom,
         ),
         children: [
+          if (stopped != null) ...[
+            KkStatusCard(
+              tone: KkTone.warn,
+              icon: Icons.cloud_off_rounded,
+              title: l10n.syncStoppedBy(stopped.byName ?? stopped.by),
+              subtitle: l10n.syncStoppedAt(
+                DateFormat.yMMMd(
+                  Localizations.localeOf(context).toLanguageTag(),
+                ).add_Hm().format(stopped.at.toLocal()),
+              ),
+              onClose: () => unawaited(_dismissStopped()),
+              closeLabel: l10n.addClose,
+            ),
+            const SizedBox(height: 12),
+          ],
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: GlassSurface(

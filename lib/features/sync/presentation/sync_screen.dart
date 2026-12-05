@@ -12,6 +12,7 @@ import 'package:keykey/app/ui/kk_snack.dart';
 import 'package:keykey/core/network/sync_transport.dart';
 import 'package:keykey/core/platform/drive_auth.dart';
 import 'package:keykey/core/vault/vault_session.dart';
+import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/settings/application/settings_controller.dart';
 import 'package:keykey/features/settings/data/app_settings.dart';
 import 'package:keykey/features/sync/application/sync_controller.dart';
@@ -301,15 +302,17 @@ class _TurnOffSection extends ConsumerWidget {
     final snack = kkSnackFor(context);
     final sync = ref.read(settingsControllerProvider)?.sync;
     if (sync == null) return;
-    final deleteFile = await _confirmTurnOff(
+    final choice = await _confirmTurnOff(
       context,
       drive: sync is DriveSyncSettings,
     );
-    if (deleteFile == null) return;
+    if (choice == null) return;
     // Ayar silinince bu bölüm ağaçtan kalkar; gerekenler önceden alınır.
     final service = ref.read(syncServiceProvider);
     final controller = ref.read(syncControllerProvider.notifier);
     final driveAuth = ref.read(driveAuthProvider);
+    final vault = ref.read(vaultControllerProvider);
+    if (choice.everywhere && vault is! VaultOpen) return;
     // Önce ayar silinir ki yeni eşitleme başlamasın; süren eşitleme kendi
     // dosyasını yükleyebileceği için dosya o bittikten sonra silinir.
     try {
@@ -318,28 +321,61 @@ class _TurnOffSection extends ConsumerWidget {
       return;
     }
     await controller.whenIdle();
-    var deleted = true;
-    if (deleteFile) {
+    final String message;
+    if (choice.everywhere) {
+      // Kendi dosyası da öteki dosyalarla birlikte silinir.
+      // Tasarım: resources/docs/senkron-durdurma.md, "Bütün cihazlarda kapat".
+      CloseEverywhereOutcome outcome;
       try {
-        await service.deleteOwnFile(sync);
+        outcome = await service.closeEverywhere(
+          (vault as VaultOpen).session,
+          sync,
+          wipe: choice.wipe,
+        );
       } on Exception {
-        deleted = false;
+        outcome = const CloseEverywhereOutcome(
+          notified: false,
+          allDeleted: false,
+        );
       }
+      message = !outcome.notified
+          ? l10n.syncTurnOffNotNotified
+          : outcome.allDeleted
+          ? l10n.syncDisabled
+          : l10n.syncTurnOffSomeLeft;
+    } else {
+      var deleted = true;
+      if (choice.deleteFile) {
+        try {
+          await service.deleteOwnFile(sync);
+        } on Exception {
+          deleted = false;
+        }
+      }
+      message = deleted ? l10n.syncDisabled : l10n.syncDeleteFailed;
     }
     // Masaüstünde saklanan Google izni bu cihazda silinir; Google'da iptal
     // edilmez (resources/docs/windows.md, "Bağlantıyı kesme").
     if (sync is DriveSyncSettings) await driveAuth.forget(sync.account);
-    snack(deleted ? l10n.syncDisabled : l10n.syncDeleteFailed);
+    snack(message);
   }
 }
 
-/// Kapatma penceresi: onaylanırsa dosyanın da silinip silinmeyeceği,
-/// vazgeçilirse `null`. [drive] ise Google erişiminin neden kaldırılmadığı da
-/// söylenir.
-Future<bool?> _confirmTurnOff(BuildContext context, {required bool drive}) {
+/// Kapatma penceresinin seçimi. `everywhere` ise `deleteFile` her zaman
+/// `true`dur; `wipe` yalnızca `everywhere` ile anlamlıdır.
+typedef _TurnOffChoice = ({bool deleteFile, bool everywhere, bool wipe});
+
+/// Kapatma penceresi: onaylanırsa seçim, vazgeçilirse `null`. [drive] ise
+/// Google erişiminin neden kaldırılmadığı da söylenir.
+Future<_TurnOffChoice?> _confirmTurnOff(
+  BuildContext context, {
+  required bool drive,
+}) {
   final l10n = AppLocalizations.of(context);
   var deleteFile = true;
-  return showKkSheet<bool>(
+  var everywhere = false;
+  var wipe = false;
+  return showKkSheet<_TurnOffChoice>(
     context,
     builder: (context) {
       final theme = Theme.of(context);
@@ -372,15 +408,38 @@ Future<bool?> _confirmTurnOff(BuildContext context, {required bool drive}) {
               CheckboxListTile(
                 contentPadding: EdgeInsets.zero,
                 controlAffinity: ListTileControlAffinity.leading,
-                value: deleteFile,
+                value: deleteFile || everywhere,
                 title: Text(l10n.syncTurnOffDeleteFile),
-                onChanged: (value) =>
-                    setState(() => deleteFile = value ?? false),
+                // Bütün cihazlarda kapatılınca bütün dosyalar silinir.
+                onChanged: everywhere
+                    ? null
+                    : (value) => setState(() => deleteFile = value ?? false),
               ),
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                value: everywhere,
+                title: Text(l10n.syncTurnOffEverywhere),
+                subtitle: Text(l10n.syncTurnOffEverywhereHelp),
+                onChanged: (value) =>
+                    setState(() => everywhere = value ?? false),
+              ),
+              if (everywhere)
+                SyncWipeChoice(
+                  wipe: wipe,
+                  keepLabel: l10n.syncKeepOthers,
+                  wipeLabel: l10n.syncWipeOthers,
+                  wipeHelp: l10n.syncWipeOthersHelp,
+                  onChanged: (value) => setState(() => wipe = value),
+                ),
               const SizedBox(height: 16),
               FilledButton(
                 style: kkDangerButtonStyle(theme.colorScheme),
-                onPressed: () => Navigator.of(context).pop(deleteFile),
+                onPressed: () => Navigator.of(context).pop((
+                  deleteFile: deleteFile || everywhere,
+                  everywhere: everywhere,
+                  wipe: everywhere && wipe,
+                )),
                 child: Text(l10n.syncTurnOffConfirm),
               ),
               const SizedBox(height: 8),
@@ -394,6 +453,63 @@ Future<bool?> _confirmTurnOff(BuildContext context, {required bool drive}) {
       );
     },
   );
+}
+
+/// Durdurulan cihazdaki verilerin korunması ya da silinmesi: iki seçenek
+/// (varsayılan koru); "sil" seçiliyse altında silinecekler yazar.
+/// Tasarım: resources/docs/senkron-durdurma.md.
+class SyncWipeChoice extends StatelessWidget {
+  const new({
+    required this.wipe,
+    required this.keepLabel,
+    required this.wipeLabel,
+    required this.wipeHelp,
+    required this.onChanged,
+    super.key,
+  });
+
+  final bool wipe;
+  final String keepLabel;
+  final String wipeLabel;
+  final String wipeHelp;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return RadioGroup<bool>(
+      groupValue: wipe,
+      onChanged: (value) => onChanged(value ?? false),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          RadioListTile<bool>(
+            contentPadding: EdgeInsets.zero,
+            value: false,
+            title: Text(keepLabel),
+          ),
+          RadioListTile<bool>(
+            contentPadding: EdgeInsets.zero,
+            value: true,
+            title: Text(wipeLabel),
+          ),
+          if (wipe)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Semantics(
+                liveRegion: true,
+                child: Text(
+                  wipeHelp,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.error,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 /// Bilgi penceresi: tek "Tamam" düğmesi.

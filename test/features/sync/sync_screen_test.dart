@@ -255,6 +255,39 @@ void main() {
     });
   });
 
+  group('durma bilgisi', () {
+    testWidgets('kapalıyken kim kapattıysa yazıyor, ✕ ile kalkıyor', (
+      tester,
+    ) async {
+      marks.stopped = SyncStopped(
+        by: 'd4e5f6',
+        byName: 'Pixel 8',
+        at: DateTime(2026, 12, 5, 14, 30),
+      );
+      await openSync(tester);
+      expect(find.text('Senkron Pixel 8 cihazından kapatıldı'), findsOneWidget);
+      expect(find.textContaining('2026'), findsOneWidget);
+      await tester.tap(find.byTooltip('Kapat'));
+      await tester.pumpAndSettle();
+      expect(find.text('Senkron Pixel 8 cihazından kapatıldı'), findsNothing);
+      expect(marks.stopped, isNull);
+    });
+
+    testWidgets('adı yoksa kimliği yazıyor', (tester) async {
+      marks.stopped = SyncStopped(
+        by: 'd4e5f6',
+        at: DateTime(2026, 12, 5, 14, 30),
+      );
+      await openSync(tester);
+      expect(find.text('Senkron d4e5f6 cihazından kapatıldı'), findsOneWidget);
+    });
+
+    testWidgets('bilgi yoksa kutu yok', (tester) async {
+      await openSync(tester);
+      expect(find.textContaining('cihazından kapatıldı'), findsNothing);
+    });
+  });
+
   group('başka kasaya katılma', () {
     const warning =
         'Bu cihazın ana parolası ve kurtarma anahtarı artık geçmez; '
@@ -436,15 +469,191 @@ void main() {
       expect(find.text('0f0f0f cihazının dosyası okunamadı.'), findsOneWidget);
     });
 
-    testWidgets('Kaldır o telefonun dosyasını siliyor', (tester) async {
+    testWidgets('Kaldır o telefonun dosyasını siliyor, veriler korunuyor', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
       await openSync(tester);
       await tester.tap(find.text('Kaldır'));
       await tester.pumpAndSettle();
       expect(find.text('Pixel 8 kaldırılsın mı?'), findsOneWidget);
+      expect(
+        find.textContaining('bir sonraki eşitlemesinde senkronu kapatır'),
+        findsOneWidget,
+      );
+      // Varsayılan: koru. Seçenekler ekran okuyucuda seçili/seçili değil.
+      expect(
+        tester.getSemantics(find.text('Cihazdaki verileri koru')),
+        isSemantics(isChecked: true, isInMutuallyExclusiveGroup: true),
+      );
+      expect(
+        tester.getSemantics(find.text('Cihazdaki verileri sil')),
+        isSemantics(isChecked: false, isInMutuallyExclusiveGroup: true),
+      );
+      expect(find.text('Kaldır ve verileri sil'), findsNothing);
       await tester.tap(find.text('Kaldır').last);
       await tester.pumpAndSettle();
       expect(sync.removed, ['d4e5f6']);
+      expect(sync.removeWipes, [false]);
       expect(find.text('Cihaz kaldırıldı'), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets(
+      'Kaldır: sil seçilince düğme değişiyor, kasa silinsin deniyor',
+      (tester) async {
+        await openSync(tester);
+        await tester.tap(find.text('Kaldır'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Cihazdaki verileri sil'));
+        await tester.pumpAndSettle();
+        expect(
+          find.textContaining('ilk kurulum ekranına döner'),
+          findsOneWidget,
+        );
+        final confirm = find.widgetWithText(
+          FilledButton,
+          'Kaldır ve verileri sil',
+        );
+        expect(confirm, findsOneWidget);
+        // Yıkıcı renk: hata rengi.
+        final context = tester.element(confirm);
+        expect(
+          tester
+              .widget<FilledButton>(confirm)
+              .style
+              ?.backgroundColor
+              ?.resolve({}),
+          Theme.of(context).colorScheme.error,
+        );
+        await tester.tap(confirm);
+        await tester.pumpAndSettle();
+        expect(sync.removed, ['d4e5f6']);
+        expect(sync.removeWipes, [true]);
+      },
+    );
+
+    testWidgets('Kaldır: cihaz okunamazsa yalnızca dosya silindi deniyor', (
+      tester,
+    ) async {
+      sync.removeOutcome = RemoveOutcome.fileOnly;
+      await openSync(tester);
+      await tester.tap(find.text('Kaldır'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Kaldır').last);
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          'Cihazın dosyası silindi, ama cihaz okunamadığı için durdurulamadı.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('Bütün cihazlarda kapat: dosya kutusu kilitli, sil seçiliyor', (
+      tester,
+    ) async {
+      await openSync(tester);
+      await tester.scrollUntilVisible(find.text('Senkronu kapat'), 200);
+      await tester.tap(find.text('Senkronu kapat'));
+      await tester.pumpAndSettle();
+      expect(find.text('Öteki cihazlardaki verileri sil'), findsNothing);
+      await tester.tap(find.text('Bütün cihazlarda kapat'));
+      await tester.pumpAndSettle();
+      final box = tester.widget<CheckboxListTile>(
+        find.widgetWithText(
+          CheckboxListTile,
+          'Bu cihazın sunucudaki dosyasını da sil',
+        ),
+      );
+      expect(box.value, isTrue);
+      expect(box.onChanged, isNull);
+      expect(find.text('Öteki cihazlardaki verileri koru'), findsOneWidget);
+      await tester.tap(find.text('Öteki cihazlardaki verileri sil'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Kapat'));
+      await tester.pumpAndSettle();
+      expect(sync.closedEverywhere, [true]);
+      // Kendi dosyası da hepsiyle birlikte silinir; ayrıca silinmez.
+      expect(sync.removed, isEmpty);
+      expect(settings.settings.sync, isNull);
+      expect(find.text('Senkron kapatıldı'), findsOneWidget);
+    });
+
+    testWidgets('Bütün cihazlarda kapat: varsayılan koru', (tester) async {
+      await openSync(tester);
+      await tester.scrollUntilVisible(find.text('Senkronu kapat'), 200);
+      await tester.tap(find.text('Senkronu kapat'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Bütün cihazlarda kapat'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Kapat'));
+      await tester.pumpAndSettle();
+      expect(sync.closedEverywhere, [false]);
+    });
+
+    testWidgets('Bütün cihazlarda kapat: haber verilemezse söyleniyor', (
+      tester,
+    ) async {
+      sync.closeOutcome = const CloseEverywhereOutcome(
+        notified: false,
+        allDeleted: false,
+      );
+      await openSync(tester);
+      await tester.scrollUntilVisible(find.text('Senkronu kapat'), 200);
+      await tester.tap(find.text('Senkronu kapat'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Bütün cihazlarda kapat'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Kapat'));
+      await tester.pumpAndSettle();
+      expect(settings.settings.sync, isNull);
+      expect(
+        find.text('Senkron kapatıldı; öteki cihazlara haber verilemedi.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('Bütün cihazlarda kapat: kalan dosya söyleniyor', (
+      tester,
+    ) async {
+      sync.closeOutcome = const CloseEverywhereOutcome(
+        notified: true,
+        allDeleted: false,
+      );
+      await openSync(tester);
+      await tester.scrollUntilVisible(find.text('Senkronu kapat'), 200);
+      await tester.tap(find.text('Senkronu kapat'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Bütün cihazlarda kapat'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Kapat'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Senkron kapatıldı; sunucudaki bazı dosyalar silinemedi.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('Bütün cihazlarda kapat süren eşitlemeyi bekliyor', (
+      tester,
+    ) async {
+      await openSync(tester);
+      final gate = sync.gate = Completer<void>();
+      await tester.tap(find.text('Şimdi eşitle'));
+      await tester.pump();
+      await tester.scrollUntilVisible(find.text('Senkronu kapat'), 200);
+      await tester.tap(find.text('Senkronu kapat'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Bütün cihazlarda kapat'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Kapat'));
+      await tester.pump();
+
+      gate.complete();
+      await tester.pumpAndSettle();
+
+      expect(sync.events, ['sync', 'sync', 'closeEverywhere']);
     });
 
     testWidgets('kapatınca kendi dosyası da siliniyor', (tester) async {
