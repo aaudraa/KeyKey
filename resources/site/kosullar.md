@@ -2,6 +2,7 @@
 title: Kullanım koşulları
 lang: tr
 permalink: /kosullar/
+other: /terms/
 ---
 
 # Kullanım koşulları

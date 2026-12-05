@@ -3,8 +3,14 @@ name: Site
 # resources/site'taki gizlilik bildirimini ve kullanım koşullarını GitHub
 # Pages'te yayımlar: https://aaudraa.github.io/KeyKey/
 # Google Play gizlilik bildiriminin herkese açık bir adreste olmasını istiyor.
+# PR'da yalnızca derlenir (yayımlanmaz); derleme çıktısı indirilip bakılabilir.
 on:
   push:
+    branches: [main]
+    paths:
+      - "resources/site/**"
+      - ".github/workflows/site.yml"
+  pull_request:
     branches: [main]
     paths:
       - "resources/site/**"
@@ -43,6 +49,7 @@ jobs:
   yayimla:
     name: Yayımla
     needs: derle
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
