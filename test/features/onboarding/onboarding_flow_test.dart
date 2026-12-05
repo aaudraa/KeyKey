@@ -147,7 +147,8 @@ void main() {
       expect(progress(tester), closeTo(1 / 3, 0.001));
       await typePasswords(tester, password, password);
       await tester.tap(find.widgetWithText(FilledButton, 'Kasayı oluştur'));
-      final next = find.widgetWithText(FilledButton, 'Kaydettim');
+      // Ana düğme altta sabit; kayan, adımın içeriği.
+      final next = find.text(FakeVaultService.recoveryKey);
       for (var i = 0; i < 100 && next.evaluate().isEmpty; i++) {
         await tester.pump(const Duration(milliseconds: 16));
       }

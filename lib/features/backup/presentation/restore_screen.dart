@@ -288,38 +288,36 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
         widget.sync == null ? l10n.restoreUnlockIntro : l10n.restoreSyncIntro,
       ),
       const SizedBox(height: 16),
-      GlassSurface(
-        padding: const EdgeInsets.all(4),
-        child: _useRecoveryKey
-            ? SecretField(
-                key: const ValueKey('recovery'),
-                controller: _secret,
-                label: l10n.recoveryKeyLabel,
-                obscure: false,
-                autofocus: true,
-                enabled: !_busy,
-                errorText: _error,
-                helperText: l10n.recoveryKeyProgress(
-                  RecoveryKeyText.symbolsOf(_secret.text).length,
-                  RecoveryKeyText.textLength,
-                ),
-                inputFormatters: [RecoveryKeyFormatter()],
-                style: const TextStyle(fontFamily: 'monospace'),
-                maxLines: 3,
-                onChanged: (_) => setState(() {}),
-                onSubmitted: (_) => unawaited(_open()),
-              )
-            : SecretField(
-                key: const ValueKey('password'),
-                controller: _secret,
-                label: l10n.lockPasswordLabel,
-                autofocus: true,
-                enabled: !_busy,
-                errorText: _error,
-                onChanged: (_) => setState(() {}),
-                onSubmitted: (_) => unawaited(_open()),
-              ),
-      ),
+      if (_useRecoveryKey)
+        SecretField(
+          key: const ValueKey('recovery'),
+          controller: _secret,
+          label: l10n.recoveryKeyLabel,
+          obscure: false,
+          autofocus: true,
+          enabled: !_busy,
+          errorText: _error,
+          helperText: l10n.recoveryKeyProgress(
+            RecoveryKeyText.symbolsOf(_secret.text).length,
+            RecoveryKeyText.textLength,
+          ),
+          inputFormatters: [RecoveryKeyFormatter()],
+          style: const TextStyle(fontFamily: 'monospace'),
+          maxLines: 3,
+          onChanged: (_) => setState(() {}),
+          onSubmitted: (_) => unawaited(_open()),
+        )
+      else
+        SecretField(
+          key: const ValueKey('password'),
+          controller: _secret,
+          label: l10n.lockPasswordLabel,
+          autofocus: true,
+          enabled: !_busy,
+          errorText: _error,
+          onChanged: (_) => setState(() {}),
+          onSubmitted: (_) => unawaited(_open()),
+        ),
       const SizedBox(height: 16),
       FilledButton(
         onPressed: _busy || _secret.text.isEmpty

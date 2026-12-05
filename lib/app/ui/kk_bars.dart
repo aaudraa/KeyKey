@@ -157,21 +157,28 @@ PreferredSizeWidget kkAppBar(
 }) {
   final canPop = ModalRoute.of(context)?.impliesAppBarDismissal ?? false;
   final theme = Theme.of(context);
+  // 28/700, cümle düzeninde (tasarım belgesi, "Çizilmeyen ekranlar");
+  // sığmayan başlık kesilmez, küçülür.
   final titleText = title == null
       ? null
-      : Text(
-          title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontSize: KkMetrics.subTitle,
-            fontWeight: FontWeight.w800,
-            color: theme.colorScheme.onSurface,
+      : FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(
+            title,
+            maxLines: 1,
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontSize: KkMetrics.subTitle,
+              height: 34 / KkMetrics.subTitle,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.3,
+              color: theme.colorScheme.onSurface,
+            ),
           ),
         );
   return AppBar(
     automaticallyImplyLeading: false,
-    toolbarHeight: 52,
+    toolbarHeight: 60,
     leadingWidth: canPop ? 64 : null,
     titleSpacing: canPop ? 4 : 20,
     leading: canPop

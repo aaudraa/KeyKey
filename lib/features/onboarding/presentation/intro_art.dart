@@ -298,28 +298,27 @@ class _Tour extends StatelessWidget {
   final Animation<double> loop;
   final bool reduced;
 
+  /// Alt menünün sırası: Ana sayfa, Kasa, ortada "+", 2FA, Ayarlar.
   static const List<IconData> _icons = [
-    Icons.key_outlined,
-    Icons.credit_card_outlined,
-    Icons.sticky_note_2_outlined,
+    Icons.home_outlined,
+    Icons.wallet_outlined,
+    Icons.add_rounded,
     Icons.shield_outlined,
     Icons.settings_outlined,
-    Icons.add_rounded,
   ];
 
-  /// Menüdeki sekme sayısı; sonuncu simge "+".
-  static const int _tabs = 5;
+  /// "+" simgesinin sırası.
+  static const int _add = 2;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final rows = [
-      (l10n.navPasswords, l10n.introTourVault),
-      (l10n.navCards, l10n.introTourCards),
-      (l10n.navNotes, l10n.introTourNotes),
+      (l10n.navHome, l10n.introTourHome),
+      (l10n.navVault, l10n.introTourKasa),
+      (l10n.vaultAdd, l10n.introTourAdd),
       (l10n.navAuthenticator, l10n.introTourOtp),
       (l10n.navSettings, l10n.introTourSettings),
-      (l10n.vaultAdd, l10n.introTourAdd),
     ];
     return AnimatedBuilder(
       animation: Listenable.merge([enter, loop]),
@@ -338,7 +337,7 @@ class _Tour extends StatelessWidget {
             children: [
               _Rise(
                 progress: _span(t, 0, 0.3),
-                // Beş sekme ve "+" 321 dp; dar telefonda çizim küçülür.
+                // Dört sekme ve "+"; dar telefonda çizim küçülür.
                 child: ExcludeSemantics(
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
@@ -375,53 +374,43 @@ class _TourPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final glass = KkGlass.of(context);
     final ink = Theme.of(context).colorScheme.onSurface;
-    Widget tab(int i) => AnimatedScale(
-      scale: i == current ? 1.18 : 1,
-      duration: KkMotion.of(context, KkMotion.base),
-      curve: KkMotion.spring,
-      child: AnimatedContainer(
+    Widget slot(int i) {
+      final add = i == _Tour._add;
+      return AnimatedScale(
+        scale: i == current ? 1.18 : 1,
         duration: KkMotion.of(context, KkMotion.base),
-        width: 48,
-        height: 48,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: i == current ? glass.tint : Colors.transparent,
+        curve: KkMotion.spring,
+        child: AnimatedContainer(
+          duration: KkMotion.of(context, KkMotion.base),
+          margin: const EdgeInsets.symmetric(horizontal: 4),
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: add
+                ? glass.brand
+                : i == current
+                ? glass.tint
+                : Colors.transparent,
+          ),
+          child: Icon(
+            _Tour._icons[i],
+            color: add ? glass.onBrand : ink,
+            size: 24,
+          ),
         ),
-        child: Icon(_Tour._icons[i], color: ink, size: 24),
-      ),
-    );
+      );
+    }
+
+    // Uygulamadaki gibi tek, yalnızca simgeli hap; "+" ortada.
     return GlassSurface(
-      fill: glass.panelFill,
+      fill: glass.navFill,
       borderRadius: const BorderRadius.all(Radius.circular(32)),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         child: Row(
           mainAxisSize: MainAxisSize.min,
-          children: [
-            for (var i = 0; i < _Tour._tabs; i++) tab(i),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: SizedBox(
-                width: 1,
-                height: 28,
-                child: ColoredBox(color: glass.hairline),
-              ),
-            ),
-            AnimatedScale(
-              scale: current == _Tour._tabs ? 1.18 : 1,
-              duration: KkMotion.of(context, KkMotion.base),
-              curve: KkMotion.spring,
-              child: Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: glass.brand,
-                ),
-                child: Icon(Icons.add_rounded, color: glass.onBrand),
-              ),
-            ),
-          ],
+          children: [for (var i = 0; i < _Tour._icons.length; i++) slot(i)],
         ),
       ),
     );

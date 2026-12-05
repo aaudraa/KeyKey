@@ -116,7 +116,7 @@ void main() {
   });
 
   // Telefon denemesi 5: başlıklar sabit, biraz büyük ve daha kalın.
-  testWidgets('başlıklar büyük ve 19, kalın', (tester) async {
+  testWidgets('başlıklar büyük ve kalın', (tester) async {
     await tester.pumpWidget(
       _host(
         Builder(
@@ -146,10 +146,10 @@ void main() {
         ),
       ),
     );
-    expect(tester.widget<Text>(find.text('Ayrıntı')).style?.fontSize, 19);
+    expect(tester.widget<Text>(find.text('Ayrıntı')).style?.fontSize, 28);
     expect(
       tester.widget<Text>(find.text('Ayrıntı')).style?.fontWeight,
-      FontWeight.w800,
+      FontWeight.w700,
     );
   });
 

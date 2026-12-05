@@ -218,6 +218,10 @@
   "@lockOpenVault": {
     "description": "Lock screen (lockOpenVault)."
   },
+  "recoveryWarningTitle": "Important",
+  "@recoveryWarningTitle": {
+    "description": "Title of the red recovery key warning card."
+  },
   "lockPasswordLabel": "Master password",
   "@lockPasswordLabel": {
     "description": "Label of the password field on the lock screen."
@@ -1204,17 +1208,13 @@
   "@introTourBody": {
     "description": "Intro page 3 text."
   },
-  "introTourVault": "Logins for sites and apps",
-  "@introTourVault": {
-    "description": "Intro page 3: caption next to the vault tab icon."
+  "introTourHome": "Greeting, vault health and recently used",
+  "@introTourHome": {
+    "description": "Intro tour row (introTourHome)."
   },
-  "introTourCards": "Your bank cards",
-  "@introTourCards": {
-    "description": "Intro tour: what the Cards tab holds."
-  },
-  "introTourNotes": "Your secure notes",
-  "@introTourNotes": {
-    "description": "Intro tour: what the Notes tab holds."
+  "introTourKasa": "Your passwords, cards and notes",
+  "@introTourKasa": {
+    "description": "Intro tour row (introTourKasa)."
   },
   "introTourOtp": "Your verification codes",
   "@introTourOtp": {

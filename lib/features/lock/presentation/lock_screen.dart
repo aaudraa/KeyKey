@@ -393,17 +393,14 @@ class _LockScreenState extends ConsumerState<LockScreen> {
     const logo = KeyKeyLogo(size: 56);
     final field = KkShake(
       controller: _shake,
-      child: GlassSurface(
-        padding: const EdgeInsets.all(4),
-        child: SecretField(
-          controller: _password,
-          focusNode: _passwordFocus,
-          label: l10n.lockPasswordLabel,
-          autofocus: true,
-          enabled: !_busy,
-          errorText: _error,
-          onSubmitted: (_) => _submit(),
-        ),
+      child: SecretField(
+        controller: _password,
+        focusNode: _passwordFocus,
+        label: l10n.lockPasswordLabel,
+        autofocus: true,
+        enabled: !_busy,
+        errorText: _error,
+        onSubmitted: (_) => _submit(),
       ),
     );
     return SingleChildScrollView(

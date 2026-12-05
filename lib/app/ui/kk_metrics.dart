@@ -15,8 +15,8 @@ abstract final class KkMetrics {
   /// Bölüm başlığı ("Son kullanılanlar"): 20/26.
   static const double sectionTitle = 20;
 
-  /// Alt ekranların üst çubuk başlığı.
-  static const double subTitle = 19;
+  /// Alt ekranların üst çubuk başlığı (28-32/700).
+  static const double subTitle = 28;
 
   /// Kayıt satırı: 64; ad 16/w600, alt satır 13.5.
   static const double recordRowHeight = 64;

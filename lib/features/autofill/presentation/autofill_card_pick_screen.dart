@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:keykey/app/secret_field.dart';
 import 'package:keykey/app/ui/kk_card.dart';
-import 'package:keykey/app/ui/kk_glass.dart';
+import 'package:keykey/app/ui/kk_group.dart';
 import 'package:keykey/app/ui/record_avatar.dart';
 import 'package:keykey/features/autofill/application/autofill_bridge.dart';
 import 'package:keykey/features/autofill/presentation/autofill_app.dart';
@@ -170,7 +170,10 @@ class _AutofillCardPickScreenState
               else if (cards.isEmpty)
                 _note(l10n.vaultNoResults)
               else
-                for (final item in cards) _tile(l10n, item, now),
+                KkGroup(
+                  margin: EdgeInsets.zero,
+                  children: [for (final item in cards) _tile(l10n, item, now)],
+                ),
             ],
           ),
         ),
@@ -180,15 +183,12 @@ class _AutofillCardPickScreenState
             child: Focus(
               onFocusChange: (focused) =>
                   setState(() => _searchFocused = focused),
-              child: GlassSurface(
-                padding: const EdgeInsets.all(4),
-                child: SecretField(
-                  controller: _query,
-                  label: l10n.autofillCardSearch,
-                  obscure: false,
-                  textInputAction: TextInputAction.search,
-                  onChanged: (_) => setState(() {}),
-                ),
+              child: SecretField(
+                controller: _query,
+                label: l10n.autofillCardSearch,
+                obscure: false,
+                textInputAction: TextInputAction.search,
+                onChanged: (_) => setState(() {}),
               ),
             ),
           )

@@ -159,6 +159,37 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('alt ekran başlığı 28/700; uzun başlık küçülür, taşmaz', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(320, 640)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Future<void> pumpTitle(String title) => tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Builder(
+          builder: (context) => Scaffold(
+            appBar: kkAppBar(context, title: title),
+            body: const SizedBox(),
+          ),
+        ),
+      ),
+    );
+    await pumpTitle('Çöp kutusu');
+    final style = tester.widget<Text>(find.text('Çöp kutusu')).style;
+    expect(style?.fontSize, 28);
+    expect(style?.fontWeight, FontWeight.w700);
+
+    await pumpTitle('Başka uygulamadan içe aktarılan 2FA hesapları');
+    expect(tester.takeException(), isNull);
+    final rect = tester.getRect(
+      find.text('Başka uygulamadan içe aktarılan 2FA hesapları'),
+    );
+    expect(rect.right, lessThanOrEqualTo(320));
+  });
+
   testWidgets('kökte başlık sabit durur, kaydırınca küçülmez', (tester) async {
     await tester.pumpWidget(
       MaterialApp(

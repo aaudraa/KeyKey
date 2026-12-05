@@ -142,15 +142,12 @@ class _KeepassOpenScreenState extends ConsumerState<KeepassOpenScreen> {
             children: [
               Text(l10n.keepassOpenIntro),
               const SizedBox(height: 16),
-              GlassSurface(
-                padding: const EdgeInsets.all(4),
-                child: SecretField(
-                  controller: _password,
-                  label: l10n.keepassPassword,
-                  autofocus: true,
-                  enabled: !_busy,
-                  onSubmitted: (_) => unawaited(_open()),
-                ),
+              SecretField(
+                controller: _password,
+                label: l10n.keepassPassword,
+                autofocus: true,
+                enabled: !_busy,
+                onSubmitted: (_) => unawaited(_open()),
               ),
               const SizedBox(height: 12),
               GlassSurface(
