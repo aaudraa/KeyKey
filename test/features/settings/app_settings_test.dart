@@ -442,7 +442,7 @@ void main() {
         '"words":6},"autoBackupFolder":null,"backgroundLockSeconds":30,'
         '"plainKeyboard":true}';
     final digest = 'ab' * 32;
-    final sync = SyncSettings(
+    final sync = WebDavSyncSettings(
       folder: Uri.parse(
         'https://bulut.example.com/remote.php/dav/files/ayse/KeyKey',
       ),
@@ -483,16 +483,18 @@ void main() {
       await repository.save(AppSettings.defaults.withSync(sync));
 
       final settings = await repository.load();
-      expect(settings.sync?.folder, sync.folder);
-      expect(settings.sync?.username, 'ayse');
-      expect(settings.sync?.appPassword, 'uygulama-parolasi-123');
-      expect(settings.sync?.lastSyncAt, DateTime.utc(2026, 11, 20, 18));
-      expect(settings.sync?.lastDigest, digest);
+      final read = settings.sync! as WebDavSyncSettings;
+      expect(read.folder, sync.folder);
+      expect(read.username, 'ayse');
+      expect(read.appPassword, 'uygulama-parolasi-123');
+      expect(read.lastSyncAt, DateTime.utc(2026, 11, 20, 18));
+      expect(read.lastDigest, digest);
       final json = jsonDecode(
         utf8.decode(settings.toJsonBytes()),
       ) as Map<String, Object?>;
       expect(json['version'], AppSettings.currentVersion);
       expect((json['sync']! as Map).keys, {
+        'kind',
         'folder',
         'username',
         'appPassword',
@@ -504,7 +506,7 @@ void main() {
     test('elle yazılmış sürüm 7 kaydı okunuyor', () async {
       await putRaw(encrypt(v7(syncJson(lastSyncAt: '5'))));
       final settings = await repository.load();
-      expect(settings.sync?.username, 'ayse');
+      expect((settings.sync! as WebDavSyncSettings).username, 'ayse');
       expect(
         settings.sync?.lastSyncAt,
         DateTime.fromMillisecondsSinceEpoch(5, isUtc: true),
@@ -518,7 +520,7 @@ void main() {
           .withSync(sync)
           .copyWith(otpRequireAuth: true)
           .withAutoBackupFolder(null);
-      expect(settings.sync?.username, 'ayse');
+      expect((settings.sync! as WebDavSyncSettings).username, 'ayse');
       expect(settings.otpRequireAuth, isTrue);
       expect(settings.withSync(null).sync, isNull);
       expect(settings.withSync(null).otpRequireAuth, isTrue);
@@ -596,7 +598,7 @@ void main() {
       expect(settings.plainKeyboard, isTrue);
     });
 
-    test('yazılıp okunuyor, sürüm 8', () async {
+    test('yazılıp okunuyor', () async {
       await repository.save(
         AppSettings.defaults.copyWith(autofillVerifySites: true),
       );
@@ -605,7 +607,7 @@ void main() {
       final json = jsonDecode(
         utf8.decode(settings.toJsonBytes()),
       ) as Map<String, Object?>;
-      expect(json['version'], 8);
+      expect(json['version'], AppSettings.currentVersion);
       expect(json['autofillVerifySites'], isTrue);
     });
 
@@ -661,5 +663,139 @@ void main() {
     final first = SettingsRepository.recordId..[0] = 9;
     expect(first[0], 9);
     expect(SettingsRepository.recordId[0], 0);
+  });
+
+  group('sürüm 9: Google Drive senkronu', () {
+    const v8 =
+        '{"version":8,"otpRequireAuth":false,"autofillCopyOtp":true,'
+        '"lastBackupAt":null,"backupReminderSnoozedUntil":null,'
+        '"vaultSort":"name","generator":{"passphrase":false,"length":20,'
+        '"lowercase":true,"uppercase":true,"digits":true,"symbols":true,'
+        '"words":6},"autoBackupFolder":null,"backgroundLockSeconds":30,'
+        '"plainKeyboard":true,"sync":null,"autofillVerifySites":false}';
+    final digest = 'cd' * 32;
+
+    String v9(String syncJson) => v8
+        .replaceFirst('"version":8', '"version":9')
+        .replaceFirst('"sync":null', '"sync":$syncJson');
+
+    String drive({
+      String kind = '"drive"',
+      String account = '"furkan@gmail.com"',
+      String lastSyncAt = 'null',
+      String lastDigest = 'null',
+      String extra = '',
+    }) =>
+        '{"kind":$kind,"account":$account,"lastSyncAt":$lastSyncAt,'
+        '"lastDigest":$lastDigest$extra}';
+
+    const webDav =
+        '{"kind":"webdav","folder":"https://bulut.example.com/KeyKey",'
+        '"username":"ayse","appPassword":"parola","lastSyncAt":null,'
+        '"lastDigest":null}';
+
+    test('ayar kaydı sürüm 9', () {
+      expect(AppSettings.currentVersion, 9);
+    });
+
+    test('Drive bilgileri yazılıp okunuyor', () async {
+      final sync = DriveSyncSettings(
+        account: 'furkan@gmail.com',
+        lastSyncAt: DateTime.utc(2026, 11, 29, 21),
+        lastDigest: digest,
+      );
+      await repository.save(AppSettings.defaults.withSync(sync));
+
+      final settings = await repository.load();
+      final read = settings.sync! as DriveSyncSettings;
+      expect(read.account, 'furkan@gmail.com');
+      expect(read.lastSyncAt, DateTime.utc(2026, 11, 29, 21));
+      expect(read.lastDigest, digest);
+      final json = jsonDecode(
+        utf8.decode(settings.toJsonBytes()),
+      ) as Map<String, Object?>;
+      expect(json['version'], 9);
+      expect(json['sync'], {
+        'kind': 'drive',
+        'account': 'furkan@gmail.com',
+        'lastSyncAt': DateTime.utc(2026, 11, 29, 21).millisecondsSinceEpoch,
+        'lastDigest': digest,
+      });
+    });
+
+    test('son eşitleme izi hesabı koruyor', () {
+      final sync = DriveSyncSettings(account: 'furkan@gmail.com');
+      final next = sync.withLastSync(DateTime.utc(2026, 12), digest);
+      expect(next.account, 'furkan@gmail.com');
+      expect(next.lastDigest, digest);
+      expect(next.lastSyncAt, DateTime.utc(2026, 12));
+    });
+
+    test('hesap kırpılıp küçük harfe çevriliyor', () async {
+      expect(
+        DriveSyncSettings(account: ' Furkan@Gmail.com ').account,
+        'furkan@gmail.com',
+      );
+      await putRaw(encrypt(v9(drive(account: '" Furkan@Gmail.com "'))));
+      final read = (await repository.load()).sync! as DriveSyncSettings;
+      expect(read.account, 'furkan@gmail.com');
+    });
+
+    test('elle yazılmış sürüm 9 kayıtları okunuyor', () async {
+      await putRaw(encrypt(v9(webDav)));
+      expect((await repository.load()).sync, isA<WebDavSyncSettings>());
+      await putRaw(
+        encrypt(v9(drive(lastSyncAt: '5', lastDigest: '"$digest"'))),
+      );
+      final read = (await repository.load()).sync! as DriveSyncSettings;
+      expect(
+        read.lastSyncAt,
+        DateTime.fromMillisecondsSinceEpoch(5, isUtc: true),
+      );
+      await putRaw(encrypt(v9('null')));
+      expect((await repository.load()).sync, isNull);
+    });
+
+    test('kind alanı olmayan eski nesne WebDAV okunuyor', () {
+      final sync = SyncSettings.tryParse({
+        'folder': 'https://bulut.example.com/KeyKey',
+        'username': 'ayse',
+        'appPassword': 'parola',
+        'lastSyncAt': null,
+        'lastDigest': null,
+      });
+      expect(sync, isA<WebDavSyncSettings>());
+    });
+
+    test('hesap ve parola metne dökülmüyor', () {
+      final sync = DriveSyncSettings(account: 'furkan@gmail.com');
+      expect('$sync', 'SyncSettings(drive)');
+      final dav = SyncSettings.tryParse(jsonDecode(webDav))!;
+      expect('$dav', 'SyncSettings(webdav, bulut.example.com)');
+    });
+
+    test('geçersiz Drive alanı kaydı okunamaz yapıyor', () async {
+      for (final json in [
+        v9(drive(kind: '"dropbox"')),
+        v9(drive(kind: 'null')),
+        v9(drive(account: '""')),
+        v9(drive(account: '"   "')),
+        v9(drive(account: '"furkan"')),
+        v9(drive(account: 'null')),
+        v9(drive(account: '"${'a' * 245}@gmail.com"')),
+        v9(drive(lastSyncAt: '-1')),
+        v9(drive(lastDigest: '"abc"')),
+        v9(drive(extra: ',"ek":1')),
+        v9(drive(extra: ',"folder":"https://bulut.example.com/K"')),
+        v9('{"kind":"drive","lastSyncAt":null,"lastDigest":null}'),
+        v9(webDav.replaceFirst('"kind":"webdav",', '')),
+        v9(webDav.replaceFirst('"kind":"webdav"', '"kind":"drive"')),
+      ]) {
+        await putRaw(encrypt(json));
+        final settings = await repository.load();
+        expect(settings.otpRequireAuth, isTrue, reason: json);
+        expect(settings.sync, isNull, reason: json);
+      }
+    });
   });
 }

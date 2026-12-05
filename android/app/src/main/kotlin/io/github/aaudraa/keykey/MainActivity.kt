@@ -32,5 +32,6 @@ class MainActivity : FlutterFragmentActivity() {
         BackupFolderApi.setUp(messenger, BackupFolders(this))
         AppPackagesApi.setUp(messenger, AppPackages(this))
         WebLinkApi.setUp(messenger, WebLinks(this))
+        DriveAuthApi.setUp(messenger, DriveAuth(this))
     }
 }

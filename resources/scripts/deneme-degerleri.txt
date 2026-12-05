@@ -15,6 +15,7 @@ cihaz-parolası-ığüşöç
 bu-yanlis-bir-parola-99
 deneme-Parola-Uzun-91
 yeşil-Kart-82-Not-Defteri
+yeni-Drive-Parola-62
 
 # Kayıt parolaları ve elle denemedeki değerler
 kk-deneme-ilk
@@ -26,6 +27,8 @@ sahte-Sifre-
 SuperSecretPassword
 deneme-degeri
 OrnekUygulama-Sifre-62
+kopru-Esit-2026
+ters-Yon-2026
 
 # Kurtarma anahtarı ve 2FA gizli anahtarları
 AZPTX-1VXQ0-AN66H

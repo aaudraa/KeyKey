@@ -269,6 +269,28 @@ enum class FolderPickStatus(val raw: Int) {
   }
 }
 
+/** Google Drive yetkilendirmesinin sonucu. */
+enum class DriveAuthStatus(val raw: Int) {
+  /** Erişim izni alındı; [DriveAuthResult.token] dolu. */
+  OK(0),
+  /** Google'ın izin ekranı gerekiyor ama istek etkileşimsizdi. */
+  CONSENT_REQUIRED(1),
+  /** Kullanıcı hesap seçiciden ya da izin ekranından vazgeçti. */
+  CANCELLED(2),
+  /** Google Play hizmetleri yok ya da kullanılamıyor. */
+  UNAVAILABLE(3),
+  /** Başka bir hata; ayrıntısı Dart'a taşınmaz. */
+  FAILED(4);
+
+  companion object {
+    private val pigeonValues = values()
+
+    fun ofRaw(raw: Int): DriveAuthStatus? {
+      return pigeonValues.getOrNull(raw)
+    }
+  }
+}
+
 /** Generated class from Pigeon that represents data sent in messages. */
 data class BiometricPromptTexts (
   val title: String,
@@ -975,6 +997,51 @@ data class PasskeyAssertion (
     return "PasskeyAssertion(credentialId=$credentialId, userName=$userName, displayName=$displayName, responseJson=$responseJson)"
   }
 }
+
+/**
+ * [token] yalnızca [status] `ok` ise doludur.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class DriveAuthResult (
+  val status: DriveAuthStatus,
+  val token: String? = null
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): DriveAuthResult {
+      val status = pigeonVar_list[0] as DriveAuthStatus
+      val token = pigeonVar_list[1] as String?
+      return DriveAuthResult(status, token)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      status,
+      token,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as DriveAuthResult
+    return PlatformApiPigeonUtils.deepEquals(this.status, other.status) && PlatformApiPigeonUtils.deepEquals(this.token, other.token)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.status)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.token)
+    return result
+  }
+  override fun toString(): String {
+    return "DriveAuthResult(status=$status, token=$token)"
+  }
+}
 private open class PlatformApiPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
@@ -999,68 +1066,78 @@ private open class PlatformApiPigeonCodec : StandardMessageCodec() {
         }
       }
       133.toByte() -> {
-        (readValue(buffer) as? List<Any?>)?.let {
-          BiometricPromptTexts.fromList(it)
+        (readValue(buffer) as Long?)?.let {
+          DriveAuthStatus.ofRaw(it.toInt())
         }
       }
       134.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          BiometricWrapResult.fromList(it)
+          BiometricPromptTexts.fromList(it)
         }
       }
       135.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          BiometricUnwrapResult.fromList(it)
+          BiometricWrapResult.fromList(it)
         }
       }
       136.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          AppDomain.fromList(it)
+          BiometricUnwrapResult.fromList(it)
         }
       }
       137.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          AutofillRequestInfo.fromList(it)
+          AppDomain.fromList(it)
         }
       }
       138.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          AutofillSaveValues.fromList(it)
+          AutofillRequestInfo.fromList(it)
         }
       }
       139.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          CardFillValues.fromList(it)
+          AutofillSaveValues.fromList(it)
         }
       }
       140.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          AutofillSetupStatus.fromList(it)
+          CardFillValues.fromList(it)
         }
       }
       141.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          DocumentResult.fromList(it)
+          AutofillSetupStatus.fromList(it)
         }
       }
       142.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          FolderPickResult.fromList(it)
+          DocumentResult.fromList(it)
         }
       }
       143.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          PasskeyKeyPair.fromList(it)
+          FolderPickResult.fromList(it)
         }
       }
       144.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          PasskeyRequestInfo.fromList(it)
+          PasskeyKeyPair.fromList(it)
         }
       }
       145.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
+          PasskeyRequestInfo.fromList(it)
+        }
+      }
+      146.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
           PasskeyAssertion.fromList(it)
+        }
+      }
+      147.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          DriveAuthResult.fromList(it)
         }
       }
       else -> super.readValueOfType(type, buffer)
@@ -1084,56 +1161,64 @@ private open class PlatformApiPigeonCodec : StandardMessageCodec() {
         stream.write(132)
         writeValue(stream, value.raw.toLong())
       }
-      is BiometricPromptTexts -> {
+      is DriveAuthStatus -> {
         stream.write(133)
-        writeValue(stream, value.toList())
+        writeValue(stream, value.raw.toLong())
       }
-      is BiometricWrapResult -> {
+      is BiometricPromptTexts -> {
         stream.write(134)
         writeValue(stream, value.toList())
       }
-      is BiometricUnwrapResult -> {
+      is BiometricWrapResult -> {
         stream.write(135)
         writeValue(stream, value.toList())
       }
-      is AppDomain -> {
+      is BiometricUnwrapResult -> {
         stream.write(136)
         writeValue(stream, value.toList())
       }
-      is AutofillRequestInfo -> {
+      is AppDomain -> {
         stream.write(137)
         writeValue(stream, value.toList())
       }
-      is AutofillSaveValues -> {
+      is AutofillRequestInfo -> {
         stream.write(138)
         writeValue(stream, value.toList())
       }
-      is CardFillValues -> {
+      is AutofillSaveValues -> {
         stream.write(139)
         writeValue(stream, value.toList())
       }
-      is AutofillSetupStatus -> {
+      is CardFillValues -> {
         stream.write(140)
         writeValue(stream, value.toList())
       }
-      is DocumentResult -> {
+      is AutofillSetupStatus -> {
         stream.write(141)
         writeValue(stream, value.toList())
       }
-      is FolderPickResult -> {
+      is DocumentResult -> {
         stream.write(142)
         writeValue(stream, value.toList())
       }
-      is PasskeyKeyPair -> {
+      is FolderPickResult -> {
         stream.write(143)
         writeValue(stream, value.toList())
       }
-      is PasskeyRequestInfo -> {
+      is PasskeyKeyPair -> {
         stream.write(144)
         writeValue(stream, value.toList())
       }
-      is PasskeyAssertion -> {
+      is PasskeyRequestInfo -> {
         stream.write(145)
+        writeValue(stream, value.toList())
+      }
+      is PasskeyAssertion -> {
+        stream.write(146)
+        writeValue(stream, value.toList())
+      }
+      is DriveAuthResult -> {
+        stream.write(147)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -2166,6 +2251,116 @@ interface PasskeyApi {
               PlatformApiPigeonUtils.wrapError(exception)
             }
             reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+    }
+  }
+}
+/**
+ * Google Drive senkronu için Google yetkilendirmesi (`AuthorizationClient`,
+ * tek kapsam `drive.appdata`). Tasarım: `resources/docs/google-drive.md`.
+ *
+ * Hesap seçici ve izin ekranı ayrı etkinlik açar; çağıran, kasanın arka
+ * planda kilitlenmemesi için onları `ExternalActivityGate` içinde yürütür.
+ * Erişim izni hiçbir yere yazılmaz.
+ *
+ * Generated interface from Pigeon that represents a handler of messages from Flutter.
+ */
+interface DriveAuthApi {
+  /** Google Play hizmetleri var ve kullanılabilir mi. */
+  fun isAvailable(): Boolean
+  /**
+   * Android'in hesap seçicisini (yalnızca Google hesapları) açar. Seçilen
+   * hesabın e-postası; vazgeçilirse ya da açılamazsa `null`.
+   */
+  suspend fun chooseAccount(): String?
+  /**
+   * [account] için erişim izni ister. İzin ekranı gerekiyorsa yalnızca
+   * [interactive] iken açılır, değilse `consentRequired` döner.
+   */
+  suspend fun authorize(account: String, interactive: Boolean): DriveAuthResult
+  /** Drive'ın reddettiği izni Android'in önbelleğinden atar. */
+  suspend fun clearToken(token: String)
+
+  companion object {
+    /** The codec used by DriveAuthApi. */
+    val codec: MessageCodec<Any?> by lazy {
+      PlatformApiPigeonCodec()
+    }
+    /** Sets up an instance of `DriveAuthApi` to handle messages through the `binaryMessenger`. */
+    @JvmOverloads
+    fun setUp(binaryMessenger: BinaryMessenger, api: DriveAuthApi?, messageChannelSuffix: String = "") {
+      val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.keykey.DriveAuthApi.isAvailable$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.isAvailable())
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.keykey.DriveAuthApi.chooseAccount$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.chooseAccount())
+              } catch (exception: Throwable) {
+                PlatformApiPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.keykey.DriveAuthApi.authorize$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val accountArg = args[0] as String
+            val interactiveArg = args[1] as Boolean
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.authorize(accountArg, interactiveArg))
+              } catch (exception: Throwable) {
+                PlatformApiPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.keykey.DriveAuthApi.clearToken$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val tokenArg = args[0] as String
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                api.clearToken(tokenArg)
+                listOf(null)
+              } catch (exception: Throwable) {
+                PlatformApiPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
           }
         } else {
           channel.setMessageHandler(null)

@@ -30,7 +30,7 @@ void main() {
   late FakeSettingsRepository settings;
   late DateTime clock;
 
-  final syncSettings = SyncSettings(
+  final syncSettings = WebDavSyncSettings(
     folder: Uri.parse('https://bulut.example.com/dav/KeyKey/'),
     username: 'ayse',
     appPassword: 'uygulama-parolasi',

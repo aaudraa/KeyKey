@@ -160,16 +160,19 @@ void main() {
         store: store,
         codec: BackupCodec(sodium),
         sodium: sodium,
-        transport: (settings) => WebDavClient(
-          folder: settings.folder,
-          username: settings.username,
-          password: settings.appPassword,
-        ),
+        transport: (settings) {
+          final dav = settings as WebDavSyncSettings;
+          return WebDavClient(
+            folder: dav.folder,
+            username: dav.username,
+            password: dav.appPassword,
+          );
+        },
         device: device,
         deviceName: () async => 'Telefon $device',
         now: () => DateTime.now().toUtc(),
       ),
-      SyncSettings(
+      WebDavSyncSettings(
         folder: Uri.parse('http://127.0.0.1:${dav.port}${_Dav.folder}'),
         username: 'ayse',
         appPassword: 'uygulama-parolasi',

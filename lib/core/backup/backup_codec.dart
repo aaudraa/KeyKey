@@ -84,13 +84,20 @@ final class BackupCodec {
   static const magic = 'KEYKEYBK';
   static const formatVersion = 1;
 
-  /// Yazılan içerik sürümü. Sürüm 2 kart ve notu, sürüm 3 ayar kaydının
-  /// sürüm 6'sını ve Steam hesaplarını, sürüm 4 ayar kaydının sürüm 7'sini ve
-  /// senkron dosyasının `sync` nesnesini, sürüm 5 ayar kaydının sürüm 8'ini,
-  /// sürüm 6 parola kaydının sürüm 3'ünü (passkey) getirdi. Kayıtlar şifreli
-  /// olduğundan içleri burada görünmez; her yedek ve senkron dosyası bu
-  /// sürümle yazılır ve eski uygulamalar onu "daha yeni" diye reddeder.
-  static const payloadVersion = 6;
+  /// Yedeğin yazılan içerik sürümü; okunabilen en yüksek sürüm de budur.
+  /// Sürüm 2 kart ve notu, sürüm 3 ayar kaydının sürüm 6'sını ve Steam
+  /// hesaplarını, sürüm 4 ayar kaydının sürüm 7'sini ve senkron dosyasının
+  /// `sync` nesnesini, sürüm 5 ayar kaydının sürüm 8'ini, sürüm 6 parola
+  /// kaydının sürüm 3'ünü (passkey), sürüm 7 ayar kaydının sürüm 9'unu (Drive
+  /// senkronu) getirdi. Kayıtlar şifreli olduğundan içleri burada görünmez;
+  /// her yedek bu sürümle yazılır ve eski uygulamalar onu "daha yeni" diye
+  /// reddeder.
+  static const backupPayloadVersion = 7;
+
+  /// Senkron dosyasının yazılan içerik sürümü. Senkron dosyası ayar kaydı
+  /// taşımadığı için ayar kaydının sürümüyle artmaz; böylece güncelleme
+  /// yayılırken eski telefonlar yeni telefonların dosyasını okumaya devam eder.
+  static const syncPayloadVersion = 6;
 
   /// `sync` nesnesinin taşınabildiği ilk içerik sürümü. 1.8.0-1.10.x
   /// telefonların sürüm 4 senkron dosyaları okunmaya devam eder.
@@ -364,7 +371,7 @@ final class BackupCodec {
       });
     }
     return jsonEncode({
-      'version': payloadVersion,
+      'version': sync == null ? backupPayloadVersion : syncPayloadVersion,
       'createdAt': createdAt.millisecondsSinceEpoch,
       'records': entries,
       if (sync != null) 'sync': _syncJson(sync),
@@ -408,9 +415,13 @@ final class BackupCodec {
     // Sürüm, alan denetiminden önce okunur: daha yeni bir sürüm kök alanlarını
     // değiştirebilir ve bu "bozuk" değil "daha yeni" diye bildirilmeli. İçerik
     // AEAD ile doğrulanmış olduğundan buraya yalnızca KeyKey'in yazdığı gelir.
+    // Senkron dosyasının sürümü yedekten ayrı yürür (şu an 6 ve 7).
     if (decoded is Map<String, Object?>) {
       final version = decoded['version'];
-      if (version is int && version > payloadVersion) {
+      final newest = decoded.containsKey('sync')
+          ? syncPayloadVersion
+          : backupPayloadVersion;
+      if (version is int && version > newest) {
         throw const NewerBackupException('Daha yeni içerik sürümü.');
       }
     }

@@ -82,6 +82,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Senkrondan kur'));
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Kendi sunucum (WebDAV)'));
+      await tester.pumpAndSettle();
       await tester.enterText(
         find.widgetWithText(TextField, 'Klasörün adresi'),
         folder.toString(),
@@ -101,7 +103,7 @@ void main() {
 
     testWidgets('klasörde dosya yoksa söyleniyor', (tester) async {
       await connect(tester);
-      expect(sync.inspected.single.folder, folder);
+      expect((sync.inspected.single as WebDavSyncSettings).folder, folder);
       expect(sync.inspectedVaults.single, isNull);
       expect(
         find.text('Bu klasörde KeyKey senkron dosyası yok.'),
@@ -135,13 +137,55 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(restores.replaces, 1);
-      final replaced = restores.replacedSync!;
+      final replaced = restores.replacedSync! as WebDavSyncSettings;
       expect(replaced.folder, folder);
       expect(replaced.username, 'ayse');
       expect(replaced.appPassword, 'uygulama-parolasi');
       expect(find.byIcon(Icons.settings_outlined), findsOneWidget);
       // Kasa açılınca ilk eşitleme.
       expect(sync.calls, 1);
+    });
+
+    testWidgets('Google Drive ile en yeni dosyadan kuruluyor', (tester) async {
+      sync.folder = FolderOtherVault(restores.parse(backup));
+      restores.onReplace = () => settings.settings = AppSettings.defaults
+          .withSync(restores.replacedSync);
+      await pump(tester, const VaultNotSetUp(), settings: settings, sync: sync);
+      await tester.ensureVisible(find.text('Senkrondan kur'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Senkrondan kur'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Google Drive'));
+      await tester.pumpAndSettle();
+      // Yeni telefonda açıklama penceresi yok; doğrudan hesap seçimi.
+      expect(
+        (sync.inspected.single as DriveSyncSettings).account,
+        'furkan@gmail.com',
+      );
+      expect(sync.inspectedVaults.single, isNull);
+
+      await typeSecret(tester, FakeRestoreService.password);
+      await tester.tap(find.widgetWithText(FilledButton, 'Geri yükle'));
+      await tester.pumpAndSettle();
+      expect(
+        (restores.replacedSync! as DriveSyncSettings).account,
+        'furkan@gmail.com',
+      );
+      expect(sync.calls, 1);
+    });
+
+    testWidgets('Google Drive boşsa söyleniyor', (tester) async {
+      await pump(tester, const VaultNotSetUp(), settings: settings, sync: sync);
+      await tester.ensureVisible(find.text('Senkrondan kur'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Senkrondan kur'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Google Drive'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Bu Google hesabında KeyKey senkron dosyası yok.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('yanlış parolada bir şey yazılmıyor', (tester) async {
@@ -383,7 +427,7 @@ void main() {
       const note =
           'Senkron açık: yedekteki kayıtlar bütün telefonlarda yedekteki '
           'haline döner; yedekte olmayan kayıtlar silinmez.';
-      final sync = SyncSettings(
+      final sync = WebDavSyncSettings(
         folder: Uri.parse('https://bulut.example.com/dav/KeyKey/'),
         username: 'ayse',
         appPassword: 'uygulama-parolasi',
@@ -413,7 +457,10 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.text('Değiştir'));
         await tester.pumpAndSettle();
-        expect(restores.replacedSync!.folder, sync.folder);
+        expect(
+          (restores.replacedSync! as WebDavSyncSettings).folder,
+          sync.folder,
+        );
         expect(restores.replacedStampAt, isNotNull);
       });
 

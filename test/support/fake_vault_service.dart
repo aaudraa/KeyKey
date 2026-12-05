@@ -17,6 +17,7 @@ import 'package:keykey/core/crypto/vault_header.dart';
 import 'package:keykey/core/platform/app_packages.dart';
 import 'package:keykey/core/platform/backup_folders.dart';
 import 'package:keykey/core/platform/document_files.dart';
+import 'package:keykey/core/platform/drive_auth.dart';
 import 'package:keykey/core/platform/export_file_picker.dart';
 import 'package:keykey/core/platform/qr_image_reader.dart';
 import 'package:keykey/core/platform/sensitive_clipboard.dart';
@@ -53,6 +54,7 @@ import 'package:sodium/sodium_sumo.dart';
 
 import '../core/storage/test_data.dart';
 import 'dart_kdbx_kdf.dart';
+import 'fake_sync_service.dart';
 import 'vector_aes_gcm.dart';
 
 /// Ekran testleri için anında yanıt veren kasa servisi. Argon2id çalıştırmaz.
@@ -996,6 +998,7 @@ Future<void> pumpKeyKey(
   FakeAutofillSetup? autofillSetup,
   FakeDocumentFiles? documents,
   FakeBackupFolders? folders,
+  DriveAuth? driveAuth,
   FakeBackupService? backups,
   FakeRestoreService? restores,
   AppPackages? packages,
@@ -1029,6 +1032,7 @@ Future<void> pumpKeyKey(
           documents ?? FakeDocumentFiles(),
         ),
         backupFoldersProvider.overrideWithValue(folders ?? FakeBackupFolders()),
+        driveAuthProvider.overrideWithValue(driveAuth ?? FakeDriveAuth()),
         autoBackupDeviceProvider.overrideWithValue('a1b2c3'),
         kdbxKdfProvider.overrideWithValue(const DartKdbxKdf()),
         backupServiceProvider.overrideWithValue(backups ?? FakeBackupService()),

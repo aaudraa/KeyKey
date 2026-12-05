@@ -57,6 +57,15 @@ enum SyncFailureKind {
 
   /// Yanıt anlaşılmadı ya da geri okunan dosya yazılanla aynı değil.
   badResponse,
+
+  /// Google'ın izni yeniden verilmeli; kullanıcı "Yeniden bağlan"a dokunur.
+  consentRequired,
+
+  /// Google'ın verdiği izin senkronun bağlı olduğu hesaba ait değil.
+  accountMismatch,
+
+  /// Telefonda Google Play hizmetleri yok ya da kullanılamıyor.
+  googleUnavailable,
 }
 
 /// Taşıyıcı hatası. Mesaj adres yolunu, kullanıcı adını ve parolayı taşımaz.

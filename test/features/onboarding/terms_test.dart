@@ -65,14 +65,14 @@ void main() {
       );
     });
 
-    test('3. sürümü kabul etmiş kullanıcıya yeniden sorulur', () async {
-      // Sürüm 4: açarsa otomatik doldurma uygulamanın sitesine sorar.
-      final file = File('${dir.path}/terms')..writeAsStringSync('3');
+    test('4. sürümü kabul etmiş kullanıcıya yeniden sorulur', () async {
+      // Sürüm 5: senkron Google Drive'la da (kopya Google'da).
+      final file = File('${dir.path}/terms')..writeAsStringSync('4');
       final store = FileTermsAcceptanceStore(file);
       expect(await store.accepted(), isFalse);
       await store.write(currentTermsVersion);
       expect(await store.accepted(), isTrue);
-      expect(currentTermsVersion, 4);
+      expect(currentTermsVersion, 5);
     });
 
     test('bozuk içerik kabul edilmemiş sayılır', () async {
@@ -224,7 +224,7 @@ void main() {
         'kimse verilerini kurtaramaz',
         'şifreli yedek',
         // Senkron: kopya kullanıcının sunucusunda, yedek yerine geçmez.
-        'senin seçtiğin WebDAV sunucusuna',
+        "Google Drive'ına ya da kendi WebDAV sunucuna",
         'Senkron yedek yerine geçmez',
         // Pano 30 saniyede silinir ama klavyenin geçmişi tutabilir.
         'pano geçmişi',

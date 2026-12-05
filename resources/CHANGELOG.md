@@ -2,10 +2,16 @@
 
 KeyKey'deki kullanıcıya görünen değişiklikler. Sürüm numaraları [anlamsal sürümlemeye](https://semver.org/lang/tr/) uyar. Yayımlanmamış değişiklikler "Yayımlanmamış" başlığı altında birikir; yayında başlık sürümün adını alır ([yayın](docs/yayin.md)).
 
-## Yayımlanmamış
+## 1.14.0
+
+### Yeni
+
+- **Google Drive ile senkron:** senkronda yer olarak Google Drive seçilebiliyor; Google hesabını seçmen yeter. Kasa ana parolanla şifreli gider ve Drive'da KeyKey'e ayrılmış gizli bir klasörde durur; KeyKey Drive'ındaki öteki dosyaları göremez. Yeni telefon Google Drive'dan da kurulabiliyor. Kendi sunucunla (WebDAV) eşitleme aynen sürüyor.
 
 ### Değişenler
 
+- Kullanım koşulları sürüm 5: senkronun Google Drive'la da yapılabildiği yazıldı; uygulama yeni koşulları bir kez gösterir. Gizlilik bildirimine Google Drive bölümü eklendi.
+- Yedekler içerik sürümü 7 ile yazılıyor; 1.13.0 yeni yedeği açmaz, güncellemeni söyler. Senkron dosyası değişmedi: 1.13.0 ile 1.14.0 telefonlar eşitlenmeye devam eder.
 - QR okuyucunun kütüphanesi yeni sürümüne geçti: kamerayla ve görselden okuma aynı çalışıyor, uygulama biraz küçüldü.
 
 ## 1.13.0

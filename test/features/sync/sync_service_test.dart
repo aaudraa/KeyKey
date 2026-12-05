@@ -80,7 +80,7 @@ final class _Phone {
   final VaultSession session;
   final SyncService service;
   final cache = SyncCache();
-  late SyncSettings settings = SyncSettings(
+  late SyncSettings settings = WebDavSyncSettings(
     folder: Uri.parse('https://bulut.example.com/dav/KeyKey/'),
     username: 'ayse',
     appPassword: 'uygulama-parolasi',
@@ -476,7 +476,10 @@ void main() {
       expect(await loginIds(a), [1]);
       expect((await record(a, 1)).updatedAt, now);
       final settings = await settingsOf(a);
-      expect(settings.sync!.folder, a.settings.folder);
+      expect(
+        (settings.sync! as WebDavSyncSettings).folder,
+        (a.settings as WebDavSyncSettings).folder,
+      );
 
       // Kasa kilitlenip açılınca önbellek boş başlar.
       await a.service.sync(a.session, settings.sync!, cache: SyncCache());

@@ -1,0 +1,48 @@
+# Google Cloud: OAuth istemcisi
+
+Google Drive senkronunun ([tasarım](../docs/google-drive.md)) çalışması için proje sahibinin Google hesabıyla bir kez yapılır. Ücretsizdir, faturalandırma hesabı gerekmez. Depoya hiçbir gizli bilgi girmez: Android istemcisinin gizli anahtarı yoktur, Google uygulamayı paket adı ve imza parmak iziyle tanır.
+
+Konsolun menü adları İngilizce verilmiştir; konsol Türkçe açılırsa aynı sıradaki karşılıkları seçilir.
+
+## 1. Proje
+
+1. [console.cloud.google.com](https://console.cloud.google.com) → üstteki proje seçici → **New project**. Ad: `KeyKey`. Kuruluş yoksa "No organization" kalır. **Create**.
+2. Proje seçiliyken **APIs & Services → Library** → "Google Drive API" → **Enable**.
+
+## 2. Google Auth Platform
+
+Sol menü **Google Auth Platform** (ya da **APIs & Services → OAuth consent screen**). İlk açılışta **Get started**:
+
+1. **App information:** App name `KeyKey`; User support email: kendi adresin.
+2. **Audience:** **External**.
+3. **Contact information:** kendi adresin.
+4. Kullanıcı verisi politikasını kabul et → **Create**.
+
+Sonra:
+
+- **Branding:**
+  - App home page: `https://aaudraa.github.io/KeyKey/`
+  - Privacy policy: `https://aaudraa.github.io/KeyKey/gizlilik/`
+  - Terms of service: `https://aaudraa.github.io/KeyKey/kosullar/`
+  - Authorized domains: `aaudraa.github.io`
+  - **Logo yükleme.** Logo, Google'ın marka doğrulamasını başlatır ve haftalar sürebilir; logosuz uygulama doğrulamasız çalışır.
+- **Data access → Add or remove scopes:** yalnızca `https://www.googleapis.com/auth/drive.appdata` ("See, create, and delete its own configuration data in your Google Drive"). Listede yoksa en alttaki kutuya elle yaz. **Update → Save**. Bu izin "non-sensitive" bölümünde görünmeli; başka bölümde görünürse dur ve haber ver.
+- **Audience → Publishing status:** **Publish app** → onayla. Durum "In production" olmalı. ("Testing" durumunda yalnızca test kullanıcıları girebilir ve izin 7 günde düşer.)
+
+## 3. Android istemcileri
+
+**Clients → Create client → Application type: Android.** Her biri için paket adı aynı: `io.github.aaudraa.keykey`. Custom URI scheme ayarı kapalı kalır.
+
+| Ad | SHA-1 | Ne zaman |
+|---|---|---|
+| `KeyKey geliştirme` | `FE:34:1A:FC:76:48:29:F6:C3:9A:DE:1C:29:84:9B:A6:AC:07:56:F4` | Şimdi. Bu bilgisayarın hata ayıklama anahtarı; emülatörde denemek için. |
+| `KeyKey yükleme anahtarı` | `96:93:87:35:4B:0E:B7:05:C2:4E:5A:AE:7E:B7:F1:F0:8E:80:FD:42` | Şimdi. Taslak yayındaki AAB'den kurulan denemeler için. |
+| `KeyKey Play` | Play Console → KeyKey → Test ve sürüm → Uygulama bütünlüğü → **Uygulama imzalama** → "Uygulama imzalama anahtarı sertifikası" → SHA-1 | Play Console'da uygulama açılınca. Play'den kurulan sürüm bunu kullanır. |
+
+Ayrıca bir masaüstü istemcisi: **Create client → Application type: Desktop app**, ad `KeyKey masaüstü deneme`. Windows sürümünün (Faz 3) Drive'daki aynı klasörü görebildiğini şimdiden denemek için. Çıkan JSON dosyasını (**Download JSON**) depoya koyma; Claude'a dosyanın bilgisayardaki yerini söyle.
+
+Her istemci için **Create**. Çıkan "Client ID" bir yere yazılmak zorunda değil; uygulama onu kullanmaz.
+
+## 4. Bitince
+
+Claude'a "OAuth tamam" de. Emülatörde gerçek Drive denemesi için ayrıca emülatöre bir Google hesabıyla giriş gerekir (ayrı bir deneme hesabı önerilir); o adım geldiğinde ayrıca söylenir.

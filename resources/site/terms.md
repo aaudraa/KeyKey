@@ -2,12 +2,12 @@
 title: Terms of use
 lang: en
 permalink: /terms/
-other: C:/Program Files/Git/kosullar/
+other: /kosullar/
 ---
 
 # Terms of use
 
-**Version:** 4 · **Date:** 2026-11-22 · Türkçe: [Kullanım koşulları](kosullar.md)
+**Version:** 5 · **Date:** 2026-11-30 · Türkçe: [Kullanım koşulları](kosullar.md)
 
 KeyKey shows these terms once before a vault is created or opened; you cannot continue without ticking "I have read and understood this, and I accept it." They can be read again under Settings → About → **Terms of use**. This page matches the text in the app; if the terms change, the version number goes up and the app asks once more. Data details are in the [privacy policy](privacy.md); the full license is the [GPL-3.0 text](https://www.gnu.org/licenses/gpl-3.0.html).
 
@@ -31,7 +31,7 @@ If the phone is lost or broken, or KeyKey is uninstalled, the vault is gone too.
 
 ## If you turn on sync
 
-If you turn on sync, an encrypted copy of your vault is written to the WebDAV server you choose and synced with your phones that use the same folder. The copy is encrypted with your master password; the server cannot read it. KeyKey and its developers have no access to that server. Keeping the server secure and storing the app password are up to you or the server provider. Sync is not a backup: a record deleted on one phone is deleted on the other phones too, so keep taking backups.
+If you turn on sync, an encrypted copy of your vault is written to the place you choose, your Google Drive or your own WebDAV server, and synced with your phones that use the same place. The copy is encrypted with your master password; neither Google nor the server can read it. KeyKey and its developers have no access to it. You use Google Drive under Google's own terms; keeping your Google account and your own server secure, and storing the app password, are up to you or the provider. Sync is not a backup: a record deleted on one phone is deleted on the other phones too, so keep taking backups.
 
 ## Your phone's security
 

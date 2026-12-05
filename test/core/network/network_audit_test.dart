@@ -2,12 +2,13 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// KeyKey'in ağ trafiği sızıntı kontrolü, senkron ve uygulama ile site
-/// eşleştirmesi için. Ağ kodu yalnızca bu üç dosyada durur; başka bir yerde
-/// ağ kodu görünürse bu test kırılır ve bilinçli bir karar ister (güvenlik
-/// tasarımı, "Ağ").
+/// KeyKey'in ağ trafiği sızıntı kontrolü, senkron (WebDAV ve Google Drive)
+/// ve uygulama ile site eşleştirmesi için. Ağ kodu yalnızca bu dört dosyada
+/// durur; başka bir yerde ağ kodu görünürse bu test kırılır ve bilinçli bir
+/// karar ister (güvenlik tasarımı, "Ağ").
 const _allowed = {
   'lib/core/network/asset_links_client.dart',
+  'lib/core/network/drive_client.dart',
   'lib/core/network/pwned_passwords_client.dart',
   'lib/core/network/webdav_client.dart',
 };

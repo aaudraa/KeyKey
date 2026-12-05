@@ -792,7 +792,7 @@
   "@settingsLicenses": {
     "description": "Settings entry that opens the license page."
   },
-  "licensesKeyKeyBody": "KeyKey is free and open-source software, distributed under the GNU General Public License 3.0 (GPL-3.0): you may study, change and share it under the same license. It comes with absolutely no warranty; it is provided as is.",
+  "licensesKeyKeyBody": "KeyKey is free and open-source software, distributed under the GNU General Public License 3.0 (GPL-3.0): you may study, change and share it under the same license. An additional permission (GPL-3.0 section 7) allows it to be conveyed with the Google Play services libraries used for Google Drive sync. It comes with absolutely no warranty; it is provided as is.",
   "@licensesKeyKeyBody": {
     "description": "Licenses screen: KeyKey's own license, freedoms and no-warranty notice."
   },
@@ -2726,7 +2726,7 @@
   "@syncTitle": {
     "description": "Title of the sync settings row and screen."
   },
-  "syncRowOff": "Off. Keeps your phones in step through your own WebDAV server.",
+  "syncRowOff": "Off. Keeps your phones in step through Google Drive or your own WebDAV server.",
   "@syncRowOff": {
     "description": "Settings row subtitle while sync is off."
   },
@@ -2967,6 +2967,111 @@
   "@syncErrorBadResponse": {
     "description": "Sync error: bad response."
   },
+  "syncErrorConsentRequired": "Google Drive permission needs to be renewed. Reconnect.",
+  "@syncErrorConsentRequired": {
+    "description": "Sync error: Google consent must be given again (Drive)."
+  },
+  "syncErrorAccountMismatch": "Drive reported a different Google account than the one sync is connected to; nothing was read or written. Turn off sync and connect to Google Drive again.",
+  "@syncErrorAccountMismatch": {
+    "description": "Sync error: the Google token belongs to another account than the one sync was set up with."
+  },
+  "syncErrorGoogleUnavailable": "Google Play services are missing or unavailable on this phone.",
+  "@syncErrorGoogleUnavailable": {
+    "description": "Sync error: Google Play services unavailable (Drive)."
+  },
+  "syncChooseIntro": "Your vault is end-to-end encrypted with your master password and kept in step between your phones through the place you choose. Neither Google nor the server can see your entries.",
+  "@syncChooseIntro": {
+    "description": "Intro on the sync location choice."
+  },
+  "syncChooseSetupIntro": "Choose what your other phone syncs with. The vault is set up from the newest file there and opens with that vault's master password.",
+  "@syncChooseSetupIntro": {
+    "description": "Intro on the sync location choice when setting up a new phone."
+  },
+  "syncWhereTitle": "Sync with",
+  "@syncWhereTitle": {
+    "description": "Heading above the sync location options."
+  },
+  "syncDriveOption": "Google Drive",
+  "@syncDriveOption": {
+    "description": "Sync location: Google Drive."
+  },
+  "syncDriveOptionHelp": "Just choose your Google account.",
+  "@syncDriveOptionHelp": {
+    "description": "Subtitle of the Google Drive sync option."
+  },
+  "syncWebDavOption": "My own server (WebDAV)",
+  "@syncWebDavOption": {
+    "description": "Sync location: user's own WebDAV server."
+  },
+  "syncWebDavOptionHelp": "Nextcloud or another WebDAV server.",
+  "@syncWebDavOptionHelp": {
+    "description": "Subtitle of the WebDAV sync option."
+  },
+  "syncDriveUnavailable": "This phone has no Google Play services. You can sync with your own server (WebDAV).",
+  "@syncDriveUnavailable": {
+    "description": "Shown when Google Play services are missing."
+  },
+  "syncDriveConfirmTitle": "Sync with Google Drive",
+  "@syncDriveConfirmTitle": {
+    "description": "Title of the explanation before connecting Google Drive."
+  },
+  "syncDriveConfirmBody": "• Files leave encrypted with your master password; Google cannot see your entries.\n• Files are written to a hidden folder in your Google Drive set aside for KeyKey; KeyKey cannot see your other Drive files.\n• Google sees file names, sizes, times, your Google account and your IP address.\n• Someone who gets a file can try to guess your master password offline; use a strong one.\n• Sync is not a backup: an entry deleted on one phone is deleted on the others too. Keep making backups.\n• If a phone is lost, sign that device out of your Google account.",
+  "@syncDriveConfirmBody": {
+    "description": "Explanation before connecting Google Drive."
+  },
+  "syncDriveChooseAccount": "Choose Google account",
+  "@syncDriveChooseAccount": {
+    "description": "Button that opens the Google account chooser."
+  },
+  "syncPlaceLabel": "Location",
+  "@syncPlaceLabel": {
+    "description": "Sync status row: where the vault syncs."
+  },
+  "syncPlaceDrive": "Google Drive · {account}",
+  "@syncPlaceDrive": {
+    "description": "Sync location value for Google Drive with the account email.",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "syncReconnect": "Reconnect",
+  "@syncReconnect": {
+    "description": "Button that asks Google for Drive access again."
+  },
+  "syncTurnOffDriveNote": "Google access is not removed from this phone, because the other phones using the same account would stop too. To remove it: Google Account → Security → Third-party connections.",
+  "@syncTurnOffDriveNote": {
+    "description": "Note in the turn-off sheet for Google Drive."
+  },
+  "syncMixedDriveTitle": "This Google account holds more than one KeyKey vault.",
+  "@syncMixedDriveTitle": {
+    "description": "Title when Drive's app folder holds several vaults."
+  },
+  "syncMixedDriveBody": "Sync was not turned on. To delete them all and start over, on the Google Drive website go to Settings → Manage apps → KeyKey → Options → Delete hidden app data. This deletes every KeyKey sync file in that account; the vaults stay on the phones.",
+  "@syncMixedDriveBody": {
+    "description": "Explanation when Drive's app folder holds several vaults."
+  },
+  "syncNoDriveFiles": "There is no KeyKey sync file in this Google account.",
+  "@syncNoDriveFiles": {
+    "description": "Setting up from sync: no file in Drive."
+  },
+  "syncErrorDriveUnauthorized": "Google Drive access was refused. Reconnect.",
+  "@syncErrorDriveUnauthorized": {
+    "description": "Sync error: Drive refused access."
+  },
+  "syncErrorDriveOffline": "Could not reach Google Drive. Check your connection.",
+  "@syncErrorDriveOffline": {
+    "description": "Sync error: Drive unreachable."
+  },
+  "syncErrorDriveServer": "Google Drive is not responding right now. Try again later.",
+  "@syncErrorDriveServer": {
+    "description": "Sync error: Drive server error."
+  },
+  "syncErrorDriveStorage": "Your Google Drive is full.",
+  "@syncErrorDriveStorage": {
+    "description": "Sync error: Drive storage full."
+  },
   "syncIssueClock": "{device}'s clock is ahead; its file was not taken.",
   "@syncIssueClock": {
     "description": "Sync issue. {device} is a phone name.",
@@ -3099,7 +3204,7 @@
   "@termsSyncTitle": {
     "description": "Title of the terms section about sync."
   },
-  "termsSyncBody": "If you turn on sync, an encrypted copy of your vault is written to the WebDAV server you choose and synced with your phones that use the same folder. The copy is encrypted with your master password; the server cannot read it. KeyKey and its developers have no access to that server. Keeping the server secure and storing the app password are up to you or the server provider. Sync is not a backup: a record deleted on one phone is deleted on the other phones too, so keep taking backups.",
+  "termsSyncBody": "If you turn on sync, an encrypted copy of your vault is written to the place you choose, your Google Drive or your own WebDAV server, and synced with your phones that use the same place. The copy is encrypted with your master password; neither Google nor the server can read it. KeyKey and its developers have no access to it. You use Google Drive under Google's own terms; keeping your Google account and your own server secure, and storing the app password, are up to you or the provider. Sync is not a backup: a record deleted on one phone is deleted on the other phones too, so keep taking backups.",
   "@termsSyncBody": {
     "description": "Terms section about sync."
   },

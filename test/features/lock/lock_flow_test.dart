@@ -882,7 +882,7 @@ void main() {
             AppSettings.defaults
                 .copyWith(backgroundLock: BackgroundLock.seconds30)
                 .withSync(
-                  SyncSettings(
+                  WebDavSyncSettings(
                     folder: Uri.parse('https://bulut.example.com/dav/'),
                     username: 'ayse',
                     appPassword: 'p',

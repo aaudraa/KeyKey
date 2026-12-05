@@ -266,7 +266,7 @@ void main() {
           service: service,
           settings: FakeSettingsRepository(
             AppSettings.defaults.withSync(
-              SyncSettings(
+              WebDavSyncSettings(
                 folder: Uri.parse('https://bulut.example.com/dav/'),
                 username: 'ayse',
                 appPassword: 'p',
@@ -297,7 +297,7 @@ void main() {
           AppRoutes.syncJoin,
           extra: SyncRestoreRequest(
             file: restores.parse(Uint8List.fromList(bytes!)),
-            sync: SyncSettings(
+            sync: WebDavSyncSettings(
               folder: Uri.parse('https://bulut.example.com/dav/'),
               username: 'ayse',
               appPassword: 'p',
@@ -457,7 +457,7 @@ void main() {
         GoRouter.of(tester.element(find.byType(Scaffold).first))
             .go(AppRoutes.syncSetup);
         await tester.pumpAndSettle();
-        expect(find.text('Bağlan'), findsOneWidget);
+        expect(find.text('Nereyle eşitlensin?'), findsOneWidget);
         await checkGuidelines(
           tester,
           location: AppRoutes.syncSetup,
