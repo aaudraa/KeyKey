@@ -33,7 +33,7 @@ Kurtarma anahtarı kasa kurulurken bir kez gösterilir ve bir daha değiştirile
 
 ### Akış
 
-Ayarlar → Güvenlik → **Yeni kurtarma anahtarı**. Üç adım:
+Ayarlar → Kilit → **Yeni kurtarma anahtarı**. Üç adım:
 
 1. **Açıklama ve ana parola.** Eski anahtarın bu kasayı artık açmayacağı ve eski yedeklerin eski anahtarla açılmaya devam edeceği söylenir. Kullanıcı ana parolasını girer.
 2. **Yeni anahtar.** Kurulumdaki ekrana benzer: uyarı, anahtar ve "Dosyaya kaydet". "Kopyala" yok: kasa açıkken başka bir uygulamaya geçmek kasayı hemen kilitler ve yenilemeyi iptal eder. Uyarı bunu söyler; anahtar kâğıda yazılır ya da dış etkinlik kapısından geçen dosya seçiciyle kaydedilir.

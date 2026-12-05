@@ -132,6 +132,7 @@ Kasa anahtarı değişmez; parola değişince yalnızca üst bilgideki sarmalama
 - `User-Agent: KeyKey`, çerez yok. Bağlanma 10, istek 60 saniyede zaman aşımı.
 - Yanıt sınırları: klasör listesi 1 MiB, dosya 64 MiB ve kapsayıcı payı. Aşan yanıt hata olur.
 - Kullanılan istekler: `PROPFIND` (Depth 1; `getetag`, `getcontentlength`, `getlastmodified`, `resourcetype`), `GET`, `PUT`, `MOVE` (`Overwrite: T`), `DELETE`, `MKCOL`.
+- **Listeleme:** Klasördeki `keykey-` önekli dosyalar listelenir (1.17.0'dan önce yalnızca `keykey-sync-`): senkron dosyaları ve [dur notları](senkron-durdurma.md#not-dosyaları). Hangisinin ne olduğuna `SyncService` ad desenleriyle karar verir; `.tmp` ara dosyaları sayılmaz.
 - **Yazma:** Dosya önce `keykey-sync-<cihaz>.keykey.tmp` adıyla `PUT` edilir (`.part` olamaz: Nextcloud ve ownCloud o uzantıyı yarım yükleme sayıp dosya önbelleğine almıyor), geri okunup bayt bayt karşılaştırılır, sonra `MOVE` ile son adına taşınır. Böylece öteki telefonlar yarım dosya görmez. Sunucu `MOVE` desteklemiyorsa (405, 501) son adla doğrudan yazılır ve ara dosya silinir.
 - Hata mesajları ve günlükler adres yolunu, kullanıcı adını ve parolayı taşımaz.
 - Sunucuyla konuşan kod yalnızca bu dosyadadır; birleştirme, dosya biçimi ve arayüz ağ bilmez (taşıyıcı bir arayüzün arkasındadır; testler bellekte bir sahte taşıyıcı ve yerel bir WebDAV test sunucusu kullanır).
@@ -196,8 +197,9 @@ Cihazlar
 ```
 
 - Cihaz satırları son eşitlemede okunan dosyalardan gelir: model, kimlik, dosyanın sunucudaki son değişme zamanı.
-- **Kaldır:** O telefonun dosyası sunucudan silinir. Uyarı: telefon hâlâ kullanılıyorsa bir sonraki eşitlemesinde dosyasını yeniden yükler; kaybolan ya da çalınan bir telefonu durdurmanın yolu, onun uygulama parolasını sunucuda iptal etmektir. Sunucunun dosya geçmişi ve çöp kutusundaki kopyalar KeyKey'in erişiminde değildir.
-- **Senkronu kapat:** Senkron bilgileri ayar kaydından silinir. Pencerede "Bu telefonun sunucudaki dosyasını da sil" kutusu, işaretli gelir. Kasadaki kayıtlara ve silme kayıtlarına dokunulmaz.
+- **Kaldır (1.17.0):** O cihaza şifreli bir dur notu yazılır, sonra dosyası sunucudan silinir. Cihaz bir sonraki eşitlemesinde senkronu kapatır; pencerede "Cihazdaki verileri koru" (varsayılan) ya da "Cihazdaki verileri sil" seçilir, ikincisinde o cihazın kasası da silinir. Cihazın dosyası okunamıyorsa yalnızca dosya silinir ve bu söylenir. Not yazılamazsa dosyaya dokunulmaz. Cihaz kasasını açıp eşitlemedikçe durmaz; kaybolan ya da çalınan bir cihazı kesin durdurmanın yolu, onun uygulama parolasını sunucuda iptal etmektir. Sunucunun dosya geçmişi ve çöp kutusundaki kopyalar KeyKey'in erişiminde değildir. Ayrıntılar: [Senkronu öteki cihazlarda durdurmak](senkron-durdurma.md).
+- **Senkronu kapat:** Senkron bilgileri ayar kaydından silinir. Pencerede "Bu cihazın sunucudaki dosyasını da sil" kutusu, işaretli gelir. Kasadaki kayıtlara ve silme kayıtlarına dokunulmaz. **Bütün cihazlarda kapat** kutusu (1.17.0) işaretlenince öteki cihazlara bir `hepsi` notu yazılır ve klasördeki bütün senkron dosyaları ve cihaz notları silinir; öteki cihazlar bir sonraki eşitlemelerinde kapanır, "öteki cihazlardaki verileri sil" seçildiyse kasalarını da siler.
+- **Durma bilgisi (1.17.0):** Senkronu başka bir cihaz durdurduysa, senkron kapalıyken kurulum formunun üstünde hangi cihazın ne zaman durdurduğu yazar; ✕ ile ya da senkron yeniden açılınca kalkar.
 - **Hata durumları** Senkron satırında yazar ve **Şimdi eşitle** sonucunda bildirim olarak çıkar: bağlantı yok, kimlik reddedildi, sertifika geçersiz, sunucu hatası, sunucuda yer yok (507), klasör yok, başka bir kasa, daha yeni KeyKey, bir telefonun dosyası okunamadı (hangisi olduğu yazılır), kasa çok büyük. Kasa ekranında ayrıca uyarı yok.
 
 ### Senkron açıkken yedekten geri yükleme

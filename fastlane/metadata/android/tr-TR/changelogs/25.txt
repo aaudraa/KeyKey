@@ -1,0 +1,7 @@
+Senkronu artık bütün cihazlarında senin istediğin yerde durdurabilirsin.
+• Cihazlar listesinde Kaldır, o cihazda senkronu gerçekten kapatır.
+• Senkronu kapatırken "Bütün cihazlarda kapat" ile hepsini birden durdur.
+• Kaybolan bir cihazdaki verileri uzaktan silmeyi seçebilirsin.
+• Ayarlar daha anlaşılır bölümlerde: Kilit, Gizlilik, Yedek, Senkron ve daha fazlası.
+
+Senkron kullanıyorsan bütün cihazlarında KeyKey'i güncelle.

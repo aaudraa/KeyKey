@@ -1,0 +1,7 @@
+You can now stop sync wherever you want, on all your devices.
+• Remove in the device list really turns sync off on that device.
+• Turn off sync on all devices at once when you switch it off.
+• Choose to erase the data on a lost device remotely.
+• Settings are in clearer sections: Lock, Privacy, Backup, Sync and more.
+
+If you use sync, update KeyKey on all your devices.

@@ -279,15 +279,15 @@ Proje sahibinin 2026-12-05'te istediği üç iş. Sürüm 1.17.0. Tasarım: [Sen
 
 - [x] Windows'ta metinli düğmeler (+ Yeni, koşulları onaylama, Parolayı kopyala, Kullanıcı adı) simge düğmeleriyle aynı boyda (masaüstünün sıkı yoğunluğu 32'yi 24'e düşürüyordu)
 - [x] Tasarım ve onay (A yaklaşımı: şifreli dur notu; uzaktan silme sorusu; ayarlar düzeni)
-- [ ] Plan
-- [ ] Taşıyıcıların `keykey-` önekli dosyaları görmesi; dur notu, tazelik denetimi
-- [ ] Kaldır ve Bütün cihazlarda kapat (verileri koru / sil)
-- [ ] Duran cihaz: durma bilgisi, kasanın silinmesi
-- [ ] Ayarlar ekranının yeni bölümleri
+- [x] Plan ([`2026-12-05-faz-5-senkron-durdurma.md`](planlar/2026-12-05-faz-5-senkron-durdurma.md))
+- [x] Taşıyıcıların `keykey-` önekli dosyaları görmesi; dur notu, tazelik denetimi
+- [x] Kaldır ve Bütün cihazlarda kapat (verileri koru / sil)
+- [x] Duran cihaz: durma bilgisi, kasanın silinmesi
+- [x] Ayarlar ekranının yeni bölümleri
 - [ ] Belgeler (güvenlik tasarımı, senkron, Google Drive, kılavuz), testler, son inceleme
 - [ ] Telefon ve Windows arasında Drive ile deneme (proje sahibi) ve 1.17.0 yayını
 
-**Bitti sayılması için:** Kaldırılan ya da "hepsini kapat"la durdurulan cihaz bir sonraki eşitlemede kapanıyor, "sil" seçildiyse kasası siliniyor; eski not geri konunca hiçbir cihaz durmuyor; ayarlar yeni düzende; kontroller ve CI yeşil.
+**Bitti sayılması için:** Kaldırılan ya da "hepsini kapat"la durdurulan cihaz bir sonraki eşitlemede kapanıyor, "sil" seçildiyse kasası siliniyor; eski not geri konunca hiçbir cihazın kasası silinmiyor, hedeflenen cihaz durmuyor; ayarlar yeni düzende; kontroller ve CI yeşil.
 
 ## Riskler
 

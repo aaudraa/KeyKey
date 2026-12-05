@@ -73,7 +73,7 @@ Sunucu ve Google notu okuyamaz, uyduramaz, değiştiremez. Silebilir ya da sakla
 Her cihaz senkronu açtığı anı kendi saatiyle bir **cihaz sırrı** olarak kaydeder (`senkron-acildi`; yedeğe ve senkron dosyasına girmez). Bir not, ancak `targets` içindeki o cihaza ait zaman bu andan sonraysa geçerlidir: yani not, cihazın bu açılıştan sonra yüklediği bir dosyayı görmüş biri tarafından yazılmıştır. İki zaman da aynı cihazın saatinden geldiği için cihazlar arası saat farkı önemsizdir.
 
 - Senkron yeniden açılınca eski notlar kendiliğinden geçersiz olur; sunucu onları geri koysa da cihaz durmaz, veri silinmez.
-- `targets` içinde olmayan cihaz (notu yazan cihazın o an göremediği ya da okuyamadığı): `hepsi` notunu yalnızca **durma** olarak uygular, `wipe` olsa bile kasasını silmez.
+- `targets` içinde olmayan cihaz (notu yazan cihazın o an göremediği ya da okuyamadığı): `hepsi` notunu yalnızca **durma** olarak uygular, `wipe` olsa bile kasasını silmez. Bunu da ancak notun yazılma anı (`at`) cihazın senkronu açtığı andan sonraysa yapar; böylece yeniden açtıktan sonra geri konan eski bir `hepsi` notu onu durdurmaz.
 - `senkron-acildi` sırrı olmayan cihaz (senkronu 1.17'den önce açılmış): zaman denetimi geçmiş sayılır. Bu geçiş durumu, cihaz senkronu bir kez yeniden açınca kapanır; bilinen sınırlarda yazılır.
 
 ### Taşıyıcılar
@@ -110,13 +110,14 @@ Her eşitlemenin başında, listeleme sonrasında ve hiçbir şey indirilmeden:
 1. Listede `keykey-dur-<bu cihaz>.keykey` ya da `keykey-dur-hepsi.keykey` varsa okunur ve açılır.
 2. Açılamayan not (bozuk, başka kasanın, sürüm baytı bilinmeyen) görmezden gelinir; eşitleme normal sürer. Bu, bilinen sınırlarda yazılır.
 3. Geçerli bir not varsa eşitleme hiçbir şey indirmeden, birleştirmeden ve yüklemeden durur. Cihaz sırasıyla:
-   1. kendi senkron dosyası varsa siler,
-   2. kendisine ait `keykey-dur-<bu cihaz>.keykey` notunu siler (`hepsi` notu öteki cihazlar için kalır),
-   3. senkron ayarını siler,
-   4. Windows'ta saklanan Google iznini siler,
-   5. not `wipe` ise ve cihaz `targets` içindeyse kasasını siler ([aşağıda](#kasanın-silinmesi)); değilse durma bilgisini kaydeder ve gösterir.
+   1. senkron ayarını siler (yeni eşitleme başlamaz),
+   2. kendi senkron dosyasını ve kendisine ait `keykey-dur-<bu cihaz>.keykey` notunu siler (`hepsi` notu öteki cihazlar için kalır),
+   3. Windows'ta saklanan Google iznini siler,
+   4. durma bilgisini kaydeder ve gösterir.
 
-   1. ve 2. adım başarısız olursa yine durur; kalan dosya ya da not, kullanıcı senkronu yeniden açana ya da başka bir cihazdan **Kaldır** ya da "Bütün cihazlarda kapat" denene kadar klasörde kalır (bilinen sınır). Durduktan sonra cihaz klasöre bir daha bağlanmaz; temizlik için izin saklanmaz.
+   Not `wipe` ise ve cihaz `targets` içindeyse sıra şöyledir: kendi senkron dosyası silinir, "başka cihazdan silindi" bayrağı yazılır, kasa silinir ([aşağıda](#kasanın-silinmesi); ayar kasayla gider), sonra kendi notu ve Google izni silinir. Kasa silinemezse ayar ve not kalır, sonraki eşitleme yeniden dener. Not ayar silindikten sonra silinir: kasa o arada kilitlenip durma uygulanamazsa not yerinde kalır ve sonraki açılışta yeniden görülür.
+
+   Dosya ya da not silinemezse yine durur; kalan dosya ya da not, kullanıcı senkronu yeniden açana ya da başka bir cihazdan **Kaldır** ya da "Bütün cihazlarda kapat" denene kadar klasörde kalır (bilinen sınır). Durduktan sonra cihaz klasöre bir daha bağlanmaz; temizlik için izin saklanmaz.
 
 Not `wipe` değilse durdurulan cihazın kayıtlarına dokunulmaz. Durma bilerek "son bir kez birleştir" yapmaz.
 

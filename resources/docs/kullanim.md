@@ -51,12 +51,12 @@ Eski telefonundan bir KeyKey yedeğin varsa kasa oluşturmak yerine **Yedekten g
 Kilit ekranında ortada bir kasa kadranı var: ana parolanı yazdıkça kadran çentik çentik döner, parola kabul edilince bir tur atıp açılır, yanlışsa geri sarar ve sallanır. Parmak izi açıksa **Kasayı aç**'ın solundaki parmak izi düğmesine de dokunabilirsin.
 
 - KeyKey arka plana geçtiği anda ve 5 dakika dokunulmazsa kilitlenir. Ana sayfa, Kasa, 2FA ve Ayarlar'ın sağ üstündeki kilit düğmesiyle ya da Ayarlar'daki **Şimdi kilitle** ile hemen kilitleyebilirsin.
-- **Arka planda kilitlenme:** Ayarlar → Güvenlik'te **Hemen** yerine **30 saniye** ya da **1 dakika** seçebilirsin. O zaman bir koda bakmak için başka bir uygulamaya geçip bu süre dolmadan döndüğünde kasa açık kalır. Bu sürede telefonu eline alan biri de kasayı açık bulur; telefon uyusa ya da saati değiştirilse bile süre uzamaz. 5 dakika dokunulmayınca kilitlenme ayrıca sürer. Kilidi açınca kaldığın yere dönersin: 2FA'daysan 2FA'ya, bir kaydın, kartın ya da notun ayrıntısındaysan ona.
-- **Parmak izi:** Ayarlar → Güvenlik → **Parmak iziyle aç**. Telefonunda parmak izi kayıtlı olmalı. Ana parola her zaman geçerlidir. Telefona yeni bir parmak izi eklersen ya da ekran kilidini kaldırırsan güvenlik gereği parmak iziyle açma kapanır; ana parolayla açıp yeniden açabilirsin.
+- **Arka planda kilitlenme:** Ayarlar → Kilit'te **Hemen** yerine **30 saniye** ya da **1 dakika** seçebilirsin. O zaman bir koda bakmak için başka bir uygulamaya geçip bu süre dolmadan döndüğünde kasa açık kalır. Bu sürede telefonu eline alan biri de kasayı açık bulur; telefon uyusa ya da saati değiştirilse bile süre uzamaz. 5 dakika dokunulmayınca kilitlenme ayrıca sürer. Kilidi açınca kaldığın yere dönersin: 2FA'daysan 2FA'ya, bir kaydın, kartın ya da notun ayrıntısındaysan ona.
+- **Parmak izi:** Ayarlar → Kilit → **Parmak iziyle aç**. Telefonunda parmak izi kayıtlı olmalı. Ana parola her zaman geçerlidir. Telefona yeni bir parmak izi eklersen ya da ekran kilidini kaldırırsan güvenlik gereği parmak iziyle açma kapanır; ana parolayla açıp yeniden açabilirsin.
 - **Yanlış parola:** Birkaç hatalı denemeden sonra yeni deneme için kısa bir süre beklemen gerekir; süre denemeler arttıkça uzar.
 - **Parolamı unuttum:** Kilit ekranındaki bu bağlantıyla kurtarma anahtarını girip kasayı açarsın, ardından yeni bir ana parola belirlersin.
-- **Kurtarma anahtarını kaybettiysen:** Ayarlar → Güvenlik → **Yeni kurtarma anahtarı**. Ana parolanı girersin, yeni anahtar bir kez gösterilir; kâğıda yaz ya da **Dosyaya kaydet** ile kaydet, sonra geri yazınca kaydedilir. Bu sırada başka bir uygulamaya geçersen kasa kilitlenir ve yenileme iptal olur; eski anahtar geçerli kalır ve KeyKey bunu kilidi açınca söyler. Eski anahtar artık bu kasayı açmaz, ama daha önce aldığın yedekleri açmaya devam eder; yeni bir yedek alıp eskilerini sil.
-- **Ana parolayı değiştirmek için:** Ayarlar → Güvenlik → **Ana parolayı değiştir**. Daha önce aldığın yedekler, otomatik yedek klasöründekiler de, eski parolayla açılmaya devam eder; değişiklikten sonra çıkan nottan yeni bir yedek alıp eskilerini silebilirsin. Otomatik yedek açıksa yeni parolalı yedek hemen klasöre yazılır.
+- **Kurtarma anahtarını kaybettiysen:** Ayarlar → Kilit → **Yeni kurtarma anahtarı**. Ana parolanı girersin, yeni anahtar bir kez gösterilir; kâğıda yaz ya da **Dosyaya kaydet** ile kaydet, sonra geri yazınca kaydedilir. Bu sırada başka bir uygulamaya geçersen kasa kilitlenir ve yenileme iptal olur; eski anahtar geçerli kalır ve KeyKey bunu kilidi açınca söyler. Eski anahtar artık bu kasayı açmaz, ama daha önce aldığın yedekleri açmaya devam eder; yeni bir yedek alıp eskilerini sil.
+- **Ana parolayı değiştirmek için:** Ayarlar → Kilit → **Ana parolayı değiştir**. Daha önce aldığın yedekler, otomatik yedek klasöründekiler de, eski parolayla açılmaya devam eder; değişiklikten sonra çıkan nottan yeni bir yedek alıp eskilerini silebilirsin. Otomatik yedek açıksa yeni parolalı yedek hemen klasöre yazılır.
 
 ## Parolalar
 
@@ -133,7 +133,7 @@ Henüz hesabın yoksa listedeki **Başka uygulamadan aktar** kısayolu da aynı 
 
 Bir parola kaydıyla aynı siteye ait 2FA hesabı o kayda bağlanabilir. Kodu o zaman kaydın ayrıntısında da görürsün.
 
-**Ek onay (isteğe bağlı):** Ayarlar → Güvenlik → **2FA kodlarını göstermeden önce doğrula** açıksa, kodlar gösterilmeden önce parmak izi ya da ana parola istenir. Kilidi açık telefonun başkasının eline geçmesine karşı ek bir katmandır.
+**Ek onay (isteğe bağlı):** Ayarlar → Gizlilik → **2FA kodlarını göstermeden önce doğrula** açıksa, kodlar gösterilmeden önce parmak izi ya da ana parola istenir. Kilidi açık telefonun başkasının eline geçmesine karşı ek bir katmandır.
 
 ## Otomatik doldurma
 
@@ -187,7 +187,7 @@ KeyKey verilerini kendiliğinden hiçbir yere göndermediği için **telefon kay
 - Yedek dosyası (`.keykey`) şifrelidir. Yedeği aldığın andaki ana parolanla ya da kurtarma anahtarınla açılır.
 - Son yedekten sonra bir şey değiştiyse ve yedek 14 günden eskiyse kasa ekranında hatırlatma çıkar. **Sonra** dersen 7 gün susar.
 
-**Otomatik yedek:** Ayarlar → Yedek ve aktarım → **Otomatik yedek**'i aç ve bir klasör seç. Kasa açıkken bir kayıt değişince KeyKey o klasöre kendiliğinden şifreli bir yedek yazar.
+**Otomatik yedek:** Ayarlar → Yedek → **Otomatik yedek**'i aç ve bir klasör seç. Kasa açıkken bir kayıt değişince KeyKey o klasöre kendiliğinden şifreli bir yedek yazar.
 
 - Yedekler elle aldığın yedekle aynıdır ve aynı yolla geri yüklenir.
 - En yeni 5 yedek ve son 14 günün her birinin son yedeği tutulur, daha eskileri silinir. Elle aldığın yedeklere dokunulmaz.
@@ -198,7 +198,7 @@ KeyKey verilerini kendiliğinden hiçbir yere göndermediği için **telefon kay
 
 **Yeni telefonda:** KeyKey'i kur, ilk ekranda **Yedekten geri yükle**'ye dokun, yedek dosyasını seç ve yedeği aldığın andaki ana parolayı ya da kurtarma anahtarını gir. Kasan olduğu gibi gelir. Parmak izini yeni telefonda yeniden açman gerekir.
 
-**Açık bir kasaya geri yüklemek için:** Ayarlar → Yedek ve aktarım → **Yedekten geri yükle**. İki seçenek çıkar:
+**Açık bir kasaya geri yüklemek için:** Ayarlar → Yedek → **Yedekten geri yükle**. İki seçenek çıkar:
 
 - **Birleştir:** Yedekteki kayıtlar kasana eklenir. Aynı kayıt iki yerde de varsa daha yeni olan kalır.
 - **Değiştir:** Kasan (parolalar, kartlar, notlar ve 2FA hesapları) silinir, yerine yedek gelir. Geri alınamaz, bu yüzden ayrıca onay ister.
@@ -207,7 +207,7 @@ KeyKey verilerini kendiliğinden hiçbir yere göndermediği için **telefon kay
 
 Senkron, kasanı aynı kasayı kullanan telefonların (ya da telefon ve tabletin) arasında eşitler: birinde eklediğin parola ötekinde de görünür. KeyKey'in sunucusu yoktur; eşitleme senin seçtiğin yer üzerinden olur: **Google Drive** ya da kendi **WebDAV** sunucun (Nextcloud, ownCloud ya da başka bir WebDAV sunucusu). Kasanın oraya giden kopyası ana parolanla şifrelidir; ne Google ne de sunucu içeriğini okuyabilir.
 
-**Açmak için:** Ayarlar → Cihazlar arası → **Senkron**, sonra yeri seç.
+**Açmak için:** Ayarlar → Senkron → **Cihazlar arası eşitleme**, sonra yeri seç.
 
 **Google Drive ile (1.14.0):**
 
@@ -228,8 +228,9 @@ Google Play hizmetleri olmayan telefonlarda Google Drive seçilemez; kendi sunuc
 - Bir telefonda kalıcı sildiğin kayıt öteki telefonlardan da silinir. Çöp kutusuna atılan kayıt öteki telefonlarda da çöp kutusuna gider.
 - Ana parolayı ya da kurtarma anahtarını bir telefonda değiştirirsen öteki telefonlar eşitlenince yenisini alır ve bunu bir kez söyler. Parmak izi her telefonda ayrıca açılır.
 - Telefonun saati çok ilerideyse (24 saatten fazla) o telefonun dosyası alınmaz ve senkron ekranında söylenir.
-- **Cihazlar** listesinde klasörü kullanan telefonları görürsün. Kullanmadığın bir telefonu **Kaldır**'la listeden çıkarabilirsin; o telefon hâlâ kullanılıyorsa bir sonraki eşitlemesinde dosyasını yeniden yükler.
-- **Senkronu kapat** bu telefonda senkronu kapatır; istersen bu telefonun sunucudaki ya da Drive'daki dosyasını da siler. Kasan telefonda kalır. Google Drive'da KeyKey'in izni kaldırılmaz, çünkü aynı hesabı kullanan öteki telefonlar da dururdu; kaldırmak istersen: Google hesabı → Güvenlik → Üçüncü taraf bağlantıları.
+- **Cihazlar** listesinde klasörü kullanan cihazları görürsün. Bir cihazı **Kaldır**'la çıkardığında o cihaz bir sonraki eşitlemesinde senkronu kendisi kapatır. Pencerede seçersin: **Cihazdaki verileri koru** (varsayılan; kayıtlar o cihazda kalır) ya da **Cihazdaki verileri sil** (o cihazın kasası, ayarları, parmak izi ya da Windows Hello'su silinir ve cihaz ilk kurulum ekranına döner; seçtiğin klasördeki otomatik yedekler kalır). Cihaz bunu ancak kasasını açıp internete bağlanınca yapar.
+- **Senkronu kapat** bu cihazda senkronu kapatır; istersen bu cihazın sunucudaki ya da Drive'daki dosyasını da siler. Kasan cihazda kalır. **Bütün cihazlarda kapat**'ı işaretlersen öteki cihazlar da bir sonraki eşitlemelerinde kapanır ve sunucudaki bütün senkron dosyaları silinir; burada da öteki cihazlardaki verilerin korunmasını ya da silinmesini seçersin. Her cihazdaki kayıtlar, silinmedikçe, o cihazda kalır.
+- Senkronu başka bir cihaz kapattıysa Senkron ekranında hangi cihazın ne zaman kapattığı yazar. Senkronu yeniden açabilirsin; eski kapatma bildirimleri o zaman geçersiz olur. Google Drive'da KeyKey'in izni kaldırılmaz, çünkü aynı hesabı kullanan öteki telefonlar da dururdu; kaldırmak istersen: Google hesabı → Güvenlik → Üçüncü taraf bağlantıları.
 
 **Yeni telefonda:** KeyKey'i kur, ilk ekranda **Senkrondan kur**'a dokun ve öteki telefonun kullandığı yeri seç: Google Drive'da aynı Google hesabını seç; WebDAV'da aynı adresi, kullanıcı adını ve uygulama parolasını yaz (yeni telefon için ayrı bir uygulama parolası da açabilirsin). Sonra öteki telefondaki ana parolanı gir. Kasa en yeni dosyadan kurulur ve senkron açık gelir.
 
@@ -238,7 +239,7 @@ Google Play hizmetleri olmayan telefonlarda Google Drive seçilemez; kendi sunuc
 **Senkron açıkken yedekten geri yükleme:** Birleştirince yedekteki kayıtlar bütün telefonlarda geri gelir. Değiştirince yedekteki kayıtlar bütün telefonlarda yedekteki haline döner; yedekte olmayan kayıtlar öteki telefonlardan geri gelir, yani senkron açıkken geri yükleme hiçbir kaydı silmez. Başka bir kasanın yedeğiyle değiştirirsen bu telefonda senkron kapanır.
 
 > [!IMPORTANT]
-> **Telefonun kaybolur ya da çalınırsa:** WebDAV'da sunucuda o telefonun uygulama parolasını hemen iptal et (Nextcloud: Ayarlar → Güvenlik → oturumlar ve uygulama parolaları). Google Drive'da Google hesabında o telefonun oturumunu kapat (Google hesabı → Güvenlik → Cihazların); ya da KeyKey'in iznini kaldır (Üçüncü taraf bağlantıları), bu öteki telefonları da durdurur, onlarda **Yeniden bağlan**'a dokunursun. Kasası açık bir telefon, durdurulana kadar eşitlemeye devam eder. Sonra kalan telefonda Cihazlar listesinden o telefonu kaldır.
+> **Telefonun kaybolur ya da çalınırsa:** WebDAV'da sunucuda o telefonun uygulama parolasını hemen iptal et (Nextcloud: Ayarlar → Güvenlik → oturumlar ve uygulama parolaları). Google Drive'da Google hesabında o telefonun oturumunu kapat (Google hesabı → Güvenlik → Cihazların); ya da KeyKey'in iznini kaldır (Üçüncü taraf bağlantıları), bu öteki telefonları da durdurur, onlarda **Yeniden bağlan**'a dokunursun. Kasası açık bir telefon, durdurulana kadar eşitlemeye devam eder. Sonra kalan cihazda Cihazlar listesinden o telefonu **Kaldır**; istersen **Cihazdaki verileri sil**'i seç: telefon kasasını açıp internete bağlanırsa kasası silinir. Bu tek başına yetmez, çünkü telefonu interneti kapalıyken açan biri onu görmez; izni ya da uygulama parolasını iptal etmek şarttır.
 >
 > **Ana parolanın başkasının eline geçtiğinden şüphelenirsen:** Ana parolayı değiştirmek yetmez. Bu bir iptal değildir: sunucunun dosya geçmişindeki, çöp kutusundaki ya da kullanılmayan bir telefonun dosyasındaki eski kopyalar eski parolayla açılır ve kasanın anahtarını verir; o anahtar sonraki bütün senkron dosyalarını da açar. Güvenli yol kasayı **yeni bir kasaya taşımaktır:** önce bir yedek al, sonra KeyKey'in verilerini sil (telefonun ayarlarında KeyKey → Depolama → Verileri temizle) ve ilk ekranda **Kasa oluştur** ile yeni bir ana parolayla yeni kasa kur. İlk ekrandaki **Yedekten geri yükle** eski kasayı aynı anahtarla geri kurar, bu iş için değil. Kasa açılınca Ayarlar → **Yedekten geri yükle** ile yedeği seç ve **Birleştir**: kayıtlar yeni kasanın anahtarıyla yeniden şifrelenir. Yeni kasa için sunucuda **yeni ya da boş bir klasör** kullan; eski klasörde eski kasanın dosyaları durduğu için senkron "başka bir kasa" der. Eski klasörü, sunucunun dosya geçmişini ve çöp kutusunu sil, öteki telefonları da yeni kasayla senkrondan kur. Google Drive'da önce eski kasanın dosyalarını sil: Drive'ın web sitesinde Ayarlar → Uygulamaları yönet → KeyKey → Seçenekler → **Gizli uygulama verilerini sil**.
 
@@ -248,7 +249,7 @@ Senkron bir yedek değildir: yanlışlıkla sildiğin kayıt bütün telefonlard
 
 <img src="../design/kilavuz/10-ice-aktarma.webp" width="240" alt="Parola içe aktarma">
 
-**Parolalar, kartlar ve notlar:** Ayarlar → Yedek ve aktarım → **İçe aktar**. Bitwarden (şifresiz JSON ya da CSV), Chrome, Firefox ve KeePassXC dışa aktarma dosyalarını okur. Kayıtlar eklenmeden önce liste halinde gösterilir; kasanda zaten olanlar işaretlenir ve seçilmez. Bitwarden ve KeePassXC'deki 2FA anahtarları da 2FA hesabı olarak eklenir; passkey'leri de (1.11.0) kayıtlarıyla birlikte gelir ve önizleme kaç passkey alınacağını söyler. Bitwarden'daki kartlar ve güvenli notlar da alınır. Karta uymayan bir değer (örneğin harf içeren bir numara) atılmaz, kartın notuna yazılır ve listede bunu görürsün; Bitwarden'da `PIN` adlı bir alan varsa kartın PIN'i olur.
+**Parolalar, kartlar ve notlar:** Ayarlar → İçe ve dışa aktar → **İçe aktar**. Bitwarden (şifresiz JSON ya da CSV), Chrome, Firefox ve KeePassXC dışa aktarma dosyalarını okur. Kayıtlar eklenmeden önce liste halinde gösterilir; kasanda zaten olanlar işaretlenir ve seçilmez. Bitwarden ve KeePassXC'deki 2FA anahtarları da 2FA hesabı olarak eklenir; passkey'leri de (1.11.0) kayıtlarıyla birlikte gelir ve önizleme kaç passkey alınacağını söyler. Bitwarden'daki kartlar ve güvenli notlar da alınır. Karta uymayan bir değer (örneğin harf içeren bir numara) atılmaz, kartın notuna yazılır ve listede bunu görürsün; Bitwarden'da `PIN` adlı bir alan varsa kartın PIN'i olur.
 
 > [!WARNING]
 > Dışa aktarma dosyası şifresizdir; içinde bütün parolaların düz metin olarak durur. İçe aktardıktan sonra dosyayı Dosyalar uygulamasından ya da Drive'dan kendin sil. KeyKey bu dosyayı silemez.
@@ -261,9 +262,9 @@ Senkron bir yedek değildir: yanlışlıkla sildiğin kayıt bütün telefonlard
 - YubiKey ya da Windows hesabıyla korunan dosyalar ve KeePass 1 (`.kdb`) dosyaları açılamaz. KeePass 1 dosyasını KeePass 2 ya da KeePassXC'de açıp yeniden kaydedersen olur.
 - `.kdbx` dosyası şifreli olduğu için silmen gerekmez; ana parolan ve anahtar dosyan KeyKey'e kaydedilmez.
 
-**2FA hesapları:** Ayarlar → Yedek ve aktarım → **2FA hesaplarını içe aktar** (Aegis, 2FAS), ya da **+** → **2FA kodu** → **Başka uygulamadan aktar** (Google Authenticator'ın dışa aktarma QR'ları da). Şifreli dosyalar için o uygulamada belirlediğin parola istenir.
+**2FA hesapları:** Ayarlar → İçe ve dışa aktar → **2FA hesaplarını içe aktar** (Aegis, 2FAS), ya da **+** → **2FA kodu** → **Başka uygulamadan aktar** (Google Authenticator'ın dışa aktarma QR'ları da). Şifreli dosyalar için o uygulamada belirlediğin parola istenir.
 
-**KeyKey'den ayrılmak istersen:** Ayarlar → Yedek ve aktarım → **Şifresiz dışa aktar**. Önce biçimi seçersin: **CSV** çoğu parola yöneticisinin okuduğu biçimdir ama kartları taşımaz; **JSON** Bitwarden'ın biçimidir ve kartlar dahil her şeyi taşır. Steam hesapları Bitwarden'ın `steam://` biçimiyle yazılır. Dosya şifresiz olduğu için önce uyarı çıkar ve kimliğini doğrulaman istenir. Passkey'ler bu dosyaya yazılmaz; yeni parola yöneticisinde sitelere yeniden passkey eklemen gerekir.
+**KeyKey'den ayrılmak istersen:** Ayarlar → İçe ve dışa aktar → **Şifresiz dışa aktar**. Önce biçimi seçersin: **CSV** çoğu parola yöneticisinin okuduğu biçimdir ama kartları taşımaz; **JSON** Bitwarden'ın biçimidir ve kartlar dahil her şeyi taşır. Steam hesapları Bitwarden'ın `steam://` biçimiyle yazılır. Dosya şifresiz olduğu için önce uyarı çıkar ve kimliğini doğrulaman istenir. Passkey'ler bu dosyaya yazılmaz; yeni parola yöneticisinde sitelere yeniden passkey eklemen gerekir.
 
 ## Görünüm
 
@@ -273,7 +274,7 @@ Ayarlar → Görünüm → **Tema**: **Sistem** (telefonunun ayarını izler), *
 
 Telefonunda "Animasyonları kaldır" erişilebilirlik ayarı açıksa KeyKey'in hareketleri de kapanır.
 
-**Klavye:** KeyKey bütün kutuları öğrenmeyen bir klavyeyle açar; bu klavyede büyük harf ve adres tuşları yoktur. Ayarlar → Güvenlik → **Gizli olmayan kutularda normal klavye** açıksa kayıt adı, klasör, arama ve 2FA servis adı normal klavyeyle (kelime başı büyük harf), web adresi adres klavyesiyle açılır; klavye bu kutularda öneri de gösterir. Bu kutulara yazdıkların klavyenin sözlüğüne ve bulutuna girebilir. Parola, kullanıcı adı, notlar ve kart bilgileri her zaman öğrenmeyen klavyeyle açılır.
+**Klavye:** KeyKey bütün kutuları öğrenmeyen bir klavyeyle açar; bu klavyede büyük harf ve adres tuşları yoktur. Ayarlar → Gizlilik → **Gizli olmayan kutularda normal klavye** açıksa kayıt adı, klasör, arama ve 2FA servis adı normal klavyeyle (kelime başı büyük harf), web adresi adres klavyesiyle açılır; klavye bu kutularda öneri de gösterir. Bu kutulara yazdıkların klavyenin sözlüğüne ve bulutuna girebilir. Parola, kullanıcı adı, notlar ve kart bilgileri her zaman öğrenmeyen klavyeyle açılır.
 
 Ayarlar → Hakkında → **Lisanslar**: önce KeyKey'in kendi lisansı (GPL-3.0), sonra KeyKey'in kullandığı parçalar ne işe yaradıklarıyla (şifreleme, veritabanı, QR kod okuma, sözcük listeleri…), en sonda bütün paketlerin lisans metinleri.
 
@@ -288,7 +289,7 @@ KeyKey 1.15.0'dan itibaren Windows 11'de (x64) de çalışır. Kasa, parolalar, 
 
 **Telefondaki kasayı bilgisayara almak.** Telefonda senkronu aç (Google Drive ya da kendi sunucun). Bilgisayarda KeyKey'i ilk açışta **Senkrondan kur**'u seç, aynı yeri seç ve ana parolanla aç. Google Drive'da Google'a giriş tarayıcında açılır; izin verince KeyKey'e dön. Bu girişi bir kez yaparsın, sonraki eşitlemeler tarayıcı açmadan olur.
 
-**Windows Hello.** Ayarlar → Güvenlik → **Windows Hello ile aç**: kasa yüzün, parmak izin ya da Hello PIN'inle açılır. Hello PIN'i her zaman kabul edilir.
+**Windows Hello.** Ayarlar → Kilit → **Windows Hello ile aç**: kasa yüzün, parmak izin ya da Hello PIN'inle açılır. Hello PIN'i her zaman kabul edilir.
 
 **Kilit.** Win+L ile Windows'u kilitlediğinde, ekran kapandığında ve bilgisayar uykuya geçtiğinde kasa hemen kilitlenir. Pencereyi simge durumuna küçültmek "Arka planda kilitlenme" ayarına uyar; başka pencereye geçmek kilitlemez.
 
