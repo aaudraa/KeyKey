@@ -18,6 +18,7 @@ import 'package:keykey/app/ui/kk_load_failed.dart';
 import 'package:keykey/app/ui/kk_menu.dart';
 import 'package:keykey/app/ui/kk_sheet.dart';
 import 'package:keykey/app/ui/kk_snack.dart';
+import 'package:keykey/app/ui/kk_status_card.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/core/vault/vault_session.dart';
 import 'package:keykey/features/authenticator/application/otp_clock.dart';
@@ -31,6 +32,7 @@ import 'package:keykey/features/authenticator/presentation/otp_code_tile.dart';
 import 'package:keykey/features/authenticator/presentation/otp_display.dart';
 import 'package:keykey/features/authenticator/presentation/otp_gate.dart';
 import 'package:keykey/features/authenticator/presentation/scanned_code_handler.dart';
+import 'package:keykey/features/lock/presentation/lock_button.dart';
 import 'package:keykey/features/vault/application/logins_controller.dart';
 import 'package:keykey/features/vault/application/recent_records_controller.dart';
 import 'package:keykey/features/vault/presentation/login_ids.dart';
@@ -188,6 +190,7 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen> {
               ),
             ],
           ),
+          const KkLockButton(),
         ],
       ),
       body: switch (state) {
@@ -252,20 +255,20 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen> {
           ),
         if (state.unreadableCount > 0)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: GlassSurface(
-              padding: const EdgeInsets.all(14),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.warning_amber_rounded,
-                    color: Theme.of(context).colorScheme.error,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(l10n.vaultUnreadable(state.unreadableCount)),
-                  ),
-                ],
+            padding: const EdgeInsets.only(bottom: 8),
+            child: KkStatusCard(
+              tone: KkTone.bad,
+              icon: Icons.warning_amber_rounded,
+              title: l10n.vaultUnreadable(state.unreadableCount),
+            ),
+          ),
+        if (visible.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+            child: Text(
+              l10n.otpTapHint,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
           ),
@@ -278,6 +281,7 @@ class _AuthenticatorScreenState extends ConsumerState<AuthenticatorScreen> {
       builder: (context, now) => KkItemsView<OtpItem>(
         header: header,
         controller: _scroll,
+        grouped: true,
         items: visible,
         keyOf: otpIdHex,
         // Altta yüzen menü için boşluk.

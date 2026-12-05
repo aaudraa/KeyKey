@@ -25,6 +25,7 @@ import 'package:keykey/features/backup/presentation/backup_section.dart';
 import 'package:keykey/features/backup/presentation/backup_status_card.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/lock/presentation/biometric_words.dart';
+import 'package:keykey/features/lock/presentation/lock_button.dart';
 import 'package:keykey/features/settings/application/recovery_renewal_notice.dart';
 import 'package:keykey/features/settings/application/settings_controller.dart';
 import 'package:keykey/features/settings/application/theme_controller.dart';
@@ -303,7 +304,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final themeMode = ref.watch(themeModeProvider);
     return KkScaffold(
       glow: KkGlass.of(context).glow,
-      appBar: kkRootAppBar(context, title: l10n.navSettings),
+      appBar: kkRootAppBar(
+        context,
+        title: l10n.navSettings,
+        actions: const [KkLockButton()],
+      ),
       body: KkEntranceScope(
         // Tembel liste değil: ekrandan çıkan üst satırlar atılırsa yalnızca
         // klavyeyle gezen biri Tab ve Shift+Tab ile onlara dönemiyordu.

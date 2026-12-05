@@ -16,6 +16,7 @@ import 'package:keykey/app/ui/kk_menu.dart';
 import 'package:keykey/app/ui/kk_section.dart';
 import 'package:keykey/app/ui/kk_split_view.dart';
 import 'package:keykey/app/ui/kk_status_card.dart';
+import 'package:keykey/features/lock/presentation/lock_button.dart';
 import 'package:keykey/features/vault/application/logins_controller.dart';
 import 'package:keykey/features/vault/application/vault_entries.dart';
 import 'package:keykey/features/vault/presentation/vault_search_results.dart';
@@ -93,6 +94,7 @@ class _KasaScreenState extends ConsumerState<KasaScreen> {
                 ),
               ],
             ),
+            const KkLockButton(),
           ],
         ),
         body: switch (state) {

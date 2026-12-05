@@ -142,7 +142,6 @@ class _LinkedOtpTileState extends ConsumerState<LinkedOtpTile> {
                 OtpRing(
                   remaining: OtpGenerator.remaining(now, parameters.period!),
                   period: parameters.period!,
-                  size: 36,
                 )
               else
                 IconButton(

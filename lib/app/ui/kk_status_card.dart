@@ -14,6 +14,7 @@ class KkStatusCard extends StatelessWidget {
     required this.icon,
     required this.title,
     this.subtitle,
+    this.details = const [],
     this.trailing,
     this.progress,
     this.action,
@@ -31,6 +32,9 @@ class KkStatusCard extends StatelessWidget {
   final IconData icon;
   final String title;
   final String? subtitle;
+
+  /// Alt satırın altındaki öteki soluk satırlar (ör. senkron ve yedek).
+  final List<String> details;
   final Widget? trailing;
 
   /// 0..1; dışı sınırlanır.
@@ -95,11 +99,11 @@ class KkStatusCard extends StatelessWidget {
                         color: theme.colorScheme.onSurface,
                       ),
                     ),
-                    if (subtitle != null)
+                    for (final line in [?subtitle, ...details])
                       Padding(
                         padding: const EdgeInsets.only(top: 2),
                         child: Text(
-                          subtitle,
+                          line,
                           style: theme.textTheme.bodySmall?.copyWith(
                             fontSize: 13.5,
                             color: theme.colorScheme.onSurfaceVariant,

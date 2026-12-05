@@ -16,7 +16,7 @@ class OtpRing extends StatefulWidget {
   const new({
     required this.remaining,
     required this.period,
-    this.size = 34,
+    this.size = 36,
     super.key,
   });
 

@@ -1376,6 +1376,10 @@
       }
     }
   },
+  "otpTapHint": "Tap a code to copy it.",
+  "@otpTapHint": {
+    "description": "Hint under the 2FA search box: tapping a row copies its code."
+  },
   "otpCopyCode": "Copy code",
   "@otpCopyCode": {
     "description": "Screen reader hint of a 2FA list entry."
@@ -2816,6 +2820,41 @@
   "formAnotherSite": "Another site",
   "formRemoveField": "Remove field",
   "loginGenerate": "Generate",
+  "statusBackedUp": "Your vault is backed up",
+  "@statusBackedUp": {
+    "description": "Settings status card (statusBackedUp)."
+  },
+  "statusNoBackup": "No backup yet",
+  "@statusNoBackup": {
+    "description": "Settings status card (statusNoBackup)."
+  },
+  "statusSyncFailed": "Sync failed",
+  "@statusSyncFailed": {
+    "description": "Settings status card (statusSyncFailed)."
+  },
+  "statusSyncOff": "Sync is off",
+  "@statusSyncOff": {
+    "description": "Settings status card (statusSyncOff)."
+  },
+  "statusSyncOn": "In sync with {provider} · {time}",
+  "@statusSyncOn": {
+    "description": "Settings status card (statusSyncOn).",
+    "placeholders": {
+      "provider": {"type": "String"},
+      "time": {"type": "String"}
+    }
+  },
+  "statusSyncNever": "{provider} · not synced yet",
+  "@statusSyncNever": {
+    "description": "Settings status card (statusSyncNever).",
+    "placeholders": {
+      "provider": {"type": "String"}
+    }
+  },
+  "statusBackupWhy": "If this device is lost, a backup is the only way to get your entries back.",
+  "@statusBackupWhy": {
+    "description": "Settings status card (statusBackupWhy)."
+  },
   "backupStatusNever": "No backup yet",
   "backupStatusToday": "Last backup today",
   "backupStatusDays": "{count, plural, =1{Last backup 1 day ago} other{Last backup {count} days ago}}",
