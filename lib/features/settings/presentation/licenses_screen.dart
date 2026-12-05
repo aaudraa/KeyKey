@@ -263,9 +263,9 @@ List<_Part> _parts(AppLocalizations l10n) => [
   ),
   (name: 'Flutter', purpose: l10n.licensesPurposeUi, packages: ['flutter']),
   (
-    name: 'zxing-cpp, zint',
+    name: 'zxing-cpp, zint, stb_image',
     purpose: l10n.licensesPurposeQr,
-    packages: ['flutter_zxing', 'zxing-cpp', 'zint'],
+    packages: ['flutter_zxing', 'zxing-cpp', 'zint', 'stb_image'],
   ),
   (
     name: 'camera',

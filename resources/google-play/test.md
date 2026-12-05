@@ -35,7 +35,7 @@ Dahili test incelemeden geçmeden dakikalar içinde yayına girer, 100 kişiye k
 ## 5. Kapalı test (14 gün)
 
 1. Test → **Kapalı test** → bir kanal oluştur, ülkeleri seç.
-2. Test kullanıcılarını bir Google Grubu ya da e-posta listesiyle ekle. En az 12 kişi katılım bağlantısını açıp "Test kullanıcısı ol"a basmalı ve uygulamayı kurmalı.
+2. Test kullanıcılarını bir Google Grubuyla ekle ([grup ve davet metni](test-kullanicilari.md)). En az 12 kişi katılım bağlantısını açıp "Test kullanıcısı ol"a basmalı ve uygulamayı kurmalı.
 3. Dahili testteki AAB'yi bu kanala yükselt ve incelemeye gönder. İlk inceleme birkaç gün sürebilir.
 4. Katılımcı sayısı 14 gün boyunca 12'nin altına düşmemeli; düşerse şart sağlanmaz. Birkaç yedek test kullanıcısı eklemek iyi olur.
 5. Bu sürede gelen geri bildirimler düzeltilip kapalı teste yeni sürüm olarak yüklenir.

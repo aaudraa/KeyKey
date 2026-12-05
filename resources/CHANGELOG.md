@@ -2,6 +2,12 @@
 
 KeyKey'deki kullanıcıya görünen değişiklikler. Sürüm numaraları [anlamsal sürümlemeye](https://semver.org/lang/tr/) uyar. Yayımlanmamış değişiklikler "Yayımlanmamış" başlığı altında birikir; yayında başlık sürümün adını alır ([yayın](docs/yayin.md)).
 
+## Yayımlanmamış
+
+### Değişenler
+
+- QR okuyucunun kütüphanesi yeni sürümüne geçti: kamerayla ve görselden okuma aynı çalışıyor, uygulama biraz küçüldü.
+
 ## 1.13.0
 
 KeyKey'in Google Play'deki ilk sürümü.

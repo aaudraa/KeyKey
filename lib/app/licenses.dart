@@ -81,6 +81,7 @@ ReLinker, KeepSafe Software''';
 const _embeddedNative = [
   ('zxing-cpp', 'resources/assets/licenses/zxing-cpp.txt'),
   ('zint', 'resources/assets/licenses/zint.txt'),
+  ('stb_image', 'resources/assets/licenses/stb-image.txt'),
 ];
 
 const _barlowLicense = 'resources/assets/licenses/barlow-ofl.txt';

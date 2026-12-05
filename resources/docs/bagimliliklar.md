@@ -22,7 +22,7 @@ KeyKey GPL-3.0 ile yayımlanır. Bu yüzden içine giren her şeyin lisansı GPL
 | Paket | Sürüm | Lisans | Neden |
 |---|---|---|---|
 | `sodium` | 4.1.2+1 | BSD-3-Clause; içindeki libsodium 1.0.22 ISC | Bütün kriptografi: Argon2id, XChaCha20-Poly1305, rastgele sayı, korumalı bellek |
-| `sqlite3` | 3.9.1 | MIT; SQLite kamu malı | Veritabanı motoru |
+| `sqlite3` | 3.9.2 | MIT; SQLite kamu malı | Veritabanı motoru |
 | `drift` | 2.35.4 | MIT | Veritabanı şeması, sorgular ve göçler |
 | `crypto` | 3.0.8 | BSD-3-Clause | 2FA kodları için HMAC-SHA1/256/512; içe aktarmada anahtar türetme; sızıntı kontrolünde parolanın SHA-1 özeti; KeePass dosyalarında SHA-256, SHA-512 ve HMAC |
 | `pointycastle` | 4.0.0 | MIT | KeePass dosyalarının şifre çözmesi: AES-256-CBC, Twofish, ChaCha20, Salsa20 (1.9.0). Saf Dart, yerel kod ve bağımlılık getirmiyor, ağa çıkmıyor. Yalnızca kullanıcının verdiği dosyayı açmak için; kasanın şifrelemesinde kullanılmaz. Ağır anahtar türetme bunda değil, telefonun yerel kodunda (aşağıda, Argon2) |
@@ -30,7 +30,7 @@ KeyKey GPL-3.0 ile yayımlanır. Bu yüzden içine giren her şeyin lisansı GPL
 | `go_router` | 18.1.4 | BSD-3-Clause | Ekranlar arası geçiş |
 | `intl` | 0.20.3 | BSD-3-Clause | Tarih ve sayı biçimleri, çeviriler (`flutter_localizations` ile) |
 | `camera` | 0.12.2 | BSD-3-Clause | 2FA QR kodunu kamerayla okuma |
-| `flutter_zxing` | 3.1.1 | MIT; içindeki zxing-cpp Apache-2.0, zint BSD-3-Clause | QR kodunu çözme |
+| `flutter_zxing` | 4.0.0 | MIT; içindeki zxing-cpp Apache-2.0, zint BSD-3-Clause, stb_image MIT | QR kodunu çözme |
 | `image_picker` | 1.2.4 | BSD-3-Clause, Apache-2.0 | QR kodunu galerideki görselden okuma |
 | `file_selector` | 1.1.0 | BSD-3-Clause | Yedek ve içe aktarma dosyası seçme, dışa aktarmayı kaydetme |
 | `path_provider` | 2.1.6 | BSD-3-Clause | Kasa dosyasının uygulama klasöründeki yeri |
@@ -93,7 +93,7 @@ Okurken bilinmesi gerekenler:
 | `flutter_riverpod` | 3.5.0 | doğrudan | MIT |
 | `flutter_test` | 0.0.0 | dolaylı | BSD-3-Clause (Flutter SDK) |
 | `flutter_web_plugins` | 0.0.0 | dolaylı | BSD-3-Clause (Flutter SDK) |
-| `flutter_zxing` | 3.1.1 | doğrudan | MIT |
+| `flutter_zxing` | 4.0.0 | doğrudan | MIT |
 | `freezed_annotation` | 3.1.0 | dolaylı | MIT |
 | `glob` | 2.2.0 | dolaylı | BSD-3-Clause |
 | `go_router` | 18.1.4 | doğrudan | BSD-3-Clause |
@@ -147,7 +147,7 @@ Okurken bilinmesi gerekenler:
 | `sky_engine` | 0.0.0 | dolaylı | BSD-3-Clause (Flutter SDK) |
 | `sodium` | 4.1.2+1 | doğrudan | BSD-3-Clause, ISC |
 | `source_span` | 1.10.2 | dolaylı | BSD-3-Clause |
-| `sqlite3` | 3.9.1 | doğrudan | MIT |
+| `sqlite3` | 3.9.2 | doğrudan | MIT |
 | `stack_trace` | 1.12.2 | dolaylı | BSD-3-Clause |
 | `state_notifier` | 1.0.0 | dolaylı | MIT |
 | `stream_channel` | 2.1.4 | dolaylı | BSD-3-Clause |
@@ -190,7 +190,7 @@ Testlerde kullanılan `junit` (EPL-1.0) ve `org.json:json` (JSON License; Androi
 |---|---|---|
 | libsodium 1.0.22 | ISC | `sodium` paketinin içindeki kaynak arşivinden, derleme sırasında NDK ile derlenir |
 | SQLite 3.54.1 (`libsqlite3.so`) | Kamu malı | Repodaki kaynaktan ([`android/third_party/sqlite`](../../android/third_party/sqlite/README.md)), `sqlite3` paketinin derleme kancasıyla NDK ile derlenir |
-| zxing-cpp, zint (`libflutter_zxing.so`) | Apache-2.0, BSD-3-Clause | `flutter_zxing` paketinin içindeki kaynaktan, CMake ile derlenir |
+| zxing-cpp, zint, stb_image (`libfzx.so`) | Apache-2.0, BSD-3-Clause, MIT | `flutter_zxing` paketinin içindeki kaynaktan, paketin derleme kancasıyla NDK ile derlenir |
 | Argon2 başvuru uygulaması `20190702` (`libkeykey_argon2.so`, 1.9.0) | CC0 1.0 ya da Apache-2.0 | Repodaki kaynaktan ([`android/third_party/argon2`](../../android/third_party/argon2/README.md), değiştirilmeden), uygulama modülünün CMake'iyle NDK ile derlenir. KeePass dosyalarının Argon2d/Argon2id'si; küçük bir JNI dosyası (`android/app/src/main/cpp/argon2_jni.c`) Kotlin'e bağlar |
 | Flutter motoru (`libflutter.so`) | BSD-3-Clause ve motorun üçüncü taraf lisansları | Flutter aracının indirdiği motor dosyaları |
 | Dart kodu (`libapp.so`) | KeyKey ve paketler | Derlemenin kendisi |
@@ -202,13 +202,13 @@ Derleme şunları internetten alır. Her biri bir sürüme ya da özete sabit:
 | Ne | Nereden | Doğrulama |
 |---|---|---|
 | Dart paketleri | pub.dev | `pubspec.lock`'taki SHA-256 özetleri; `pub` uyuşmayan paketi reddeder |
-| SQLite hazır kütüphanesi (yalnızca bilgisayardaki testler) | GitHub, `simolus3/sqlite3.dart` deposunun `sqlite3-3.9.1` sürümü | Paketin içindeki `asset_hashes.dart`'ta her dosyanın SHA-256 özeti sabit; uyuşmazsa derleme durur. Uygulamaya girmez: Android derlemesi SQLite'ı repodaki kaynaktan derler. Kaynağın kendisi sqlite.org'un yayımladığı SHA3-256 özetiyle doğrulandı; `bash resources/scripts/sqlite-guncelle.sh --denetle` bunu yeniden yapar. |
+| SQLite hazır kütüphanesi (yalnızca bilgisayardaki testler) | GitHub, `simolus3/sqlite3.dart` deposunun `sqlite3-3.9.2` sürümü | Paketin içindeki `asset_hashes.dart`'ta her dosyanın SHA-256 özeti sabit; uyuşmazsa derleme durur. Uygulamaya girmez: Android derlemesi SQLite'ı repodaki kaynaktan derler. Kaynağın kendisi sqlite.org'un yayımladığı SHA3-256 özetiyle doğrulandı; `bash resources/scripts/sqlite-guncelle.sh --denetle` bunu yeniden yapar. |
 | Flutter motoru ve Dart SDK'sı | Google'ın Flutter depolaması | Flutter sürümüne bağlı motor sürümü (`89c39edf`) |
 | Gradle, Android eklentisi ve Gradle kütüphaneleri | Google Maven, Maven Central, Gradle | Gradle sarmalayıcısının ve kütüphanelerin sürümü sabit. Gradle'ın özet doğrulaması (`verification-metadata.xml`) açık değil. |
 
 Yayın derlemesi GitHub'ın `ubuntu-24.04` makinesinde yapılır: OpenJDK 21 `actions/setup-java` ile, Flutter `subosito/flutter-action` ile `ci.yml`'deki sürüme sabit kurulur (ikisi de commit özetine sabit). Android SDK makinenin imajından gelir, NDK sürümünü Flutter'ın Gradle eklentisi belirler ve Gradle indirir. AAB'den APK üreten bundletool sürümü ve SHA-256 özeti `yayin-zinciri.yml`'de sabit. Bunlar yalnızca CI'da çalışır, uygulamaya girmez ([yayın](yayin.md)).
 
-libsodium'un ve zxing-cpp'nin kaynağı derleme sırasında indirilmez, paketlerin içinde gelir. Argon2'nin kaynağı repoda. `flutter_zxing`'in CMake dosyalarında başka kütüphaneleri indirebilen bir yol (`FetchContent`) var. Ama KeyKey'in derlemesinde zint, paketin içindeki kaynaktan derleniyor ve hiçbir şey indirilmiyor.
+libsodium'un, zxing-cpp'nin, zint'in ve stb_image'ın kaynağı derleme sırasında indirilmez, paketlerin içinde gelir. Argon2'nin kaynağı repoda. `flutter_zxing`'in derleme kancası (`hook/build.dart`) yalnızca paketin içindeki C ve C++ kaynağını derler, internete çıkmaz.
 
 ## Lisanslar ekranı
 
@@ -217,13 +217,13 @@ Ayarlar → Hakkında → Lisanslar, Flutter'ın `LicenseRegistry`'sindeki büt�
 Yeni ekran ([`licenses_screen.dart`](../../lib/features/settings/presentation/licenses_screen.dart)) üç bölümden oluşur:
 
 1. **KeyKey:** GPL-3.0, özgürlükler, "hiçbir garanti olmadan" ve telif satırı (© 2026 KeyKey geliştiricileri); lisansın tam metni.
-2. **KeyKey'in kullandıkları:** libsodium, SQLite, Flutter, zxing-cpp ve zint, kamera eklentisi, Barlow Condensed, EFF sözcük listesi, SecLists, Public Suffix List, Argon2 ve `pointycastle` (KeePass dosyaları) ve Android kütüphaneleri; her biri ne işe yaradığı ve lisans türüyle.
+2. **KeyKey'in kullandıkları:** libsodium, SQLite, Flutter, zxing-cpp, zint ve stb_image, kamera eklentisi, Barlow Condensed, EFF sözcük listesi, SecLists, Public Suffix List, Argon2 ve `pointycastle` (KeePass dosyaları) ve Android kütüphaneleri; her biri ne işe yaradığı ve lisans türüyle.
 3. **Bütün paketler:** baş harflerine göre gruplanmış tam liste; her metin eksiksiz.
 
 Lisans türü metinden tanınır ([`license_catalog.dart`](../../lib/features/settings/data/license_catalog.dart)); yol göstermek içindir, metnin kendisi esastır. Başka lisansları anan metinler (OFL'deki MIT cümlesi, GPL'nin sonundaki LGPL, MPL'deki ikincil lisanslar) doğru tanınır; APK'daki 204 girdiyle denendi. Tanınan bir lisansın yanında "diğer" gösterilmez: motorun tanınmayan metinleri çoğunlukla lisans gövdesi olmayan telif satırlarıdır.
 
 - **Bozuk başlıklar:** Bazı eklentilerin `LICENSE` dosyası Flutter'ın beklediği biçimde olmadığı için metin bir satır parçasının ("-", "Copyright 2013 The Flutter Authors") altında görünüyordu (ör. `file_selector_android`). Bu metinler "Adı belirtilmemiş metinler" başlığında toplanır, kaybolmaz.
-- **Elle eklenenler** ([`licenses.dart`](../../lib/app/licenses.dart)): EFF sözcük listesi, SecLists, Barlow Condensed yazı tipi (SIL OFL 1.1), Public Suffix List, zxing-cpp, zint, SQLite, Argon2 ve Android kütüphaneleri (Flutter yalnızca Dart paketlerini topluyor).
+- **Elle eklenenler** ([`licenses.dart`](../../lib/app/licenses.dart)): EFF sözcük listesi, SecLists, Barlow Condensed yazı tipi (SIL OFL 1.1), Public Suffix List, zxing-cpp, zint, stb_image, SQLite, Argon2 ve Android kütüphaneleri (Flutter yalnızca Dart paketlerini topluyor).
 
 ## Lisans denetimi
 
@@ -257,6 +257,8 @@ Bekleyenler:
 | `cross_file` | 0.3.5+5 | 0.4.0 | `file_selector` ve `image_picker` henüz 0.4'e izin vermiyor |
 | `material_color_utilities`, `test_api` | 0.13.0, 0.7.12 | 0.13.1, 0.7.15 | Flutter SDK'sı bu sürümlere sabitliyor; Flutter güncellenince gelir |
 | `built_collection` | 5.1.2 | 6.0.0 | Yalnızca kod üretim araçlarında; uygulamaya girmez |
+| Flutter | 3.47.9 | 3.50.1 | 3.50'de Material bileşenleri `material_ui` paketine ayrıldı, `flutter/material.dart` eskidi. KeyKey'in kullandığı paketler (`go_router`, `flutter_zxing`, `camera`) henüz eski yolu kullanıyor; yalnızca KeyKey geçerse uygulamada iki ayrı Material kopyası çalışır. Paketler geçince Flutter yükseltilir |
+| `sodium` | 4.1.2+1 | 4.1.5+1 | Dart 3.14 (Flutter 3.50) istiyor. İçindeki libsodium aynı sürüm (1.0.22); değişen derleme betiğindeki küçük düzeltmeler |
 
 ## Bilinen açıklar
 

@@ -4,7 +4,7 @@ import 'dart:math' as math;
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_zxing/flutter_zxing.dart';
+import 'package:flutter_zxing/scanner.dart';
 import 'package:keykey/app/ui/kk_ambient.dart';
 import 'package:keykey/app/ui/kk_backdrop.dart';
 import 'package:keykey/app/ui/kk_bars.dart';
@@ -43,8 +43,8 @@ final qrCameraProvider = Provider<QrCameraBuilder>(
           ),
 );
 
-/// Önce cihazdaki kameraları sorar. `ReaderWidget` kamera bulamayınca hata
-/// bildirmiyor, ekran sonsuza dek yükleniyor gibi kalıyor.
+/// Önce cihazdaki kameraları sorar: kamera yoksa tarayıcı hiç açılmaz,
+/// ekran hemen "kamera yok" durumuna geçer.
 class _ZxingCamera extends StatefulWidget {
   const new({
     required this.onText,
@@ -61,12 +61,40 @@ class _ZxingCamera extends StatefulWidget {
 }
 
 class _ZxingCameraState extends State<_ZxingCamera> {
+  // Gerçek telefonda bilgisayar ekranındaki QR'ın çabuk okunması için
+  // tarayıcı her kareyi dikkatle (tryHarder) ve ters renkleri de deneyerek
+  // okur; uzaktaki küçük QR için çözünürlük yüksek. Taranan alan, karartmadaki
+  // pencereyle aynı kare: görüntünün kısa kenarının cropPercent'i, ortada.
+  final _controller = ScannerController(
+    formats: {BarcodeFormat.qrCode},
+    options: const ReaderOptions(),
+    scanWindow: const ScanWindow.centered(width: QrScanScreen.cropPercent),
+    resolution: CameraResolution.fullHd,
+  );
+  StreamSubscription<BarcodeCapture>? _captures;
   bool _hasCamera = false;
+  bool _torchGiven = false;
+  bool _unavailableSent = false;
 
   @override
   void initState() {
     super.initState();
+    _captures = _controller.barcodes.listen((capture) {
+      for (final barcode in capture.barcodes) {
+        widget.onText(barcode.text);
+      }
+    });
+    _controller.addListener(_onState);
     unawaited(_checkCameras());
+  }
+
+  @override
+  void dispose() {
+    unawaited(_captures?.cancel());
+    _controller
+      ..removeListener(_onState)
+      ..dispose();
+    super.dispose();
   }
 
   Future<void> _checkCameras() async {
@@ -78,48 +106,45 @@ class _ZxingCameraState extends State<_ZxingCamera> {
     }
     if (!mounted) return;
     if (cameras.isEmpty) {
-      widget.onUnavailable();
+      _unavailable();
     } else {
       setState(() => _hasCamera = true);
     }
   }
 
+  void _onState() {
+    final state = _controller.value;
+    if (state.error != null) {
+      _unavailable();
+      return;
+    }
+    // Fener, kamera açılıp feneri olduğu anlaşılınca verilir.
+    if (!_torchGiven && state.torch != TorchState.unavailable) {
+      _torchGiven = true;
+      widget.onTorch(() async {
+        await _controller.toggleTorch();
+        return _controller.value.torch == TorchState.on;
+      });
+    }
+  }
+
+  void _unavailable() {
+    if (_unavailableSent) return;
+    _unavailableSent = true;
+    widget.onUnavailable();
+  }
+
   @override
   Widget build(BuildContext context) {
     if (!_hasCamera) return const Center(child: CircularProgressIndicator());
-    return ReaderWidget(
-      codeFormat: Format.qrCode,
-      tryInverted: true,
-      // Gerçek telefonda bilgisayar ekranındaki QR, paketin varsayılanlarıyla
-      // (saniyede bir kare, görüntünün ortadaki yarısı, 720p) ancak 15 saniye
-      // uğraşınca okunabildi. Daha sık, daha geniş alanda ve daha dikkatli
-      // taranıyor; uzaktaki küçük QR için çözünürlük de artırıldı.
-      tryHarder: true,
-      cropPercent: QrScanScreen.cropPercent,
-      scanDelay: const Duration(milliseconds: 250),
-      resolution: ResolutionPreset.veryHigh,
-      // Paketin kendi karartması ve düğmeleri kapalı: karartma bizim tarama
-      // çerçevemizle hizalanmıyordu, fener düğmesi açıklamanın altında
-      // kalıyordu. İkisi de QrScanScreen'de.
-      showScannerOverlay: false,
-      showFlashlight: false,
-      showGallery: false,
-      showToggleCamera: false,
-      onScan: (code) {
-        final text = code.text;
-        if (code.isValid && text != null) widget.onText(text);
-      },
-      onControllerCreated: (controller, error) {
-        if (error != null || controller == null) {
-          widget.onUnavailable();
-          return;
-        }
-        widget.onTorch(() async {
-          final on = controller.value.flashMode != FlashMode.torch;
-          await controller.setFlashMode(on ? FlashMode.torch : FlashMode.off);
-          return on;
-        });
-      },
+    return BarcodeScanner(
+      controller: _controller,
+      // Paketin karartması, çerçevesi ve düğmeleri yok: karartma, tarama
+      // çerçevesi ve fener düğmesi QrScanScreen'de.
+      overlayBuilder: (_, _) => const SizedBox.shrink(),
+      errorBuilder: (_, _) => const SizedBox.shrink(),
+      placeholderBuilder: (_) =>
+          const Center(child: CircularProgressIndicator()),
     );
   }
 }

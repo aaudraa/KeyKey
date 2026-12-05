@@ -8,7 +8,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_zxing/flutter_zxing.dart';
+import 'package:flutter_zxing/core.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:keykey/core/platform/qr_image_reader.dart';
 import 'package:keykey/features/authenticator/presentation/qr_scan_screen.dart';
@@ -41,35 +42,9 @@ void main() {
 
   /// Yerel kodlayıcıyla QR üretir ve PNG olarak yazar.
   Future<File> writeQrPng(String contents) async {
-    final encoded = zx.encodeBarcode(
-      contents: contents,
-      params: EncodeParams(width: 600, height: 600, margin: 40),
-    );
-    expect(encoded.isValid, isTrue, reason: encoded.error);
-    final width = encoded.width!;
-    final height = encoded.height!;
-    final gray = encoded.data!;
-    final rgba = Uint8List(width * height * 4);
-    for (var i = 0; i < width * height; i++) {
-      rgba
-        ..[i * 4] = gray[i]
-        ..[i * 4 + 1] = gray[i]
-        ..[i * 4 + 2] = gray[i]
-        ..[i * 4 + 3] = 255;
-    }
-    final completer = Completer<ui.Image>();
-    ui.decodeImageFromPixels(
-      rgba,
-      width,
-      height,
-      ui.PixelFormat.rgba8888,
-      completer.complete,
-    );
-    final image = await completer.future;
-    final png = await image.toByteData(format: ui.ImageByteFormat.png);
-    image.dispose();
-    return File('${directory.path}/qr.png')
-      ..writeAsBytesSync(png!.buffer.asUint8List());
+    final png = await const BarcodeWriter(BarcodeFormat.qrCode)
+        .toPng(contents, size: 600);
+    return File('${directory.path}/qr.png')..writeAsBytesSync(png);
   }
 
   group('görselden okuma', () {
