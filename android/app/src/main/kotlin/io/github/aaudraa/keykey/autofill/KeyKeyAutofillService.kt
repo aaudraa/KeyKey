@@ -19,7 +19,6 @@ import android.widget.inline.InlinePresentationSpec
 import androidx.autofill.inline.UiVersions
 import androidx.autofill.inline.v1.InlineSuggestionUi
 import io.github.aaudraa.keykey.AutofillSaveValues
-import io.github.aaudraa.keykey.MainActivity
 import io.github.aaudraa.keykey.R
 
 /**
@@ -158,7 +157,7 @@ class KeyKeyAutofillService : AutofillService() {
             datasets.forEachIndexed { index, (action, ids, label) ->
                 // Biçimler öneri sayısından azsa sonuncusu kullanılır.
                 val spec = inlineSpecs.getOrNull(index) ?: inlineSpecs.lastOrNull()
-                addDataset(lockedDataset(requestId, action, ids, label, spec))
+                addDataset(lockedDataset(requestId, action, ids, label, spec, parsed.packageName))
             }
             saveInfo(parsed)?.let { setSaveInfo(it) }
         }.build()
@@ -170,6 +169,7 @@ class KeyKeyAutofillService : AutofillService() {
         ids: List<AutofillId>,
         label: String,
         inlineSpec: InlinePresentationSpec?,
+        targetPackage: String,
     ): Dataset {
         // Sistem kimlik doğrulama sonucunu niyete ekleyeceği için değiştirilebilir
         // olmalı. Niyet açıkça bizim ekranımıza yöneliyor. İki öneri eylemleriyle
@@ -187,7 +187,7 @@ class KeyKeyAutofillService : AutofillService() {
         }
         // Klavye öneriyi kendi şeridinde göstermek istiyorsa satır içi görünüm
         // de verilir; verilmezse bazı klavyelerde öneri hiç görünmüyor.
-        val inline = inlineSpec?.let { inlinePresentation(it, label) }
+        val inline = inlineSpec?.let { inlinePresentation(it, label, targetPackage) }
         // Kimlik doğrulama tek öneri (Dataset) düzeyindedir: ekran bir Dataset
         // döndürünce sistem onu hemen doldurur. Değerler boştur; servis
         // kaydı bilmez.
@@ -221,13 +221,18 @@ class KeyKeyAutofillService : AutofillService() {
     }
 
     /** Klavye şeridindeki öneri; yalnızca "KeyKey ile doldur" yazar. */
-    private fun inlinePresentation(spec: InlinePresentationSpec, label: String): InlinePresentation? {
+    private fun inlinePresentation(
+        spec: InlinePresentationSpec,
+        label: String,
+        targetPackage: String,
+    ): InlinePresentation? {
         if (!UiVersions.getVersions(spec.style).contains(UiVersions.INLINE_UI_VERSION_1)) return null
-        // Uzun basınca KeyKey açılır; kayıt bilgisi taşımaz.
+        // Uzun basınca "Bu uygulamada önerme" penceresi açılır; kayıt bilgisi
+        // taşımaz, kasayı açmaz.
         val attribution = PendingIntent.getActivity(
             this,
             0,
-            Intent(this, MainActivity::class.java),
+            AutofillBlockActivity.intent(this, targetPackage),
             PendingIntent.FLAG_IMMUTABLE,
         )
         val content = InlineSuggestionUi.newContentBuilder(attribution)

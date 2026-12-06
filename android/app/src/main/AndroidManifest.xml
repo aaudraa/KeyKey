@@ -77,6 +77,15 @@
         </service>
         <!-- Doldurma ekranı. Dışarıya açık değil; yalnızca servisin kimlik doğrulama
              niyetiyle açılır. Son uygulamalarda görünmez. -->
+        <!-- Klavye şeridindeki öneriye uzun basınca: "Bu uygulamada önerme".
+             Yalnızca servisin kendi PendingIntent'i başlatır. -->
+        <activity
+            android:name=".autofill.AutofillBlockActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <activity
             android:name=".autofill.AutofillActivity"
             android:exported="false"

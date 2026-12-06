@@ -2,6 +2,10 @@
 <resources>
     <string name="autofill_fill_with_keykey">KeyKey ile doldur</string>
     <string name="autofill_fill_card_with_keykey">KeyKey ile kart doldur</string>
+    <string name="autofill_block_title">%1$s için doldurma önerilmesin mi?</string>
+    <string name="autofill_block_message">KeyKey bu uygulamada ne doldurmayı ne kaydetmeyi önerir. Ayarlar &gt; Otomatik doldurma &gt; Önerilmeyen uygulamalar\'dan geri açabilirsin.</string>
+    <string name="autofill_block_confirm">Önerme</string>
+    <string name="autofill_blocked_toast">%1$s için öneriler kapatıldı</string>
     <string name="touch_blocked_overlay">Başka bir uygulama KeyKey\'in üstünde görünüyor, dokunuşun yok sayıldı. O uygulamanın yüzen penceresini veya ekran filtresini kapatıp yeniden dene.</string>
     <string name="passkey_account_name">KeyKey kasası</string>
     <string name="passkey_unlock">KeyKey\'in kilidini aç</string>
