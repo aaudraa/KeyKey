@@ -223,6 +223,7 @@
     "description": "Lock screen (lockWelcome)."
   },
   "lockWelcomeBody": "Enter your master password to open your vault.",
+  "lockSyncFailed": "The vault was locked because sync couldn't finish a task.",
   "@lockWelcomeBody": {
     "description": "Lock screen (lockWelcomeBody)."
   },

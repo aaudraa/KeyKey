@@ -50,6 +50,10 @@
   "lockTitle": "KeyKey kilitli",
   "lockWelcome": "Tekrar hoş geldin",
   "lockWelcomeBody": "Kasanı açmak için ana parolanı gir.",
+  "lockSyncFailed": "Senkron bir işlemi bitiremediği için kasa kilitlendi.",
+  "@lockSyncFailed": {
+    "description": "Kilit ekranında karşılamanın altındaki satır: başka cihazın istediği bir senkron işlemi (kasanın silinmesi) yapılamadığı için kasa kilitlendi. Silmeyi anmaz."
+  },
   "lockOpenVault": "Kasayı aç",
   "recoveryWarningTitle": "Önemli",
   "lockPasswordLabel": "Ana parola",

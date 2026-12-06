@@ -11,6 +11,7 @@ import 'package:keykey/core/storage/vault_store.dart';
 import 'package:keykey/core/vault/vault_session.dart';
 import 'package:keykey/features/authenticator/application/otps_controller.dart';
 import 'package:keykey/features/backup/application/auto_backup_controller.dart';
+import 'package:keykey/features/lock/application/lock_notice.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/onboarding/application/remote_wipe_notice_controller.dart';
 import 'package:keykey/features/settings/application/settings_controller.dart';
@@ -226,6 +227,8 @@ void main() {
       // Sonraki eşitleme notu yeniden görür ve yeniden dener.
       expect(settings.settings.sync, isNotNull);
       expect(sync.left, 0);
+      // Kilit ekranı neden kilitlendiğini söyler.
+      expect(container.read(lockNoticeProvider), isTrue);
     });
 
     test('kilitlenince durma uygulanmıyor, not klasörde kalıyor', () {
