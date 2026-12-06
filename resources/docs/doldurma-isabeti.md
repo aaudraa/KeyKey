@@ -1,6 +1,6 @@
 # Otomatik doldurma isabeti
 
-Faz 6'nın tasarımı. Durum: proje sahibi yaklaşımı onayladı (2026-12-06), tanı bulguları bekleniyor. Takip: #25.
+Faz 6'nın tasarımı. Durum: proje sahibi yaklaşımı onayladı, telefonda tanı yapıldı (2026-12-06; bulgular [aşağıda](#1-tanı-bulguları)). Takip: #25.
 
 ## Neden
 
@@ -19,13 +19,13 @@ Proje sahibi 2026-12-06'da telefonunda (Samsung, Android 13) iki şey buldu:
   - **Sözcükler parça olarak aranıyor.** Kutunun kimliğinde ya da ipucu yazısında "kullanıcı", "hesap", "kimlik", "mail", "user", "account", "login" geçmesi yetiyor. "hesaplama", "hesap numarası" (havale ekranı) ve "kullanıcı ara" da tutar.
   - **Yanında parola kutusu olmayan kutu da kullanıcı adı sayılabiliyor** (iki adımlı girişler için). Sohbet ekranında parola kutusu olmadığı halde sözcük tahmini tek başına yetiyor.
   - **Olumsuz işaretlere bakılmıyor.** Çok satırlı kutu, klavyeye "mesaj" türünde olduğunu bildiren kutu ya da GIF ve çıkartma kabul eden kutu giriş kutusu olamaz, ama bunlar denetlenmiyor.
-- **Boş şerit:** Öneri değer taşımadığı ve kimlik doğrulama istediği için Android, kutuda yazı varsa öneriyi süzüp gizliyor. Instagram'da yoruma "Yanıtla" denince kutu `@kullanıcıadı ` ile dolu açılıyor; öneri gizleniyor ama Samsung klavyesi şeridi yine ayırıp boş bırakıyor. Bu, tanıyla doğrulanacak bir tahmin. Öteki olasılıklar: koyu temada yazı renginin zeminle aynı olması ya da şeridin kesilmesi.
+- **Boş şerit:** Tanıda yeniden üretilemedi (aşağıda). İlk tahmin, Android'in yazı yazılınca öneriyi gizlemesi ve Samsung klavyesinin şeridi boş bırakmasıydı; denemede klavye kelime önerilerine düzgün döndü, tahmin tutmadı.
 
 ## Hedefler
 
 - Mesaj, yorum, yanıt, arama ve not kutularında hiç öneri çıkmaz.
 - Gerçek giriş, kayıt ve ödeme formlarında öneri bugünkü gibi çıkar.
-- KeyKey'in önerisi klavye şeridini hiçbir zaman boş tutmaz.
+- KeyKey bu kutulara hiç yanıt vermediği için klavye şeridini de tutmaz.
 - Yanlış yerde çıkan öneriyi kullanıcı tek dokunuşla o uygulama için kapatabilir ve Ayarlar'dan geri açabilir.
 - Gerçek uygulamalardan alınan alan örnekleri testlere girer; aynı hata geri gelemez.
 
@@ -33,6 +33,7 @@ Proje sahibi 2026-12-06'da telefonunda (Samsung, Android 13) iki şey buldu:
 
 - Alanları cihazda öğrenen bir model (Google'ın yaptığı gibi).
 - Tarayıcılarda site site engelleme; engel uygulama düzeyindedir.
+- Alanlarını Android'e bildirmeyen ekranlara (HoYoLAB'ın girişi gibi) klavye ya da erişilebilirlik servisiyle yazmak. Proje sahibi KeyKey klavyesini istemedi (2026-12-06); erişilebilirlik servisi gizlilik sözüne aykırı.
 - Alanlarını Android'e bildirmeyen ekranlar (Compose ile yazılmış bazı girişler) ve Samsung Internet; bunlar değişmez.
 - Tek kullanımlık kod (OTP) alanlarını doldurmak.
 
@@ -56,14 +57,30 @@ Proje sahibi 2026-12-06'da telefonunda (Samsung, Android 13) iki şey buldu:
 
 ## Tasarım
 
-### 1. Önce tanı (telefon)
+### 1. Tanı bulguları
 
-Kodu değiştirmeden önce TikTok'taki ve Instagram'daki kutuların gerçekte ne bildirdiği görülür.
+2026-12-06, proje sahibinin telefonu: Samsung Galaxy S20 FE (SM-G780G), Android 13, Samsung klavyesi, koyu tema. Ayrı paket adlı geçici bir derleme (`io.github.aaudraa.keykey.tani`) her istekte alanların özelliklerini logcat'e yazdı (değerler değil); Android'in otomatik doldurma kayıtları da açıktı. Derleme depoya girmedi, deneme bitince kaldırıldı.
 
-- Geçici bir tanı derlemesi: ayrı paket adı (`io.github.aaudraa.keykey.tani`), proje sahibinin KeyKey'ine ve kasasına dokunmaz. Servis her istekte alanların özelliklerini logcat'e yazar: sınıf adı, kimlik (`idEntry`), ipucu yazısı, `inputType`, geliştirici ipuçları, HTML etiketi ve nitelikleri, `receiveContentMimeTypes`, odak, kutunun dolu olup olmadığı (içeriği değil), KeyKey'in kararı; ayrıca klavyenin satır içi öneri isteyip istemediği.
-- Gezilecek yerler: TikTok mesajları ve yorumları, Instagram DM, yorum ve yorum yanıtı, hikâye yanıtı; karşılaştırma için Instagram'ın ve bir bankanın giriş ekranı, Chrome'da bir giriş sayfası. Klavye ve tema da not edilir.
-- Tanı derlemesi depoya girmez. Bulgular (değerler olmadan) birim testlerine örnek olarak girer. Bitince servis yeniden KeyKey'e döndürülür, tanı derlemesi kaldırılır.
-- Bulgu bu tasarımla çelişirse plan yazılmadan önce bu belge güncellenir.
+| Uygulama, kutu | Sınıf, kimlik | İpucu yazısı | `inputType` | KeyKey'in kararı |
+|---|---|---|---|---|
+| TikTok, gönderinin altındaki mesaj kutusu | `EditText`, kimlik yok | "<ad> adlı kullanıcıya mesaj gönder..." | `0x24001` (çok satır) | **kullanıcı adı, öneri çıktı** |
+| TikTok, sohbet | `EditText`, kimlik yok | "Mesaj..." | `0x24001` | yok |
+| TikTok, yorum | `EditText`, `es8` | "Yorum ekleyin..." | `0x20001` (çok satır) | yok |
+| Instagram, yorum yanıtı | `AutoCompleteTextView`, `reply_bar_edittext` | "<ad>'e yanıt ver" | `0x2c001` (çok satır) | yok |
+| Instagram, DM | `AutoCompleteTextView`, `row_thread_composer_edittext` | "Mesaj...", "Yanıt ver..." | `0xac001`, `0x2c001` | yok |
+| Instagram, hikâye yanıtı | `EditText`, `reply_message` | "<ad>'e mesaj gönder…" | `0xc001` (tek satır) | yok |
+| YouTube Music, arama | `EditText`, `search_edit_text` | "Aramak için yazın" | `0xb1` (süzgeç) | yok |
+| Samsung Mesajlar, alıcı | `AutoCompleteTextView`, `recipients_editor_to` | "Alıcı" | `0x100b1` | yok |
+| WhatsApp, Firefox, Play Store | | | | yok |
+| HoYoLAB 4.25.1, giriş | iki `EditText` (biri parola) | | | **Android hiç sormadı** |
+
+Çıkanlar:
+
+- Yanlış karar, ipucu yazısında karşı tarafın adının ve "kullanıcı" sözcüğünün geçtiği kutudan geldi. İpucu yazısı uygulamanın dilinde ve içinde başka insanların adları var: "kullanıcı", "mail", "user" geçen bir ad Instagram'ın yanıt kutularını da aynı hataya düşürür.
+- Sohbet ve yorum kutularının hepsi çok satırlı, biri hariç: Instagram'ın hikâye yanıtı tek satır. Bu yüzden 2. ve 3. kural birlikte gerekli.
+- Kutuya harf yazılınca Android öneriyi gizledi (`Send inline response: 0`) ve Samsung klavyesi kelime önerilerine döndü; harf silinince öneri geri geldi. Boş şerit bu yoldan çıkmıyor.
+- Boş şerit ne tanı derlemesiyle ne de deneme sonunda gerçek KeyKey'le yeniden üretilebildi. KeyKey bir kutuya yanıt vermeyince Android Samsung'un öneri servisine (`com.samsung.android.smartsuggestions`, "augmented autofill") de soruyor; şerit oradan da gelmiş olabilir. KeyKey bu kutulara artık hiç yanıt vermeyeceği için KeyKey'den gelen her şerit kalkar; 1.18.0'dan sonra da çıkarsa kaynak Samsung'un servisidir ve aynı yolla bakılır.
+- HoYoLAB'ın giriş ekranı hâlâ alanlarını bildirmiyor; değişen bir şey yok.
 
 ### 2. Kesin "hayır" işaretleri
 
@@ -90,9 +107,9 @@ Sözcükle tahmin ("kullanıcı", "e-posta", "TC kimlik"...) ve "parolanın heme
 - Olumsuz sözcükler sözcükle tahmini tümden kapatır: mesaj, message, yorum, comment, yanıt, reply, cevap, açıklama, caption, bio, not, note, ara, arama, search, kupon, coupon, promo, iban, tutar, amount, hesapla, adres, address, konu, subject (son liste planda testlerle kesinleşir).
 - Anlamı belirsiz "hesap" ve "account" tek başına kullanıcı adı kanıtı sayılmaz; ancak parola kutusunun yanındaki "önceki metin kutusu" tahminini destekler.
 
-### 5. Şerit hiçbir zaman boş kalmaz
+### 5. Yazı yazılınca öneri
 
-Öneri, yazılan metne göre süzülmez: önerinin kapsadığı her kutuya her metni tutan bir süzgeç verilir (`Field.Builder.setFilter`, Android 12 ve öncesinde `Dataset.Builder.setValue(id, null, pattern)`). Gerçek giriş kutusunda yazı yazılsa da "KeyKey ile doldur" yerinde kalır; Android onu gizleyip şeridi boş bırakmaz. Kart önerisi için de aynısı geçerli. Bu davranış emülatörde Gboard ile, proje sahibinin telefonunda Samsung klavyesiyle denenir.
+Değişmez. Gerçek giriş kutusunda yazı yazılınca Android öneriyi gizliyor, klavye kendi önerilerine dönüyor; kutu boşalınca öneri geri geliyor. Tanıda bu doğru çalıştı. Önerinin hep görünmesini sağlayan bir süzgeç (ilk tasarımdaki fikir) gereksiz.
 
 ### 6. "Bu uygulamada önerme"
 
@@ -107,7 +124,7 @@ Sözcükle tahmin ("kullanıcı", "e-posta", "TC kimlik"...) ve "parolanın heme
 
 - Tanının bulguları JVM birim testlerinde örnek alanlar olur: TikTok ve Instagram kutuları öneri almaz; bugünkü giriş formu testleri aynen geçer.
 - Yeni testler: olumsuz işaret geliştirici ipucunu ezer; tek başına duran kutu yalnızca güçlü kanıtla kullanıcı adı; kelime sınırı; olumsuz sözcükler; engel listesindeki uygulamaya yanıt yok.
-- Emülatörde: örnek giriş uygulamasında yazı yazılınca öneri kaybolmuyor; uzun basma penceresi; Ayarlar listesi.
+- Emülatörde: uzun basma penceresi, doldurma penceresindeki bağlantı, Ayarlar listesi; örnek giriş uygulamasında öneri hâlâ çıkıyor.
 - Proje sahibinin telefonunda: TikTok ve Instagram'da öneri yok, klavye şeridi serbest; Instagram'ın ve bir bankanın girişinde öneri var; "Bu uygulamada önerme" ve geri alma.
 
 ### 8. Sürüm

@@ -13,7 +13,7 @@ KeyKey, Android için hesapsız, sunucusuz ve açık kaynak bir parola yönetici
 | 3 | Windows sürümü | XL | `faz/3-windows` | [Microsoft Store'da yayında](https://apps.microsoft.com/detail/9N6RL9152D21) (2026-12-03), `main`'de; Store sürümüyle telefon denemesi kaldı |
 | 4 | Yeni tasarım | XL | `faz/4-yeni-tasarim` | Bitti: `1.16.0` Play kapalı testinde ve Microsoft Store'da (2026-12-05), `main`'de |
 | 5 | Senkronu durdurma ve ayarlar | M | `faz/5-senkron-durdurma` | Kod `main`'de; `1.17.0` GitHub'da ve Play kapalı testinde (2026-12-06), Microsoft Store incelemede |
-| 6 | Otomatik doldurma isabeti | M | `faz/6-doldurma-isabeti` | Tasarım onaylandı, telefonda tanı bekleniyor |
+| 6 | Otomatik doldurma isabeti | M | `faz/6-doldurma-isabeti` | Tasarım onaylandı, tanı yapıldı; plan yazılıyor |
 
 Büyüklük göreli iş miktarını gösterir, takvim sözü değildir. Dal adları faz başlayınca kesinleşir. İlerlemeyi [milestone'lardan](https://github.com/aaudraa/KeyKey/milestones) da izleyebilirsin.
 
@@ -295,11 +295,10 @@ Proje sahibinin 2026-12-05'te istediği üç iş. Sürüm 1.17.0. Tasarım: [Sen
 
 Proje sahibinin 2026-12-06'da bulduğu iki sorun: TikTok mesajlarında "KeyKey ile doldur" çıkıyor; Instagram'da yanıt yazarken klavye şeridinde boş bir öneri çıkıyor ve şerit kullanılamıyor. Sürüm 1.18.0 (yayımlanmamış 1.17.1 düzeltmeleriyle birlikte). Tasarım: [Otomatik doldurma isabeti](docs/doldurma-isabeti.md); takip: #25.
 
-- [x] Tasarım ve onay (A yaklaşımı: kesin "hayır" işaretleri, tek başına duran kutuda güçlü kanıt, kelime sınırı, boş kalmayan şerit, "Bu uygulamada önerme")
-- [ ] Proje sahibinin telefonunda tanı (ayrı paket adlı geçici derleme; TikTok, Instagram, giriş ekranları)
+- [x] Tasarım ve onay (A yaklaşımı: kesin "hayır" işaretleri, tek başına duran kutuda güçlü kanıt, kelime sınırı, "Bu uygulamada önerme")
+- [x] Proje sahibinin telefonunda tanı (2026-12-06: TikTok'ta "adlı kullanıcıya mesaj gönder" kutusu kullanıcı adı sanılıyor; boş şerit yeniden üretilemedi; HoYoLAB hâlâ alan bildirmiyor)
 - [ ] Plan
 - [ ] Sınıflandırma: kesin "hayır" işaretleri, güçlü kanıt, kelime sınırı, olumsuz sözcükler
-- [ ] Öneri yazı yazılınca gizlenmiyor
 - [ ] "Bu uygulamada önerme": uzun basma penceresi, doldurma penceresi, Ayarlar listesi
 - [ ] Belgeler (güvenlik tasarımı, kılavuz), testler, son inceleme
 - [ ] Proje sahibinin telefonunda deneme
