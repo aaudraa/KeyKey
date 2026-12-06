@@ -151,6 +151,17 @@ void main() {
         'hedef zamanı sayı değil',
         '{"v":1,"by":"a1b2c3","at":1,"wipe":false,"targets":{"b2c3d4":"x"}}',
       ),
+      // DateTime ±8.64e15 ms dışını taşımaz; RangeError eşitlemeyi düşürürdü.
+      (
+        'zaman aralık dışı',
+        '{"v":1,"by":"a1b2c3","at":9000000000000000,"wipe":false,'
+            '"targets":{}}',
+      ),
+      (
+        'hedef zamanı aralık dışı',
+        '{"v":1,"by":"a1b2c3","at":1,"wipe":false,'
+            '"targets":{"b2c3d4":-9000000000000000}}',
+      ),
       ('wipe yok', '{"v":1,"by":"a1b2c3","at":1,"targets":{}}'),
       (
         'byName sayı',
