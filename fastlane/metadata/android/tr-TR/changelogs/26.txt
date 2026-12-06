@@ -1,0 +1,5 @@
+KeyKey artık yalnızca işine yarayacağı yerde öneri çıkarıyor.
+• Mesaj, yorum ve yanıt kutularında "KeyKey ile doldur" çıkmıyor; klavyenin şeridi sana kalıyor.
+• Bir uygulamada öneri istemiyor musun? Öneriye uzun bas ve "Önerme"yi seç. Ayarlar'dan istediğin zaman geri açarsın.
+• Senkronda ve uzaktan silmede birkaç düzeltme.
+• Küçük görüntü düzeltmeleri.
