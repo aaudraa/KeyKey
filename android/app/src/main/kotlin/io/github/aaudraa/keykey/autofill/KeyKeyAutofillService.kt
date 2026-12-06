@@ -157,7 +157,7 @@ class KeyKeyAutofillService : AutofillService() {
             datasets.forEachIndexed { index, (action, ids, label) ->
                 // Biçimler öneri sayısından azsa sonuncusu kullanılır.
                 val spec = inlineSpecs.getOrNull(index) ?: inlineSpecs.lastOrNull()
-                addDataset(lockedDataset(requestId, action, ids, label, spec, parsed.packageName))
+                addDataset(lockedDataset(requestId, action, ids, label, spec, parsed.packageName, parsed.webDomain != null))
             }
             saveInfo(parsed)?.let { setSaveInfo(it) }
         }.build()
@@ -170,6 +170,7 @@ class KeyKeyAutofillService : AutofillService() {
         label: String,
         inlineSpec: InlinePresentationSpec?,
         targetPackage: String,
+        web: Boolean,
     ): Dataset {
         // Sistem kimlik doğrulama sonucunu niyete ekleyeceği için değiştirilebilir
         // olmalı. Niyet açıkça bizim ekranımıza yöneliyor. İki öneri eylemleriyle
@@ -187,7 +188,7 @@ class KeyKeyAutofillService : AutofillService() {
         }
         // Klavye öneriyi kendi şeridinde göstermek istiyorsa satır içi görünüm
         // de verilir; verilmezse bazı klavyelerde öneri hiç görünmüyor.
-        val inline = inlineSpec?.let { inlinePresentation(it, label, targetPackage) }
+        val inline = inlineSpec?.let { inlinePresentation(it, label, targetPackage, web) }
         // Kimlik doğrulama tek öneri (Dataset) düzeyindedir: ekran bir Dataset
         // döndürünce sistem onu hemen doldurur. Değerler boştur; servis
         // kaydı bilmez.
@@ -225,6 +226,7 @@ class KeyKeyAutofillService : AutofillService() {
         spec: InlinePresentationSpec,
         label: String,
         targetPackage: String,
+        web: Boolean,
     ): InlinePresentation? {
         if (!UiVersions.getVersions(spec.style).contains(UiVersions.INLINE_UI_VERSION_1)) return null
         // Uzun basınca "Bu uygulamada önerme" penceresi açılır; kayıt bilgisi
@@ -232,7 +234,7 @@ class KeyKeyAutofillService : AutofillService() {
         val attribution = PendingIntent.getActivity(
             this,
             0,
-            AutofillBlockActivity.intent(this, targetPackage),
+            AutofillBlockActivity.intent(this, targetPackage, web),
             PendingIntent.FLAG_IMMUTABLE,
         )
         val content = InlineSuggestionUi.newContentBuilder(attribution)
