@@ -2,16 +2,18 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:keykey/app/router.dart';
 import 'package:keykey/app/ui/kk_section.dart';
 import 'package:keykey/app/ui/kk_snack.dart';
 import 'package:keykey/features/autofill/application/autofill_setup.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
 
 /// Ayarlardaki "Otomatik doldurma" grubu: servisin durumu, kurulum
-/// bağlantıları ve sonda [children].
+/// bağlantıları, varsa önerilmeyen uygulamalar ve sonda [children].
 ///
-/// Durum ekran açılınca ve uygulamaya dönülünce yeniden okunur. Okunamazsa
-/// durum satırları görünmez, [children] kalır.
+/// Durum ve liste ekran açılınca ve uygulamaya dönülünce yeniden okunur.
+/// Okunamazsa o satırlar görünmez, [children] kalır.
 class AutofillSetupSection extends ConsumerStatefulWidget {
   const new({this.children = const [], super.key});
 
@@ -25,6 +27,7 @@ class AutofillSetupSection extends ConsumerStatefulWidget {
 
 class _AutofillSetupSectionState extends ConsumerState<AutofillSetupSection> {
   AutofillSetupState? _status;
+  List<BlockedApp> _blocked = const [];
   late final AppLifecycleListener _lifecycle;
 
   @override
@@ -41,13 +44,32 @@ class _AutofillSetupSectionState extends ConsumerState<AutofillSetupSection> {
   }
 
   Future<void> _refresh() async {
+    final bridge = ref.read(autofillSetupBridgeProvider);
     AutofillSetupState? status;
     try {
-      status = await ref.read(autofillSetupBridgeProvider).status();
+      status = await bridge.status();
     } on Exception {
       status = null;
     }
-    if (mounted) setState(() => _status = status);
+    var blocked = const <BlockedApp>[];
+    if (status?.supported ?? false) {
+      try {
+        blocked = await bridge.blockedApps();
+      } on Exception {
+        blocked = const [];
+      }
+    }
+    if (mounted) {
+      setState(() {
+        _status = status;
+        _blocked = blocked;
+      });
+    }
+  }
+
+  Future<void> _openBlocked() async {
+    await context.push<void>(AppRoutes.autofillBlockedApps);
+    await _refresh();
   }
 
   Future<void> _open(Future<bool> Function(AutofillSetupBridge) open) async {
@@ -69,7 +91,20 @@ class _AutofillSetupSectionState extends ConsumerState<AutofillSetupSection> {
     final l10n = AppLocalizations.of(context);
     return KkSection(
       title: l10n.settingsGroupAutofill,
-      children: [..._statusRows(l10n), ...widget.children],
+      children: [
+        ..._statusRows(l10n),
+        if (_blocked.isNotEmpty)
+          ListTile(
+            leading: const KkIconBox(icon: Icons.block_rounded),
+            title: Text(l10n.settingsAutofillBlocked),
+            subtitle: KkRowSubtitle(
+              l10n.settingsAutofillBlockedCount(_blocked.length),
+            ),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => unawaited(_openBlocked()),
+          ),
+        ...widget.children,
+      ],
     );
   }
 
