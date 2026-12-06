@@ -205,16 +205,20 @@ void main() {
   });
 
   group('ayar', () {
-    Future<void> openSettings(WidgetTester tester) async {
-      await pumpApp(tester);
-      await tester.tap(find.byIcon(Icons.settings_outlined));
-      await settle(tester);
-    }
-
     Finder toggle() => find.widgetWithText(
       KkSwitchTile,
       '2FA kodlarını göstermeden önce doğrula',
     );
+
+    Future<void> openSettings(WidgetTester tester) async {
+      await pumpApp(tester);
+      await tester.tap(find.byIcon(Icons.settings_outlined));
+      await settle(tester);
+      // Gizlilik bölümü ekranın altında; satır yüzen menünün altında
+      // kalmasın diye ortaya getirilir.
+      await Scrollable.ensureVisible(tester.element(toggle()), alignment: 0.5);
+      await settle(tester);
+    }
 
     testWidgets('açmak doğrulama istemiyor', (tester) async {
       settings.settings = AppSettings.defaults;

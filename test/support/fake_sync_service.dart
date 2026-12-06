@@ -8,6 +8,7 @@ import 'package:keykey/features/settings/data/app_settings.dart';
 import 'package:keykey/features/sync/application/sync_join.dart';
 import 'package:keykey/features/sync/application/sync_merger.dart';
 import 'package:keykey/features/sync/application/sync_service.dart';
+import 'package:keykey/features/sync/data/sync_marks.dart';
 
 /// Ağa çıkmayan eşitleme: çağrıları sayar, istenirse kapıda bekler.
 final class FakeSyncService implements SyncService {
@@ -28,9 +29,29 @@ final class FakeSyncService implements SyncService {
   /// Denetlemede verilen kasa kimlikleri; yeni telefonda `null`.
   final inspectedVaults = <Uint8List?>[];
 
-  /// Kaldırılan telefonlar; [removeError] verilirse kaldırma hata verir.
+  /// Kaldırılan telefonlar (kendi dosyası silinince [ownDevice]);
+  /// [removeError] verilirse kaldırma hata verir.
   final removed = <String>[];
   Exception? removeError;
+  String ownDevice = 'a1b2c3';
+
+  /// Kaldır'da istenen silme seçimleri ve sonucu.
+  final removeWipes = <bool>[];
+  RemoveOutcome removeOutcome = RemoveOutcome.stopped;
+
+  /// "Bütün cihazlarda kapat" çağrılarının silme seçimleri ve sonucu.
+  final closedEverywhere = <bool>[];
+  CloseEverywhereOutcome closeOutcome = const CloseEverywhereOutcome(
+    notified: true,
+    allDeleted: true,
+  );
+
+  /// Eski dur notlarının silinmesi; [clearError] verilirse hata verir.
+  int clearedNotes = 0;
+  Exception? clearError;
+
+  /// Durdurulan cihazın klasörden çıkışları.
+  int left = 0;
 
   /// Biten eşitlemeler ve kaldırmalar, sırasıyla ("sync", "remove").
   final events = <String>[];
@@ -69,11 +90,51 @@ final class FakeSyncService implements SyncService {
   }
 
   @override
-  Future<void> removeDevice(SyncSettings settings, String device) async {
+  Future<RemoveOutcome> removeDevice(
+    VaultSession session,
+    SyncSettings settings,
+    String device, {
+    required bool wipe,
+  }) async {
     final failure = removeError;
     if (failure != null) throw failure;
     events.add('remove');
     removed.add(device);
+    removeWipes.add(wipe);
+    return removeOutcome;
+  }
+
+  @override
+  Future<void> leaveFolder(SyncSettings settings) async {
+    events.add('leave');
+    left++;
+  }
+
+  @override
+  Future<void> deleteOwnFile(SyncSettings settings) async {
+    final failure = removeError;
+    if (failure != null) throw failure;
+    events.add('remove');
+    removed.add(ownDevice);
+  }
+
+  @override
+  Future<CloseEverywhereOutcome> closeEverywhere(
+    VaultSession session,
+    SyncSettings settings, {
+    required bool wipe,
+  }) async {
+    events.add('closeEverywhere');
+    closedEverywhere.add(wipe);
+    return closeOutcome;
+  }
+
+  @override
+  Future<void> clearStopNotes(SyncSettings settings) async {
+    final failure = clearError;
+    if (failure != null) throw failure;
+    events.add('clearNotes');
+    clearedNotes++;
   }
 }
 
@@ -158,4 +219,25 @@ final class FakeDriveAuth implements DriveAuth {
 
   @override
   Future<void> forget(String account) async => forgotten.add(account);
+}
+
+/// Bellekte senkron işaretleri (açılış anı, durma bilgisi).
+final class FakeSyncMarks implements SyncMarks {
+  DateTime? enabledAt;
+  SyncStopped? stopped;
+
+  @override
+  Future<DateTime?> readEnabledAt() async => enabledAt;
+
+  @override
+  Future<void> writeEnabledAt(DateTime at) async => enabledAt = at;
+
+  @override
+  Future<SyncStopped?> readStopped() async => stopped;
+
+  @override
+  Future<void> writeStopped(SyncStopped value) async => stopped = value;
+
+  @override
+  Future<void> clearStopped() async => stopped = null;
 }

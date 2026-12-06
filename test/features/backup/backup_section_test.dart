@@ -74,7 +74,7 @@ void main() {
   testWidgets('kart en üstte, grupta "Yedek al" satırı yok', (tester) async {
     await pumpSettings(tester);
     final card = tester.getRect(find.byType(BackupStatusCard));
-    expect(card.top, lessThan(tester.getRect(find.text('Güvenlik')).top));
+    expect(card.top, lessThan(tester.getRect(find.text('Kilit')).top));
     expect(find.text('Yedek al'), findsNothing);
     for (final row in [
       'Yedekten geri yükle',

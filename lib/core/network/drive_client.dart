@@ -52,7 +52,9 @@ final class DriveClient implements SyncTransport {
   static const _googleHost = 'www.googleapis.com';
   static const _googleApi = 'https://$_googleHost/drive/v3/';
   static const _googleUpload = 'https://$_googleHost/upload/drive/v3/';
-  static const _filePrefix = 'keykey-sync-';
+  // Senkron dosyaları ve dur notları (resources/docs/senkron-durdurma.md);
+  // hangisinin ne olduğuna SyncService karar verir.
+  static const _filePrefix = 'keykey-';
   static const _fileSuffix = '.keykey';
   static const _folder = 'appDataFolder';
 

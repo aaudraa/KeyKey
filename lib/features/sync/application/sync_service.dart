@@ -8,7 +8,38 @@ import 'package:keykey/core/storage/vault_store.dart';
 import 'package:keykey/core/vault/vault_session.dart';
 import 'package:keykey/features/settings/data/app_settings.dart';
 import 'package:keykey/features/sync/application/sync_merger.dart';
+import 'package:keykey/features/sync/data/sync_marks.dart';
+import 'package:keykey/features/sync/data/sync_stop_note.dart';
 import 'package:sodium/sodium_sumo.dart';
+
+/// Klasörde bu cihaza ait geçerli bir dur notu var: eşitleme hiçbir şey
+/// indirmeden durdu. Klasöre dokunulmaz; durmayı uygulayan kontrolcü ayarı
+/// sildikten sonra [SyncService.leaveFolder] ile kendi dosyasını ve notunu
+/// siler. Böylece durma uygulanamazsa (kasa kilitlendi) not yerinde kalır.
+/// [wipe] ancak cihaz notun hedeflerindeyse `true` olabilir.
+/// Tasarım: resources/docs/senkron-durdurma.md.
+final class SyncStoppedException implements Exception {
+  const new({required this.note, required this.wipe});
+
+  final SyncStopNote note;
+  final bool wipe;
+
+  @override
+  String toString() => 'SyncStoppedException(wipe: $wipe)';
+}
+
+/// Kaldır'ın sonucu: cihaz bir sonraki eşitlemesinde duracak ya da dosyası
+/// okunamadığı için yalnızca dosyası silindi.
+enum RemoveOutcome { stopped, fileOnly }
+
+/// "Bütün cihazlarda kapat"ın sonucu. [notified] hepsi notu yazıldı mı;
+/// yazılamadıysa hiçbir dosya silinmez. [allDeleted] bütün dosyalar silindi mi.
+final class CloseEverywhereOutcome {
+  const new({required this.notified, required this.allDeleted});
+
+  final bool notified;
+  final bool allDeleted;
+}
 
 /// Klasördeki bir telefon.
 final class SyncDevice {
@@ -189,8 +220,12 @@ class SyncService {
   }) async {
     final memory = cache ?? SyncCache();
     final transport = _transport(settings);
+    final all = await transport.list();
+    final marks = SyncMarks(store: _store, session: session, sodium: _sodium);
+    final enabledAt = await marks.readEnabledAt();
+    await _checkStop(transport, session, all, enabledAt);
     final listed = [
-      for (final file in await transport.list())
+      for (final file in all)
         if (_name.hasMatch(file.name)) file,
     ]..sort((a, b) => a.name.compareTo(b.name));
 
@@ -300,12 +335,16 @@ class SyncService {
     final ownListed = listed.any((f) => f.name == _ownName);
     var uploaded = false;
     final deviceName = await _deviceName();
-    if (digest != settings.lastDigest || !ownListed) {
+    // Senkronun açıldığı an yoksa (1.17 öncesinde açılmış ya da sır
+    // silinmiş) dosya yeniden yüklenir ve an onun zamanı olur: bundan sonra
+    // yazılan notlar bu dosyayı ya da sonrakini hedefler, eskiler geçersiz.
+    if (digest != settings.lastDigest || !ownListed || enabledAt == null) {
+      final createdAt = _now();
       final bytes = await _codec.encode(
         header: state.header,
         vaultKey: session.vaultKey,
         records: state.records,
-        createdAt: _now(),
+        createdAt: createdAt,
         sync: SyncInfo(
           device: _device,
           deviceName: deviceName.isEmpty ? null : _clip(deviceName),
@@ -319,6 +358,13 @@ class SyncService {
         .._uploaded = _ownName
         .._etags.remove(_ownName);
       uploaded = true;
+      if (enabledAt == null) {
+        try {
+          await marks.writeEnabledAt(createdAt);
+        } on Exception {
+          // Yazılamazsa sonraki eşitleme yeniden dener.
+        }
+      }
     }
 
     final at = _now();
@@ -348,12 +394,216 @@ class SyncService {
     );
   }
 
-  /// Bir telefonun dosyasını klasörden siler.
-  Future<void> removeDevice(SyncSettings settings, String device) async {
-    if (!SyncInfo.devicePattern.hasMatch(device)) {
-      throw ArgumentError.value(device, 'device', 'Geçersiz cihaz kimliği');
+  /// Bu cihaza ait geçerli bir not varsa [SyncStoppedException] fırlatır.
+  /// Önce cihaz notu, sonra hepsi notu.
+  ///
+  /// Not, hedeflerindeki zaman bu cihazın senkronu açtığı andan eski değilse
+  /// geçerlidir; böylece sunucunun geri koyduğu eski bir not yok sayılır.
+  /// Hedeflerde olmayan cihazı yalnızca hepsi notu durdurur, o da açılışından
+  /// sonra yazılmışsa ve hiçbir zaman silme istemeden.
+  Future<void> _checkStop(
+    SyncTransport transport,
+    VaultSession session,
+    List<RemoteFile> files,
+    DateTime? enabledAt,
+  ) async {
+    final ownNote = SyncStopNote.fileNameFor(_device);
+    final names = {for (final file in files) file.name};
+    for (final name in [ownNote, SyncStopNote.allFileName]) {
+      if (!names.contains(name)) continue;
+      final Uint8List blob;
+      try {
+        blob = await transport.read(name);
+      } on SyncTransportException catch (error) {
+        if (error.kind == SyncFailureKind.notFound) continue;
+        rethrow;
+      }
+      final cipher = SyncStopNoteCipher(
+        _sodium,
+        session.vaultKey,
+        session.header.vaultId,
+      );
+      final SyncStopNote? note;
+      try {
+        note = cipher.open(name, blob);
+      } finally {
+        cipher.dispose();
+      }
+      if (note == null) continue;
+      final target = note.targets[_device];
+      final bool valid;
+      if (target != null) {
+        valid = enabledAt == null || !target.isBefore(enabledAt);
+      } else {
+        valid =
+            name == SyncStopNote.allFileName &&
+            (enabledAt == null || !note.at.isBefore(enabledAt));
+      }
+      if (!valid) continue;
+      throw SyncStoppedException(note: note, wipe: note.wipe && target != null);
     }
-    await _transport(settings).delete(fileName(device));
+  }
+
+  /// Başka bir cihazı klasörden kaldırır: önce ona not yazar, sonra
+  /// dosyasını siler. Dosyası açılamıyorsa (bozuk, daha yeni sürüm, başka
+  /// kasa ya da yok) not yazılmaz, yalnızca dosya silinir. Not yazılamazsa
+  /// dosyaya dokunulmaz ve hata fırlar.
+  Future<RemoveOutcome> removeDevice(
+    VaultSession session,
+    SyncSettings settings,
+    String device, {
+    required bool wipe,
+  }) async {
+    final noteName = SyncStopNote.fileNameFor(device);
+    final transport = _transport(settings);
+    final name = fileName(device);
+    final createdAt = await _createdAt(transport, session, name, device);
+    if (createdAt == null) {
+      await transport.delete(name);
+      return RemoveOutcome.fileOnly;
+    }
+    await _writeNote(
+      transport,
+      session,
+      noteName,
+      wipe: wipe,
+      targets: {device: createdAt},
+    );
+    await transport.delete(name);
+    return RemoveOutcome.stopped;
+  }
+
+  /// Durdurulan cihaz klasörden çıkar: kendi senkron dosyasını ve kendi
+  /// notunu siler. Hepsi notu kalır (öteki cihazlar da görmeli). Hatalar
+  /// yutulur; kalan dosyayı sonra Kaldır, kalan notu yeniden açma siler.
+  Future<void> leaveFolder(SyncSettings settings) async {
+    final transport = _transport(settings);
+    for (final name in [_ownName, SyncStopNote.fileNameFor(_device)]) {
+      try {
+        await transport.delete(name);
+      } on Exception {
+        continue;
+      }
+    }
+  }
+
+  /// Senkron yalnızca bu cihazda kapatılırken kendi dosyasını siler; not
+  /// yazılmaz.
+  Future<void> deleteOwnFile(SyncSettings settings) =>
+      _transport(settings).delete(_ownName);
+
+  /// Senkronu bütün cihazlarda kapatır: öteki cihazların son dosyalarının
+  /// zamanıyla hepsi notunu yazar, sonra bütün senkron dosyalarını ve cihaz
+  /// notlarını siler. Hepsi notu kalır; yeniden açan cihaz onu siler.
+  Future<CloseEverywhereOutcome> closeEverywhere(
+    VaultSession session,
+    SyncSettings settings, {
+    required bool wipe,
+  }) async {
+    final transport = _transport(settings);
+    final files = await transport.list();
+    final targets = <String, DateTime>{};
+    for (final file in files) {
+      if (file.name == _ownName || !_name.hasMatch(file.name)) continue;
+      final device = _deviceOf(file.name);
+      // Okunamayan dosyanın cihazı hedeflere girmez: hepsi notunda yalnızca
+      // durur, kasası silinmez. Tek bir hata bütün kapatmayı bırakmasın.
+      final DateTime? createdAt;
+      try {
+        createdAt = await _createdAt(transport, session, file.name, device);
+      } on SyncTransportException {
+        continue;
+      }
+      if (createdAt != null) targets[device] = createdAt;
+    }
+    try {
+      await _writeNote(
+        transport,
+        session,
+        SyncStopNote.allFileName,
+        wipe: wipe,
+        targets: targets,
+      );
+    } on SyncTransportException {
+      return const CloseEverywhereOutcome(notified: false, allDeleted: false);
+    }
+    var allDeleted = true;
+    for (final file in files) {
+      if (!_name.hasMatch(file.name) &&
+          !SyncStopNote.deviceFile.hasMatch(file.name)) {
+        continue;
+      }
+      try {
+        await transport.delete(file.name);
+      } on SyncTransportException {
+        allDeleted = false;
+      }
+    }
+    return CloseEverywhereOutcome(notified: true, allDeleted: allDeleted);
+  }
+
+  /// Senkron bu cihazda yeniden açılırken bu cihazın notunu ve hepsi notunu
+  /// siler. Silinemezse hata fırlar; açma yarıda kalmalıdır.
+  Future<void> clearStopNotes(SyncSettings settings) async {
+    final transport = _transport(settings);
+    await transport.delete(SyncStopNote.fileNameFor(_device));
+    await transport.delete(SyncStopNote.allFileName);
+  }
+
+  /// Bir cihazın senkron dosyasının (şifreli) oluşturulma anı; dosya yoksa,
+  /// açılamıyorsa ya da başka bir cihazın içeriğini taşıyorsa `null`.
+  Future<DateTime?> _createdAt(
+    SyncTransport transport,
+    VaultSession session,
+    String name,
+    String device,
+  ) async {
+    try {
+      final file = _codec.parse(await transport.read(name));
+      if (!_sameBytes(file.header.vaultId, session.header.vaultId)) {
+        return null;
+      }
+      final contents = await _codec.open(file, session.vaultKey);
+      if (contents.sync?.device != device) return null;
+      return contents.createdAt;
+    } on SyncTransportException catch (error) {
+      if (error.kind == SyncFailureKind.notFound) return null;
+      rethrow;
+    } on InvalidBackupException {
+      return null;
+    } on CryptoException {
+      return null;
+    }
+  }
+
+  Future<void> _writeNote(
+    SyncTransport transport,
+    VaultSession session,
+    String name, {
+    required bool wipe,
+    required Map<String, DateTime> targets,
+  }) async {
+    final cipher = SyncStopNoteCipher(
+      _sodium,
+      session.vaultKey,
+      session.header.vaultId,
+    );
+    final Uint8List blob;
+    try {
+      blob = cipher.seal(
+        name,
+        SyncStopNote(
+          by: _device,
+          byName: await _deviceName(),
+          at: _now(),
+          wipe: wipe,
+          targets: targets,
+        ),
+      );
+    } finally {
+      cipher.dispose();
+    }
+    await transport.write(name, blob);
   }
 
   /// Yerel durum diskten: üst bilgi de oturumdan değil diskten okunur, yuva
@@ -425,7 +675,7 @@ class SyncService {
     TypeConflict(:final device) ||
     NewerApp(:final device) ||
     SlotsDiffer(:final device) => device,
-    PasswordAdopted() || RecoveryAdopted() => null,
+    PasswordAdopted() || RecoveryAdopted() || StoppedByDevice() => null,
   };
 
   static String _clip(String name) => name.length > SyncInfo.maxDeviceNameLength

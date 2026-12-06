@@ -184,7 +184,13 @@ void main() {
       tester,
       find.text('2FA kodlarını göstermeden önce doğrula'),
     );
-    await tapText(tester, '2FA kodlarını göstermeden önce doğrula');
+    // Satır Gizlilik bölümünde, ekranın altında; kısa ekranlarda yüzen
+    // menünün altında kalmasın diye ortaya getirilir.
+    final otpGateRow = find.text('2FA kodlarını göstermeden önce doğrula');
+    await Scrollable.ensureVisible(tester.element(otpGateRow), alignment: 0.5);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(otpGateRow);
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(_otpTab());
     await pumpUntilFound(tester, find.text('Kodlar gizli'));
     expect(anyCurrentCode(), findsNothing);

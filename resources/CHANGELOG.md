@@ -2,6 +2,25 @@
 
 KeyKey'deki kullanıcıya görünen değişiklikler. Sürüm numaraları [anlamsal sürümlemeye](https://semver.org/lang/tr/) uyar. Yayımlanmamış değişiklikler "Yayımlanmamış" başlığı altında birikir; yayında başlık sürümün adını alır ([yayın](docs/yayin.md)).
 
+## 1.17.0
+
+### Yeni
+
+- **Kaldır öteki cihazı gerçekten durdurur:** Senkron ekranındaki Cihazlar listesinde **Kaldır** artık o cihaza şifreli bir "dur" notu bırakır; cihaz bir sonraki eşitlemesinde senkronu kendisi kapatır ve dosyasını yeniden yüklemez. Önceden yalnızca dosyası silinirdi ve cihaz eşitlemeye devam ederdi.
+- **Bütün cihazlarda kapat:** **Senkronu kapat** penceresinde yeni bir kutu. İşaretlenince öteki cihazlar da bir sonraki eşitlemelerinde kapanır ve sunucudaki bütün senkron dosyaları silinir.
+- **Uzaktan silme:** İkisinde de seçersin: öteki cihazdaki veriler korunsun (varsayılan) ya da silinsin. "Sil" seçilirse o cihazın kasası (kayıtlar, ayarlar, parmak izi ya da Windows Hello) silinir ve cihaz ilk kurulum ekranına döner; ekranda "Bu cihazdaki kasa başka bir cihazdan silindi" yazar. Seçtiğin klasördeki otomatik yedekler silinmez. Cihaz bunu kasasını açıp internete bağlanınca yapar; kaybolan bir cihazı kesin durdurmanın yolu hâlâ Google iznini ya da uygulama parolasını iptal etmektir.
+- Senkronu başka bir cihaz kapattıysa bu cihazda bir kez söylenir; Senkron ekranında da hangi cihazın ne zaman kapattığı yazar.
+- Sunucu ya da Google, eski bir "dur" notunu geri koysa bile senkronu yeniden açmış bir cihaz durmaz, verisi silinmez. Notlar kasa anahtarıyla şifreli; sunucu okuyamaz ve uyduramaz. Notları 1.16 ve öncesi tanımaz: eşitlediğin bütün cihazları güncelle.
+
+### Değişenler
+
+- **Ayarlar yeni bölümlerde:** Kilit, Gizlilik, Otomatik doldurma (yalnızca Android), Yedek, Senkron, İçe ve dışa aktar, Görünüm ve Hakkında. Satırların hepsi yine Ayarlar'da, yalnızca yerleri ve başlıkları değişti; senkron satırının adı artık "Cihazlar arası eşitleme".
+- Tanıtımdaki "Nerede ne var" ayarları yeni başlıklarla anlatıyor.
+
+### Düzeltilenler
+
+- **Windows:** metinli düğmeler (**+ Yeni**, koşulları onaylama, **Parolayı kopyala**, **Kullanıcı adı**) simge düğmelerinden küçük ve orantısız görünüyordu; artık aynı boyda.
+
 ## 1.16.0
 
 ### Yeni

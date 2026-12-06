@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:keykey/core/network/sync_transport.dart';
 import 'package:keykey/core/platform/document_files.dart';
 import 'package:keykey/features/lock/application/external_activity_gate.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
@@ -42,11 +43,13 @@ void main() {
     FakeBackupFolders? folders,
     FakeRecordRepository<CardContent>? cards,
     FakeSyncService? sync,
+    FakeSyncMarks? marks,
   }) async {
     await pumpKeyKey(
       tester,
       status: status,
       service: service,
+      syncMarks: marks,
       documents: documents,
       restores: restores,
       settings: settings,
@@ -69,15 +72,23 @@ void main() {
   group('senkrondan kurulum', () {
     late FakeSyncService sync;
     late FakeSettingsRepository settings;
+    late FakeSyncMarks marks;
     final folder = Uri.parse('https://bulut.example.com/dav/KeyKey/');
 
     setUp(() {
       sync = FakeSyncService();
       settings = FakeSettingsRepository();
+      marks = FakeSyncMarks();
     });
 
     Future<void> connect(WidgetTester tester) async {
-      await pump(tester, const VaultNotSetUp(), settings: settings, sync: sync);
+      await pump(
+        tester,
+        const VaultNotSetUp(),
+        settings: settings,
+        sync: sync,
+        marks: marks,
+      );
       await tester.ensureVisible(find.text('Senkrondan kur'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Senkrondan kur'));
@@ -144,6 +155,27 @@ void main() {
       expect(find.byIcon(Icons.settings_outlined), findsOneWidget);
       // Kasa açılınca ilk eşitleme.
       expect(sync.calls, 1);
+      // Eski dur notları kurulmadan önce silindi; açılış anı yazıldı.
+      // Tasarım: resources/docs/senkron-durdurma.md.
+      expect(sync.events.first, 'clearNotes');
+      expect(marks.enabledAt, isNotNull);
+    });
+
+    testWidgets('eski notlar silinemezse kurulmuyor', (tester) async {
+      sync
+        ..folder = FolderOtherVault(restores.parse(backup))
+        ..clearError = const SyncTransportException(SyncFailureKind.offline);
+      await connect(tester);
+      await typeSecret(tester, FakeRestoreService.password);
+      await tester.tap(find.widgetWithText(FilledButton, 'Geri yükle'));
+      await tester.pumpAndSettle();
+
+      expect(restores.replaces, 0);
+      expect(marks.enabledAt, isNull);
+      expect(
+        find.text('Sunucuya ulaşılamadı. Bağlantını denetle.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('Google Drive ile en yeni dosyadan kuruluyor', (tester) async {

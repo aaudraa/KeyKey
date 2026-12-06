@@ -37,7 +37,9 @@ final class WebDavClient implements SyncTransport {
   /// Okunan dosyanın sınırı: yedek kapsayıcısının en büyük boyutu.
   static const int defaultMaxFileBytes = BackupCodec.maxFileSize;
 
-  static const _filePrefix = 'keykey-sync-';
+  // Senkron dosyaları ve dur notları (resources/docs/senkron-durdurma.md);
+  // hangisinin ne olduğuna SyncService karar verir.
+  static const _filePrefix = 'keykey-';
   static const _fileSuffix = '.keykey';
 
   /// Ara dosyanın eki. `.part` olamaz: Nextcloud ve ownCloud o uzantıyı

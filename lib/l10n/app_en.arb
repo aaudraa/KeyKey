@@ -1232,7 +1232,7 @@
   "@introTourOtp": {
     "description": "Intro page 3: caption next to the 2FA tab icon."
   },
-  "introTourSettings": "Backup, autofill and theme",
+  "introTourSettings": "Lock, backup, sync and theme",
   "@introTourSettings": {
     "description": "Intro page 3: caption next to the settings tab icon."
   },
@@ -1272,13 +1272,21 @@
   "@settingsShowIntro": {
     "description": "Settings row in About that replays the intro."
   },
-  "settingsGroupSecurity": "Security",
-  "@settingsGroupSecurity": {
-    "description": "Settings group header for password, fingerprint and locking."
+  "settingsGroupLock": "Lock",
+  "@settingsGroupLock": {
+    "description": "Settings group header for password, recovery key, fingerprint and locking."
   },
-  "settingsGroupBackup": "Backup and transfer",
+  "settingsGroupPrivacy": "Privacy",
+  "@settingsGroupPrivacy": {
+    "description": "Settings group header for 2FA verification and the plain keyboard."
+  },
+  "settingsGroupBackup": "Backup",
   "@settingsGroupBackup": {
-    "description": "Settings group header for backup, restore, import and export."
+    "description": "Settings group header for automatic backup and restore."
+  },
+  "settingsGroupTransfer": "Import and export",
+  "@settingsGroupTransfer": {
+    "description": "Settings group header for importing and exporting."
   },
   "settingsGroupAutofill": "Autofill",
   "@settingsGroupAutofill": {
@@ -3174,7 +3182,7 @@
       }
     }
   },
-  "syncRemoveBody": "That device's file is deleted from the server. If the device is still in use it uploads its file again at its next sync. To stop a lost or stolen device, revoke its app password on the server. KeyKey cannot reach copies in the server's file history or trash.",
+  "syncRemoveBody": "That device turns off sync at its next sync and its file is deleted from the server. It does not stop unless it opens its vault and goes online; to stop it for certain, remove KeyKey's access in your Google account or revoke that device's app password on the server.",
   "@syncRemoveBody": {
     "description": "Body of the remove-phone sheet."
   },
@@ -3403,7 +3411,93 @@
   "@syncNoticeRecovery": {
     "description": "One-time notice after sync adopted a new recovery key."
   },
-  "settingsGroupSync": "Across devices",
+  "syncStoppedBy": "Sync was turned off from {device}",
+  "remoteWipeNotice": "The vault on this device was erased from another device.",
+  "@remoteWipeNotice": {
+    "description": "Shown on the setup screen after another device erased this vault."
+  },
+  "@syncStoppedBy": {
+    "description": "Shown when another device stopped sync on this one.",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "syncKeepData": "Keep the data on the device",
+  "@syncKeepData": {
+    "description": "Remove dialog option: the stopped device keeps its vault."
+  },
+  "syncWipeData": "Erase the data on the device",
+  "@syncWipeData": {
+    "description": "Remove dialog option: the stopped device erases its vault."
+  },
+  "syncWipeDataHelp": "When the device stops, its vault (entries, settings, fingerprint or Windows Hello) is erased and it returns to the first setup screen. Automatic backups in the folder you chose are not deleted.",
+  "@syncWipeDataHelp": {
+    "description": "Shown under the erase option in the remove dialog."
+  },
+  "syncRemoveWipeConfirm": "Remove and erase data",
+  "@syncRemoveWipeConfirm": {
+    "description": "Confirm button of the remove dialog when erase is chosen."
+  },
+  "syncRemoveFileOnly": "The device's file was deleted, but the device could not be read, so it could not be stopped.",
+  "@syncRemoveFileOnly": {
+    "description": "Snack after removing a device whose file could not be opened."
+  },
+  "syncTurnOffEverywhere": "Turn off on all devices",
+  "@syncTurnOffEverywhere": {
+    "description": "Checkbox in the turn-off dialog."
+  },
+  "syncTurnOffEverywhereHelp": "The other devices turn off sync at their next sync.",
+  "@syncTurnOffEverywhereHelp": {
+    "description": "Help under the turn-off-everywhere checkbox."
+  },
+  "syncTurnOffKeepRecords": "Each device keeps its own entries.",
+  "@syncTurnOffKeepRecords": {
+    "description": "Second sentence under turn-off-everywhere when the other devices keep their data."
+  },
+  "syncTurnOffWipeConfirm": "Turn off and erase data",
+  "@syncTurnOffWipeConfirm": {
+    "description": "Confirm button of the turn-off dialog when turning off everywhere with erase."
+  },
+  "syncRemoveFailed": "The device could not be removed.",
+  "@syncRemoveFailed": {
+    "description": "Snack when removing a device failed for an unexpected reason."
+  },
+  "syncWipeOthers": "Erase the data on the other devices",
+  "@syncWipeOthers": {
+    "description": "Turn-off-everywhere option: other devices erase their vaults."
+  },
+  "syncKeepOthers": "Keep the data on the other devices",
+  "@syncKeepOthers": {
+    "description": "Turn-off-everywhere option: other devices keep their vaults."
+  },
+  "syncWipeOthersHelp": "When the other devices stop, their vaults (entries, settings, fingerprint or Windows Hello) are erased and they return to the first setup screen. Automatic backups in the folder you chose are not deleted.",
+  "@syncWipeOthersHelp": {
+    "description": "Shown under the erase option in the turn-off dialog."
+  },
+  "syncTurnOffNotNotified": "Sync is off; the other devices could not be told.",
+  "@syncTurnOffNotNotified": {
+    "description": "Snack when the stop note could not be written."
+  },
+  "syncTurnOffSomeLeft": "Sync is off; some files on the server could not be deleted.",
+  "@syncTurnOffSomeLeft": {
+    "description": "Snack when some sync files could not be deleted."
+  },
+  "syncStoppedAt": "{date}",
+  "@syncStoppedAt": {
+    "description": "Date under the sync-stopped box; the date is already formatted.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsGroupSync": "Sync",
+  "syncRowTitle": "Sync across devices",
+  "@syncRowTitle": {
+    "description": "Settings row under the Sync group that opens the sync screen."
+  },
   "@settingsGroupSync": {
     "description": "Settings group that holds the sync row."
   },

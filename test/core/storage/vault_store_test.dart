@@ -286,6 +286,38 @@ void main() {
     });
   });
 
+  group('kasanın silinmesi', () {
+    // Başka cihazdan istenen silme: resources/docs/senkron-durdurma.md,
+    // "Kasanın silinmesi".
+    test('bütün tablolar tek işlemde boşalıyor', () async {
+      await store.createVault(sampleHeader());
+      await store.putRecord(record());
+      await store.deleteRecord(Uint8List(16)..[0] = 9, deletedAt: now);
+      await store.writeBiometricSlot(
+        StoredBiometricSlot(iv: Uint8List(12), cipherText: Uint8List(48)),
+      );
+      await store.writeDeviceSecret('senkron-acildi', Uint8List.fromList([1]));
+      await store.registerFailedAttempt(now);
+
+      await store.eraseVault();
+
+      // Boşaltılan kasanın üst bilgisi yok: her yerde "kurulmamış".
+      expect(await store.readHeader(), isNull);
+      expect(await store.allRecords(), isEmpty);
+      expect(await store.allTombstones(), isEmpty);
+      expect(await store.readBiometricSlot(), isNull);
+      expect(await store.readDeviceSecret('senkron-acildi'), isNull);
+      expect((await store.readUnlockAttempts()).failedAttempts, 0);
+      // Yeniden kurulabiliyor.
+      await store.createVault(sampleHeader(fill: 2));
+    });
+
+    test('kurulu değilken sorun çıkarmıyor', () async {
+      await store.eraseVault();
+      expect(await store.readHeader(), isNull);
+    });
+  });
+
   group('hatalı denemeler', () {
     test('başta sıfır', () async {
       final attempts = await store.readUnlockAttempts();

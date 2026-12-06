@@ -23,6 +23,7 @@ import 'package:keykey/features/authenticator/presentation/confirm_identity.dart
 import 'package:keykey/features/autofill/presentation/autofill_setup_section.dart';
 import 'package:keykey/features/backup/presentation/backup_section.dart';
 import 'package:keykey/features/backup/presentation/backup_status_card.dart';
+import 'package:keykey/features/backup/presentation/transfer_section.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/lock/presentation/biometric_words.dart';
 import 'package:keykey/features/lock/presentation/lock_button.dart';
@@ -321,7 +322,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               for (final (i, section) in [
                 const BackupStatusCard(),
                 KkSection(
-                  title: l10n.settingsGroupSecurity,
+                  title: l10n.settingsGroupLock,
                   children: [
                     ListTile(
                       leading: const KkIconBox(icon: Icons.password_rounded),
@@ -357,16 +358,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         title: Text(_words(l10n).setting),
                         subtitle: KkRowSubtitle(_words(l10n).notEnrolled),
                       ),
-                    KkSwitchTile(
-                      infoTitle: l10n.settingsOtpRequireAuth,
-                      info: l10n.settingsOtpRequireAuthHelp,
-                      secondary: const KkIconBox(icon: Icons.shield_rounded),
-                      title: Text(l10n.settingsOtpRequireAuth),
-                      value: settings?.otpRequireAuth ?? false,
-                      onChanged: settings == null
-                          ? null
-                          : (value) => _setOtpRequireAuth(value: value),
-                    ),
                     ListTile(
                       leading: const KkIconBox(icon: Icons.timer_rounded),
                       title: Text(l10n.settingsBackgroundLock),
@@ -390,6 +381,27 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               _chooseBackgroundLock(settings.backgroundLock),
                             ),
                     ),
+                    ListTile(
+                      leading: const KkIconBox(icon: Icons.lock_rounded),
+                      title: Text(l10n.settingsLockNow),
+                      onTap: () =>
+                          ref.read(vaultControllerProvider.notifier).lock(),
+                    ),
+                  ],
+                ),
+                KkSection(
+                  title: l10n.settingsGroupPrivacy,
+                  children: [
+                    KkSwitchTile(
+                      infoTitle: l10n.settingsOtpRequireAuth,
+                      info: l10n.settingsOtpRequireAuthHelp,
+                      secondary: const KkIconBox(icon: Icons.shield_rounded),
+                      title: Text(l10n.settingsOtpRequireAuth),
+                      value: settings?.otpRequireAuth ?? false,
+                      onChanged: settings == null
+                          ? null
+                          : (value) => _setOtpRequireAuth(value: value),
+                    ),
                     if (capabilities.plainKeyboardSetting)
                       KkSwitchTile(
                         infoTitle: l10n.settingsPlainKeyboard,
@@ -404,16 +416,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             : (value) =>
                                   unawaited(_setPlainKeyboard(value: value)),
                       ),
-                    ListTile(
-                      leading: const KkIconBox(icon: Icons.lock_rounded),
-                      title: Text(l10n.settingsLockNow),
-                      onTap: () =>
-                          ref.read(vaultControllerProvider.notifier).lock(),
-                    ),
                   ],
                 ),
-                const BackupSection(),
-                const SyncSection(),
                 if (capabilities.autofill)
                   AutofillSetupSection(
                     children: [
@@ -448,6 +452,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ),
                     ],
                   ),
+                const BackupSection(),
+                const SyncSection(),
+                const TransferSection(),
                 KkSection(
                   title: l10n.settingsGroupAppearance,
                   children: [

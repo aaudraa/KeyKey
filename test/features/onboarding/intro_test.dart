@@ -215,7 +215,7 @@ void main() {
         'Parolaların, kartların ve notların',
         'Yeni parola, kart, not ya da 2FA kodu',
         'Doğrulama kodların',
-        'Yedek, doldurma ve tema',
+        'Kilit, yedek, senkron ve tema',
       ]) {
         expect(inArt(find.text(caption)), findsOneWidget);
       }

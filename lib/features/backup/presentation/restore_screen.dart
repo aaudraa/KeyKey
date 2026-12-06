@@ -13,6 +13,7 @@ import 'package:keykey/app/ui/kk_sheet.dart';
 import 'package:keykey/app/ui/kk_snack.dart';
 import 'package:keykey/core/backup/backup_codec.dart';
 import 'package:keykey/core/crypto/crypto_exceptions.dart';
+import 'package:keykey/core/network/sync_transport.dart';
 import 'package:keykey/core/platform/document_files.dart';
 import 'package:keykey/core/vault/vault_session.dart';
 import 'package:keykey/features/authenticator/application/otps_controller.dart';
@@ -25,6 +26,8 @@ import 'package:keykey/features/lock/presentation/recovery_key_formatter.dart';
 import 'package:keykey/features/settings/application/settings_controller.dart';
 import 'package:keykey/features/settings/data/app_settings.dart';
 import 'package:keykey/features/sync/application/sync_controller.dart';
+import 'package:keykey/features/sync/data/sync_marks.dart';
+import 'package:keykey/features/sync/presentation/sync_screen.dart';
 import 'package:keykey/features/vault/application/logins_controller.dart';
 import 'package:keykey/features/vault/application/records_controller.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
@@ -155,18 +158,43 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
     final l10n = AppLocalizations.of(context);
     final snack = kkSnackFor(context);
     final controller = ref.read(vaultControllerProvider.notifier);
+    final sync = widget.sync;
     setState(() => _busy = true);
+    // Senkrondan kurulurken bu cihazı ya da bütün cihazları durduran eski
+    // notlar önce silinir; silinemezse kurulmaz. Tasarım:
+    // resources/docs/senkron-durdurma.md.
+    if (sync != null) {
+      try {
+        await ref.read(syncServiceProvider).clearStopNotes(sync);
+      } on SyncTransportException catch (error) {
+        _fail(
+          syncFailureText(l10n, error.kind, drive: sync is DriveSyncSettings),
+        );
+        if (mounted) setState(() => _busy = false);
+        return;
+      }
+    }
     try {
       await ref
           .read(restoreServiceProvider)
           .replace(
             backup,
-            sync: widget.sync,
-            syncInfo: widget.sync == null ? null : backup.sync,
+            sync: sync,
+            syncInfo: sync == null ? null : backup.sync,
           );
       final session = ref
           .read(vaultServiceProvider)
           .openRestoredSession(backup.header, backup.copyKey());
+      if (sync != null) {
+        // İlk eşitlemeden önce: bundan eski notlar bu cihazı durdurmaz.
+        try {
+          await ref
+              .read(syncMarksProvider)(session)
+              .writeEnabledAt(ref.read(syncClockProvider)());
+        } on Exception {
+          // Notlar yine geçerli sayılır (1.17 öncesi gibi).
+        }
+      }
       controller.openRestored(session);
       if (mounted) context.go(AppRoutes.home);
       snack(widget.sync == null ? l10n.restoreDone : l10n.restoreSyncDone);

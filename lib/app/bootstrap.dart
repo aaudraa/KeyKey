@@ -31,7 +31,9 @@ import 'package:keykey/features/backup/data/auto_backup_device.dart';
 import 'package:keykey/features/backup/data/import/kdbx/platform_kdbx_kdf.dart';
 import 'package:keykey/features/generator/data/wordlists.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
+import 'package:keykey/features/onboarding/application/remote_wipe_notice_controller.dart';
 import 'package:keykey/features/onboarding/application/terms_controller.dart';
+import 'package:keykey/features/onboarding/data/remote_wipe_notice.dart';
 import 'package:keykey/features/onboarding/data/terms_acceptance.dart';
 import 'package:keykey/features/settings/application/settings_controller.dart';
 import 'package:keykey/features/settings/application/theme_controller.dart';
@@ -40,6 +42,7 @@ import 'package:keykey/features/settings/data/theme_preference.dart';
 import 'package:keykey/features/sync/application/sync_controller.dart';
 import 'package:keykey/features/sync/application/sync_service.dart';
 import 'package:keykey/features/sync/application/sync_transports.dart';
+import 'package:keykey/features/sync/data/sync_marks.dart';
 import 'package:keykey/features/vault/application/logins_controller.dart';
 import 'package:keykey/features/vault/application/recent_records_controller.dart';
 import 'package:keykey/features/vault/application/records_controller.dart';
@@ -70,9 +73,15 @@ Future<List<Override>> bootstrap() async {
   // Kullanım koşullarının kabulü de kasadan bağımsız: kasa kurulmadan ve
   // kilit açılmadan önce sorulur.
   final termsStore = FileTermsAcceptanceStore(File('${directory.path}/terms'));
+  // Başka cihazdan silinen kasanın bilgisi de kasa dışında: kasa yok.
+  final wipeStore = FileRemoteWipeNoticeStore(
+    File('${directory.path}/uzaktan-silindi'),
+  );
   final terms = [
     termsAcceptanceStoreProvider.overrideWithValue(termsStore),
     initialTermsAcceptedProvider.overrideWithValue(await termsStore.accepted()),
+    remoteWipeNoticeStoreProvider.overrideWithValue(wipeStore),
+    initialRemoteWipeNoticeProvider.overrideWithValue(await wipeStore.read()),
   ];
 
   // Bozuk dosyada kalıcı, öteki hatalarda (meşgul, dolu disk, salt okunur)
@@ -180,6 +189,9 @@ Future<List<Override>> bootstrap() async {
     recentRecordsStoreFactoryProvider.overrideWithValue(
       (session) =>
           RecentRecordsStore(store: store, session: session, sodium: sodium),
+    ),
+    syncMarksProvider.overrideWithValue(
+      (session) => SyncMarks(store: store, session: session, sodium: sodium),
     ),
     initialVaultStatusProvider.overrideWithValue(
       await loadVaultStatus(service),

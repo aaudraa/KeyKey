@@ -353,6 +353,61 @@ void main() {
         expect(outlined.minimumSize?.resolve({})?.height, 32);
       });
 
+      // Flutter masaüstünde varsayılan yoğunluğu sıkı (compact) yapar ve bu
+      // düğmenin en küçük yüksekliğini 8 piksel düşürür: metinli düğmeler 24
+      // pikselde, yanlarındaki 32'lik simge düğmelerinden kısa kalıyordu.
+      testWidgets(
+        '$name: metinli düğmeler sıkı yoğunlukta da simge düğmeleriyle aynı '
+        'boyda (32)',
+        (tester) async {
+          final windows = theme.copyWith(visualDensity: VisualDensity.compact);
+          final glass = windows.extension<KkGlass>()!;
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: windows,
+              home: Scaffold(
+                body: Row(
+                  children: [
+                    FilledButton.icon(
+                      key: const Key('dolu'),
+                      onPressed: () {},
+                      icon: const Icon(Icons.copy_rounded),
+                      label: const Text('Parolayı kopyala'),
+                    ),
+                    OutlinedButton.icon(
+                      key: const Key('cizgili'),
+                      onPressed: () {},
+                      icon: const Icon(Icons.person_outline_rounded),
+                      label: const Text('Kullanıcı adı'),
+                    ),
+                    TextButton(
+                      key: const Key('metin'),
+                      onPressed: () {},
+                      child: const Text('Vazgeç'),
+                    ),
+                    IconButton(
+                      key: const Key('simge'),
+                      onPressed: () {},
+                      style: kkCircleButtonStyle(glass, 52),
+                      icon: const Icon(Icons.edit_rounded),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+          final icon = tester.getSize(find.byKey(const Key('simge'))).height;
+          expect(icon, 32);
+          for (final key in ['dolu', 'cizgili', 'metin']) {
+            expect(
+              tester.getSize(find.byKey(Key(key))).height,
+              icon,
+              reason: key,
+            );
+          }
+        },
+      );
+
       test('$name: yazılar katmanlarda 4.5 kontrast', () {
         final glass = theme.extension<KkGlass>()!;
         for (final bg in [glass.ground, glass.layer, glass.fill]) {

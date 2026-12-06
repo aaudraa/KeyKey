@@ -95,6 +95,14 @@ final class RecoveryAdopted extends SyncIssue {
   const new();
 }
 
+/// Başka bir cihaz senkronu bu cihazda durdurdu; [name] onun adı, adı yoksa
+/// kimliği. Bir kez gösterilir. Tasarım: resources/docs/senkron-durdurma.md.
+final class StoppedByDevice extends SyncIssue {
+  const new(this.name);
+
+  final String name;
+}
+
 /// Bu telefonla [device] farklı ana parola ya da kurtarma anahtarı
 /// kullanıyor ve hangisinin yeni olduğu bilinmiyor (1.8.0 öncesi değişiklik);
 /// hiçbir yuva alınmadı.

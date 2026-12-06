@@ -88,7 +88,7 @@ Aynı anda tek yedek yazılır. Yazarken yeni bir değişiklik gelirse iş bitin
 
 ### Arayüz
 
-Ayarlar → Yedek ve aktarım grubunun başında bir **Otomatik yedek** satırı:
+Ayarlar → Yedek grubunun başında bir **Otomatik yedek** satırı:
 
 ```text
 [⟳] Otomatik yedek                          [ ○ ]

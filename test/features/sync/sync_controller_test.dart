@@ -1,18 +1,25 @@
 import 'dart:async';
 
+import 'package:drift/native.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keykey/core/network/sync_transport.dart';
+import 'package:keykey/core/platform/drive_auth.dart';
+import 'package:keykey/core/storage/vault_database.dart';
+import 'package:keykey/core/storage/vault_store.dart';
 import 'package:keykey/core/vault/vault_session.dart';
 import 'package:keykey/features/authenticator/application/otps_controller.dart';
 import 'package:keykey/features/backup/application/auto_backup_controller.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
+import 'package:keykey/features/onboarding/application/remote_wipe_notice_controller.dart';
 import 'package:keykey/features/settings/application/settings_controller.dart';
 import 'package:keykey/features/settings/data/app_settings.dart';
 import 'package:keykey/features/sync/application/sync_controller.dart';
 import 'package:keykey/features/sync/application/sync_merger.dart';
 import 'package:keykey/features/sync/application/sync_service.dart';
+import 'package:keykey/features/sync/data/sync_marks.dart';
+import 'package:keykey/features/sync/data/sync_stop_note.dart';
 import 'package:keykey/features/vault/application/logins_controller.dart';
 import 'package:keykey/features/vault/application/records_controller.dart';
 import 'package:keykey/features/vault/data/card_content.dart';
@@ -49,9 +56,15 @@ void main() {
   });
 
   late int forcedBackups;
+  late VaultStore marksStore;
+  late FakeDriveAuth driveAuth;
 
   ProviderContainer open() {
     forcedBackups = 0;
+    final database = VaultDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
+    marksStore = VaultStore(database);
+    driveAuth = FakeDriveAuth();
     final service = FakeVaultService(sodium);
     final container = ProviderContainer(
       overrides: [
@@ -74,6 +87,11 @@ void main() {
         ),
         syncServiceProvider.overrideWithValue(sync),
         syncClockProvider.overrideWithValue(() => clock),
+        syncMarksProvider.overrideWithValue(
+          (session) =>
+              SyncMarks(store: marksStore, session: session, sodium: sodium),
+        ),
+        driveAuthProvider.overrideWithValue(driveAuth),
         autoBackupControllerProvider.overrideWith(
           () => _RecordingAutoBackup(() => forcedBackups++),
         ),
@@ -86,6 +104,150 @@ void main() {
 
   SyncController controller(ProviderContainer c) =>
       c.read(syncControllerProvider.notifier);
+
+  group('dur notu', () {
+    // Tasarım: resources/docs/senkron-durdurma.md, "Eşitlemede not denetimi".
+    final at = DateTime.utc(2026, 12, 5, 9);
+
+    SyncStoppedException stop({String? byName = 'Telefon'}) =>
+        SyncStoppedException(
+          note: SyncStopNote(
+            by: 'b2c3d4',
+            byName: byName,
+            at: at,
+            wipe: false,
+            targets: const {},
+          ),
+          wipe: false,
+        );
+
+    /// Kasa açılınca kendiliğinden başlayan ilk eşitlemenin bitmesi.
+    Future<void> firstSync(ProviderContainer c) async {
+      for (var i = 0; i < 200; i++) {
+        if (sync.calls > 0 && !c.read(syncControllerProvider).running) return;
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+      fail('ilk eşitleme bitmedi');
+    }
+
+    SyncMarks marks(ProviderContainer c) => SyncMarks(
+      store: marksStore,
+      session: (c.read(vaultControllerProvider) as VaultOpen).session,
+      sodium: sodium,
+    );
+
+    test('duran cihaz senkronu kapatıyor ve nedenini söylüyor', () async {
+      sync.error = stop();
+      final container = open();
+      await firstSync(container);
+
+      expect(settings.settings.sync, isNull);
+      expect(sync.left, 1);
+      expect(container.read(syncControllerProvider).enabled, isFalse);
+      final notice = controller(container).consumeNotice();
+      expect(notice, isA<StoppedByDevice>());
+      expect((notice! as StoppedByDevice).name, 'Telefon');
+      final stopped = (await marks(container).readStopped())!;
+      expect(stopped.by, 'b2c3d4');
+      expect(stopped.byName, 'Telefon');
+      expect(stopped.at.isAtSameMomentAs(at), isTrue);
+      expect(driveAuth.forgotten, isEmpty);
+
+      await controller(container).syncNow();
+      expect(sync.calls, 1);
+    });
+
+    test('adı olmayan cihaz kimliğiyle söyleniyor', () async {
+      sync.error = stop(byName: null);
+      final container = open();
+      await firstSync(container);
+      final notice = controller(container).consumeNotice()! as StoppedByDevice;
+      expect(notice.name, 'b2c3d4');
+    });
+
+    test('Drive izni bu cihazda unutuluyor', () async {
+      settings = FakeSettingsRepository(
+        AppSettings.defaults.withSync(
+          DriveSyncSettings(account: 'furkan@example.com'),
+        ),
+      );
+      sync.error = stop();
+      final container = open();
+      await firstSync(container);
+      expect(settings.settings.sync, isNull);
+      expect(driveAuth.forgotten, ['furkan@example.com']);
+    });
+
+    test('silme isteyen not kasayı siliyor', () async {
+      sync.error = SyncStoppedException(
+        note: SyncStopNote(
+          by: 'b2c3d4',
+          byName: 'Telefon',
+          at: at,
+          wipe: true,
+          targets: {'a1b2c3': at},
+        ),
+        wipe: true,
+      );
+      final container = open();
+      final service = container.read(vaultServiceProvider) as FakeVaultService;
+      container.listen(remoteWipeNoticeProvider, (_, _) {});
+      await firstSync(container);
+      for (var i = 0; i < 100 && service.erased == 0; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+
+      expect(service.erased, 1);
+      expect(container.read(vaultControllerProvider), isA<VaultNotSetUp>());
+      expect(container.read(remoteWipeNoticeProvider), isTrue);
+      // Önce kendi dosyası, kasa silindikten sonra kendi notu.
+      expect(sync.events, ['sync', 'remove', 'leave']);
+      expect(controller(container).consumeNotice(), isNull);
+    });
+
+    test('kasa silinemezse ayar ve not yerinde kalıyor', () async {
+      sync.error = SyncStoppedException(
+        note: SyncStopNote(
+          by: 'b2c3d4',
+          at: at,
+          wipe: true,
+          targets: {'a1b2c3': at},
+        ),
+        wipe: true,
+      );
+      final container = open();
+      (container.read(vaultServiceProvider) as FakeVaultService).eraseError =
+          Exception('meşgul');
+      await firstSync(container);
+      for (var i = 0; i < 20; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+
+      // Sonraki eşitleme notu yeniden görür ve yeniden dener.
+      expect(settings.settings.sync, isNotNull);
+      expect(sync.left, 0);
+    });
+
+    test('kilitlenince durma uygulanmıyor, not klasörde kalıyor', () {
+      fakeAsync((async) {
+        sync
+          ..gate = Completer()
+          ..error = stop();
+        final container = open();
+        async.elapse(const Duration(seconds: 1));
+        expect(sync.calls, 1);
+
+        container.read(vaultControllerProvider.notifier).lock();
+        sync.gate!.complete();
+        async.elapse(const Duration(seconds: 1));
+
+        // Ayar yerinde, klasöre dokunulmadı: bir sonraki açılışta eşitleme
+        // notu yeniden görür ve durur.
+        expect(settings.settings.sync, isNotNull);
+        expect(sync.left, 0);
+      });
+    });
+  });
 
   test('kasa açılınca bir eşitleme, sonuç ayarlara yazılıyor', () {
     fakeAsync((async) {

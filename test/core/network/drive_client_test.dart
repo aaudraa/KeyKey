@@ -115,12 +115,34 @@ void main() {
       expect(lists, hasLength(4));
       final query = lists.first.query;
       expect(query['spaces'], 'appDataFolder');
-      expect(query['q'], contains("name contains 'keykey-sync-'"));
+      expect(query['q'], contains("name contains 'keykey-'"));
       expect(query['q'], contains('trashed=false'));
       expect(query['fields'], contains('nextPageToken'));
       expect(query['fields'], contains('md5Checksum'));
       expect(lists.elementAt(1).query['pageToken'], '1');
     });
+
+    test(
+      'dur notları da listeleniyor, ilgisiz dosyalar listelenmiyor',
+      () async {
+        // Senkronu öteki cihazlarda durdurmak (resources/docs/senkron-durdurma.md).
+        server
+          ..put(_own, [1])
+          ..put('keykey-dur-hepsi.keykey', [2])
+          ..put('keykey-dur-0f0f0f.keykey', [3])
+          ..put('notlar.txt', [4])
+          ..put('keykey-dur-hepsi.txt', [5]);
+        final files = await client().list();
+        expect(
+          files.map((f) => f.name),
+          unorderedEquals([
+            _own,
+            'keykey-dur-hepsi.keykey',
+            'keykey-dur-0f0f0f.keykey',
+          ]),
+        );
+      },
+    );
 
     test('aynı adda iki dosyadan en son değişeni bildirir', () async {
       server
@@ -206,6 +228,16 @@ void main() {
       expect(start.path, '/upload/drive/v3/files/${existing.id}');
       expect(start.query['uploadType'], 'resumable');
       expect(server.requests.where((r) => r.method == 'POST'), isEmpty);
+    });
+
+    test('dur notu iki kez yazılınca tek dosya kalıyor', () async {
+      const note = 'keykey-dur-a1b2c3.keykey';
+      await client().write(note, Uint8List.fromList([1]));
+      await client().write(note, Uint8List.fromList([2]));
+      expect(server.named(note).single.bytes, [2]);
+      expect(await client().read(note), [2]);
+      await client().delete(note);
+      expect(server.named(note), isEmpty);
     });
 
     test('kendi adındaki fazlayı siler, başkasınınkine dokunmaz', () async {

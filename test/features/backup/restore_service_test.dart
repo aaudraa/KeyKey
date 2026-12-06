@@ -13,6 +13,7 @@ import 'package:keykey/core/vault/vault_session.dart';
 import 'package:keykey/features/backup/application/backup_service.dart';
 import 'package:keykey/features/backup/application/restore_service.dart';
 import 'package:keykey/features/settings/data/app_settings.dart';
+import 'package:keykey/features/sync/data/sync_marks.dart';
 import 'package:keykey/features/vault/data/card_content.dart';
 import 'package:keykey/features/vault/data/note_content.dart';
 import 'package:keykey/features/vault/data/vault_record_repository.dart';
@@ -484,6 +485,68 @@ void main() {
         expect((await b.store.readUnlockAttempts()).failedAttempts, 0);
       },
     );
+
+    // Aynı kasanın yedeğiyle değiştirince senkron açık kalıyorsa senkronun
+    // açıldığı an da kalmalı; yoksa sunucunun geri koyduğu eski bir dur notu
+    // bu cihazı durdurup kasasını sildirebilirdi (senkron-durdurma.md).
+    group('senkronun açıldığı an', () {
+      final sync = WebDavSyncSettings(
+        folder: Uri.parse('https://bulut.example.com/dav/KeyKey/'),
+        username: 'ayse',
+        appPassword: 'uygulama-parolasi',
+      );
+      final enabledAt = DateTime.utc(2026, 12, 1, 9);
+
+      SyncMarks marksOf(_Vault vault) =>
+          SyncMarks(store: vault.store, session: vault.session, sodium: sodium);
+
+      Future<OpenedBackup> openOwn(_Vault vault, String password) async {
+        final file = await backupOf(vault);
+        return await RestoreService(
+          sodium: sodium,
+          store: vault.store,
+        ).openWithPassword(file, password);
+      }
+
+      test('aynı kasa, senkron açık kalıyor: an korunuyor', () async {
+        await marksOf(b).writeEnabledAt(enabledAt);
+        final opened = await openOwn(b, passwordB);
+        await RestoreService(
+          sodium: sodium,
+          store: b.store,
+        ).replace(opened, sync: sync);
+        opened.dispose();
+        final kept = await marksOf(b).readEnabledAt();
+        expect(kept?.isAtSameMomentAs(enabledAt), isTrue);
+      });
+
+      test('aynı kasa, senkron yok: an siliniyor', () async {
+        await marksOf(b).writeEnabledAt(enabledAt);
+        final opened = await openOwn(b, passwordB);
+        await RestoreService(sodium: sodium, store: b.store).replace(opened);
+        opened.dispose();
+        expect(await b.store.readDeviceSecret(SyncMarks.enabledName), isNull);
+      });
+
+      test('başka kasa: an ve öteki sırlar siliniyor', () async {
+        await marksOf(b).writeEnabledAt(enabledAt);
+        await b.store.writeDeviceSecret(
+          VaultStore.driveRefreshToken,
+          Uint8List.fromList([1, 2, 3]),
+        );
+        final opened = await openA();
+        await RestoreService(
+          sodium: sodium,
+          store: b.store,
+        ).replace(opened, sync: sync);
+        opened.dispose();
+        expect(await b.store.readDeviceSecret(SyncMarks.enabledName), isNull);
+        expect(
+          await b.store.readDeviceSecret(VaultStore.driveRefreshToken),
+          isNull,
+        );
+      });
+    });
 
     test('geri yüklenen kasada son yedek zamanı yedeğin zamanı', () async {
       // Yedek dosyası kaydedildikten sonra yazılan zaman yedeğin içinde
