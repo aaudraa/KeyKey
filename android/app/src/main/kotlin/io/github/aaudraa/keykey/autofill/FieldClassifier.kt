@@ -62,6 +62,11 @@ data class FieldInfo(
     val frameScheme: String? = null,
     /** Kullanıcının dokunduğu alan; doldurma isteği bunun için geldi. */
     val isFocused: Boolean = false,
+    /**
+     * Kutu görsel, GIF ya da çıkartma kabul ediyor
+     * (`ViewNode.getReceiveContentMimeTypes`, Android 12+). Sohbet kutusudur.
+     */
+    val acceptsRichContent: Boolean = false,
 ) {
     companion object {
         const val AUTOFILL_TYPE_TEXT = 1
@@ -86,6 +91,20 @@ object FieldClassifier {
     private const val TEXT_EMAIL_ADDRESS = 0x00000020
     private const val TEXT_WEB_EMAIL_ADDRESS = 0x000000d0
     private const val NUMBER_PASSWORD = 0x00000010
+    private const val TEXT_EMAIL_SUBJECT = 0x00000030
+    private const val TEXT_SHORT_MESSAGE = 0x00000040
+    private const val TEXT_LONG_MESSAGE = 0x00000050
+    private const val TEXT_POSTAL_ADDRESS = 0x00000070
+    private const val TEXT_FILTER = 0x000000b0
+    private const val TEXT_FLAG_MULTI_LINE = 0x00020000
+    private const val TEXT_FLAG_IME_MULTI_LINE = 0x00040000
+    private val FREE_TEXT_VARIATIONS = setOf(
+        TEXT_EMAIL_SUBJECT,
+        TEXT_SHORT_MESSAGE,
+        TEXT_LONG_MESSAGE,
+        TEXT_POSTAL_ADDRESS,
+        TEXT_FILTER,
+    )
 
     private val PASSWORD_HINTS = setOf("password", "current-password", "currentpassword")
 
@@ -118,6 +137,9 @@ object FieldClassifier {
         if (field.autofillType != FieldInfo.AUTOFILL_TYPE_TEXT) return null
         if (!field.isVisible || !field.isEnabled) return null
         if (field.htmlTag != null && field.htmlTag.lowercase(Locale.ROOT) != "input") return null
+        // Mesaj, yorum ve arama kutuları geliştirici ipucundan önce elenir:
+        // sohbet kutusuna yanlış ipucu veren uygulamalar var.
+        if (isFreeText(field)) return null
 
         // Geliştirici ipucu verdiyse ona güvenilir; ipucu başka bir şeyse
         // (adres, kart numarası) alan doldurulmaz.
@@ -157,10 +179,26 @@ object FieldClassifier {
         return null
     }
 
+    /**
+     * Kutu serbest metin içindir: çok satırlı, klavyeye mesaj, e-posta konusu,
+     * adres ya da arama süzgeci olduğunu bildiriyor, ya da görsel kabul
+     * ediyor. Böyle bir kutu hiçbir zaman giriş, parola ya da kart alanı
+     * değildir. HTML alanlarını etiketleri ve `type` nitelikleri belirler.
+     */
+    fun isFreeText(field: FieldInfo): Boolean {
+        if (field.acceptsRichContent) return true
+        if (field.htmlTag != null) return false
+        val inputType = field.inputType
+        if (inputType and TYPE_MASK_CLASS != TYPE_CLASS_TEXT) return false
+        if (inputType and (TEXT_FLAG_MULTI_LINE or TEXT_FLAG_IME_MULTI_LINE) != 0) return true
+        return inputType and TYPE_MASK_VARIATION in FREE_TEXT_VARIATIONS
+    }
+
     /** Alan sıradan bir metin kutusu mu; kullanıcı adı tahmini için. */
     fun isPlainText(field: FieldInfo): Boolean {
         if (field.autofillType != FieldInfo.AUTOFILL_TYPE_TEXT) return false
         if (!field.isVisible || !field.isEnabled) return false
+        if (isFreeText(field)) return false
         val htmlType = field.htmlAttributes.entries
             .firstOrNull { it.key.equals("type", ignoreCase = true) }?.value?.lowercase(Locale.ROOT)
         if (field.htmlTag != null) {
@@ -243,7 +281,8 @@ object FormParser {
      * formu böyledir.
      */
     fun parse(fields: List<FieldInfo>): ParsedForm {
-        val guesses = fields.map { CardClassifier.classify(it) }
+        // Serbest metin kutusu (sohbet, yorum) kart alanı da olamaz.
+        val guesses = fields.map { if (FieldClassifier.isFreeText(it)) null else CardClassifier.classify(it) }
         val superseded = guesses.map { guess ->
             guess != null && !guess.strong &&
                 guesses.any { it != null && it.strong && supersedes(it.kind, guess.kind) }

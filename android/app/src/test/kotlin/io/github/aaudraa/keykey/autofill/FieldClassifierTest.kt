@@ -449,4 +449,48 @@ class FieldClassifierTest {
         assertFalse(FormParser.parse(emptyList()).hasCredentials)
         assertFalse(FormParser.parse(listOf(FieldInfo(inputType = text, hint = "Ad soyad"))).hasCredentials)
     }
+
+    @Test
+    fun tikTokMesajKutusuKullanıcıAdıDeğil() {
+        // 2026-12-06, telefonda tanı: çok satırlı, ipucunda karşı tarafın adı.
+        val field = FieldInfo(inputType = 0x24001, hint = "flying v enjoyer adlı kullanıcıya mesaj gönder...")
+        assertNull(kind(field))
+        assertFalse(FormParser.parse(listOf(field)).hasCredentials)
+    }
+
+    @Test
+    fun serbestMetinKutularıHiçbirŞeySayılmıyor() {
+        assertNull(kind(FieldInfo(inputType = 0x2c001, idEntry = "reply_bar_edittext", hint = "user'e yanıt ver")))
+        assertNull(kind(FieldInfo(inputType = 0x1 or 0x40, hint = "E-posta"))) // kısa mesaj türü
+        assertNull(kind(FieldInfo(inputType = 0x1 or 0x50, idEntry = "username"))) // uzun mesaj türü
+        assertNull(kind(FieldInfo(inputType = 0x1 or 0x30, hint = "Konu"))) // e-posta konusu
+        assertNull(kind(FieldInfo(inputType = 0x1 or 0x70, hint = "Kullanıcı adresi"))) // posta adresi
+        assertNull(kind(FieldInfo(inputType = 0xb1, hint = "Kullanıcı ara"))) // süzgeç
+        assertNull(kind(FieldInfo(inputType = 0x1 or 0x40000, idEntry = "login"))) // IME çok satır
+        assertNull(kind(FieldInfo(inputType = 0x1, idEntry = "username", acceptsRichContent = true)))
+        // Geliştirici ipucu da ezilir: yanlış ipucu veren uygulamalar var.
+        assertNull(kind(FieldInfo(inputType = 0x24001, autofillHints = listOf("username"))))
+    }
+
+    @Test
+    fun çokSatırlıKutuKartSayılmıyor() {
+        val form = FormParser.parse(
+            listOf(
+                FieldInfo(inputType = 0x24001, hint = "Kart numaranı yaz"),
+                FieldInfo(inputType = 0x24001, hint = "AA/YY"),
+            ),
+        )
+        assertFalse(form.hasCard)
+    }
+
+    @Test
+    fun parolaÖncesiTahminSerbestMetniAlmıyor() {
+        val form = FormParser.parse(
+            listOf(
+                FieldInfo(inputType = 0x24001, idEntry = "note"),
+                FieldInfo(inputType = 0x1 or 0x80),
+            ),
+        )
+        assertEquals(emptyList<Int>(), form.of(FieldKind.USERNAME))
+    }
 }

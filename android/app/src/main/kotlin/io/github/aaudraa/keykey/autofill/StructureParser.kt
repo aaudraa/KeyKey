@@ -1,6 +1,7 @@
 package io.github.aaudraa.keykey.autofill
 
 import android.app.assist.AssistStructure
+import android.os.Build
 import android.view.View
 import android.view.autofill.AutofillId
 
@@ -90,6 +91,8 @@ object StructureParser {
                     frameDomain = frame?.first,
                     frameScheme = frame?.second,
                     isFocused = node.isFocused,
+                    acceptsRichContent = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                        !node.receiveContentMimeTypes.isNullOrEmpty(),
                 )
             }
             for (i in 0 until node.childCount) visit(node.getChildAt(i), visible, frame)
