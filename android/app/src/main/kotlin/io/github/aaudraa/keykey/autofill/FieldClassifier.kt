@@ -259,11 +259,13 @@ object FieldClassifier {
 
     /**
      * Metni kelimelere böler: büyük harf geçişleri (`loginEmail`), harf ve
-     * rakam olmayan her şey. `İ` ve `I` Türkçe kurala göre değil, `i` olur.
+     * rakam olmayan her şey. `İ`, `I` ve `ı` `i` olur: büyük harfli Türkçe
+     * yazıda `I` hangisi olduğunu söylemez. Sözcük listeleri de bu yoldan
+     * geçtiği için iki yan aynı katlanır.
      */
     internal fun tokens(text: String): List<String> {
         val split = text.replace(Regex("(?<=\\p{Ll})(?=\\p{Lu})"), " ")
-        return split.replace('İ', 'i').replace('I', 'i').lowercase(Locale.ROOT)
+        return split.replace('İ', 'i').replace('I', 'i').lowercase(Locale.ROOT).replace('ı', 'i')
             .split(Regex("[^\\p{L}\\p{N}]+"))
             .filter { it.isNotEmpty() }
     }
