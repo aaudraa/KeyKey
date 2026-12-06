@@ -1,6 +1,6 @@
 # Otomatik doldurma isabeti
 
-Faz 6'nın tasarımı. Durum: proje sahibi yaklaşımı onayladı, telefonda tanı yapıldı (2026-12-06; bulgular [aşağıda](#1-tanı-bulguları)); kod yazıldı ([plan](../planlar/2026-12-06-faz-6-doldurma-isabeti.md)), son inceleme ve telefonda deneme sırada. Takip: #25.
+Faz 6'nın tasarımı. Durum: proje sahibi yaklaşımı onayladı, telefonda tanı yapıldı (2026-12-06; bulgular [aşağıda](#1-tanı-bulguları)); kod yazıldı ([plan](../planlar/2026-12-06-faz-6-doldurma-isabeti.md)), son incelemeden, emülatörden (Android 17 ve 11, Chrome) ve proje sahibinin telefonundan geçti (2026-12-06); yayın 1.18.0'ı bekliyor. Takip: #25.
 
 ## Neden
 
@@ -127,7 +127,7 @@ Değişmez. Gerçek giriş kutusunda yazı yazılınca Android öneriyi gizliyor
 - Tanının bulguları JVM birim testlerinde örnek alanlar olur: TikTok ve Instagram kutuları öneri almaz; bugünkü giriş formu testleri aynen geçer.
 - Yeni testler: olumsuz işaret geliştirici ipucunu ezer; tek başına duran kutu yalnızca güçlü kanıtla kullanıcı adı; kelime sınırı; olumsuz sözcükler; engel listesindeki uygulamaya yanıt yok.
 - Emülatörde: uzun basma penceresi, doldurma penceresindeki bağlantı, Ayarlar listesi; örnek giriş uygulamasında öneri hâlâ çıkıyor.
-- Proje sahibinin telefonunda: TikTok ve Instagram'da öneri yok, klavye şeridi serbest; Instagram'ın ve bir bankanın girişinde öneri var; "Bu uygulamada önerme" ve geri alma.
+- Proje sahibinin telefonunda: TikTok ve Instagram'da öneri yok, klavye şeridi serbest; Instagram'ın ve bir bankanın girişinde öneri var; "Bu uygulamada önerme" ve geri alma. 2026-12-06'da ayrı paket adlı bir deneme derlemesiyle (`io.github.aaudraa.keykey.deneme`, Samsung klavyesi, Android 13) hepsi geçti; derleme deneme bitince kaldırıldı.
 
 ### 8. Sürüm
 
