@@ -96,7 +96,7 @@ Not yazılamazsa (ağ, izin) dosya da silinmez ve hata gösterilir; yarım iş k
 
 1. Ayar silinir (bugünkü gibi; yeni eşitleme başlamaz) ve süren eşitleme beklenir.
 2. Klasör okunur, öteki cihazların dosyaları açılıp `createdAt` değerleri alınır; `keykey-dur-hepsi.keykey` yazılır.
-3. Klasördeki **bütün** senkron dosyaları (`keykey-sync-*.keykey`) ve cihaza özel notlar (`keykey-dur-<cihaz>.keykey`) silinir. Notu gören her cihaz zaten hiçbir şey okumadan duracağı için dosyaları okuyacak kimse kalmaz; hiç geri dönmeyen cihazların dosyaları da klasörde artık kalmaz.
+3. Klasördeki **bütün** senkron dosyaları (`keykey-sync-*.keykey`) ve cihaza özel notlar (`keykey-dur-<cihaz>.keykey`) silinir. Notu gören her cihaz zaten hiçbir şey okumadan duracağı için dosyaları okuyacak kimse kalmaz; hiç geri dönmeyen cihazların dosyaları da klasörde artık kalmaz. Tek ayrık: "koru" ile kapatılırken silme isteyen bir cihaz notu (bekleyen Kaldır+sil) kalır; yoksa o cihazın silinmesi isteği kaybolurdu.
 4. Windows'ta saklanan Google izni silinir (bugünkü gibi).
 
 Not yazılamazsa senkron bu cihazda yine kapanır, dosyalara dokunulmaz ve ileti öteki cihazlara haber verilemediğini söyler. Bir dosya silinemezse kapanma sürer; ileti bunu söyler.
@@ -109,7 +109,7 @@ Her eşitlemenin başında, listeleme sonrasında ve hiçbir şey indirilmeden:
 
 1. Listede `keykey-dur-<bu cihaz>.keykey` ya da `keykey-dur-hepsi.keykey` varsa okunur ve açılır.
 2. Açılamayan not (bozuk, başka kasanın, sürüm baytı bilinmeyen) görmezden gelinir; eşitleme normal sürer. Bu, bilinen sınırlarda yazılır.
-3. Geçerli bir not varsa eşitleme hiçbir şey indirmeden, birleştirmeden ve yüklemeden durur. Cihaz sırasıyla:
+3. Geçerli bir not varsa eşitleme hiçbir şey indirmeden, birleştirmeden ve yüklemeden durur. İki not da geçerliyse silme isteyen uygulanır (koru diyen eski bir Kaldır notu sonraki "hepsini sil"i gölgelemez). Cihaz sırasıyla:
    1. senkron ayarını siler (yeni eşitleme başlamaz),
    2. kendi senkron dosyasını ve kendisine ait `keykey-dur-<bu cihaz>.keykey` notunu siler (`hepsi` notu öteki cihazlar için kalır),
    3. Windows'ta saklanan Google iznini siler,
@@ -176,7 +176,7 @@ Güvenlik tasarımının alt anahtar tablosuna `keykey/v1/sync-stop`, senkron b�
 ## Testler
 
 - **Taşıyıcılar:** WebDAV ve Drive istemcileri `keykey-dur-*` dosyalarını listeler, okur, yazar (Drive'da var olanın üstüne, kopya açmadan) ve siler; ilgisiz dosyalar listelenmez.
-- **Servis** (sahte taşıyıcıyla): Kaldır not yazar ve dosyayı siler; not yazılamazsa dosya silinmez. "Hepsini kapat" notu yazar, bütün senkron dosyalarını ve cihaz notlarını siler; not yazılamazsa dosyalara dokunmaz. Kendi notu ya da `hepsi` notu olan cihaz hiçbir şey indirmeden, birleştirmeden ve yüklemeden durur, dosyasını ve kendi notunu siler, `hepsi` notunu silmez. Başka kasanın, bozuk, bilinmeyen sürümlü ve başka cihaza ait not durdurmaz. Yeniden açma notları siler; silemezse açma durur.
+- **Servis** (sahte taşıyıcıyla): Kaldır not yazar ve dosyayı siler; not yazılamazsa dosya silinmez. "Hepsini kapat" notu yazar, bütün senkron dosyalarını ve cihaz notlarını siler ("koru" ile kapatılırken silme isteyen cihaz notu kalır); not yazılamazsa dosyalara dokunmaz. İki not da geçerliyse silme isteyen uygulanır. Kendi notu ya da `hepsi` notu olan cihaz hiçbir şey indirmeden, birleştirmeden ve yüklemeden durur, dosyasını ve kendi notunu siler, `hepsi` notunu silmez. Başka kasanın, bozuk, bilinmeyen sürümlü ve başka cihaza ait not durdurmaz. Yeniden açma notları siler; silemezse açma durur.
 - **Kontrolcü:** durunca ayar silinir, Google izni unutulur, durma bilgisi cihaz sırrına yazılır ve ileti doğru cihaz adını taşır; silmeler başarısız olsa da durur.
 - **Açma yolları:** Senkronu aç, Senkrondan kur ve Katıl notları ayar ya da kasa yazılmadan önce siler; vazgeçilince silmez.
 - **Arayüz:** Kaldır ve Senkronu kapat pencerelerinin yeni metinleri ve kutusu; "hepsi" seçilince dosya kutusunun kilitlenmesi; erişilebilirlik (ekran okuyucu etiketleri).

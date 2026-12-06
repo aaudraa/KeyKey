@@ -395,7 +395,8 @@ class SyncService {
   }
 
   /// Bu cihaza ait geçerli bir not varsa [SyncStoppedException] fırlatır.
-  /// Önce cihaz notu, sonra hepsi notu.
+  /// Cihaz notu da hepsi notu da geçerliyse silme isteyen uygulanır; ikisi
+  /// de aynıysa cihaz notu.
   ///
   /// Not, hedeflerindeki zaman bu cihazın senkronu açtığı andan eski değilse
   /// geçerlidir; böylece sunucunun geri koyduğu eski bir not yok sayılır.
@@ -409,6 +410,7 @@ class SyncService {
   ) async {
     final ownNote = SyncStopNote.fileNameFor(_device);
     final names = {for (final file in files) file.name};
+    SyncStoppedException? found;
     for (final name in [ownNote, SyncStopNote.allFileName]) {
       if (!names.contains(name)) continue;
       final Uint8List blob;
@@ -440,8 +442,14 @@ class SyncService {
             (enabledAt == null || !note.at.isBefore(enabledAt));
       }
       if (!valid) continue;
-      throw SyncStoppedException(note: note, wipe: note.wipe && target != null);
+      final stop = SyncStoppedException(
+        note: note,
+        wipe: note.wipe && target != null,
+      );
+      if (stop.wipe) throw stop;
+      found ??= stop;
     }
+    if (found != null) throw found;
   }
 
   /// Başka bir cihazı klasörden kaldırır: önce ona not yazar, sonra
@@ -493,8 +501,10 @@ class SyncService {
       _transport(settings).delete(_ownName);
 
   /// Senkronu bütün cihazlarda kapatır: öteki cihazların son dosyalarının
-  /// zamanıyla hepsi notunu yazar, sonra bütün senkron dosyalarını ve cihaz
-  /// notlarını siler. Hepsi notu kalır; yeniden açan cihaz onu siler.
+  /// zamanıyla hepsi notunu yazar, sonra bütün senkron dosyalarını ve hepsi
+  /// notunun karşıladığı cihaz notlarını siler. Hepsi notu "koru" derken
+  /// bekleyen bir Kaldır+sil notu kalır; yoksa o silme isteği kaybolurdu.
+  /// Hepsi notu kalır; yeniden açan cihaz onu siler.
   Future<CloseEverywhereOutcome> closeEverywhere(
     VaultSession session,
     SyncSettings settings, {
@@ -533,6 +543,11 @@ class SyncService {
           !SyncStopNote.deviceFile.hasMatch(file.name)) {
         continue;
       }
+      if (!wipe &&
+          SyncStopNote.deviceFile.hasMatch(file.name) &&
+          await _asksWipe(transport, session, file.name)) {
+        continue;
+      }
       try {
         await transport.delete(file.name);
       } on SyncTransportException {
@@ -540,6 +555,31 @@ class SyncService {
       }
     }
     return CloseEverywhereOutcome(notified: true, allDeleted: allDeleted);
+  }
+
+  /// Klasördeki cihaz notu açılıyor ve silme istiyor mu. Okunamayan ya da
+  /// açılamayan not `false`: silinmesinde sakınca yok.
+  Future<bool> _asksWipe(
+    SyncTransport transport,
+    VaultSession session,
+    String name,
+  ) async {
+    final Uint8List blob;
+    try {
+      blob = await transport.read(name);
+    } on SyncTransportException {
+      return false;
+    }
+    final cipher = SyncStopNoteCipher(
+      _sodium,
+      session.vaultKey,
+      session.header.vaultId,
+    );
+    try {
+      return cipher.open(name, blob)?.wipe ?? false;
+    } finally {
+      cipher.dispose();
+    }
   }
 
   /// Senkron bu cihazda yeniden açılırken bu cihazın notunu ve hepsi notunu
