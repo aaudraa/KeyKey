@@ -49,6 +49,11 @@ class AutofillBlockLink extends ConsumerWidget {
     );
     if (!confirmed) return;
     done.markDone();
-    await bridge.blockCurrentApp(notice: l10n.autofillBlockedNotice(name));
+    try {
+      await bridge.blockCurrentApp(notice: l10n.autofillBlockedNotice(name));
+    } on Exception {
+      // Liste yazılamadıysa boş kalmış pencere kapanır; öneri yerinde durur.
+      await bridge.cancel();
+    }
   }
 }

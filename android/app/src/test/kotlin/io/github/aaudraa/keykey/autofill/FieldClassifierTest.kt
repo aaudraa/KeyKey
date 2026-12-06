@@ -86,6 +86,15 @@ class FieldClassifierTest {
     }
 
     @Test
+    fun büyükHarfliYazıdakiNoktasızIDaTutuyor() {
+        // "I" küçülünce "i" olur; listedeki "ı" de "i" sayılmalı, yoksa büyük
+        // harfli "TEK KULLANIMLIK" tek kullanımlık kod sanılmaz, parola sanılır.
+        assertEquals(FieldKind.OTP, kind(FieldInfo(inputType = textPassword, hint = "TEK KULLANIMLIK ŞİFRE")))
+        assertEquals(FieldKind.OTP, kind(FieldInfo(inputType = textPassword, hint = "Tek kullanımlık şifre")))
+        assertEquals(FieldKind.OTP, kind(FieldInfo(inputType = textPassword, hint = "Tek kullanimlik sifre")))
+    }
+
+    @Test
     fun maskeliSmsKoduParolaSayılmıyor() {
         assertEquals(FieldKind.OTP, kind(FieldInfo(inputType = numberPassword, hint = "SMS kodu")))
         assertEquals(FieldKind.OTP, kind(FieldInfo(inputType = textPassword, hint = "Doğrulama kodu")))

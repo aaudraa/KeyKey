@@ -3,6 +3,7 @@
     <string name="autofill_service_label">KeyKey</string>
     <string name="autofill_block_title">Stop suggesting autofill in %1$s?</string>
     <string name="autofill_block_message">KeyKey won\'t offer to fill or save anything in this app. You can turn suggestions back on in Settings &gt; Autofill &gt; Apps without suggestions.</string>
+    <string name="autofill_block_browser_message">KeyKey won\'t offer to fill or save anything on any site in this browser. You can turn suggestions back on in Settings &gt; Autofill &gt; Apps without suggestions.</string>
     <string name="autofill_block_confirm">Don\'t suggest</string>
     <string name="autofill_blocked_toast">Suggestions turned off for %1$s. The suggestion goes away once you leave this screen.</string>
     <string name="autofill_fill_with_keykey">Fill with KeyKey</string>

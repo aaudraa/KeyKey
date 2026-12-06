@@ -6,7 +6,11 @@ plugins {
 
 android {
     namespace = "io.github.aaudraa.keykey"
-    compileSdk = flutter.compileSdkVersion
+    // androidx.biometric 1.4.0, Android 36.1 API'leriyle derlenmeyi istiyor;
+    // Flutter'ın varsayılanı 36. Hedef SDK değişmiyor (targetSdk aşağıda).
+    compileSdk {
+        version = release(36) { minorApiLevel = 1 }
+    }
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -75,7 +79,7 @@ kotlin {
 
 dependencies {
     // Kararlı son sürüm; daha yenileri henüz beta.
-    implementation("androidx.biometric:biometric:1.1.0")
+    implementation("androidx.biometric:biometric:1.4.0")
     // Google Drive senkronu: AuthorizationClient (resources/docs/google-drive.md).
     implementation("com.google.android.gms:play-services-auth:22.0.0")
     // pigeon'un ürettiği köprü coroutine kullanıyor.

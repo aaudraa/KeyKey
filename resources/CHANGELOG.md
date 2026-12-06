@@ -11,6 +11,7 @@ KeyKey'deki kullanıcıya görünen değişiklikler. Sürüm numaraları [anlams
 ### Düzeltilenler
 
 - **Otomatik doldurma:** Mesaj, yorum, yanıt ve arama kutularında "KeyKey ile doldur" önerisi artık çıkmıyor (TikTok'ta gönderinin altındaki mesaj kutusu gibi). Yalnızca kutunun ipucu yazısındaki bir sözcükle tahmin edilen giriş kutusunda da, yanında parola kutusu yoksa öneri çıkmıyor.
+- **Otomatik doldurma:** "TEK KULLANIMLIK ŞİFRE" gibi büyük harfle yazılmış kutular artık parola sanılmıyor.
 - **Uzaktan silme:** bir cihaza önce "koru", sonra "Bütün cihazlarda kapat" ile "sil" denirse cihaz yine yalnızca duruyordu; artık iki nottan silme isteyeni uygulanır. "Bütün cihazlarda kapat" ve "koru" ise bekleyen bir Kaldır ve sil isteğini artık silmiyor.
 - **Uzaktan silme:** silme yapılamayınca kasa açıklamasız kilitleniyordu; kilit ekranı artık senkronun bir işlemi bitiremediğini söylüyor. Silme yarıda kesildiyse "başka bir cihazdan silindi" bilgisi artık yanlışlıkla kalmıyor.
 - **Senkron:** bozuk zamanlı bir "dur" notu her eşitlemeyi düşürebiliyordu; artık yok sayılıyor.

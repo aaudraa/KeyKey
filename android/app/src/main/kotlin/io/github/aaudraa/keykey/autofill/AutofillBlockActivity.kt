@@ -15,21 +15,24 @@ import io.github.aaudraa.keykey.R
  * pencere: "Bu uygulamada doldurma önerilmesin mi?". Kasayı açmaz.
  *
  * Dışa kapalıdır; yalnızca servisin kendi PendingIntent'i başlatır, paket adı
- * da oradan gelir. Her paket ayrı bir veri adresi taşır ki Android eski
- * paketin niyetini yeniden kullanmasın.
+ * da oradan gelir ([BlockTarget]). Öneri bir web sayfasındaysa pencere
+ * tarayıcının bütün sitelerinin engelleneceğini söyler.
  */
 class AutofillBlockActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val target = intent.data?.takeIf { it.scheme == SCHEME }?.schemeSpecificPart
-        if (target.isNullOrEmpty() || target == packageName) {
+        val data = intent.data
+        val block = BlockTarget.parse(data?.scheme, data?.schemeSpecificPart, data?.fragment, packageName)
+        if (block == null) {
             finish()
             return
         }
+        val target = block.packageName
         val label = labelOf(target)
+        val message = if (block.web) R.string.autofill_block_browser_message else R.string.autofill_block_message
         val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
             .setTitle(getString(R.string.autofill_block_title, label ?: target))
-            .setMessage(R.string.autofill_block_message)
+            .setMessage(message)
             .setPositiveButton(R.string.autofill_block_confirm) { _, _ ->
                 AutofillBlocklist.of(this).block(target, label)
                 Toast.makeText(
@@ -53,10 +56,8 @@ class AutofillBlockActivity : Activity() {
     }
 
     companion object {
-        private const val SCHEME = "keykey-engel"
-
-        fun intent(context: Context, packageName: String): Intent =
+        fun intent(context: Context, packageName: String, web: Boolean): Intent =
             Intent(context, AutofillBlockActivity::class.java)
-                .setData(Uri.fromParts(SCHEME, packageName, null))
+                .setData(Uri.fromParts(BlockTarget.SCHEME, packageName, if (web) BlockTarget.WEB else null))
     }
 }
