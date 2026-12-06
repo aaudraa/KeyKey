@@ -6,17 +6,24 @@ import 'package:keykey/app/ui/kk_glass.dart';
 import 'package:keykey/app/ui/kk_motion.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
 
-Widget _host(Widget child, {double textScale = 1, ThemeData? theme}) =>
-    MaterialApp(
-      theme: theme ?? AppTheme.light,
-      locale: const Locale('tr'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: MediaQuery(
-        data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
-        child: Scaffold(body: ListView(children: [child])),
-      ),
-    );
+Widget _host(
+  Widget child, {
+  double textScale = 1,
+  ThemeData? theme,
+  bool disableAnimations = false,
+}) => MaterialApp(
+  theme: theme ?? AppTheme.light,
+  locale: const Locale('tr'),
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  supportedLocales: AppLocalizations.supportedLocales,
+  home: MediaQuery(
+    data: MediaQueryData(
+      textScaler: TextScaler.linear(textScale),
+      disableAnimations: disableAnimations,
+    ),
+    child: Scaffold(body: ListView(children: [child])),
+  ),
+);
 
 void main() {
   // Windows görünümünde alanın çevresinde ikinci bir kutu yok; çerçeveyi
@@ -59,6 +66,28 @@ void main() {
     await tester.tap(find.text('Not'));
     await tester.pumpAndSettle();
     expect(added, ['not']);
+  });
+
+  // Animasyonlar kapalıyken (Android'de "Animasyonları kaldır") süre sıfır;
+  // sıfır süreli AnimatedSize çocuğu büyüyünce kendi yerleşiminde kendini
+  // yeniden kirletiyordu (#21).
+  testWidgets('animasyonlar kapalıyken açılıp kapanıyor, hata yok', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        KkMoreOptions(
+          options: [KkOption(label: 'Not', onAdd: () {})],
+        ),
+        disableAnimations: true,
+      ),
+    );
+    await tester.tap(find.text('Daha fazla seçenek'));
+    await tester.pumpAndSettle();
+    expect(find.text('Not'), findsOneWidget);
+    await tester.tap(find.text('Daha fazla seçenek'));
+    await tester.pumpAndSettle();
+    expect(find.text('Not'), findsNothing);
   });
 
   testWidgets('açılınca ok 180° döner, yongalar sırayla küçükten büyür', (
