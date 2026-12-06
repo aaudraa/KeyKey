@@ -829,7 +829,7 @@
   "syncUnknownPhone": "Cihaz",
   "syncRemove": "Kaldır",
   "syncRemoveTitle": "{device} kaldırılsın mı?",
-  "syncRemoveBody": "Bu cihaz bir sonraki eşitlemesinde senkronu kapatır ve dosyası sunucudan silinir. Cihaz kasasını açıp internete bağlanmazsa durmaz; kesin durdurmak için Google hesabından KeyKey'in iznini kaldır ya da sunucuda o cihazın uygulama parolasını iptal et.",
+  "syncRemoveBody": "Bu cihaz bir sonraki eşitlemesinde senkronu kapatır ve dosyası sunucudan silinir. Cihaz kasasını açıp internete bağlanmazsa durmaz; kesin durdurmak için Google hesabından KeyKey'in iznini kaldır ya da sunucuda o cihazın uygulama parolasını iptal et. Sunucunun dosya geçmişindeki ve çöp kutusundaki kopyalara KeyKey erişemez.",
   "syncRemoved": "Cihaz kaldırıldı",
   "syncTurnOff": "Senkronu kapat",
   "syncTurnOffTitle": "Senkron kapatılsın mı?",

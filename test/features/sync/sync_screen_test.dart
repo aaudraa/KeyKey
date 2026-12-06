@@ -485,6 +485,11 @@ void main() {
         find.textContaining('bir sonraki eşitlemesinde senkronu kapatır'),
         findsOneWidget,
       );
+      // Sunucunun geçmişi ve çöp kutusu KeyKey'in elinde değil.
+      expect(
+        find.textContaining('dosya geçmişindeki ve çöp kutusundaki'),
+        findsOneWidget,
+      );
       // Varsayılan: koru. Seçenekler ekran okuyucuda seçili/seçili değil.
       expect(
         tester.getSemantics(find.text('Cihazdaki verileri koru')),
