@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:keykey/app/theme.dart';
 import 'package:keykey/features/autofill/application/autofill_bridge.dart';
+import 'package:keykey/features/autofill/presentation/autofill_block_link.dart';
 import 'package:keykey/features/autofill/presentation/autofill_card_pick_screen.dart';
 import 'package:keykey/features/autofill/presentation/autofill_pick_screen.dart';
 import 'package:keykey/features/autofill/presentation/autofill_save_screen.dart';
@@ -83,14 +84,25 @@ class AutofillHome extends ConsumerWidget {
               VaultRecovering() => _Message(l10n.autofillVaultUnavailable),
               VaultLocked() => AutofillSheetFrame(
                 onDismiss: cancel,
-                child: LockScreen(
-                  allowRecovery: false,
-                  compact: true,
-                  subtitle: save != null
-                      ? l10n.autofillSaveFor(name)
-                      : target.forCard
-                      ? l10n.autofillCardFor(name)
-                      : l10n.autofillFor(name),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Flexible(
+                      child: LockScreen(
+                        allowRecovery: false,
+                        compact: true,
+                        subtitle: save != null
+                            ? l10n.autofillSaveFor(name)
+                            : target.forCard
+                            ? l10n.autofillCardFor(name)
+                            : l10n.autofillFor(name),
+                      ),
+                    ),
+                    // Kaydetme isteği kullanıcının kendi dokunuşundan sonra
+                    // gelir; orada yanlış yerde çıkan öneri yoktur.
+                    if (save == null) AutofillBlockLink(target: target),
+                  ],
                 ),
               ),
               VaultOpen() when save != null => AutofillSaveScreen(

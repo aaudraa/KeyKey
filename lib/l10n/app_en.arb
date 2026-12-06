@@ -1946,6 +1946,44 @@
   "@autofillCancel": {
     "description": "Closes the fill warning without filling."
   },
+  "autofillBlockApp": "Don't suggest in this app",
+  "@autofillBlockApp": {
+    "description": "Link in the fill window that stops KeyKey suggesting autofill in the current app."
+  },
+  "autofillBlockBrowser": "Don't suggest in this browser",
+  "@autofillBlockBrowser": {
+    "description": "Same link when the request comes from a browser; it covers every site in it."
+  },
+  "autofillBlockTitle": "Stop suggesting autofill in {name}?",
+  "@autofillBlockTitle": {
+    "description": "Title of the confirmation; name is the app.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "autofillBlockBody": "KeyKey won't offer to fill or save anything in this app. You can turn suggestions back on in Settings > Autofill > Apps without suggestions.",
+  "@autofillBlockBody": {
+    "description": "Body of the confirmation for an app."
+  },
+  "autofillBlockBrowserBody": "KeyKey won't offer to fill or save anything on any site in this browser. You can turn suggestions back on in Settings > Autofill > Apps without suggestions.",
+  "@autofillBlockBrowserBody": {
+    "description": "Body of the confirmation for a browser."
+  },
+  "autofillBlockConfirm": "Don't suggest",
+  "@autofillBlockConfirm": {
+    "description": "Confirms that KeyKey stops suggesting in the app."
+  },
+  "autofillBlockedNotice": "Suggestions turned off for {name}",
+  "@autofillBlockedNotice": {
+    "description": "Short notice after suggestions were turned off; name is the app.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "autofillSaveTitle": "Save to KeyKey",
   "@autofillSaveTitle": {
     "description": "Title of the screen that saves a login typed into another app."
