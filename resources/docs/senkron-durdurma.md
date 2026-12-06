@@ -73,7 +73,7 @@ Sunucu ve Google notu okuyamaz, uyduramaz, değiştiremez. Silebilir ya da sakla
 Her cihaz senkronu açtığı anı kendi saatiyle bir **cihaz sırrı** olarak kaydeder (`senkron-acildi`; yedeğe ve senkron dosyasına girmez). Bir not, ancak `targets` içindeki o cihaza ait zaman bu andan sonraysa geçerlidir: yani not, cihazın bu açılıştan sonra yüklediği bir dosyayı görmüş biri tarafından yazılmıştır. İki zaman da aynı cihazın saatinden geldiği için cihazlar arası saat farkı önemsizdir.
 
 - Senkron yeniden açılınca eski notlar kendiliğinden geçersiz olur; sunucu onları geri koysa da cihaz durmaz, veri silinmez.
-- `targets` içinde olmayan cihaz (notu yazan cihazın o an göremediği ya da okuyamadığı): `hepsi` notunu yalnızca **durma** olarak uygular, `wipe` olsa bile kasasını silmez. Bunu da ancak notun yazılma anı (`at`) cihazın senkronu açtığı andan sonraysa yapar; böylece yeniden açtıktan sonra geri konan eski bir `hepsi` notu onu durdurmaz.
+- `targets` içinde olmayan cihaz (notu yazan cihazın o an göremediği ya da okuyamadığı): `hepsi` notunu yalnızca **durma** olarak uygular, `wipe` olsa bile kasasını silmez. Bunu da ancak notun yazılma anı (`at`) cihazın senkronu açtığı andan sonraysa yapar; böylece yeniden açtıktan sonra geri konan eski bir `hepsi` notu onu durdurmaz. Bu, tasarımdaki tek cihazlar arası saat karşılaştırmasıdır: `at` notu yazanın, açılış anı bu cihazın saatiyle yazılır. Bu cihazın saati ileriyse yeni bir not onu durdurmayabilir, geriyse geri konan eski bir not durdurabilir. İkisi de yalnızca durdurmayı etkiler; silme her zaman `targets` ile ve tek cihazın saatiyle karar verir.
 - `senkron-acildi` sırrı olmayan cihaz (senkronu 1.17'den önce açılmış): zaman denetimi geçmiş sayılır. Aynı eşitleme, bir not durdurmadıysa, kendi dosyasını değişiklik olmasa da yeniden yükler ve sırrı bu dosyanın `createdAt` zamanıyla yazar; geçiş durumu ilk 1.17 eşitlemesinde kapanır. Aynı kasanın yedeğinden geri yükleme senkronu açık bırakıyorsa sır korunur (öteki cihaz sırları silinir); başka kasaya geçişte sır gider ve senkron da kapanır. Bilinen sınırlarda yazılır.
 
 ### Taşıyıcılar
@@ -154,7 +154,7 @@ Bir cihaz bir klasörde senkronu açınca, kullanıcı onayladıktan sonra ve ay
 
 Ayar yazılınca ilk eşitleme kendiliğinden başladığı için silme ondan önce olmalı. Klasör denetiminde (`inspect`) silinmez: kullanıcı vazgeçerse geçerli bir `hepsi` notu boşuna silinmiş olurdu. Silme başarısız olursa açma durur ve hata gösterilir; yoksa yeni açılan cihaz ilk eşitlemesinde kendini hemen kapatırdı.
 
-Bilinen sonuç: "hepsini kapat"tan sonra bir cihaz senkronu yeniden açarsa `hepsi` notu silinir; notu henüz görmemiş (o arada hiç eşitlememiş) bir cihaz kapanmadan eşitlemeye devam eder. Kullanıcı senkronu yeniden açtığı için bu kabul edilir. Saat karşılaştırması bilerek kullanılmaz: cihaz saatleri farklı olabilir.
+Bilinen sonuç: "hepsini kapat"tan sonra bir cihaz senkronu yeniden açarsa `hepsi` notu silinir; notu henüz görmemiş (o arada hiç eşitlememiş) bir cihaz kapanmadan eşitlemeye devam eder. Kullanıcı senkronu yeniden açtığı için bu kabul edilir. Burada saat karşılaştırması bilerek kullanılmaz: cihaz saatleri farklı olabilir (tek ayrık, yalnızca durduran hedef dışı cihaz kuralıdır; [Notun tazeliği](#notun-tazeliği)).
 
 Açılan cihaz `senkron-acildi` sırrını ayar ya da kasa yazıldıktan hemen sonra, ilk eşitlemeden önce yazar.
 
