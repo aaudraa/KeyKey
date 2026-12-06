@@ -50,6 +50,9 @@ public class MainActivity extends Activity {
         layout.addView(link("Kart formu (web)", CardWebActivity.class));
         // Passkey denemesi (#186).
         layout.addView(link("Passkey", PasskeyActivity.class));
+        // Giriş formu olmayan kutular (Faz 6).
+        layout.addView(link("Mesaj kutuları", MessageActivity.class));
+        layout.addView(link("Düz EditText girişi", PlainLoginActivity.class));
         setContentView(layout);
     }
 

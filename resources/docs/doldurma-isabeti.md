@@ -86,9 +86,9 @@ Proje sahibi 2026-12-06'da telefonunda (Samsung, Android 13) iki şey buldu:
 
 Aşağıdakilerden biri olan kutu hiçbir zaman giriş, parola ya da kart alanı sayılmaz. Bu denetim geliştiricinin verdiği autofill ipuçlarından da önce gelir, çünkü yanlış ipucu veren uygulamalar var:
 
-- `inputType`'ta çok satır (`TYPE_TEXT_FLAG_MULTI_LINE`, `TYPE_TEXT_FLAG_IME_MULTI_LINE`);
+- `inputType`'ta klavyenin çok satırlı yazma modu (`TYPE_TEXT_FLAG_IME_MULTI_LINE`) ya da çok satırla birlikte cümle başı büyük harf veya otomatik düzeltme (`TYPE_TEXT_FLAG_MULTI_LINE` ile `TYPE_TEXT_FLAG_CAP_SENTENCES` ya da `TYPE_TEXT_FLAG_AUTO_CORRECT`). Yalnızca `TYPE_TEXT_FLAG_MULTI_LINE` kesin "hayır" değil, kanıtı zayıflatır: `inputType` verilmemiş `EditText`'in varsayılanı `0x20001`'dir ve eski uygulamaların giriş kutuları böyle (son incelemenin bulgusu);
 - metin türü kısa ya da uzun mesaj (`TYPE_TEXT_VARIATION_SHORT_MESSAGE`, `TYPE_TEXT_VARIATION_LONG_MESSAGE`), e-posta konusu, posta adresi ya da süzgeç (`TYPE_TEXT_VARIATION_FILTER`);
-- kutu zengin içerik kabul ediyor (`receiveContentMimeTypes` boş değil: GIF, çıkartma, görsel);
+- kutu zengin içerik kabul ediyor (`receiveContentMimeTypes` boş değil: GIF, çıkartma, görsel); web kutularında bakılmaz, çünkü işaret sayfayı taşıyan görünümden gelebilir;
 - web'de `input` dışındaki etiketler (bugün de böyle).
 
 ### 3. Tek başına duran kutu ancak güçlü kanıtla
@@ -145,3 +145,4 @@ Yayımlanmamış 1.17.1 düzeltmeleriyle birlikte tek yayın: **1.18.0** (yeni b
 - Engel uygulama düzeyinde; tarayıcıda site düzeyinde değil.
 - Engellenen uygulamada kaydetme önerisi de kapanır.
 - Engel listesi yedeğe ve senkrona girmez.
+- Son incelemeden sonra (2026-12-06): yalnızca çok satırlı kutu kesin "hayır" değil, zayıf kanıt; olumsuz sözcükler birleşik kelimede değil tek kelimede aranır ("TC Kimlik No / Telefon" "note" sanılıyordu); yalnızca görünen yazıdaki olumsuz sözcük kimlikteki güçlü kanıtı kapatmaz.

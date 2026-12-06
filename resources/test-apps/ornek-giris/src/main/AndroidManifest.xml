@@ -29,5 +29,7 @@
         <activity android:name=".CardWordsActivity" />
         <activity android:name=".CardWebActivity" />
         <activity android:name=".PasskeyActivity" />
+        <activity android:name=".MessageActivity" />
+        <activity android:name=".PlainLoginActivity" />
     </application>
 </manifest>

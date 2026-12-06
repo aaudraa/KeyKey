@@ -99,6 +99,8 @@ object FieldClassifier {
     private const val TEXT_LONG_MESSAGE = 0x00000050
     private const val TEXT_POSTAL_ADDRESS = 0x00000070
     private const val TEXT_FILTER = 0x000000b0
+    private const val TEXT_FLAG_CAP_SENTENCES = 0x00004000
+    private const val TEXT_FLAG_AUTO_CORRECT = 0x00008000
     private const val TEXT_FLAG_MULTI_LINE = 0x00020000
     private const val TEXT_FLAG_IME_MULTI_LINE = 0x00040000
     private val FREE_TEXT_VARIATIONS = setOf(
@@ -159,6 +161,13 @@ object FieldClassifier {
      * dilindedir ve içinde başka insanların adları olabilir.
      */
     fun guess(field: FieldInfo): FieldGuess? {
+        val guess = guessKind(field) ?: return null
+        // Düz çok satırlı kutu (EditText'in varsayılanı) giriş kutusu
+        // olabilir ama sohbet kutusu da olabilir: kanıtı zayıftır.
+        return if (isBareMultiLine(field)) guess.copy(strong = false) else guess
+    }
+
+    private fun guessKind(field: FieldInfo): FieldGuess? {
         if (field.autofillType != FieldInfo.AUTOFILL_TYPE_TEXT) return null
         if (!field.isVisible || !field.isEnabled) return null
         if (field.htmlTag != null && field.htmlTag.lowercase(Locale.ROOT) != "input") return null
@@ -187,7 +196,7 @@ object FieldClassifier {
         val ids = Words(listOfNotNull(field.idEntry, html["name"], html["id"]))
         val shown = Words(listOfNotNull(field.hint, html["placeholder"]))
         fun anyOf(words: List<String>) = ids.has(words) || shown.has(words)
-        if (anyOf(IGNORED_WORDS)) return null
+        if (ids.hasWord(IGNORED_WORDS) || shown.hasWord(IGNORED_WORDS)) return null
 
         // OTP sözcükleri önce: bankaların maskeli SMS kodu kutusu parola
         // sayılırsa hesap parolası oraya yazılır, kod da parola diye saklanırdı.
@@ -197,12 +206,18 @@ object FieldClassifier {
         if (passwordLike) return FieldGuess(passwordKind(anyOf(NEW_WORDS)), strong = true)
         val emailType = htmlType == "email" || isEmailInputType(field.inputType)
         // Olumsuz sözcük ("mesaj", "yorum") yalnızca sözcükle tahmini kapatır.
-        if (anyOf(NEGATIVE_WORDS)) return if (emailType) FieldGuess(FieldKind.USERNAME, strong = true) else null
-        if (anyOf(PASSWORD_WORDS)) {
-            return FieldGuess(passwordKind(anyOf(NEW_WORDS)), strong = ids.has(PASSWORD_WORDS))
+        // Kimlikte geçiyorsa bütün sözcük tahminini, yalnızca görünen yazıda
+        // geçiyorsa görünen yazıdan gelen tahmini: `name="username"` ve
+        // "Username (not your email)" yine kullanıcı adıdır.
+        if (ids.hasWord(NEGATIVE_WORDS)) return if (emailType) FieldGuess(FieldKind.USERNAME, strong = true) else null
+        val shownNegative = shown.hasWord(NEGATIVE_WORDS)
+        val idPassword = ids.has(PASSWORD_WORDS)
+        if (idPassword || (!shownNegative && shown.has(PASSWORD_WORDS))) {
+            return FieldGuess(passwordKind(anyOf(NEW_WORDS)), strong = idPassword)
         }
         if (emailType) return FieldGuess(FieldKind.USERNAME, strong = true)
         if (ids.has(USERNAME_WORDS)) return FieldGuess(FieldKind.USERNAME, strong = true)
+        if (shownNegative) return null
         if (shown.has(USERNAME_WORDS) || anyOf(AMBIGUOUS_USERNAME_WORDS)) {
             return FieldGuess(FieldKind.USERNAME, strong = false)
         }
@@ -212,11 +227,12 @@ object FieldClassifier {
     private fun passwordKind(new: Boolean) = if (new) FieldKind.NEW_PASSWORD else FieldKind.PASSWORD
 
     /**
-     * Kimlik ya da görünen yazının kelimeleri. Bir sözcük, bir kelimenin ya da
-     * yan yana iki üç kelimenin birleşiminin başıysa tutar: "şifreniz"
+     * Kimlik ya da görünen yazının kelimeleri. [has]: bir sözcük, bir kelimenin
+     * ya da yan yana iki üç kelimenin birleşiminin başıysa tutar: "şifreniz"
      * "şifre"yi, `user_name` "username"i tutar, `superuser` "user"ı tutmaz.
-     * Sözcüklerdeki ayırıcılar atılır (`e-posta` → `eposta`). Üç harfli ve
-     * daha kısa olumsuz sözcükler yalnızca tam kelimeyle tutar.
+     * Sözcüklerdeki ayırıcılar atılır (`e-posta` → `eposta`). [hasWord]
+     * yalnızca tek kelimeye bakar; olumsuz ve yok sayılan sözcükler içindir,
+     * çünkü birleşim yanlış tutar ("No" + "Telefon" → "note…").
      */
     private class Words(texts: List<String>) {
         private val tokens = texts.map { tokens(it) }
@@ -227,15 +243,17 @@ object FieldClassifier {
                 }
             }
         }
-        private val exact = tokens.flatten().toSet()
+        private val single = tokens.flatten().toSet()
 
         fun has(words: List<String>): Boolean = words.any { word ->
             val compact = compact(word)
-            if (compact.length <= 3 && word in NEGATIVE_WORDS) {
-                compact in exact
-            } else {
-                candidates.any { it.startsWith(compact) }
-            }
+            candidates.any { it.startsWith(compact) }
+        }
+
+        /** Üç harfli ve daha kısa sözcük yalnızca tam kelimeyle tutar. */
+        fun hasWord(words: List<String>): Boolean = words.any { word ->
+            val compact = compact(word)
+            if (compact.length <= 3) compact in single else single.any { it.startsWith(compact) }
         }
     }
 
@@ -253,19 +271,32 @@ object FieldClassifier {
     private fun compact(word: String): String = tokens(word).joinToString("")
 
     /**
-     * Kutu serbest metin içindir: çok satırlı, klavyeye mesaj, e-posta konusu,
-     * adres ya da arama süzgeci olduğunu bildiriyor, ya da görsel kabul
-     * ediyor. Böyle bir kutu hiçbir zaman giriş, parola ya da kart alanı
-     * değildir. HTML alanlarını etiketleri ve `type` nitelikleri belirler.
+     * Kutu serbest metin içindir: klavyeye mesaj, e-posta konusu, adres ya da
+     * arama süzgeci olduğunu bildiriyor, çok satırlı ve cümle başı büyük harf
+     * ya da otomatik düzeltme istiyor, ya da görsel kabul ediyor. Böyle bir
+     * kutu hiçbir zaman giriş, parola ya da kart alanı değildir. Yalnızca çok
+     * satırlı kutu bu değildir: `inputType` verilmemiş EditText'in varsayılanı
+     * odur ([isBareMultiLine]). HTML alanlarını etiketleri ve `type`
+     * nitelikleri belirler; sayfayı taşıyan görünümün görsel kabul etmesi web
+     * kutusunu etkilemez.
      */
     fun isFreeText(field: FieldInfo): Boolean {
-        if (field.acceptsRichContent) return true
         if (field.htmlTag != null) return false
+        if (field.acceptsRichContent) return true
         val inputType = field.inputType
         if (inputType and TYPE_MASK_CLASS != TYPE_CLASS_TEXT) return false
-        if (inputType and (TEXT_FLAG_MULTI_LINE or TEXT_FLAG_IME_MULTI_LINE) != 0) return true
+        if (inputType and TEXT_FLAG_IME_MULTI_LINE != 0) return true
+        val prose = TEXT_FLAG_CAP_SENTENCES or TEXT_FLAG_AUTO_CORRECT
+        if (inputType and TEXT_FLAG_MULTI_LINE != 0 && inputType and prose != 0) return true
         return inputType and TYPE_MASK_VARIATION in FREE_TEXT_VARIATIONS
     }
+
+    /** Çok satırlı ama başka bir işareti yok (0x20001, EditText'in varsayılanı). */
+    private fun isBareMultiLine(field: FieldInfo): Boolean =
+        field.htmlTag == null &&
+            field.inputType and TYPE_MASK_CLASS == TYPE_CLASS_TEXT &&
+            field.inputType and TEXT_FLAG_MULTI_LINE != 0 &&
+            !isFreeText(field)
 
     /** Alan sıradan bir metin kutusu mu; kullanıcı adı tahmini için. */
     fun isPlainText(field: FieldInfo): Boolean {
