@@ -2,7 +2,7 @@
 
 KeyKey, Android için hesapsız, sunucusuz ve açık kaynak bir parola yöneticisi ve 2FA uygulaması. Google Play'de, Windows sürümü Microsoft Store'da dağıtılır. Bu belge neyi, hangi sırayla ve neden yaptığımızın tek kaynağıdır; her faz bittiğinde güncellenir.
 
-**Son güncelleme:** 2026-12-05 · **Şu anki faz:** 1, Google Play (kapalı test 2026-12-04'ten beri, şu an `1.16.0`); Faz 2 bitti, Faz 3 Microsoft Store'da yayında (2026-12-03); Faz 4 (yeni tasarım) `1.16.0` ile Play kapalı testinde ve Microsoft Store'da (2026-12-05); dört fazın da kodu 2026-12-05'te `main`'e birleşti
+**Son güncelleme:** 2026-12-06 · **Şu anki faz:** 6, otomatik doldurma isabeti; Faz 1 (Google Play) kapalı testte (2026-12-04'ten beri, şu an `1.17.0`); Faz 2 ve 4 bitti, Faz 3 Microsoft Store'da yayında (2026-12-03); Faz 5 `1.17.0` ile GitHub'da ve Play kapalı testinde, Microsoft Store incelemede; beş fazın da kodu `main`'de
 
 ## Durum
 
@@ -12,7 +12,8 @@ KeyKey, Android için hesapsız, sunucusuz ve açık kaynak bir parola yönetici
 | 2 | Google Drive senkronu | L | `faz/2-google-drive` | Bitti, `main`'de |
 | 3 | Windows sürümü | XL | `faz/3-windows` | [Microsoft Store'da yayında](https://apps.microsoft.com/detail/9N6RL9152D21) (2026-12-03), `main`'de; Store sürümüyle telefon denemesi kaldı |
 | 4 | Yeni tasarım | XL | `faz/4-yeni-tasarim` | Bitti: `1.16.0` Play kapalı testinde ve Microsoft Store'da (2026-12-05), `main`'de |
-| 5 | Senkronu durdurma ve ayarlar | M | `faz/5-senkron-durdurma` | Tasarım onaylandı, plan yazılıyor |
+| 5 | Senkronu durdurma ve ayarlar | M | `faz/5-senkron-durdurma` | Kod `main`'de; `1.17.0` GitHub'da ve Play kapalı testinde (2026-12-06), Microsoft Store incelemede |
+| 6 | Otomatik doldurma isabeti | M | `faz/6-doldurma-isabeti` | Tasarım onaylandı, telefonda tanı bekleniyor |
 
 Büyüklük göreli iş miktarını gösterir, takvim sözü değildir. Dal adları faz başlayınca kesinleşir. İlerlemeyi [milestone'lardan](https://github.com/aaudraa/KeyKey/milestones) da izleyebilirsin.
 
@@ -289,6 +290,22 @@ Proje sahibinin 2026-12-05'te istediği üç iş. Sürüm 1.17.0. Tasarım: [Sen
 - [ ] 1.17.0 yayını: GitHub taslağı, Play iç ve kapalı test, Microsoft Store
 
 **Bitti sayılması için:** Kaldırılan ya da "hepsini kapat"la durdurulan cihaz bir sonraki eşitlemede kapanıyor, "sil" seçildiyse kasası siliniyor; eski not geri konunca hiçbir cihazın kasası silinmiyor, hedeflenen cihaz durmuyor; ayarlar yeni düzende; kontroller ve CI yeşil.
+
+### Faz 6 — Otomatik doldurma isabeti
+
+Proje sahibinin 2026-12-06'da bulduğu iki sorun: TikTok mesajlarında "KeyKey ile doldur" çıkıyor; Instagram'da yanıt yazarken klavye şeridinde boş bir öneri çıkıyor ve şerit kullanılamıyor. Sürüm 1.18.0 (yayımlanmamış 1.17.1 düzeltmeleriyle birlikte). Tasarım: [Otomatik doldurma isabeti](docs/doldurma-isabeti.md); takip: #25.
+
+- [x] Tasarım ve onay (A yaklaşımı: kesin "hayır" işaretleri, tek başına duran kutuda güçlü kanıt, kelime sınırı, boş kalmayan şerit, "Bu uygulamada önerme")
+- [ ] Proje sahibinin telefonunda tanı (ayrı paket adlı geçici derleme; TikTok, Instagram, giriş ekranları)
+- [ ] Plan
+- [ ] Sınıflandırma: kesin "hayır" işaretleri, güçlü kanıt, kelime sınırı, olumsuz sözcükler
+- [ ] Öneri yazı yazılınca gizlenmiyor
+- [ ] "Bu uygulamada önerme": uzun basma penceresi, doldurma penceresi, Ayarlar listesi
+- [ ] Belgeler (güvenlik tasarımı, kılavuz), testler, son inceleme
+- [ ] Proje sahibinin telefonunda deneme
+- [ ] 1.18.0 yayını: GitHub, Play kapalı test, Microsoft Store (Store 1.17.0'ı onayladıktan sonra)
+
+**Bitti sayılması için:** TikTok ve Instagram'ın mesaj, yorum ve yanıt kutularında öneri çıkmıyor, klavye şeridi serbest; bugünkü giriş formu testleri geçiyor; gerçek giriş ekranlarında öneri çıkıyor; engellenen uygulamada KeyKey hiç yanıt vermiyor ve Ayarlar'dan geri açılıyor; kontroller ve CI yeşil.
 
 ## Riskler
 
