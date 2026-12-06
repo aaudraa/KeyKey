@@ -542,7 +542,7 @@
   "autofillBlockBody": "KeyKey bu uygulamada ne doldurmayı ne kaydetmeyi önerir. Ayarlar > Otomatik doldurma > Önerilmeyen uygulamalar'dan geri açabilirsin.",
   "autofillBlockBrowserBody": "KeyKey bu tarayıcıdaki bütün sitelerde ne doldurmayı ne kaydetmeyi önerir. Ayarlar > Otomatik doldurma > Önerilmeyen uygulamalar'dan geri açabilirsin.",
   "autofillBlockConfirm": "Önerme",
-  "autofillBlockedNotice": "{name} için öneriler kapatıldı",
+  "autofillBlockedNotice": "{name} için öneriler kapatıldı. Öneri bu ekrandan çıkınca kaybolur.",
   "autofillSaveTitle": "KeyKey'e kaydet",
   "autofillSaveFor": "{target} için kaydet",
   "autofillSaveSite": "Bağlanacak site: {url}",

@@ -2004,7 +2004,7 @@
   "@autofillBlockConfirm": {
     "description": "Confirms that KeyKey stops suggesting in the app."
   },
-  "autofillBlockedNotice": "Suggestions turned off for {name}",
+  "autofillBlockedNotice": "Suggestions turned off for {name}. The suggestion goes away once you leave this screen.",
   "@autofillBlockedNotice": {
     "description": "Short notice after suggestions were turned off; name is the app.",
     "placeholders": {

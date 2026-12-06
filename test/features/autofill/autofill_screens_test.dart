@@ -2001,7 +2001,12 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(bridge.blocked, isTrue);
-      expect(bridge.notice, 'Örnek Giriş için öneriler kapatıldı');
+      // Android'in açık oturumu bitene kadar öneri o ekranda kalıyor.
+      expect(
+        bridge.notice,
+        'Örnek Giriş için öneriler kapatıldı. Öneri bu ekrandan çıkınca '
+        'kaybolur.',
+      );
       expect(bridge.filled, isNull);
     });
 
@@ -2042,7 +2047,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(bridge.blocked, isTrue);
-      expect(bridge.notice, 'Chrome için öneriler kapatıldı');
+      expect(
+        bridge.notice,
+        'Chrome için öneriler kapatıldı. Öneri bu ekrandan çıkınca kaybolur.',
+      );
     });
 
     testWidgets('kayıt seçme penceresinde de var', (tester) async {

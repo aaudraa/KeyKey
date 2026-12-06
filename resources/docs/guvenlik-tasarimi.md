@@ -691,7 +691,7 @@ Kurallara rağmen yanlış yerde çıkan öneri bir dokunuşla o uygulamada kapa
 - **Doldurma penceresi:** Kilit adımında ve kayıt ya da kart seçerken altta "Bu uygulamada önerme" bağlantısı; onaylanınca pencere hiçbir şey doldurmadan kapanır. Kaydetme penceresinde yoktur: kaydetme isteği kullanıcının kendi formu göndermesinden sonra gelir.
 - **Ayarlar:** Ayarlar > Otomatik doldurma > Önerilmeyen uygulamalar listesi, "Yeniden öner" ile uygulamayı çıkarır. Liste boşsa satır görünmez.
 
-Listedeki uygulamada servis ne doldurmayı ne kaydetmeyi önerir. Engel paket düzeyindedir; tarayıcıda bütün siteleri kapsar, bu yüzden doldurma penceresinde bağlantı "Bu tarayıcıda önerme" yazar ve onay bunu söyler. Uzun basma penceresi tarayıcının adını gösterir. Liste kasanın dışında tutulur ([Depolama](#depolama)); sır içermez.
+Listedeki uygulamada servis ne doldurmayı ne kaydetmeyi önerir. Engellenen ekranda öneri Android'in açık doldurma oturumu bitene kadar kalır: KeyKey başka bir uygulamanın oturumunu kapatamaz. Ekrandan çıkınca kaybolur; bildirim bunu söyler (Android 17 emülatöründe görüldü). Engel paket düzeyindedir; tarayıcıda bütün siteleri kapsar, bu yüzden doldurma penceresinde bağlantı "Bu tarayıcıda önerme" yazar ve onay bunu söyler. Uzun basma penceresi tarayıcının adını gösterir. Liste kasanın dışında tutulur ([Depolama](#depolama)); sır içermez.
 
 ### Eşleştirme
 
