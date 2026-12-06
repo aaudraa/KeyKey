@@ -54,13 +54,17 @@ class KeyKeyAutofillService : AutofillService() {
         // KeyKey'in kendi formları (ana parola, kayıt düzenleme) ve sistem
         // formları doldurulmaz.
         val fillable = parsed.form.hasCredentials || parsed.form.hasCard
-        if (IgnoredPackages.isIgnored(parsed.packageName, packageName) || !fillable) {
+        if (IgnoredPackages.isIgnored(parsed.packageName, packageName) || !fillable || blocked(parsed)) {
             callback.onSuccess(null)
             return
         }
         val inlineSpecs = request.inlineSuggestionsRequest?.inlinePresentationSpecs.orEmpty()
         callback.onSuccess(lockedResponse(request.id, parsed, inlineSpecs))
     }
+
+    /** Kullanıcı bu uygulamada önerilmesin dedi; ne doldurma ne kaydetme. */
+    private fun blocked(parsed: ParsedStructure): Boolean =
+        AutofillBlocklist.of(this).isBlocked(parsed.packageName)
 
     private fun page(parsed: ParsedStructure) = SaveUsername.Page(
         packageName = parsed.packageName,
@@ -90,7 +94,9 @@ class KeyKeyAutofillService : AutofillService() {
         val password = parsed?.let {
             it.firstValue(FieldKind.NEW_PASSWORD) ?: it.firstValue(FieldKind.PASSWORD)
         }
-        if (parsed == null || IgnoredPackages.isIgnored(parsed.packageName, packageName) || password == null) {
+        if (parsed == null || IgnoredPackages.isIgnored(parsed.packageName, packageName) || password == null ||
+            blocked(parsed)
+        ) {
             callback.onSuccess()
             return
         }
