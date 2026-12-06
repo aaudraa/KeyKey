@@ -50,6 +50,9 @@ class FakeAutofillBridge implements AutofillBridge {
   AutofillCard? card;
   bool cancelled = false;
 
+  /// "Bu uygulamada önerme" seçildi mi; [notice] bildirimi de kaydedilir.
+  bool blocked = false;
+
   @override
   Future<AutofillTarget?> currentTarget() async => target;
 
@@ -88,6 +91,12 @@ class FakeAutofillBridge implements AutofillBridge {
 
   @override
   Future<void> cancel() async => cancelled = true;
+
+  @override
+  Future<void> blockCurrentApp({required String notice}) async {
+    blocked = true;
+    this.notice = notice;
+  }
 }
 
 /// Kopyalamayı [release] çağrılana kadar bekletir.

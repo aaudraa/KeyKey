@@ -231,6 +231,11 @@ abstract class AutofillApi {
 
   /// Hiçbir şey doldurmadan ekranı kapatır. Kaydetme bitince de kullanılır.
   void cancel();
+
+  /// İsteğin uygulamasını "önerilmeyen uygulamalar" listesine ekler, [notice]
+  /// bildirimini gösterir ve hiçbir şey doldurmadan ekranı kapatır. Ekran
+  /// bir istekle açılmadıysa yalnızca kapatır.
+  void blockCurrentApp(String notice);
 }
 
 /// Telefondaki uygulamalar hakkında görünüşe yönelik bilgiler.
@@ -282,6 +287,15 @@ class AutofillSetupStatus {
   bool passkeysSupported;
 }
 
+/// Kullanıcının "Bu uygulamada önerme" dediği uygulama. [label] okunamadıysa
+/// `null`.
+class BlockedApp {
+  BlockedApp({required this.packageName, this.label});
+
+  String packageName;
+  String? label;
+}
+
 /// Kurulum ekranının Kotlin tarafı: durum ve ayarlara doğrudan geçiş.
 @HostApi()
 abstract class AutofillSetupApi {
@@ -295,6 +309,12 @@ abstract class AutofillSetupApi {
 
   /// Sistemin passkey sağlayıcısı seçimini açar. Açılamazsa `false`.
   bool openCredentialProviderSettings();
+
+  /// Önerilmeyen uygulamalar, adlarına göre sıralı.
+  List<BlockedApp> blockedApps();
+
+  /// Uygulamayı listeden çıkarır; KeyKey orada yine önerir.
+  void unblockApp(String packageName);
 }
 
 /// Belge kaydetmenin veya açmanın sonucu.

@@ -731,6 +731,52 @@ data class AutofillSetupStatus (
 }
 
 /**
+ * Kullanıcının "Bu uygulamada önerme" dediği uygulama. [label] okunamadıysa
+ * `null`.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class BlockedApp (
+  val packageName: String,
+  val label: String? = null
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): BlockedApp {
+      val packageName = pigeonVar_list[0] as String
+      val label = pigeonVar_list[1] as String?
+      return BlockedApp(packageName, label)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      packageName,
+      label,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as BlockedApp
+    return PlatformApiPigeonUtils.deepEquals(this.packageName, other.packageName) && PlatformApiPigeonUtils.deepEquals(this.label, other.label)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.packageName)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.label)
+    return result
+  }
+  override fun toString(): String {
+    return "BlockedApp(packageName=$packageName, label=$label)"
+  }
+}
+
+/**
  * Belge seçicinin sonucu. Açmada [bytes] yalnızca [status] `done` ise
  * doludur.
  *
@@ -1115,30 +1161,35 @@ private open class PlatformApiPigeonCodec : StandardMessageCodec() {
       }
       142.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          DocumentResult.fromList(it)
+          BlockedApp.fromList(it)
         }
       }
       143.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          FolderPickResult.fromList(it)
+          DocumentResult.fromList(it)
         }
       }
       144.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          PasskeyKeyPair.fromList(it)
+          FolderPickResult.fromList(it)
         }
       }
       145.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          PasskeyRequestInfo.fromList(it)
+          PasskeyKeyPair.fromList(it)
         }
       }
       146.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          PasskeyAssertion.fromList(it)
+          PasskeyRequestInfo.fromList(it)
         }
       }
       147.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          PasskeyAssertion.fromList(it)
+        }
+      }
+      148.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           DriveAuthResult.fromList(it)
         }
@@ -1200,28 +1251,32 @@ private open class PlatformApiPigeonCodec : StandardMessageCodec() {
         stream.write(141)
         writeValue(stream, value.toList())
       }
-      is DocumentResult -> {
+      is BlockedApp -> {
         stream.write(142)
         writeValue(stream, value.toList())
       }
-      is FolderPickResult -> {
+      is DocumentResult -> {
         stream.write(143)
         writeValue(stream, value.toList())
       }
-      is PasskeyKeyPair -> {
+      is FolderPickResult -> {
         stream.write(144)
         writeValue(stream, value.toList())
       }
-      is PasskeyRequestInfo -> {
+      is PasskeyKeyPair -> {
         stream.write(145)
         writeValue(stream, value.toList())
       }
-      is PasskeyAssertion -> {
+      is PasskeyRequestInfo -> {
         stream.write(146)
         writeValue(stream, value.toList())
       }
-      is DriveAuthResult -> {
+      is PasskeyAssertion -> {
         stream.write(147)
+        writeValue(stream, value.toList())
+      }
+      is DriveAuthResult -> {
+        stream.write(148)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -1546,6 +1601,12 @@ interface AutofillApi {
   fun fillCard(values: CardFillValues, notice: String)
   /** Hiçbir şey doldurmadan ekranı kapatır. Kaydetme bitince de kullanılır. */
   fun cancel()
+  /**
+   * İsteğin uygulamasını "önerilmeyen uygulamalar" listesine ekler, [notice]
+   * bildirimini gösterir ve hiçbir şey doldurmadan ekranı kapatır. Ekran
+   * bir istekle açılmadıysa yalnızca kapatır.
+   */
+  fun blockCurrentApp(notice: String)
 
   companion object {
     /** The codec used by AutofillApi. */
@@ -1651,6 +1712,24 @@ interface AutofillApi {
           channel.setMessageHandler { _, reply ->
             val wrapped: List<Any?> = try {
               api.cancel()
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.keykey.AutofillApi.blockCurrentApp$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val noticeArg = args[0] as String
+            val wrapped: List<Any?> = try {
+              api.blockCurrentApp(noticeArg)
               listOf(null)
             } catch (exception: Throwable) {
               PlatformApiPigeonUtils.wrapError(exception)
@@ -1818,6 +1897,10 @@ interface AutofillSetupApi {
   fun openChromeAutofillSettings(): Boolean
   /** Sistemin passkey sağlayıcısı seçimini açar. Açılamazsa `false`. */
   fun openCredentialProviderSettings(): Boolean
+  /** Önerilmeyen uygulamalar, adlarına göre sıralı. */
+  fun blockedApps(): List<BlockedApp>
+  /** Uygulamayı listeden çıkarır; KeyKey orada yine önerir. */
+  fun unblockApp(packageName: String)
 
   companion object {
     /** The codec used by AutofillSetupApi. */
@@ -1879,6 +1962,39 @@ interface AutofillSetupApi {
           channel.setMessageHandler { _, reply ->
             val wrapped: List<Any?> = try {
               listOf(api.openCredentialProviderSettings())
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.keykey.AutofillSetupApi.blockedApps$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.blockedApps())
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.keykey.AutofillSetupApi.unblockApp$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val packageNameArg = args[0] as String
+            val wrapped: List<Any?> = try {
+              api.unblockApp(packageNameArg)
+              listOf(null)
             } catch (exception: Throwable) {
               PlatformApiPigeonUtils.wrapError(exception)
             }

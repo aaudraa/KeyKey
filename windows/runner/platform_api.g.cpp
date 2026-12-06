@@ -1331,6 +1331,93 @@ size_t PigeonInternalDeepHash(const AutofillSetupStatus& v) {
   return v.Hash();
 }
 
+// BlockedApp
+
+BlockedApp::BlockedApp(const std::string& package_name)
+ : package_name_(package_name) {}
+
+BlockedApp::BlockedApp(
+  const std::string& package_name,
+  const std::string* label)
+ : package_name_(package_name),
+    label_(label ? std::optional<std::string>(*label) : std::nullopt) {}
+
+const std::string& BlockedApp::package_name() const {
+  return package_name_;
+}
+
+void BlockedApp::set_package_name(std::string_view value_arg) {
+  package_name_ = value_arg;
+}
+
+
+const std::string* BlockedApp::label() const {
+  return label_ ? &(*label_) : nullptr;
+}
+
+void BlockedApp::set_label(const std::string_view* value_arg) {
+  label_ = value_arg ? std::optional<std::string>(*value_arg) : std::nullopt;
+}
+
+void BlockedApp::set_label(std::string_view value_arg) {
+  label_ = value_arg;
+}
+
+
+EncodableList BlockedApp::ToEncodableList() const {
+  EncodableList list;
+  list.reserve(2);
+  list.push_back(EncodableValue(package_name_));
+  list.push_back(label_ ? EncodableValue(*label_) : EncodableValue());
+  return list;
+}
+
+BlockedApp BlockedApp::FromEncodableList(const EncodableList& list) {
+  BlockedApp decoded(
+    std::get<std::string>(list[0]));
+  auto& encodable_label = list[1];
+  if (!encodable_label.IsNull()) {
+    decoded.set_label(std::get<std::string>(encodable_label));
+  }
+  return decoded;
+}
+
+bool BlockedApp::operator==(const BlockedApp& other) const {
+  return PigeonInternalDeepEquals(package_name_, other.package_name_) && PigeonInternalDeepEquals(label_, other.label_);
+}
+
+bool BlockedApp::operator!=(const BlockedApp& other) const {
+  return !(*this == other);
+}
+
+size_t BlockedApp::Hash() const {
+  size_t result = 1;
+  result = result * 31 + PigeonInternalDeepHash(package_name_);
+  result = result * 31 + PigeonInternalDeepHash(label_);
+  return result;
+}
+
+std::ostream& operator<<(
+  std::ostream& os,
+  const BlockedApp& obj) {
+  os << "BlockedApp(";
+  os << "package_name: ";
+  os << PigeonInternalToString(obj.package_name_);
+  os << ", label: ";
+  if (obj.label_) {
+    os << PigeonInternalToString(*obj.label_);
+  }
+  else {
+    os << "null";
+  }
+  os << ")";
+  return os;
+}
+
+size_t PigeonInternalDeepHash(const BlockedApp& v) {
+  return v.Hash();
+}
+
 // DocumentResult
 
 DocumentResult::DocumentResult(const DocumentStatus& status)
@@ -2067,21 +2154,24 @@ EncodableValue PigeonInternalCodecSerializer::ReadValueOfType(
         return CustomEncodableValue(AutofillSetupStatus::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
       }
     case 142: {
-        return CustomEncodableValue(DocumentResult::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+        return CustomEncodableValue(BlockedApp::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
       }
     case 143: {
-        return CustomEncodableValue(FolderPickResult::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+        return CustomEncodableValue(DocumentResult::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
       }
     case 144: {
-        return CustomEncodableValue(PasskeyKeyPair::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+        return CustomEncodableValue(FolderPickResult::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
       }
     case 145: {
-        return CustomEncodableValue(PasskeyRequestInfo::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+        return CustomEncodableValue(PasskeyKeyPair::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
       }
     case 146: {
-        return CustomEncodableValue(PasskeyAssertion::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+        return CustomEncodableValue(PasskeyRequestInfo::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
       }
     case 147: {
+        return CustomEncodableValue(PasskeyAssertion::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+      }
+    case 148: {
         return CustomEncodableValue(DriveAuthResult::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
       }
     default:
@@ -2158,33 +2248,38 @@ void PigeonInternalCodecSerializer::WriteValue(
       WriteValue(EncodableValue(std::any_cast<AutofillSetupStatus>(*custom_value).ToEncodableList()), stream);
       return;
     }
-    if (custom_value->type() == typeid(DocumentResult)) {
+    if (custom_value->type() == typeid(BlockedApp)) {
       stream->WriteByte(142);
+      WriteValue(EncodableValue(std::any_cast<BlockedApp>(*custom_value).ToEncodableList()), stream);
+      return;
+    }
+    if (custom_value->type() == typeid(DocumentResult)) {
+      stream->WriteByte(143);
       WriteValue(EncodableValue(std::any_cast<DocumentResult>(*custom_value).ToEncodableList()), stream);
       return;
     }
     if (custom_value->type() == typeid(FolderPickResult)) {
-      stream->WriteByte(143);
+      stream->WriteByte(144);
       WriteValue(EncodableValue(std::any_cast<FolderPickResult>(*custom_value).ToEncodableList()), stream);
       return;
     }
     if (custom_value->type() == typeid(PasskeyKeyPair)) {
-      stream->WriteByte(144);
+      stream->WriteByte(145);
       WriteValue(EncodableValue(std::any_cast<PasskeyKeyPair>(*custom_value).ToEncodableList()), stream);
       return;
     }
     if (custom_value->type() == typeid(PasskeyRequestInfo)) {
-      stream->WriteByte(145);
+      stream->WriteByte(146);
       WriteValue(EncodableValue(std::any_cast<PasskeyRequestInfo>(*custom_value).ToEncodableList()), stream);
       return;
     }
     if (custom_value->type() == typeid(PasskeyAssertion)) {
-      stream->WriteByte(146);
+      stream->WriteByte(147);
       WriteValue(EncodableValue(std::any_cast<PasskeyAssertion>(*custom_value).ToEncodableList()), stream);
       return;
     }
     if (custom_value->type() == typeid(DriveAuthResult)) {
-      stream->WriteByte(147);
+      stream->WriteByte(148);
       WriteValue(EncodableValue(std::any_cast<DriveAuthResult>(*custom_value).ToEncodableList()), stream);
       return;
     }
@@ -2861,6 +2956,34 @@ void AutofillApi::SetUp(
       channel.SetMessageHandler(nullptr);
     }
   }
+  {
+    BasicMessageChannel<> channel(binary_messenger, "dev.flutter.pigeon.keykey.AutofillApi.blockCurrentApp" + prepended_suffix, &GetCodec());
+    if (api != nullptr) {
+      channel.SetMessageHandler([api](const EncodableValue& message, const ::flutter::MessageReply<EncodableValue>& reply) {
+        try {
+          const auto& args = std::get<EncodableList>(message);
+          const auto& encodable_notice_arg = args.at(0);
+          if (encodable_notice_arg.IsNull()) {
+            reply(WrapError("notice_arg unexpectedly null."));
+            return;
+          }
+          const auto& notice_arg = std::get<std::string>(encodable_notice_arg);
+          std::optional<FlutterError> output = api->BlockCurrentApp(notice_arg);
+          if (output.has_value()) {
+            reply(WrapError(output.value()));
+            return;
+          }
+          EncodableList wrapped;
+          wrapped.push_back(EncodableValue());
+          reply(EncodableValue(std::move(wrapped)));
+        } catch (const std::exception& exception) {
+          reply(WrapError(exception.what()));
+        }
+      });
+    } else {
+      channel.SetMessageHandler(nullptr);
+    }
+  }
 }
 
 EncodableValue AutofillApi::WrapError(std::string_view error_message) {
@@ -3189,6 +3312,55 @@ void AutofillSetupApi::SetUp(
           }
           EncodableList wrapped;
           wrapped.push_back(EncodableValue(std::move(output).TakeValue()));
+          reply(EncodableValue(std::move(wrapped)));
+        } catch (const std::exception& exception) {
+          reply(WrapError(exception.what()));
+        }
+      });
+    } else {
+      channel.SetMessageHandler(nullptr);
+    }
+  }
+  {
+    BasicMessageChannel<> channel(binary_messenger, "dev.flutter.pigeon.keykey.AutofillSetupApi.blockedApps" + prepended_suffix, &GetCodec());
+    if (api != nullptr) {
+      channel.SetMessageHandler([api](const EncodableValue& message, const ::flutter::MessageReply<EncodableValue>& reply) {
+        try {
+          ErrorOr<EncodableList> output = api->BlockedApps();
+          if (output.has_error()) {
+            reply(WrapError(output.error()));
+            return;
+          }
+          EncodableList wrapped;
+          wrapped.push_back(EncodableValue(std::move(output).TakeValue()));
+          reply(EncodableValue(std::move(wrapped)));
+        } catch (const std::exception& exception) {
+          reply(WrapError(exception.what()));
+        }
+      });
+    } else {
+      channel.SetMessageHandler(nullptr);
+    }
+  }
+  {
+    BasicMessageChannel<> channel(binary_messenger, "dev.flutter.pigeon.keykey.AutofillSetupApi.unblockApp" + prepended_suffix, &GetCodec());
+    if (api != nullptr) {
+      channel.SetMessageHandler([api](const EncodableValue& message, const ::flutter::MessageReply<EncodableValue>& reply) {
+        try {
+          const auto& args = std::get<EncodableList>(message);
+          const auto& encodable_package_name_arg = args.at(0);
+          if (encodable_package_name_arg.IsNull()) {
+            reply(WrapError("package_name_arg unexpectedly null."));
+            return;
+          }
+          const auto& package_name_arg = std::get<std::string>(encodable_package_name_arg);
+          std::optional<FlutterError> output = api->UnblockApp(package_name_arg);
+          if (output.has_value()) {
+            reply(WrapError(output.value()));
+            return;
+          }
+          EncodableList wrapped;
+          wrapped.push_back(EncodableValue());
           reply(EncodableValue(std::move(wrapped)));
         } catch (const std::exception& exception) {
           reply(WrapError(exception.what()));

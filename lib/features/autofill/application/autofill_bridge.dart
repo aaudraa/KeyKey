@@ -127,6 +127,10 @@ abstract interface class AutofillBridge {
 
   /// Hiçbir şey doldurmadan kapatır. Kaydetme bitince de kullanılır.
   Future<void> cancel();
+
+  /// İsteğin uygulamasında KeyKey artık ne doldurmayı ne kaydetmeyi önerir;
+  /// Android [notice] bildirimini gösterir ve ekranı kapatır.
+  Future<void> blockCurrentApp({required String notice});
 }
 
 final class PigeonAutofillBridge implements AutofillBridge {
@@ -187,6 +191,10 @@ final class PigeonAutofillBridge implements AutofillBridge {
 
   @override
   Future<void> cancel() => _api.cancel();
+
+  @override
+  Future<void> blockCurrentApp({required String notice}) =>
+      _api.blockCurrentApp(notice);
 }
 
 final autofillBridgeProvider = Provider<AutofillBridge>(

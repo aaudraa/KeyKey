@@ -9,6 +9,7 @@ import android.os.Build
 import android.provider.Settings
 import android.view.autofill.AutofillManager
 import io.github.aaudraa.keykey.AutofillSetupApi
+import io.github.aaudraa.keykey.BlockedApp
 import io.github.aaudraa.keykey.AutofillSetupStatus
 
 /**
@@ -56,6 +57,13 @@ class AutofillSetup(private val activity: Activity) : AutofillSetupApi {
             .setData(Uri.parse("package:${activity.packageName}"))
         return start { activity.startActivity(withPackage) } ||
             start { activity.startActivity(Intent(Settings.ACTION_CREDENTIAL_PROVIDER)) }
+    }
+
+    override fun blockedApps(): List<BlockedApp> =
+        AutofillBlocklist.of(activity).all().map { BlockedApp(packageName = it.packageName, label = it.label) }
+
+    override fun unblockApp(packageName: String) {
+        AutofillBlocklist.of(activity).unblock(packageName)
     }
 
     /** Sağlayıcı servisi manifestte yalnızca Android 14+'ta etkin. */

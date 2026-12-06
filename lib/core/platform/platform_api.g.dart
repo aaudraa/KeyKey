@@ -647,6 +647,54 @@ class AutofillSetupStatus {
   }
 }
 
+/// Kullanıcının "Bu uygulamada önerme" dediği uygulama. [label] okunamadıysa
+/// `null`.
+class BlockedApp {
+  BlockedApp({required this.packageName, this.label});
+
+  String packageName;
+
+  String? label;
+
+  List<Object?> _toList() {
+    return <Object?>[packageName, label];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static BlockedApp decode(Object result) {
+    result as List<Object?>;
+    return BlockedApp(
+      packageName: result[0]! as String,
+      label: result[1] as String?,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! BlockedApp || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(packageName, other.packageName) &&
+        _deepEquals(label, other.label);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'BlockedApp(packageName: $packageName, label: $label)';
+  }
+}
+
 /// Belge seçicinin sonucu. Açmada [bytes] yalnızca [status] `done` ise
 /// doludur.
 class DocumentResult {
@@ -1040,23 +1088,26 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is AutofillSetupStatus) {
       buffer.putUint8(141);
       writeValue(buffer, value.encode());
-    } else if (value is DocumentResult) {
+    } else if (value is BlockedApp) {
       buffer.putUint8(142);
       writeValue(buffer, value.encode());
-    } else if (value is FolderPickResult) {
+    } else if (value is DocumentResult) {
       buffer.putUint8(143);
       writeValue(buffer, value.encode());
-    } else if (value is PasskeyKeyPair) {
+    } else if (value is FolderPickResult) {
       buffer.putUint8(144);
       writeValue(buffer, value.encode());
-    } else if (value is PasskeyRequestInfo) {
+    } else if (value is PasskeyKeyPair) {
       buffer.putUint8(145);
       writeValue(buffer, value.encode());
-    } else if (value is PasskeyAssertion) {
+    } else if (value is PasskeyRequestInfo) {
       buffer.putUint8(146);
       writeValue(buffer, value.encode());
-    } else if (value is DriveAuthResult) {
+    } else if (value is PasskeyAssertion) {
       buffer.putUint8(147);
+      writeValue(buffer, value.encode());
+    } else if (value is DriveAuthResult) {
+      buffer.putUint8(148);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -1098,16 +1149,18 @@ class _PigeonCodec extends StandardMessageCodec {
       case 141:
         return AutofillSetupStatus.decode(readValue(buffer)!);
       case 142:
-        return DocumentResult.decode(readValue(buffer)!);
+        return BlockedApp.decode(readValue(buffer)!);
       case 143:
-        return FolderPickResult.decode(readValue(buffer)!);
+        return DocumentResult.decode(readValue(buffer)!);
       case 144:
-        return PasskeyKeyPair.decode(readValue(buffer)!);
+        return FolderPickResult.decode(readValue(buffer)!);
       case 145:
-        return PasskeyRequestInfo.decode(readValue(buffer)!);
+        return PasskeyKeyPair.decode(readValue(buffer)!);
       case 146:
-        return PasskeyAssertion.decode(readValue(buffer)!);
+        return PasskeyRequestInfo.decode(readValue(buffer)!);
       case 147:
+        return PasskeyAssertion.decode(readValue(buffer)!);
+      case 148:
         return DriveAuthResult.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -1564,6 +1617,28 @@ class AutofillApi {
       isNullValid: true,
     );
   }
+
+  /// İsteğin uygulamasını "önerilmeyen uygulamalar" listesine ekler, [notice]
+  /// bildirimini gösterir ve hiçbir şey doldurmadan ekranı kapatır. Ekran
+  /// bir istekle açılmadıysa yalnızca kapatır.
+  Future<void> blockCurrentApp(String notice) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.keykey.AutofillApi.blockCurrentApp$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[notice],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
 }
 
 /// Telefondaki uygulamalar hakkında görünüşe yönelik bilgiler.
@@ -1800,6 +1875,45 @@ class AutofillSetupApi {
       isNullValid: false,
     );
     return pigeonVar_replyValue! as bool;
+  }
+
+  /// Önerilmeyen uygulamalar, adlarına göre sıralı.
+  Future<List<BlockedApp>> blockedApps() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.keykey.AutofillSetupApi.blockedApps$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return (pigeonVar_replyValue! as List<Object?>).cast<BlockedApp>();
+  }
+
+  /// Uygulamayı listeden çıkarır; KeyKey orada yine önerir.
+  Future<void> unblockApp(String packageName) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.keykey.AutofillSetupApi.unblockApp$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[packageName],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
   }
 }
 
