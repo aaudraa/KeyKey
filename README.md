@@ -7,6 +7,7 @@
 **Android ve Windows için hesapsız, sunucusuz, açık kaynak parola yöneticisi ve 2FA doğrulayıcı.**
 
 [![CI](https://github.com/aaudraa/KeyKey/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/aaudraa/KeyKey/actions/workflows/ci.yml)
+[![Son sürüm](https://img.shields.io/github/v/release/aaudraa/KeyKey?label=s%C3%BCr%C3%BCm)](https://github.com/aaudraa/KeyKey/releases/latest)
 ![Android 11 ve üstü](https://img.shields.io/badge/Android-11%2B-3DDC84?logo=android&logoColor=white)
 [![Windows 11](https://img.shields.io/badge/Windows-11-0078D4?logo=windows11&logoColor=white)](https://apps.microsoft.com/detail/9N6RL9152D21)
 [![Lisans: GPL-3.0](https://img.shields.io/badge/lisans-GPL--3.0-blue)](LICENSE)
@@ -20,14 +21,16 @@
 
 </div>
 
-> [!IMPORTANT]
-> KeyKey bağımsız bir güvenlik denetiminden geçmedi. Kodun en kritik bölümleri (şifreleme, kilit, senkron, yedek ve otomatik doldurma) çok ajanlı bir yapay zekâ incelemesinden geçirildi ve bulgular düzeltildi. Şifreli yedeğini düzenli al ve telefonun dışında da sakla.
-
 ## Neden KeyKey?
 
-- **Verilerin sende kalır.** KeyKey'in sunucusu ve hesabı yok; her şey telefonunda ve bilgisayarında şifreli olarak durur.
-- **Parolaların şifresiz hiçbir yere gitmez.** İnternete yalnızca senin açtığın özellikler çıkar: sızıntı kontrolüne parola özetinin ilk 5 karakteri gider; isteğe bağlı senkron, kasanı kendi Google Drive'ın ya da kendi WebDAV sunucun (Nextcloud, ownCloud…) üzerinden ana parolanla uçtan uca şifreli eşitler; isteğe bağlı site doğrulaması, otomatik doldurmada uygulamanın sitesinin `assetlinks.json` dosyasını okur. Ağ kodu beş dosyada durur (sızıntı kontrolü, WebDAV, Google Drive, Windows'ta Google girişi, site doğrulaması); dışına çıkmadığı her derlemede otomatik olarak denetlenir.
-- **Yedeğin senin kontrolünde.** Şifreli yedeği istediğin klasöre elle ya da otomatik olarak alırsın.
+- **Verilerin sende kalır.** KeyKey'in sunucusu da hesabı da yok. Kasan telefonunda ve bilgisayarında şifreli durur.
+- **Parolaların şifresiz hiçbir yere gitmez.** KeyKey internete yalnızca senin açtığın özellikler için çıkar:
+  - **Sızıntı kontrolü:** parola özetinin yalnızca ilk 5 karakteri gider.
+  - **Senkron:** kasan, kendi Google Drive'ın ya da kendi WebDAV sunucun (Nextcloud, ownCloud…) üzerinden ana parolanla uçtan uca şifreli eşitlenir.
+  - **Site doğrulaması:** otomatik doldurmada uygulamanın sitesindeki `assetlinks.json` okunur.
+
+  Ağ kodu beş dosyada durur; dışına çıkmadığı her derlemede otomatik olarak denetlenir.
+- **Yedeğin senin elinde.** Şifreli yedeği istediğin klasöre elle ya da otomatik olarak alırsın.
 - **Kodu açık.** Uygulamanın ne yaptığını herkes inceleyebilir.
 
 ## Özellikler
@@ -40,59 +43,63 @@
 | **2FA doğrulama** | TOTP, HOTP ve Steam Guard kodları; QR ile ekleme; Google Authenticator, Aegis ve 2FAS'tan aktarım; kodları göstermek için isteğe bağlı ek onay |
 | **Otomatik doldurma** | Android uygulamalarında ve tarayıcılarda parola doldurma ve kaydetme, ödeme formlarında kart doldurma; uygulamalar imza sertifikasıyla eşleşir, şüpheli durumlarda uyarı verilir |
 | **Passkey** | Android 14 ve üstünde passkey sağlayıcısı: sitelerde ve uygulamalarda passkey oluşturma ve onunla giriş; passkey'ler kasada şifreli, yedek ve senkronla taşınır; Bitwarden ve KeePassXC'den içe aktarma |
-| **Kilit** | Ana parola, parmak iziyle ya da Windows Hello ile açma, kurtarma anahtarı; otomatik kilitlenme ve arka planda kilitlenme süresi |
-| **Yedekleme** | Şifreli yedek, otomatik yedek ve geri yükleme; Bitwarden, Chrome, Firefox ve KeePassXC'den içe aktarma, KeePass dosyalarını (`.kdbx`) doğrudan açma; başka bir parola yöneticisine geçmek için şifresiz dışa aktarma (CSV ya da JSON) |
-| **Senkron** | Kendi Google Drive'ın ya da kendi WebDAV sunucun üzerinden telefonlar ve bilgisayarlar arasında uçtan uca şifreli eşitleme; yeni cihazı senkrondan kurma, başka kasası olan cihazı katma |
+| **Kilit** | Ana parola, parmak izi ya da Windows Hello ile açma, kurtarma anahtarı; otomatik kilitlenme ve arka planda kilitlenme süresi |
+| **Yedek ve aktarım** | Şifreli yedek, otomatik yedek ve geri yükleme; Bitwarden, Chrome, Firefox ve KeePassXC'den içe aktarma, KeePass dosyalarını (`.kdbx`) doğrudan açma; başka bir parola yöneticisine geçmek için şifresiz dışa aktarma (CSV ya da JSON) |
+| **Senkron** | Kendi Google Drive'ın ya da WebDAV sunucun üzerinden telefonlar ve bilgisayarlar arasında uçtan uca şifreli eşitleme; yeni cihazı senkrondan kurma, başka kasası olan cihazı katma; bir cihazı listeden kaldırma ya da senkronu bütün cihazlarda kapatma, istenirse kaybolan cihazın verilerini uzaktan silme |
 | **Windows** | Aynı kasa bilgisayarda: Windows'un kendi görünümünde menü, liste ve ayrıntı yan yana; Windows Hello, pano geçmişine girmeyen kopyalama, ekran görüntüsü engeli, klavye kısayolları, panodan QR okuma (otomatik doldurma yok) |
-| **Görünüm** | Yüzen cam menü, açık, koyu ya da sistem teması; Türkçe ve İngilizce |
+| **Görünüm** | Yüzen cam menü; açık, koyu ya da sistem teması; Türkçe ve İngilizce |
 
 ## Kurulum
 
-KeyKey Android 11 ve üstünde çalışır ve Google Play'den kurulur. Play'deki bağlantı, uygulama yayına girince burada olacak.
+**Android 11 ve üstü:** KeyKey yalnızca Google Play'den dağıtılır. Uygulama şu an kapalı testte; herkese açılınca Play bağlantısı burada olacak.
 
-**Windows 11 (1.15.0'dan):** [Microsoft Store'dan](https://apps.microsoft.com/detail/9N6RL9152D21) (önerilen, kendiliğinden güncellenir) ya da [yayınlar](https://github.com/aaudraa/KeyKey/releases) sayfasındaki `KeyKey-<sürüm>-windows-x64-kurulum.exe` ile. Kurucu imzasız olduğu için Windows SmartScreen uyarır: **Ek bilgi** → **Yine de çalıştır**; önce dosyayı yayın notundaki SHA-256 özetiyle karşılaştır (`Get-FileHash`). Ayrıntılar [kılavuzun Windows bölümünde](resources/docs/kullanim.md#windows).
+**Windows 11:**
+
+- **[Microsoft Store](https://apps.microsoft.com/detail/9N6RL9152D21)** (önerilen): Microsoft imzalar, güncellemeler kendiliğinden gelir.
+- **GitHub kurucusu:** [yayınlar](https://github.com/aaudraa/KeyKey/releases/latest) sayfasındaki `KeyKey-<sürüm>-windows-x64-kurulum.exe`. Yönetici izni istemez. İmzasız olduğu için Windows SmartScreen uyarır: **Ek bilgi** → **Yine de çalıştır**. Önce dosyayı yayın notundaki SHA-256 özetiyle karşılaştır: `Get-FileHash .\KeyKey-<sürüm>-windows-x64-kurulum.exe`.
 
 <img src="resources/microsoft-store/ekran-goruntuleri/01-kasa-tr.png" width="760" alt="Windows'ta KeyKey: solda menü, ortada kasa, sağda seçilen kaydın ayrıntısı">
 
-İlk kasa, otomatik doldurma, 2FA, yedekleme ve bilinen sınırlar ekran görüntüleriyle [kullanım kılavuzunda](resources/docs/kullanim.md).
+İlk kasa, otomatik doldurma, 2FA, yedek, senkron ve bilinen sınırlar ekran görüntüleriyle [kullanım kılavuzunda](resources/docs/kullanim.md).
 
 ## Güvenlik yaklaşımı
 
-- Kasanın şifrelemesi için kendi kriptografimizi yazmıyoruz; denenmiş [libsodium](https://libsodium.org) kütüphanesini kullanıyoruz.
-- Ana parolandan anahtar türetmek için **Argon2id**, verileri şifrelemek için **XChaCha20-Poly1305** kullanılıyor.
-- 2FA kodları (TOTP, HOTP) ve başka uygulamaların şifreli dışa aktarmalarını açmak için gereken birkaç standart algoritmayı biz uyguluyoruz; hepsi RFC test vektörleriyle doğrulanıyor.
-- Ana parola hiçbir yerde saklanmaz. Onu ve kurtarma anahtarını birlikte kaybedersen verilerin geri getirilemez; bunu yapabilecek bir sunucu ya da arka kapı yok. Senkron sunucusu da yalnızca şifreli dosya görür.
-- KeyKey hiçbir veri toplamaz ([gizlilik bildirimi](https://aaudraa.github.io/KeyKey/gizlilik/)).
+- **Kendi kriptografimizi yazmıyoruz.** Kasa denenmiş [libsodium](https://libsodium.org) kütüphanesiyle şifrelenir: ana paroladan anahtar türetmek için **Argon2id**, verileri şifrelemek için **XChaCha20-Poly1305**.
+- **Standart algoritmalar test vektörleriyle doğrulanır.** 2FA kodları (TOTP, HOTP) ve başka uygulamaların şifreli dışa aktarmalarını açmak için gereken birkaç algoritmayı biz uyguluyoruz; hepsi RFC test vektörleriyle sınanır.
+- **Arka kapı yok.** Ana parola hiçbir yerde saklanmaz. Onu ve kurtarma anahtarını birlikte kaybedersen verilerin geri getirilemez. Senkron sunucusu da yalnızca şifreli dosya görür.
+- **Veri toplanmaz.** KeyKey'de analitik, reklam ya da hata raporlama yok ([gizlilik bildirimi](https://aaudraa.github.io/KeyKey/gizlilik/)).
 
-Neyin korunduğu ve neyin korunmadığı [güvenlik tasarımı belgesinin](resources/docs/guvenlik-tasarimi.md) "Tehdit modeli" ve "Bilinen sınırlar" bölümlerinde. Projenin OWASP MASVS'e göre yaptığı kendi denetimi [denetim belgesinde](resources/docs/guvenlik-denetimi.md).
+Neyin korunduğu ve neyin korunmadığı, [güvenlik tasarımı belgesinin](resources/docs/guvenlik-tasarimi.md) "Tehdit modeli" ve "Bilinen sınırlar" bölümlerinde. Projenin OWASP MASVS'e göre yaptığı kendi denetimi [denetim belgesinde](resources/docs/guvenlik-denetimi.md).
 
-Bir güvenlik açığı bulursan lütfen [güvenlik politikasındaki](.github/SECURITY.md) adımları izle, herkese açık issue açma.
+Bir güvenlik açığı bulursan lütfen [güvenlik politikasındaki](.github/SECURITY.md) adımları izle; herkese açık issue açma.
 
 ## Proje hakkında
 
-KeyKey'in kodunun büyük kısmı bir yapay zekâ kodlama asistanıyla yazıldı; yönü ve kararları proje sahibi belirledi, uygulamayı kendi telefonunda kullanarak denedi. Bu yüzden testlere, belgelenmiş kararlara ve dışarıdan incelemeye ayrıca önem veriliyor:
+KeyKey'in kodunun büyük kısmı bir yapay zekâ kodlama asistanıyla yazıldı. Yönü ve kararları proje sahibi belirledi, uygulamayı kendi telefonunda ve bilgisayarında kullanarak denedi. KeyKey bağımsız bir güvenlik denetiminden geçmedi; en kritik bölümleri (şifreleme, kilit, senkron, yedek, otomatik doldurma) çok ajanlı bir yapay zekâ incelemesinden geçti ve bulgular düzeltildi. Bu yüzden testlere, belgelenmiş kararlara ve dışarıdan incelemeye ayrıca önem veriliyor:
 
-- 2900'ü aşkın Dart birim testi ve Kotlin testleri her değişiklikte CI'da koşuyor; emülatör testleri her fazın sonunda çalıştırılıyor.
-- CI her değişiklikte gizli bilgi taraması ve APK güvenlik denetimi yapıyor; yayın zinciri her hafta ve yayın dosyalarına dokunan her değişiklikte tek kullanımlık bir anahtarla baştan sona deneniyor.
-- Her kararın gerekçesi [yol haritasında](resources/yol-haritasi.md) yazılı. İnceleme ve geri bildirim için [issue'lar](https://github.com/aaudraa/KeyKey/issues) açık.
+- **Testler:** 3000'i aşkın Dart testi ve Kotlin testleri her değişiklikte CI'da koşuyor; emülatör ve cihaz testleri her fazın sonunda Android 11 ve 17'de çalıştırılıyor.
+- **Denetimler:** CI her değişiklikte gizli bilgi taraması ve APK güvenlik denetimi yapıyor. Yayın zinciri her hafta ve yayın dosyalarına dokunan her değişiklikte, tek kullanımlık bir anahtarla baştan sona deneniyor.
+- **Kararlar:** Her kararın gerekçesi [yol haritasında](resources/yol-haritasi.md) yazılı. İnceleme ve geri bildirim için [issue'lar](https://github.com/aaudraa/KeyKey/issues) açık.
 
 | Belge | İçerik |
 |---|---|
-| [Kullanım kılavuzu](resources/docs/kullanim.md) | Kurulumdan yedeklemeye adım adım, ekran görüntüleriyle |
+| [Kullanım kılavuzu](resources/docs/kullanim.md) | Kurulumdan yedeğe adım adım, ekran görüntüleriyle |
 | [Güvenlik tasarımı](resources/docs/guvenlik-tasarimi.md) | Tehdit modeli, anahtar hiyerarşisi, bilinen sınırlar |
 | [Güvenlik denetimi](resources/docs/guvenlik-denetimi.md) | OWASP MASVS'e göre kendi denetimimiz |
 | [Senkron](resources/docs/senkron.md) | Senkronun tasarımı: dosyalar, birleştirme, çakışmalar |
-| [Yayın](resources/docs/yayin.md) | Anahtarlar, sürüm numarası, Google Play'e yükleme |
+| [Senkronu durdurmak](resources/docs/senkron-durdurma.md) | Kaldır, bütün cihazlarda kapatma ve uzaktan silme |
+| [Windows sürümü](resources/docs/windows.md) | Bilgisayardaki kasa, Windows Hello, dağıtım |
+| [Yayın](resources/docs/yayin.md) | Anahtarlar, sürüm numarası, Google Play ve Microsoft Store |
 | [Bağımlılıklar](resources/docs/bagimliliklar.md) | Kullanılan paketler, lisanslar, derlemede indirilenler |
 | [Değişiklik günlüğü](resources/CHANGELOG.md) | Sürümlerde ne değişti |
 | [Yol haritası](resources/yol-haritasi.md) | Fazlar, kararlar, sıradaki işler |
 
 ## Geliştirme
 
-[Flutter](https://flutter.dev) ve Dart; Android'e özgü bölümler için Kotlin, Windows'a özgü bölümler için C++. Kasa, kaynaktan derlenen SQLite üstünde kayıt kayıt şifreli tutulur. Proje fazlar hâlinde ilerliyor ve her fazın kendi dalı var; çalışma düzeni [yol haritasında](resources/yol-haritasi.md#çalışma-düzeni), katkı kuralları [katkı rehberinde](.github/CONTRIBUTING.md).
+[Flutter](https://flutter.dev) ve Dart; Android'e özgü bölümler için Kotlin, Windows'a özgü bölümler için C++. Kasa, kaynaktan derlenen SQLite üstünde kayıt kayıt şifreli tutulur. Proje fazlar hâlinde ilerler ve her fazın kendi dalı vardır. Çalışma düzeni [yol haritasında](resources/yol-haritasi.md#çalışma-düzeni), katkı kuralları [katkı rehberinde](.github/CONTRIBUTING.md).
 
 <details>
-<summary><b>Windows'ta kurulum</b></summary>
+<summary><b>Windows'ta geliştirme ortamı</b></summary>
 
 1. [Flutter](https://docs.flutter.dev/get-started) ve Android Studio'yu kur.
 2. [Git for Windows](https://git-scm.com/install/windows) kurup `C:\Program Files\Git\bin` klasörünü PATH'e ekle.
@@ -112,17 +119,18 @@ flutter test integration_test -d <emülatör>
 bash resources/scripts/all-device-tests.sh <emülatör>
 ```
 
-Repoyu `C:\KeyKey` gibi kısa bir yola klonla. Uzun yollarda libsodium derlemesi hata verebiliyor. Ayrıntılar yol haritasının [Geliştirme ortamı](resources/yol-haritasi.md#geliştirme-ortamı) bölümünde.
+Repoyu `C:\KeyKey` gibi kısa bir yola klonla; uzun yollarda libsodium derlemesi hata verebiliyor. Ayrıntılar yol haritasının [Geliştirme ortamı](resources/yol-haritasi.md#geliştirme-ortamı) bölümünde.
 
 </details>
 
 ## In English
 
-KeyKey is an open-source password manager and 2FA authenticator for Android 11+ and, from 1.15.0, Windows 11, with no account and no server. The vault stays encrypted on your device (libsodium: Argon2id and XChaCha20-Poly1305). Optional end-to-end encrypted sync goes through your own Google Drive or your own WebDAV server (Nextcloud, ownCloud…). The app is available in English and Turkish; the project's documents are in Turkish. KeyKey is distributed on Google Play; the Windows version on the [Microsoft Store](https://apps.microsoft.com/detail/9N6RL9152D21) and as an unsigned installer in GitHub releases (check its SHA-256 against the release notes; SmartScreen: "More info" → "Run anyway").
+KeyKey is an open-source password manager and 2FA authenticator for Android 11+ and Windows 11, with no account and no server. The vault stays encrypted on your device (libsodium: Argon2id and XChaCha20-Poly1305). Optional end-to-end encrypted sync goes through your own Google Drive or your own WebDAV server (Nextcloud, ownCloud…); you can remove a device or turn sync off everywhere, and optionally erase a lost device's data remotely. The app is available in English and Turkish; the project's documents are in Turkish.
 
-- A home screen with vault health, recent items and 2FA codes; password vault, bank cards and secure notes in one Vault tab, TOTP/HOTP/Steam codes, autofill for apps and browsers, a passkey provider (Android 14+), encrypted and automatic backups, imports from Bitwarden, Chrome, Firefox, KeePassXC, KeePass (.kdbx) files, Google Authenticator, Aegis and 2FAS.
-- Most of the code was written with an AI coding assistant; the owner set the direction and tested it on their own phone. It has not had an independent security audit. Its most critical parts (crypto, lock, sync, backup, autofill) went through a multi-agent AI review, and the findings were fixed.
-- English documents: [security design summary](resources/docs/security-summary.md), [privacy policy](https://aaudraa.github.io/KeyKey/privacy/), [terms of use](https://aaudraa.github.io/KeyKey/terms/) and [security policy](.github/SECURITY.md#security-policy).
+- **Features:** a home screen with vault health, recent items and 2FA codes; passwords, bank cards and secure notes in one Vault tab; TOTP/HOTP/Steam codes; autofill for apps and browsers; a passkey provider (Android 14+); encrypted and automatic backups; imports from Bitwarden, Chrome, Firefox, KeePassXC, KeePass (.kdbx) files, Google Authenticator, Aegis and 2FAS.
+- **Get it:** Android on Google Play (in closed testing for now). Windows on the [Microsoft Store](https://apps.microsoft.com/detail/9N6RL9152D21), or as an unsigned installer in [GitHub releases](https://github.com/aaudraa/KeyKey/releases/latest) (check its SHA-256 against the release notes; SmartScreen: "More info" → "Run anyway").
+- **About:** most of the code was written with an AI coding assistant; the owner set the direction and tested it on their own phone and computer. KeyKey has not had an independent security audit. Its most critical parts (crypto, lock, sync, backup, autofill) went through a multi-agent AI review, and the findings were fixed.
+- **English documents:** [security design summary](resources/docs/security-summary.md), [privacy policy](https://aaudraa.github.io/KeyKey/privacy/), [terms of use](https://aaudraa.github.io/KeyKey/terms/) and [security policy](.github/SECURITY.md#security-policy).
 
 ## Lisans
 

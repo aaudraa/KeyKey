@@ -87,3 +87,32 @@ abstract final class KkMotion {
 /// Sürekli hareketleri (kilit ekranındaki kayan lekeler, süzülen simge)
 /// açar. Testler kare beklemeden bitsin diye `false` verir.
 final ambientMotionProvider = Provider<bool>((_) => true);
+
+/// Boyut değişimini canlandıran [AnimatedSize]; süre sıfırsa (animasyonlar
+/// kapalı) çocuğu olduğu gibi çizer. Sıfır süreli `AnimatedSize`, çocuğu
+/// büyüyünce kendi yerleşimi sırasında kendini yeniden kirletir ve
+/// Flutter'ın çerçeve doğrulaması düşer (#21).
+class KkAnimatedSize extends StatelessWidget {
+  const new({
+    required this.duration,
+    required this.child,
+    this.curve = Curves.linear,
+    this.alignment = Alignment.center,
+    super.key,
+  });
+
+  final Duration duration;
+  final Curve curve;
+  final AlignmentGeometry alignment;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => duration == Duration.zero
+      ? child
+      : AnimatedSize(
+          duration: duration,
+          curve: curve,
+          alignment: alignment,
+          child: child,
+        );
+}

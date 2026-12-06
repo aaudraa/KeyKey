@@ -301,7 +301,7 @@ class _AddPanelState extends State<AddPanel> {
       borderRadius: const BorderRadius.all(Radius.circular(AddPanel.radius)),
       child: Material(
         type: MaterialType.transparency,
-        child: AnimatedSize(
+        child: KkAnimatedSize(
           duration: KkMotion.of(context, KkMotion.base),
           curve: Curves.easeOutCubic,
           alignment: Alignment.bottomCenter,

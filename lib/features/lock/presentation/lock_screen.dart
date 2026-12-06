@@ -16,6 +16,7 @@ import 'package:keykey/app/ui/kk_shake.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/core/vault/biometric_bridge.dart';
 import 'package:keykey/core/vault/vault_service.dart';
+import 'package:keykey/features/lock/application/lock_notice.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/lock/presentation/biometric_words.dart';
 import 'package:keykey/features/lock/presentation/lock_dial.dart';
@@ -283,9 +284,12 @@ class _LockScreenState extends ConsumerState<LockScreen> {
     final waiting = _wait > Duration.zero;
     // Bekleme süresi açıklamanın yerinde yazar; klavye açıkken de görünür.
     final showLine = waiting || !keyboard;
+    final notice = ref.watch(lockNoticeProvider);
     final line = Text(
       waiting
           ? l10n.lockWait(formatWait(_wait))
+          : notice
+          ? l10n.lockSyncFailed
           : widget.subtitle ?? l10n.lockWelcomeBody,
       textAlign: TextAlign.center,
       style: theme.textTheme.bodyMedium?.copyWith(

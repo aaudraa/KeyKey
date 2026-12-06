@@ -223,6 +223,7 @@
     "description": "Lock screen (lockWelcome)."
   },
   "lockWelcomeBody": "Enter your master password to open your vault.",
+  "lockSyncFailed": "The vault was locked because sync couldn't finish a task.",
   "@lockWelcomeBody": {
     "description": "Lock screen (lockWelcomeBody)."
   },
@@ -3182,7 +3183,7 @@
       }
     }
   },
-  "syncRemoveBody": "That device turns off sync at its next sync and its file is deleted from the server. It does not stop unless it opens its vault and goes online; to stop it for certain, remove KeyKey's access in your Google account or revoke that device's app password on the server.",
+  "syncRemoveBody": "That device turns off sync at its next sync and its file is deleted from the server. It does not stop unless it opens its vault and goes online; to stop it for certain, remove KeyKey's access in your Google account or revoke that device's app password on the server. KeyKey cannot reach copies in the server's file history or trash.",
   "@syncRemoveBody": {
     "description": "Body of the remove-phone sheet."
   },

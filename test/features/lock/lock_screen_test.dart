@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keykey/core/vault/biometric_bridge.dart';
+import 'package:keykey/features/lock/application/lock_notice.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/lock/presentation/lock_dial.dart';
 import 'package:sodium/sodium_sumo.dart';
@@ -33,6 +35,23 @@ void main() {
     expect(
       tester.getRect(find.byType(LockDial)).bottom,
       lessThan(tester.getRect(find.byType(TextField)).top),
+    );
+  });
+
+  // Senkronun istediği silme yapılamayınca kasa kilitli kalır; ekran nedenini
+  // söyler ama silmeyi anmaz (ekranı bakan kasanın sahibi olmayabilir).
+  testWidgets('senkron yüzünden kilitlenince nedeni yazıyor', (tester) async {
+    await pumpLocked(tester);
+    expect(find.text('Kasanı açmak için ana parolanı gir.'), findsOneWidget);
+
+    ProviderScope.containerOf(tester.element(find.byType(LockDial)))
+        .read(lockNoticeProvider.notifier)
+        .show();
+    await tester.pump();
+
+    expect(
+      find.text('Senkron bir işlemi bitiremediği için kasa kilitlendi.'),
+      findsOneWidget,
     );
   });
 

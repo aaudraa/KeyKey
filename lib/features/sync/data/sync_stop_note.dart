@@ -130,6 +130,9 @@ final class SyncStopNoteCipher {
   Uint8List _associatedData(String fileName) =>
       buildAssociatedData([context, _vaultId, fileName]);
 
+  /// `DateTime`'ın taşıyabildiği aralık (±10^8 gün); dışı RangeError verir.
+  static bool _inRange(int ms) => ms.abs() <= 8640000000000000;
+
   static SyncStopNote? _parse(Object? json) {
     if (json is! Map<String, Object?>) return null;
     final by = json['by'];
@@ -142,13 +145,18 @@ final class SyncStopNoteCipher {
         !SyncInfo.devicePattern.hasMatch(by) ||
         (byName != null && byName is! String) ||
         at is! int ||
+        !_inRange(at) ||
         wipe is! bool ||
         targets is! Map<String, Object?>) {
       return null;
     }
     final parsed = <String, DateTime>{};
     for (final MapEntry(:key, :value) in targets.entries) {
-      if (!SyncInfo.devicePattern.hasMatch(key) || value is! int) return null;
+      if (!SyncInfo.devicePattern.hasMatch(key) ||
+          value is! int ||
+          !_inRange(value)) {
+        return null;
+      }
       parsed[key] = DateTime.fromMillisecondsSinceEpoch(value);
     }
     return SyncStopNote(

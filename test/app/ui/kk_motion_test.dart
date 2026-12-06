@@ -1,4 +1,4 @@
-import 'package:flutter/animation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keykey/app/ui/kk_motion.dart';
 
@@ -34,5 +34,48 @@ void main() {
     ]) {
       expect(d.inMilliseconds, inInclusiveRange(150, 450));
     }
+  });
+
+  // Animasyonlar kapalıyken süre sıfır: AnimatedSize yerine çocuğun kendisi
+  // çizilir; büyüyen çocuk hata vermez, boyut hemen yeni boyuttur (#21).
+  testWidgets('KkAnimatedSize süre sıfırken çocuğu doğrudan çiziyor', (
+    tester,
+  ) async {
+    var tall = false;
+    late StateSetter update;
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: Align(
+          alignment: Alignment.topLeft,
+          child: StatefulBuilder(
+            builder: (context, setState) {
+              update = setState;
+              return KkAnimatedSize(
+                duration: Duration.zero,
+                child: SizedBox(width: 10, height: tall ? 100 : 10),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+    expect(find.byType(AnimatedSize), findsNothing);
+    update(() => tall = true);
+    await tester.pump();
+    expect(tester.getSize(find.byType(KkAnimatedSize)).height, 100);
+  });
+
+  testWidgets('KkAnimatedSize süre varken canlandırıyor', (tester) async {
+    await tester.pumpWidget(
+      const Directionality(
+        textDirection: TextDirection.ltr,
+        child: KkAnimatedSize(
+          duration: KkMotion.base,
+          child: SizedBox(width: 10, height: 10),
+        ),
+      ),
+    );
+    expect(find.byType(AnimatedSize), findsOneWidget);
   });
 }

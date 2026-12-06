@@ -50,6 +50,10 @@
   "lockTitle": "KeyKey kilitli",
   "lockWelcome": "Tekrar hoş geldin",
   "lockWelcomeBody": "Kasanı açmak için ana parolanı gir.",
+  "lockSyncFailed": "Senkron bir işlemi bitiremediği için kasa kilitlendi.",
+  "@lockSyncFailed": {
+    "description": "Kilit ekranında karşılamanın altındaki satır: başka cihazın istediği bir senkron işlemi (kasanın silinmesi) yapılamadığı için kasa kilitlendi. Silmeyi anmaz."
+  },
   "lockOpenVault": "Kasayı aç",
   "recoveryWarningTitle": "Önemli",
   "lockPasswordLabel": "Ana parola",
@@ -825,7 +829,7 @@
   "syncUnknownPhone": "Cihaz",
   "syncRemove": "Kaldır",
   "syncRemoveTitle": "{device} kaldırılsın mı?",
-  "syncRemoveBody": "Bu cihaz bir sonraki eşitlemesinde senkronu kapatır ve dosyası sunucudan silinir. Cihaz kasasını açıp internete bağlanmazsa durmaz; kesin durdurmak için Google hesabından KeyKey'in iznini kaldır ya da sunucuda o cihazın uygulama parolasını iptal et.",
+  "syncRemoveBody": "Bu cihaz bir sonraki eşitlemesinde senkronu kapatır ve dosyası sunucudan silinir. Cihaz kasasını açıp internete bağlanmazsa durmaz; kesin durdurmak için Google hesabından KeyKey'in iznini kaldır ya da sunucuda o cihazın uygulama parolasını iptal et. Sunucunun dosya geçmişindeki ve çöp kutusundaki kopyalara KeyKey erişemez.",
   "syncRemoved": "Cihaz kaldırıldı",
   "syncTurnOff": "Senkronu kapat",
   "syncTurnOffTitle": "Senkron kapatılsın mı?",

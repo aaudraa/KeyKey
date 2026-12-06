@@ -982,6 +982,38 @@ void main() {
         },
       );
 
+      // Hepsi notunun karşılamadığı bekleyen bir silme isteği kaybolmasın:
+      // "koru" ile kapatılırken Kaldır+sil notu klasörde kalır.
+      test('koru ile kapatırken bekleyen sil notu kalıyor', () async {
+        await a.service.removeDevice(
+          a.session,
+          a.settings,
+          'b2c3d4',
+          wipe: true,
+        );
+
+        await a.service.closeEverywhere(a.session, a.settings, wipe: false);
+
+        expect(
+          folder.files.keys,
+          unorderedEquals([SyncStopNote.allFileName, bNote]),
+        );
+        expect(openNote(bNote)!.wipe, isTrue);
+      });
+
+      test('sil ile kapatırken bekleyen notlar siliniyor', () async {
+        await a.service.removeDevice(
+          a.session,
+          a.settings,
+          'b2c3d4',
+          wipe: true,
+        );
+
+        await a.service.closeEverywhere(a.session, a.settings, wipe: true);
+
+        expect(folder.files.keys, [SyncStopNote.allFileName]);
+      });
+
       test('kapatan cihaz hedeflerde yok', () async {
         await a.service.closeEverywhere(a.session, a.settings, wipe: true);
         expect(
@@ -1216,6 +1248,26 @@ void main() {
       putNote(bNote, wipe: true);
       await expectLater(b.sync(), stops(wipe: true));
     });
+
+    // İki not da geçerliyse silme isteyen uygulanır; koru diyen eski bir
+    // Kaldır notu sonraki "hepsini sil"i gölgelemez.
+    test(
+      'koru diyen kendi notu, sil diyen hepsi notunu gölgelemiyor',
+      () async {
+        putNote(bNote);
+        putNote(SyncStopNote.allFileName, wipe: true);
+        await expectLater(b.sync(), stops(wipe: true));
+      },
+    );
+
+    test(
+      'sil diyen kendi notu, koru diyen hepsi notunda da uygulanıyor',
+      () async {
+        putNote(bNote, wipe: true);
+        putNote(SyncStopNote.allFileName);
+        await expectLater(b.sync(), stops(wipe: true));
+      },
+    );
 
     test('hedeflerde olmayan cihaz hepsi notunda yalnızca duruyor', () async {
       putNote(SyncStopNote.allFileName, wipe: true, targets: {});

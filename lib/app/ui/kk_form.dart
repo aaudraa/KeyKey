@@ -141,7 +141,7 @@ class _KkMoreOptionsState extends State<KkMoreOptions> {
             ),
           ),
         ),
-        AnimatedSize(
+        KkAnimatedSize(
           duration: duration,
           curve: Curves.easeOutCubic,
           alignment: Alignment.topCenter,

@@ -6,6 +6,7 @@ import 'package:keykey/core/platform/drive_auth.dart';
 import 'package:keykey/core/vault/vault_session.dart';
 import 'package:keykey/features/authenticator/application/otps_controller.dart';
 import 'package:keykey/features/backup/application/auto_backup_controller.dart';
+import 'package:keykey/features/lock/application/lock_notice.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/onboarding/application/remote_wipe_notice_controller.dart';
 import 'package:keykey/features/settings/application/settings_controller.dart';
@@ -380,6 +381,8 @@ class SyncController extends Notifier<SyncStatus> {
       await ref.read(vaultControllerProvider.notifier).erase();
     } on Exception {
       await notice.dismiss();
+      // Silme önce oturumu kapattı; kilit ekranı nedenini söylesin.
+      if (ref.mounted) ref.read(lockNoticeProvider.notifier).show();
       return;
     }
     await service.leaveFolder(sync);

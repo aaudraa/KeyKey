@@ -2,6 +2,16 @@
 
 KeyKey'deki kullanıcıya görünen değişiklikler. Sürüm numaraları [anlamsal sürümlemeye](https://semver.org/lang/tr/) uyar. Yayımlanmamış değişiklikler "Yayımlanmamış" başlığı altında birikir; yayında başlık sürümün adını alır ([yayın](docs/yayin.md)).
 
+## Yayımlanmamış
+
+### Düzeltilenler
+
+- **Uzaktan silme:** bir cihaza önce "koru", sonra "Bütün cihazlarda kapat" ile "sil" denirse cihaz yine yalnızca duruyordu; artık iki nottan silme isteyeni uygulanır. "Bütün cihazlarda kapat" ve "koru" ise bekleyen bir Kaldır ve sil isteğini artık silmiyor.
+- **Uzaktan silme:** silme yapılamayınca kasa açıklamasız kilitleniyordu; kilit ekranı artık senkronun bir işlemi bitiremediğini söylüyor. Silme yarıda kesildiyse "başka bir cihazdan silindi" bilgisi artık yanlışlıkla kalmıyor.
+- **Senkron:** bozuk zamanlı bir "dur" notu her eşitlemeyi düşürebiliyordu; artık yok sayılıyor.
+- **Kaldır** penceresi, sunucunun dosya geçmişindeki ve çöp kutusundaki kopyalara KeyKey'in erişemediğini yine söylüyor.
+- **Animasyonları kaldır** açıkken "Daha fazla seçenek" ve ekleme paneli açılıp kapanırken çizim hatası oluşabiliyordu.
+
 ## 1.17.0
 
 ### Yeni
