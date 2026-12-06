@@ -93,19 +93,21 @@ Aşağıdakilerden biri olan kutu hiçbir zaman giriş, parola ya da kart alanı
 
 ### 3. Tek başına duran kutu ancak güçlü kanıtla
 
-Aynı çerçevede parola ya da yeni parola kutusu yoksa bir kutu yalnızca şu durumlarda kullanıcı adı sayılır:
+Kanıt ikiye ayrılır:
 
-- geliştirici ipucu kullanıcı adı ya da e-posta diyor (`username`, `emailAddress`, `newUsername`...);
-- klavye türü e-posta (`TYPE_TEXT_VARIATION_EMAIL_ADDRESS`, `WEB_EMAIL_ADDRESS`);
-- web'de `type="email"` ya da `autocomplete` `username`/`email`.
+- **Güçlü:** geliştiricinin autofill ipucu; parola ya da e-posta giriş türü (`inputType`, HTML `type`); HTML `autocomplete`; kutunun **kimliğinde** geçen sözcük (Android'de `idEntry`, web'de `name` ve `id`). Kimliği geliştirici koyar ve uygulamanın diline ya da ekrandaki insanların adlarına göre değişmez.
+- **Zayıf:** yalnızca **görünen yazıda** geçen sözcük (Android'de ipucu yazısı, web'de `placeholder`). Bu yazı uygulamanın dilinde ve içinde başka insanların adları olabilir; TikTok'taki yanlış karar buradan geldi.
 
-Sözcükle tahmin ("kullanıcı", "e-posta", "TC kimlik"...) ve "parolanın hemen önündeki metin kutusu" tahmini yalnızca ekranda parola kutusu varken kullanılır. Bedeli: ipucu vermeyen ve e-posta klavyesi kullanmayan bir uygulamanın iki adımlı girişinin ilk adımında öneri çıkmaz. Parola adımında yine çıkar; kullanıcı adı KeyKey'den kopyalanabilir.
+Zayıf kanıtla bulunan kullanıcı adı, parola ve yeni parola ancak aynı çerçevede güçlü kanıtlı bir parola ya da yeni parola kutusu varsa kalır. "Parolanın hemen önündeki metin kutusu" tahmini de yalnızca böyle bir parola kutusu varken yapılır. Güçlü kanıtlı tek bir kullanıcı adı kutusu (iki adımlı girişin ilk adımı) bugünkü gibi öneri alır.
+
+Bedeli: kimliği ve ipucu olmayan, e-posta klavyesi kullanmayan bir uygulamanın iki adımlı girişinin ilk adımında öneri çıkmaz; o adımdaki kullanıcı adı kaydetmeye de taşınmaz, kaydetme ekranında elle yazılır. Parola adımında öneri yine çıkar.
 
 ### 4. Sözcükler kelime olarak aranır
 
 - Kimlik ve ipucu yazısı kelimelere bölünür (`_`, `-`, `.`, boşluk, büyük harf geçişleri). Bir sözcük ancak bir kelimenin başında tutar: "şifreniz" "şifre"yi tutar, "kullanicilar_listesi" içindeki "ara" ya da "yorumlar" içindeki bir parça tutmaz. Ayırıcısız kimlikler (`etusername`) bu kuralla kaçabilir; parola kutusunun yanında "önceki metin kutusu" tahmini onları yine yakalar. Kesin kural planda testlerle belirlenir.
 - Olumsuz sözcükler sözcükle tahmini tümden kapatır: mesaj, message, yorum, comment, yanıt, reply, cevap, açıklama, caption, bio, not, note, ara, arama, search, kupon, coupon, promo, iban, tutar, amount, hesapla, adres, address, konu, subject (son liste planda testlerle kesinleşir).
-- Anlamı belirsiz "hesap" ve "account" tek başına kullanıcı adı kanıtı sayılmaz; ancak parola kutusunun yanındaki "önceki metin kutusu" tahminini destekler.
+- Olumsuz sözcükler kutunun parola türünde olmasını ezmez: "Şifre (not: en az 8 karakter)" diyen parola kutusu yine parola kutusudur.
+- Anlamı belirsiz sözcükler ("hesap", "account", "müşteri", "customer") kimlikte geçse de zayıf kanıttır: para gönderme ekranındaki "hesap numarası" kutusu, yanında parola kutusu olmadıkça öneri almaz; bankanın "müşteri numarası ve şifre" girişinde ise parola kutusu olduğu için alır.
 
 ### 5. Yazı yazılınca öneri
 
