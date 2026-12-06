@@ -304,6 +304,7 @@ Proje sahibinin 2026-12-06'da bulduğu iki sorun: TikTok mesajlarında "KeyKey i
 - [x] Taze bir alt ajanla son inceleme ve bulguların düzeltilmesi (2026-12-06; inputType vermeyen eski giriş formları, birleşik kelimedeki olumsuz sözcük, Chrome'un görsel kabul işareti)
 - [x] Emülatörde deneme (Android 17 ve 11, Chrome: mesaj ve yorum kutularında öneri yok, giriş formlarında var; uzun basma, doldurma penceresi, Ayarlar listesi; engellenen ekranda öneri o ekrandan çıkınca kayboluyor, bildirim bunu söylüyor)
 - [x] Proje sahibinin telefonunda deneme (2026-12-06, Samsung klavyesi: TikTok ve Instagram kutularında öneri yok, banka ve Instagram girişinde var; uzun basma, doldurma penceresi, geri açma)
+- [x] Bakım (`bakim/eksikler`, 2026-12-07, Store'u beklerken): `go_router` 18.1.5, Kotlin 2.5.0, Gradle 9.9.3, `androidx.biometric` 1.4.0 (`compileSdk` 36.1); son incelemenin ertelenen üç küçük bulgusu (büyük harfli yazıda noktasız ı, uzun basma penceresinde tarayıcı, engellenemeyince açık kalan pencere). `very_good_analysis` 11.1.0 Flutter 3.50'yi bekliyor.
 - [ ] 1.18.0 yayını: GitHub, Play kapalı test, Microsoft Store (Store 1.17.0'ı onayladıktan sonra)
 
 **Bitti sayılması için:** TikTok ve Instagram'ın mesaj, yorum ve yanıt kutularında öneri çıkmıyor, klavye şeridi serbest; bugünkü giriş formu testleri geçiyor; gerçek giriş ekranlarında öneri çıkıyor; engellenen uygulamada KeyKey hiç yanıt vermiyor ve Ayarlar'dan geri açılıyor; kontroller ve CI yeşil.
