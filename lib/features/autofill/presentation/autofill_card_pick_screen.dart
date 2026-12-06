@@ -8,6 +8,7 @@ import 'package:keykey/app/ui/kk_group.dart';
 import 'package:keykey/app/ui/record_avatar.dart';
 import 'package:keykey/features/autofill/application/autofill_bridge.dart';
 import 'package:keykey/features/autofill/presentation/autofill_app.dart';
+import 'package:keykey/features/autofill/presentation/autofill_block_link.dart';
 import 'package:keykey/features/autofill/presentation/autofill_sheet_frame.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/vault/application/login_search.dart';
@@ -174,6 +175,8 @@ class _AutofillCardPickScreenState
                   margin: EdgeInsets.zero,
                   children: [for (final item in cards) _tile(l10n, item, now)],
                 ),
+              // Listenin sonunda: büyük yazıda sabit alt kısım taşmasın.
+              AutofillBlockLink(target: widget.target),
             ],
           ),
         ),

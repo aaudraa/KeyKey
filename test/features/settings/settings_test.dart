@@ -882,9 +882,10 @@ void main() {
   group('otomatik doldurma kurulumu', () {
     Future<FakeAutofillSetup> pumpWith(
       WidgetTester tester,
-      AutofillSetupState state,
-    ) async {
-      final setup = FakeAutofillSetup(state);
+      AutofillSetupState state, {
+      List<BlockedApp> blocked = const [],
+    }) async {
+      final setup = FakeAutofillSetup(state)..blocked.addAll(blocked);
       await pumpKeyKey(
         tester,
         status: VaultOpen(service.newSession()),
@@ -960,6 +961,56 @@ void main() {
       await tester.tap(find.text("Chrome'da otomatik doldurma"));
       await tester.pump();
       expect(setup.opened, isEmpty);
+    });
+
+    testWidgets('önerilmeyen uygulama yoksa satırı da yok', (tester) async {
+      await pumpWith(
+        tester,
+        const AutofillSetupState(supported: true, enabled: true),
+      );
+
+      expect(find.text('Önerilmeyen uygulamalar'), findsNothing);
+    });
+
+    testWidgets('önerilmeyen uygulamalar yeniden önerilebiliyor', (
+      tester,
+    ) async {
+      final setup = await pumpWith(
+        tester,
+        const AutofillSetupState(supported: true, enabled: true),
+        blocked: [
+          BlockedApp(packageName: 'com.zhiliaoapp.musically', label: 'TikTok'),
+          BlockedApp(packageName: 'org.example.app'),
+        ],
+      );
+
+      await tester.scrollUntilVisible(
+        find.text('Önerilmeyen uygulamalar'),
+        100,
+      );
+      await Scrollable.ensureVisible(
+        tester.element(find.text('Önerilmeyen uygulamalar')),
+        alignment: 0.5,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('2 uygulama'), findsOneWidget);
+      await tester.tap(find.text('Önerilmeyen uygulamalar'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('TikTok'), findsOneWidget);
+      await tester.tap(find.text('Yeniden öner').first);
+      await tester.pumpAndSettle();
+      expect(find.text('TikTok'), findsNothing);
+      expect(setup.blocked.map((app) => app.packageName), ['org.example.app']);
+
+      await tester.tap(find.text('Yeniden öner'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bütün uygulamalarda öneriliyor.'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Geri'));
+      await tester.pumpAndSettle();
+      // Ayarlar'a dönünce liste yeniden okunur; boşsa satır kalkar.
+      expect(find.text('Önerilmeyen uygulamalar'), findsNothing);
     });
 
     testWidgets('passkey sağlayıcısı satırı yoksa görünmüyor', (tester) async {

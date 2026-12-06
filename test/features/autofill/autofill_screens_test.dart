@@ -50,6 +50,9 @@ class FakeAutofillBridge implements AutofillBridge {
   AutofillCard? card;
   bool cancelled = false;
 
+  /// "Bu uygulamada önerme" seçildi mi; [notice] bildirimi de kaydedilir.
+  bool blocked = false;
+
   @override
   Future<AutofillTarget?> currentTarget() async => target;
 
@@ -88,6 +91,12 @@ class FakeAutofillBridge implements AutofillBridge {
 
   @override
   Future<void> cancel() async => cancelled = true;
+
+  @override
+  Future<void> blockCurrentApp({required String notice}) async {
+    blocked = true;
+    this.notice = notice;
+  }
 }
 
 /// Kopyalamayı [release] çağrılana kadar bekletir.
@@ -1963,5 +1972,138 @@ void main() {
         });
       }
     }
+  });
+
+  // Proje sahibi (2026-12-06): yanlış yerde çıkan öneri bir dokunuşla o
+  // uygulamada kapatılabilsin.
+  group('bu uygulamada önerme', () {
+    const blockLink = 'Bu uygulamada önerme';
+
+    testWidgets('kilit adımında onaylanınca uygulama listeye giriyor', (
+      tester,
+    ) async {
+      final bridge = await pumpAutofill(
+        tester,
+        status: VaultLocked(service.header),
+      );
+
+      await tester.tap(find.text(blockLink));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Örnek Giriş için doldurma önerilmesin mi?'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('ne doldurmayı ne kaydetmeyi önerir'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Önerme'));
+      await tester.pumpAndSettle();
+
+      expect(bridge.blocked, isTrue);
+      // Android'in açık oturumu bitene kadar öneri o ekranda kalıyor.
+      expect(
+        bridge.notice,
+        'Örnek Giriş için öneriler kapatıldı. Öneri bu ekrandan çıkınca '
+        'kaybolur.',
+      );
+      expect(bridge.filled, isNull);
+    });
+
+    testWidgets('vazgeçince hiçbir şey olmuyor', (tester) async {
+      final bridge = await pumpAutofill(
+        tester,
+        status: VaultLocked(service.header),
+      );
+
+      await tester.tap(find.text(blockLink));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Vazgeç'));
+      await tester.pumpAndSettle();
+
+      expect(bridge.blocked, isFalse);
+      expect(bridge.cancelled, isFalse);
+      expect(find.text(blockLink), findsOneWidget);
+    });
+
+    testWidgets('tarayıcıda bütün siteler için soruluyor', (tester) async {
+      final bridge = await pumpAutofill(
+        tester,
+        status: VaultLocked(service.header),
+        target: const AutofillTarget(
+          packageName: 'com.android.chrome',
+          appLabel: 'Chrome',
+          webDomain: 'giris.banka.example.com',
+          webScheme: 'https',
+        ),
+      );
+
+      expect(find.text(blockLink), findsNothing);
+      await tester.tap(find.text('Bu tarayıcıda önerme'));
+      await tester.pumpAndSettle();
+      expect(find.text('Chrome için doldurma önerilmesin mi?'), findsOneWidget);
+      expect(find.textContaining('bütün sitelerde'), findsOneWidget);
+      await tester.tap(find.text('Önerme'));
+      await tester.pumpAndSettle();
+
+      expect(bridge.blocked, isTrue);
+      expect(
+        bridge.notice,
+        'Chrome için öneriler kapatıldı. Öneri bu ekrandan çıkınca kaybolur.',
+      );
+    });
+
+    testWidgets('kayıt seçme penceresinde de var', (tester) async {
+      final bridge = await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+      );
+
+      expect(find.text('Yedek hesap'), findsOneWidget);
+      await tester.ensureVisible(find.text(blockLink));
+      await tester.tap(find.text(blockLink));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Önerme'));
+      await tester.pumpAndSettle();
+
+      expect(bridge.blocked, isTrue);
+    });
+
+    testWidgets('kart seçme penceresinde de var', (tester) async {
+      await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+        target: const AutofillTarget(
+          packageName: 'io.github.aaudraa.ornekgiris',
+          appLabel: 'Örnek Giriş',
+          certsSha256: [cert],
+          forCard: true,
+        ),
+      );
+
+      expect(find.text(blockLink), findsOneWidget);
+    });
+
+    testWidgets('kaydederken yok', (tester) async {
+      const saving = AutofillTarget(
+        packageName: 'io.github.aaudraa.ornekgiris',
+        appLabel: 'Örnek Giriş',
+        certsSha256: [cert],
+        save: AutofillSave(username: 'furkan', password: 'yeni-parola-1'),
+      );
+      await pumpAutofill(
+        tester,
+        status: VaultLocked(service.header),
+        target: saving,
+      );
+      expect(find.text(blockLink), findsNothing);
+
+      await pumpAutofill(
+        tester,
+        status: VaultOpen(service.newSession()),
+        target: saving,
+      );
+      expect(find.text(blockLink), findsNothing);
+    });
   });
 }

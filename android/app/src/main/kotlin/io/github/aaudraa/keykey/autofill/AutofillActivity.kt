@@ -197,6 +197,17 @@ class AutofillActivity : FlutterFragmentActivity(), AutofillApi {
         finish()
     }
 
+    override fun blockCurrentApp(notice: String) {
+        // Kaydetme isteğinde de dolu: paket adı servisin ayrıştırdığı formdan.
+        val info = request
+        val target = info?.packageName
+        if (info != null && !target.isNullOrEmpty() && target != packageName) {
+            AutofillBlocklist.of(this).block(target, info.appLabel)
+            Toast.makeText(applicationContext, notice, Toast.LENGTH_SHORT).show()
+        }
+        cancel()
+    }
+
     companion object {
         /** Kaydetme isteğinin [PendingSaves] içindeki anahtarı. */
         const val EXTRA_SAVE_TOKEN = "io.github.aaudraa.keykey.autofill.SAVE_TOKEN"

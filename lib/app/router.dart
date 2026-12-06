@@ -16,6 +16,7 @@ import 'package:keykey/features/authenticator/presentation/otp_edit_screen.dart'
 import 'package:keykey/features/authenticator/presentation/otp_import_screen.dart';
 import 'package:keykey/features/authenticator/presentation/otp_trash_screen.dart';
 import 'package:keykey/features/authenticator/presentation/qr_scan_screen.dart';
+import 'package:keykey/features/autofill/presentation/autofill_blocked_apps_screen.dart';
 import 'package:keykey/features/backup/data/import/login_import.dart';
 import 'package:keykey/features/backup/presentation/keepass_open_screen.dart';
 import 'package:keykey/features/backup/presentation/login_import_screen.dart';
@@ -83,6 +84,7 @@ abstract final class AppRoutes {
   static const loginImport = '/ayarlar/ice-aktar';
   static const keepassOpen = '/ayarlar/keepass';
   static const licenses = '/ayarlar/lisanslar';
+  static const autofillBlockedApps = '/ayarlar/onerilmeyen-uygulamalar';
   static const settingsTerms = '/ayarlar/kosullar';
   static const licensesAll = '/ayarlar/lisanslar/tum';
   static const setup = '/kurulum';
@@ -599,6 +601,12 @@ final routerProvider = Provider<GoRouter>((ref) {
                         state.extra is Uint8List ? null : AppRoutes.settings,
                     builder: (context, state) =>
                         KeepassOpenScreen(file: state.extra! as Uint8List),
+                  ),
+                  kkRoute(
+                    parentNavigatorKey: rootNavigatorKey,
+                    path: 'onerilmeyen-uygulamalar',
+                    builder: (context, state) =>
+                        const AutofillBlockedAppsScreen(),
                   ),
                   kkRoute(
                     parentNavigatorKey: rootNavigatorKey,

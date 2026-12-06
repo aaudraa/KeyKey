@@ -18,6 +18,8 @@ class FieldClassifierTest {
 
     private fun kind(field: FieldInfo) = FieldClassifier.classify(field)
 
+    private fun guess(field: FieldInfo) = FieldClassifier.guess(field)
+
     private fun html(vararg attributes: Pair<String, String>) =
         FieldInfo(htmlTag = "input", htmlAttributes = attributes.toMap())
 
@@ -448,5 +450,194 @@ class FieldClassifierTest {
     fun boşForm() {
         assertFalse(FormParser.parse(emptyList()).hasCredentials)
         assertFalse(FormParser.parse(listOf(FieldInfo(inputType = text, hint = "Ad soyad"))).hasCredentials)
+    }
+
+    @Test
+    fun tikTokMesajKutusuKullanıcıAdıDeğil() {
+        // 2026-12-06, telefonda tanı: çok satırlı, ipucunda karşı tarafın adı.
+        val field = FieldInfo(inputType = 0x24001, hint = "flying v enjoyer adlı kullanıcıya mesaj gönder...")
+        assertNull(kind(field))
+        assertFalse(FormParser.parse(listOf(field)).hasCredentials)
+    }
+
+    @Test
+    fun serbestMetinKutularıHiçbirŞeySayılmıyor() {
+        assertNull(kind(FieldInfo(inputType = 0x2c001, idEntry = "reply_bar_edittext", hint = "user'e yanıt ver")))
+        assertNull(kind(FieldInfo(inputType = 0x1 or 0x40, hint = "E-posta"))) // kısa mesaj türü
+        assertNull(kind(FieldInfo(inputType = 0x1 or 0x50, idEntry = "username"))) // uzun mesaj türü
+        assertNull(kind(FieldInfo(inputType = 0x1 or 0x30, hint = "Konu"))) // e-posta konusu
+        assertNull(kind(FieldInfo(inputType = 0x1 or 0x70, hint = "Kullanıcı adresi"))) // posta adresi
+        assertNull(kind(FieldInfo(inputType = 0xb1, hint = "Kullanıcı ara"))) // süzgeç
+        assertNull(kind(FieldInfo(inputType = 0x1 or 0x40000, idEntry = "login"))) // IME çok satır
+        assertNull(kind(FieldInfo(inputType = 0x1, idEntry = "username", acceptsRichContent = true)))
+        // Geliştirici ipucu da ezilir: yanlış ipucu veren uygulamalar var.
+        assertNull(kind(FieldInfo(inputType = 0x24001, autofillHints = listOf("username"))))
+    }
+
+    @Test
+    fun çokSatırlıKutuKartSayılmıyor() {
+        val form = FormParser.parse(
+            listOf(
+                FieldInfo(inputType = 0x24001, hint = "Kart numaranı yaz"),
+                FieldInfo(inputType = 0x24001, hint = "AA/YY"),
+            ),
+        )
+        assertFalse(form.hasCard)
+    }
+
+    @Test
+    fun parolaÖncesiTahminSerbestMetniAlmıyor() {
+        val form = FormParser.parse(
+            listOf(
+                FieldInfo(inputType = 0x24001, idEntry = "note"),
+                FieldInfo(inputType = 0x1 or 0x80),
+            ),
+        )
+        assertEquals(emptyList<Int>(), form.of(FieldKind.USERNAME))
+    }
+
+    @Test
+    fun kanıtınGücü() {
+        assertEquals(FieldGuess(FieldKind.USERNAME, true), guess(FieldInfo(autofillHints = listOf("username"))))
+        assertEquals(FieldGuess(FieldKind.USERNAME, true), guess(FieldInfo(inputType = textEmail)))
+        assertEquals(FieldGuess(FieldKind.USERNAME, true), guess(FieldInfo(inputType = text, idEntry = "et_user_name")))
+        assertEquals(FieldGuess(FieldKind.USERNAME, true), guess(html("type" to "text", "name" to "login")))
+        assertEquals(FieldGuess(FieldKind.PASSWORD, true), guess(FieldInfo(inputType = textPassword)))
+        assertEquals(FieldGuess(FieldKind.USERNAME, false), guess(FieldInfo(inputType = text, hint = "Kullanıcı adı")))
+        assertEquals(FieldGuess(FieldKind.USERNAME, false), guess(html("type" to "text", "placeholder" to "E-posta")))
+        assertEquals(FieldGuess(FieldKind.PASSWORD, false), guess(FieldInfo(inputType = text, hint = "Şifre")))
+        // Anlamı belirsiz sözcük kimlikte de zayıf.
+        assertEquals(FieldGuess(FieldKind.USERNAME, false), guess(FieldInfo(inputType = text, idEntry = "account_number")))
+        assertEquals(FieldGuess(FieldKind.USERNAME, false), guess(FieldInfo(inputType = text, idEntry = "musteri_no")))
+    }
+
+    @Test
+    fun sözcüklerKelimeBaşındanAranıyor() {
+        assertEquals(FieldKind.PASSWORD, kind(FieldInfo(inputType = text, hint = "Şifreniz")))
+        assertEquals(FieldKind.USERNAME, kind(FieldInfo(inputType = text, idEntry = "loginEmail")))
+        assertEquals(FieldKind.USERNAME, kind(FieldInfo(inputType = text, idEntry = "user_name")))
+        // "hesap" "hesaplama"nın başı ama "hesapla" olumsuz sözcük.
+        assertNull(kind(FieldInfo(inputType = text, hint = "Kredi hesaplama")))
+        // Kelimenin ortasındaki parça tutmaz.
+        assertNull(kind(FieldInfo(inputType = text, idEntry = "superuserx")))
+    }
+
+    @Test
+    fun olumsuzSözcüklerSözcükTahmininiKapatıyor() {
+        assertNull(kind(FieldInfo(inputType = text, hint = "Kullanıcıya mesaj gönder")))
+        assertNull(kind(FieldInfo(inputType = text, idEntry = "comment_user_input")))
+        assertNull(kind(FieldInfo(inputType = text, hint = "Hesap numarası veya IBAN")))
+        assertNull(kind(FieldInfo(inputType = text, idEntry = "user_bio")))
+        assertNull(kind(FieldInfo(inputType = text, hint = "Kullanıcı ara")))
+    }
+
+    @Test
+    fun olumsuzSözcükParolaTürünüEzmiyor() {
+        assertEquals(FieldKind.PASSWORD, kind(FieldInfo(inputType = textPassword, hint = "Şifre (not: en az 8 karakter)")))
+        assertEquals(FieldKind.USERNAME, kind(FieldInfo(inputType = textEmail, hint = "Mesajlar için e-posta")))
+        // Adres olumsuz sözcük değil; posta adresini giriş türü yakalar.
+        assertEquals(FieldKind.USERNAME, kind(FieldInfo(inputType = text, hint = "E-posta adresi")))
+    }
+
+    @Test
+    fun zayıfKimlikBilgisiParolaKutusuOlmadanKalmıyor() {
+        // Instagram hikâye yanıtı: tek satır, ipucunda karşı tarafın adı.
+        val story = FormParser.parse(
+            listOf(FieldInfo(inputType = 0xc001, idEntry = "reply_message", hint = "mailci_user'e mesaj gönder…")),
+        )
+        assertFalse(story.hasCredentials)
+        val lone = FormParser.parse(listOf(FieldInfo(inputType = text, hint = "Kullanıcı adı")))
+        assertFalse(lone.hasCredentials)
+        val transfer = FormParser.parse(listOf(FieldInfo(inputType = text, idEntry = "account_number")))
+        assertFalse(transfer.hasCredentials)
+        val onlyWordPassword = FormParser.parse(listOf(FieldInfo(inputType = text, hint = "Şifre")))
+        assertFalse(onlyWordPassword.hasCredentials)
+    }
+
+    @Test
+    fun güçlüTekKullanıcıAdıKalıyor() {
+        assertEquals(listOf(0), FormParser.parse(listOf(FieldInfo(inputType = textEmail))).of(FieldKind.USERNAME))
+        assertEquals(
+            listOf(0),
+            FormParser.parse(listOf(FieldInfo(inputType = text, idEntry = "username"))).of(FieldKind.USERNAME),
+        )
+        assertEquals(
+            listOf(0),
+            FormParser.parse(listOf(html("type" to "text", "autocomplete" to "username"))).of(FieldKind.USERNAME),
+        )
+    }
+
+    @Test
+    fun zayıfKutularGüçlüParolanınYanındaKalıyor() {
+        val form = FormParser.parse(
+            listOf(
+                FieldInfo(inputType = text, hint = "Müşteri numarası"),
+                FieldInfo(inputType = numberPassword, hint = "Şifre"),
+            ),
+        )
+        assertEquals(listOf(0), form.of(FieldKind.USERNAME))
+        assertEquals(listOf(1), form.of(FieldKind.PASSWORD))
+    }
+
+    @Test
+    fun parolaBaşkaÇerçevedeyseZayıfKullanıcıAdıKalmıyor() {
+        val form = FormParser.parse(
+            listOf(
+                FieldInfo(inputType = text, hint = "Kullanıcı adı", frameDomain = "reklam.example"),
+                FieldInfo(inputType = textPassword, frameDomain = "giris.example"),
+            ),
+        )
+        assertEquals(emptyList<Int>(), form.of(FieldKind.USERNAME))
+    }
+
+    // Son incelemenin bulguları (2026-12-06).
+
+    @Test
+    fun düzEditTextGirişKutusuOlarakKalıyor() {
+        // inputType verilmemiş EditText'in varsayılanı TEXT | MULTI_LINE.
+        val plain = 0x20001
+        val byId = FormParser.parse(
+            listOf(FieldInfo(inputType = plain, idEntry = "username"), FieldInfo(inputType = textPassword)),
+        )
+        assertEquals(listOf(0), byId.of(FieldKind.USERNAME))
+        val bare = FormParser.parse(listOf(FieldInfo(inputType = plain), FieldInfo(inputType = textPassword)))
+        assertEquals(listOf(0), bare.of(FieldKind.USERNAME))
+        // Yanında parola yoksa düz çok satırlı kutu tek başına giriş değil.
+        val lone = FormParser.parse(listOf(FieldInfo(inputType = plain, idEntry = "username")))
+        assertFalse(lone.hasCredentials)
+        // TikTok'un mesaj ve yorum kutuları (0x20001) yine öneri almıyor.
+        assertNull(kind(FieldInfo(inputType = plain, hint = "Mesaj...")))
+        assertNull(kind(FieldInfo(inputType = plain, hint = "Yorum ekleyin...")))
+        // İpucunda yalnızca "kullanıcı" geçiyorsa tahmin zayıf; formda öneri yok.
+        assertFalse(FormParser.parse(listOf(FieldInfo(inputType = plain, hint = "furkan adlı kullanıcıya yaz"))).hasCredentials)
+    }
+
+    @Test
+    fun olumsuzSözcükBirleşikKelimedeAranmıyor() {
+        // "No" + "Telefon" birleşince "note" ile başlıyordu.
+        val form = FormParser.parse(
+            listOf(
+                FieldInfo(inputType = number, hint = "TC Kimlik No / Telefon"),
+                FieldInfo(inputType = textPassword),
+            ),
+        )
+        assertEquals(listOf(0), form.of(FieldKind.USERNAME))
+        assertEquals(FieldKind.USERNAME, kind(FieldInfo(inputType = text, hint = "Kimlik No / Telefon / E-posta")))
+    }
+
+    @Test
+    fun görünenYazıdakiOlumsuzSözcükKimliğiEzmiyor() {
+        assertEquals(
+            FieldGuess(FieldKind.USERNAME, true),
+            guess(html("type" to "text", "name" to "username", "placeholder" to "Username (not your email)")),
+        )
+        // Kimlikteki olumsuz sözcük yine kapatıyor.
+        assertNull(kind(html("type" to "text", "name" to "comment_user", "placeholder" to "Kullanıcı")))
+    }
+
+    @Test
+    fun webKutusundaGörselKabulİşaretiSayılmıyor() {
+        val field = html("type" to "password").copy(acceptsRichContent = true)
+        assertEquals(FieldKind.PASSWORD, kind(field))
     }
 }

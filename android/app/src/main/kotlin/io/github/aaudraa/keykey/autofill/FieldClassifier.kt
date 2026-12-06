@@ -62,11 +62,19 @@ data class FieldInfo(
     val frameScheme: String? = null,
     /** Kullanıcının dokunduğu alan; doldurma isteği bunun için geldi. */
     val isFocused: Boolean = false,
+    /**
+     * Kutu görsel, GIF ya da çıkartma kabul ediyor
+     * (`ViewNode.getReceiveContentMimeTypes`, Android 12+). Sohbet kutusudur.
+     */
+    val acceptsRichContent: Boolean = false,
 ) {
     companion object {
         const val AUTOFILL_TYPE_TEXT = 1
     }
 }
+
+/** Bir alanın tahmin edilen türü ve kanıtının gücü ([FieldClassifier.guess]). */
+data class FieldGuess(val kind: FieldKind, val strong: Boolean)
 
 /**
  * Bir alanın ne istediğini tahmin eder. Sırayla: geliştiricinin verdiği
@@ -86,6 +94,22 @@ object FieldClassifier {
     private const val TEXT_EMAIL_ADDRESS = 0x00000020
     private const val TEXT_WEB_EMAIL_ADDRESS = 0x000000d0
     private const val NUMBER_PASSWORD = 0x00000010
+    private const val TEXT_EMAIL_SUBJECT = 0x00000030
+    private const val TEXT_SHORT_MESSAGE = 0x00000040
+    private const val TEXT_LONG_MESSAGE = 0x00000050
+    private const val TEXT_POSTAL_ADDRESS = 0x00000070
+    private const val TEXT_FILTER = 0x000000b0
+    private const val TEXT_FLAG_CAP_SENTENCES = 0x00004000
+    private const val TEXT_FLAG_AUTO_CORRECT = 0x00008000
+    private const val TEXT_FLAG_MULTI_LINE = 0x00020000
+    private const val TEXT_FLAG_IME_MULTI_LINE = 0x00040000
+    private val FREE_TEXT_VARIATIONS = setOf(
+        TEXT_EMAIL_SUBJECT,
+        TEXT_SHORT_MESSAGE,
+        TEXT_LONG_MESSAGE,
+        TEXT_POSTAL_ADDRESS,
+        TEXT_FILTER,
+    )
 
     private val PASSWORD_HINTS = setOf("password", "current-password", "currentpassword")
 
@@ -103,10 +127,13 @@ object FieldClassifier {
     private val NEW_WORDS =
         listOf("new", "confirm", "repeat", "retype", "yeni", "tekrar", "onay")
     private val USERNAME_WORDS = listOf(
-        "username", "user", "login", "email", "e-mail", "mail", "account",
-        "kullanıcı", "kullanici", "e-posta", "eposta", "hesap",
-        "kimlik", "tckn", "müşteri", "musteri", "customer",
+        "username", "user", "login", "email", "e-mail", "mail",
+        "kullanıcı", "kullanici", "e-posta", "eposta", "kimlik", "tckn",
     )
+
+    // Anlamı belirsiz: para gönderme ekranındaki "hesap numarası" da tutar.
+    // Kimlikte geçse de zayıf kanıttır.
+    private val AMBIGUOUS_USERNAME_WORDS = listOf("hesap", "account", "müşteri", "musteri", "customer")
     private val OTP_WORDS = listOf(
         "otp", "2fa", "totp", "mfa", "one-time", "onetime", "verification code",
         "authcode", "auth code", "doğrulama kodu", "dogrulama kodu",
@@ -114,10 +141,39 @@ object FieldClassifier {
     )
     private val IGNORED_WORDS = listOf("search", "captcha", "arama")
 
-    fun classify(field: FieldInfo): FieldKind? {
+    // Sözcükle tahmini kapatır (parola ve e-posta türünü kapatmaz). Üç harfli
+    // ve daha kısa olanlar yalnızca tam kelimeyle tutar. "adres" yok:
+    // "E-posta adresi" kullanıcı adıdır; posta adresini giriş türü yakalar.
+    private val NEGATIVE_WORDS = listOf(
+        "mesaj", "message", "yorum", "comment", "yanıt", "yanit", "reply", "cevap",
+        "açıklama", "aciklama", "caption", "bio", "not", "note", "ara",
+        "kupon", "coupon", "promo", "iban", "tutar", "amount", "hesapla",
+        "konu", "subject", "sohbet", "chat",
+    )
+
+    fun classify(field: FieldInfo): FieldKind? = guess(field)?.kind
+
+    /**
+     * Alanın türü ve kanıtın gücü. Güçlü kanıt: geliştirici ipucu, parola ya
+     * da e-posta giriş türü, HTML `type` ve `autocomplete`, kutunun
+     * kimliğinde (`idEntry`, HTML `name`, `id`) geçen sözcük. Yalnızca görünen
+     * yazıda (ipucu, `placeholder`) geçen sözcük zayıftır: o yazı uygulamanın
+     * dilindedir ve içinde başka insanların adları olabilir.
+     */
+    fun guess(field: FieldInfo): FieldGuess? {
+        val guess = guessKind(field) ?: return null
+        // Düz çok satırlı kutu (EditText'in varsayılanı) giriş kutusu
+        // olabilir ama sohbet kutusu da olabilir: kanıtı zayıftır.
+        return if (isBareMultiLine(field)) guess.copy(strong = false) else guess
+    }
+
+    private fun guessKind(field: FieldInfo): FieldGuess? {
         if (field.autofillType != FieldInfo.AUTOFILL_TYPE_TEXT) return null
         if (!field.isVisible || !field.isEnabled) return null
         if (field.htmlTag != null && field.htmlTag.lowercase(Locale.ROOT) != "input") return null
+        // Mesaj, yorum ve arama kutuları geliştirici ipucundan önce elenir:
+        // sohbet kutusuna yanlış ipucu veren uygulamalar var.
+        if (isFreeText(field)) return null
 
         // Geliştirici ipucu verdiyse ona güvenilir; ipucu başka bir şeyse
         // (adres, kart numarası) alan doldurulmaz.
@@ -125,7 +181,7 @@ object FieldClassifier {
         val systemPassword = SYSTEM_PASSWORD_HINT in allHints
         val hints = allHints.filterNot { it == SYSTEM_PASSWORD_HINT }
         if (hints.isNotEmpty()) {
-            fromHints(hints)?.let { return it }
+            fromHints(hints)?.let { return FieldGuess(it, strong = true) }
             if (hints.none { it == "off" || it == "on" }) return null
         }
 
@@ -135,32 +191,118 @@ object FieldClassifier {
             return null
         }
         html["autocomplete"]?.let { fromHints(it.lowercase(Locale.ROOT).split(' ')) }
-            ?.let { return it }
+            ?.let { return FieldGuess(it, strong = true) }
 
-        val words = listOfNotNull(field.idEntry, field.hint, html["name"], html["id"], html["placeholder"])
-            .joinToString(" ") { normalize(it) }
-        if (IGNORED_WORDS.any { words.contains(it) }) return null
+        val ids = Words(listOfNotNull(field.idEntry, html["name"], html["id"]))
+        val shown = Words(listOfNotNull(field.hint, html["placeholder"]))
+        fun anyOf(words: List<String>) = ids.has(words) || shown.has(words)
+        if (ids.hasWord(IGNORED_WORDS) || shown.hasWord(IGNORED_WORDS)) return null
 
         // OTP sözcükleri önce: bankaların maskeli SMS kodu kutusu parola
         // sayılırsa hesap parolası oraya yazılır, kod da parola diye saklanırdı.
-        if (OTP_WORDS.any { words.contains(it) }) return FieldKind.OTP
+        if (anyOf(OTP_WORDS)) return FieldGuess(FieldKind.OTP, strong = false)
         val passwordLike = systemPassword || htmlType == "password" ||
             isPasswordInputType(field.inputType)
-        if (passwordLike) {
-            return if (NEW_WORDS.any { words.contains(it) }) FieldKind.NEW_PASSWORD else FieldKind.PASSWORD
+        if (passwordLike) return FieldGuess(passwordKind(anyOf(NEW_WORDS)), strong = true)
+        val emailType = htmlType == "email" || isEmailInputType(field.inputType)
+        // Olumsuz sözcük ("mesaj", "yorum") yalnızca sözcükle tahmini kapatır.
+        // Kimlikte geçiyorsa bütün sözcük tahminini, yalnızca görünen yazıda
+        // geçiyorsa görünen yazıdan gelen tahmini: `name="username"` ve
+        // "Username (not your email)" yine kullanıcı adıdır.
+        if (ids.hasWord(NEGATIVE_WORDS)) return if (emailType) FieldGuess(FieldKind.USERNAME, strong = true) else null
+        val shownNegative = shown.hasWord(NEGATIVE_WORDS)
+        val idPassword = ids.has(PASSWORD_WORDS)
+        if (idPassword || (!shownNegative && shown.has(PASSWORD_WORDS))) {
+            return FieldGuess(passwordKind(anyOf(NEW_WORDS)), strong = idPassword)
         }
-        if (PASSWORD_WORDS.any { words.contains(it) }) {
-            return if (NEW_WORDS.any { words.contains(it) }) FieldKind.NEW_PASSWORD else FieldKind.PASSWORD
+        if (emailType) return FieldGuess(FieldKind.USERNAME, strong = true)
+        if (ids.has(USERNAME_WORDS)) return FieldGuess(FieldKind.USERNAME, strong = true)
+        if (shownNegative) return null
+        if (shown.has(USERNAME_WORDS) || anyOf(AMBIGUOUS_USERNAME_WORDS)) {
+            return FieldGuess(FieldKind.USERNAME, strong = false)
         }
-        if (htmlType == "email" || isEmailInputType(field.inputType)) return FieldKind.USERNAME
-        if (USERNAME_WORDS.any { words.contains(it) }) return FieldKind.USERNAME
         return null
     }
+
+    private fun passwordKind(new: Boolean) = if (new) FieldKind.NEW_PASSWORD else FieldKind.PASSWORD
+
+    /**
+     * Kimlik ya da görünen yazının kelimeleri. [has]: bir sözcük, bir kelimenin
+     * ya da yan yana iki üç kelimenin birleşiminin başıysa tutar: "şifreniz"
+     * "şifre"yi, `user_name` "username"i tutar, `superuser` "user"ı tutmaz.
+     * Sözcüklerdeki ayırıcılar atılır (`e-posta` → `eposta`). [hasWord]
+     * yalnızca tek kelimeye bakar; olumsuz ve yok sayılan sözcükler içindir,
+     * çünkü birleşim yanlış tutar ("No" + "Telefon" → "note…").
+     */
+    private class Words(texts: List<String>) {
+        private val tokens = texts.map { tokens(it) }
+        private val candidates = tokens.flatMap { list ->
+            list.indices.flatMap { i ->
+                (1..3).mapNotNull { n ->
+                    if (i + n <= list.size) list.subList(i, i + n).joinToString("") else null
+                }
+            }
+        }
+        private val single = tokens.flatten().toSet()
+
+        fun has(words: List<String>): Boolean = words.any { word ->
+            val compact = compact(word)
+            candidates.any { it.startsWith(compact) }
+        }
+
+        /** Üç harfli ve daha kısa sözcük yalnızca tam kelimeyle tutar. */
+        fun hasWord(words: List<String>): Boolean = words.any { word ->
+            val compact = compact(word)
+            if (compact.length <= 3) compact in single else single.any { it.startsWith(compact) }
+        }
+    }
+
+    /**
+     * Metni kelimelere böler: büyük harf geçişleri (`loginEmail`), harf ve
+     * rakam olmayan her şey. `İ` ve `I` Türkçe kurala göre değil, `i` olur.
+     */
+    internal fun tokens(text: String): List<String> {
+        val split = text.replace(Regex("(?<=\\p{Ll})(?=\\p{Lu})"), " ")
+        return split.replace('İ', 'i').replace('I', 'i').lowercase(Locale.ROOT)
+            .split(Regex("[^\\p{L}\\p{N}]+"))
+            .filter { it.isNotEmpty() }
+    }
+
+    private fun compact(word: String): String = tokens(word).joinToString("")
+
+    /**
+     * Kutu serbest metin içindir: klavyeye mesaj, e-posta konusu, adres ya da
+     * arama süzgeci olduğunu bildiriyor, çok satırlı ve cümle başı büyük harf
+     * ya da otomatik düzeltme istiyor, ya da görsel kabul ediyor. Böyle bir
+     * kutu hiçbir zaman giriş, parola ya da kart alanı değildir. Yalnızca çok
+     * satırlı kutu bu değildir: `inputType` verilmemiş EditText'in varsayılanı
+     * odur ([isBareMultiLine]). HTML alanlarını etiketleri ve `type`
+     * nitelikleri belirler; sayfayı taşıyan görünümün görsel kabul etmesi web
+     * kutusunu etkilemez.
+     */
+    fun isFreeText(field: FieldInfo): Boolean {
+        if (field.htmlTag != null) return false
+        if (field.acceptsRichContent) return true
+        val inputType = field.inputType
+        if (inputType and TYPE_MASK_CLASS != TYPE_CLASS_TEXT) return false
+        if (inputType and TEXT_FLAG_IME_MULTI_LINE != 0) return true
+        val prose = TEXT_FLAG_CAP_SENTENCES or TEXT_FLAG_AUTO_CORRECT
+        if (inputType and TEXT_FLAG_MULTI_LINE != 0 && inputType and prose != 0) return true
+        return inputType and TYPE_MASK_VARIATION in FREE_TEXT_VARIATIONS
+    }
+
+    /** Çok satırlı ama başka bir işareti yok (0x20001, EditText'in varsayılanı). */
+    private fun isBareMultiLine(field: FieldInfo): Boolean =
+        field.htmlTag == null &&
+            field.inputType and TYPE_MASK_CLASS == TYPE_CLASS_TEXT &&
+            field.inputType and TEXT_FLAG_MULTI_LINE != 0 &&
+            !isFreeText(field)
 
     /** Alan sıradan bir metin kutusu mu; kullanıcı adı tahmini için. */
     fun isPlainText(field: FieldInfo): Boolean {
         if (field.autofillType != FieldInfo.AUTOFILL_TYPE_TEXT) return false
         if (!field.isVisible || !field.isEnabled) return false
+        if (isFreeText(field)) return false
         val htmlType = field.htmlAttributes.entries
             .firstOrNull { it.key.equals("type", ignoreCase = true) }?.value?.lowercase(Locale.ROOT)
         if (field.htmlTag != null) {
@@ -243,13 +385,15 @@ object FormParser {
      * formu böyledir.
      */
     fun parse(fields: List<FieldInfo>): ParsedForm {
-        val guesses = fields.map { CardClassifier.classify(it) }
+        // Serbest metin kutusu (sohbet, yorum) kart alanı da olamaz.
+        val guesses = fields.map { if (FieldClassifier.isFreeText(it)) null else CardClassifier.classify(it) }
         val superseded = guesses.map { guess ->
             guess != null && !guess.strong &&
                 guesses.any { it != null && it.strong && supersedes(it.kind, guess.kind) }
         }
         val cards = guesses.mapIndexed { index, guess -> guess.takeUnless { superseded[index] } }
-        val logins = fields.map { FieldClassifier.classify(it) }
+        val guessed = fields.map { FieldClassifier.guess(it) }
+        val logins = guessed.map { it?.kind }
         val paymentForm = cards.any { it?.strong == true } ||
             (
                 cards.mapNotNull { it?.kind?.cardGroup }.toSet().size >= 2 &&
@@ -267,6 +411,18 @@ object FormParser {
                 else -> logins[index]
             }
         }.toMutableList()
+        // Zayıf kanıtla (yalnızca görünen yazıdaki sözcükle) bulunan giriş
+        // alanı, aynı çerçevede güçlü kanıtlı bir parola kutusu yoksa
+        // doldurulmaz: sohbet kutusunun ipucunda "kullanıcı" geçebilir.
+        fun frameOf(index: Int) = fields[index].frameDomain?.lowercase(Locale.ROOT)
+        val strongPasswordFrames = kinds.indices
+            .filter { kinds[it] in PASSWORD_KINDS && guessed[it]?.strong == true }
+            .map { frameOf(it) }
+            .toSet()
+        for (index in kinds.indices) {
+            val weak = kinds[index] in CREDENTIAL_KINDS && guessed[index]?.strong != true
+            if (weak && frameOf(index) !in strongPasswordFrames) kinds[index] = null
+        }
         val firstPassword = kinds.indexOfFirst {
             it == FieldKind.PASSWORD || it == FieldKind.NEW_PASSWORD
         }
@@ -292,6 +448,7 @@ object FormParser {
     }
 
     private val PASSWORD_KINDS = setOf(FieldKind.PASSWORD, FieldKind.NEW_PASSWORD)
+    private val CREDENTIAL_KINDS = PASSWORD_KINDS + FieldKind.USERNAME
     private val EXPIRY_PARTS = setOf(FieldKind.CARD_EXP_MONTH, FieldKind.CARD_EXP_YEAR)
 
     /** Güçlü kanıtlı [strong] türü, aynı yeri tutan zayıf [weak] tahmini geçersiz kılar mı. */

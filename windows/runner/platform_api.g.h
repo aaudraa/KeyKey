@@ -617,6 +617,56 @@ class AutofillSetupStatus {
 };
 
 
+// Kullanıcının "Bu uygulamada önerme" dediği uygulama. [label] okunamadıysa
+// `null`.
+//
+// Generated class from Pigeon that represents data sent in messages.
+class BlockedApp {
+ public:
+  // Constructs an object setting all non-nullable fields.
+  explicit BlockedApp(const std::string& package_name);
+
+  // Constructs an object setting all fields.
+  explicit BlockedApp(
+    const std::string& package_name,
+    const std::string* label);
+
+  const std::string& package_name() const;
+  void set_package_name(std::string_view value_arg);
+
+  const std::string* label() const;
+  void set_label(const std::string_view* value_arg);
+  void set_label(std::string_view value_arg);
+
+  bool operator==(const BlockedApp& other) const;
+  bool operator!=(const BlockedApp& other) const;
+  /// Returns a hash code value for the object. This method is supported for the benefit of hash tables.
+  size_t Hash() const;
+  /// Stream output operator for formatted string representation.
+  friend std::ostream& operator<<(std::ostream& os, const BlockedApp& obj);
+ private:
+  static BlockedApp FromEncodableList(const ::flutter::EncodableList& list);
+  ::flutter::EncodableList ToEncodableList() const;
+  friend class BiometricApi;
+  friend class ClipboardApi;
+  friend class ImportCryptoApi;
+  friend class AutofillApi;
+  friend class AppPackagesApi;
+  friend class WebLinkApi;
+  friend class AutofillSetupApi;
+  friend class DocumentApi;
+  friend class BackupFolderApi;
+  friend class PasskeyCryptoApi;
+  friend class PasskeyApi;
+  friend class DriveAuthApi;
+  friend class WindowApi;
+  friend class WindowEventsApi;
+  friend class PigeonInternalCodecSerializer;
+  std::string package_name_;
+  std::optional<std::string> label_;
+};
+
+
 // Belge seçicinin sonucu. Açmada [bytes] yalnızca [status] `done` ise
 // doludur.
 //
@@ -1144,6 +1194,10 @@ class AutofillApi {
     const std::string& notice) = 0;
   // Hiçbir şey doldurmadan ekranı kapatır. Kaydetme bitince de kullanılır.
   virtual std::optional<FlutterError> Cancel() = 0;
+  // İsteğin uygulamasını "önerilmeyen uygulamalar" listesine ekler, [notice]
+  // bildirimini gösterir ve hiçbir şey doldurmadan ekranı kapatır. Ekran
+  // bir istekle açılmadıysa yalnızca kapatır.
+  virtual std::optional<FlutterError> BlockCurrentApp(const std::string& notice) = 0;
 
   // The codec used by AutofillApi.
   static const ::flutter::StandardMessageCodec& GetCodec();
@@ -1241,6 +1295,10 @@ class AutofillSetupApi {
   virtual ErrorOr<bool> OpenChromeAutofillSettings() = 0;
   // Sistemin passkey sağlayıcısı seçimini açar. Açılamazsa `false`.
   virtual ErrorOr<bool> OpenCredentialProviderSettings() = 0;
+  // Önerilmeyen uygulamalar, adlarına göre sıralı.
+  virtual ErrorOr<::flutter::EncodableList> BlockedApps() = 0;
+  // Uygulamayı listeden çıkarır; KeyKey orada yine önerir.
+  virtual std::optional<FlutterError> UnblockApp(const std::string& package_name) = 0;
 
   // The codec used by AutofillSetupApi.
   static const ::flutter::StandardMessageCodec& GetCodec();

@@ -622,6 +622,9 @@ class FakeAutofillSetup implements AutofillSetupBridge {
   bool canOpen = true;
   final List<String> opened = [];
 
+  /// Önerilmeyen uygulamalar; `unblockApp` buradan siler.
+  final List<BlockedApp> blocked = [];
+
   @override
   Future<AutofillSetupState> status() async => state;
 
@@ -642,6 +645,13 @@ class FakeAutofillSetup implements AutofillSetupBridge {
     opened.add('credentialProvider');
     return canOpen;
   }
+
+  @override
+  Future<List<BlockedApp>> blockedApps() async => List.of(blocked);
+
+  @override
+  Future<void> unblockApp(String packageName) async =>
+      blocked.removeWhere((app) => app.packageName == packageName);
 }
 
 /// Bellekte duran ayarlar.

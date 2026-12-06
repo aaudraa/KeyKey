@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:keykey/core/platform/platform_api.g.dart';
 
+export 'package:keykey/core/platform/platform_api.g.dart' show BlockedApp;
+
 /// Otomatik doldurmanın bu cihazdaki kurulum durumu.
 @immutable
 final class AutofillSetupState {
@@ -42,6 +44,12 @@ abstract interface class AutofillSetupBridge {
 
   /// Sistemin passkey sağlayıcısı seçimini açar; açılamazsa `false`.
   Future<bool> openCredentialProviderSettings();
+
+  /// "Bu uygulamada önerme" denen uygulamalar, adlarına göre sıralı.
+  Future<List<BlockedApp>> blockedApps();
+
+  /// Uygulamayı listeden çıkarır; KeyKey orada yine önerir.
+  Future<void> unblockApp(String packageName);
 }
 
 final class PigeonAutofillSetupBridge implements AutofillSetupBridge {
@@ -68,6 +76,12 @@ final class PigeonAutofillSetupBridge implements AutofillSetupBridge {
   @override
   Future<bool> openCredentialProviderSettings() =>
       _api.openCredentialProviderSettings();
+
+  @override
+  Future<List<BlockedApp>> blockedApps() => _api.blockedApps();
+
+  @override
+  Future<void> unblockApp(String packageName) => _api.unblockApp(packageName);
 }
 
 final autofillSetupBridgeProvider = Provider<AutofillSetupBridge>(

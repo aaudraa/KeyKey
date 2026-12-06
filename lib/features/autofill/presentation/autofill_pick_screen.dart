@@ -14,6 +14,7 @@ import 'package:keykey/features/autofill/application/autofill_otp.dart';
 import 'package:keykey/features/autofill/domain/fill_warnings.dart';
 import 'package:keykey/features/autofill/domain/login_matcher.dart';
 import 'package:keykey/features/autofill/presentation/autofill_app.dart';
+import 'package:keykey/features/autofill/presentation/autofill_block_link.dart';
 import 'package:keykey/features/autofill/presentation/autofill_sheet_frame.dart';
 import 'package:keykey/features/autofill/presentation/fill_confirm.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
@@ -357,6 +358,8 @@ class _AutofillPickScreenState extends ConsumerState<AutofillPickScreen> {
                   ),
                 ],
               ],
+              // Listenin sonunda: büyük yazıda sabit alt kısım taşmasın.
+              AutofillBlockLink(target: widget.target),
             ],
           ),
         ),
