@@ -1,6 +1,6 @@
 # Otomatik doldurma isabeti
 
-Faz 6'nın tasarımı. Durum: proje sahibi yaklaşımı onayladı, telefonda tanı yapıldı (2026-12-06; bulgular [aşağıda](#1-tanı-bulguları)). Takip: #25.
+Faz 6'nın tasarımı. Durum: proje sahibi yaklaşımı onayladı, telefonda tanı yapıldı (2026-12-06; bulgular [aşağıda](#1-tanı-bulguları)); kod yazıldı ([plan](../planlar/2026-12-06-faz-6-doldurma-isabeti.md)), son inceleme ve telefonda deneme sırada. Takip: #25.
 
 ## Neden
 
