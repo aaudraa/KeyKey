@@ -134,7 +134,7 @@ Silme, cihazı ilk kurulum hâline döndürür:
 
 Kalanlar: kullanıcının seçtiği klasördeki otomatik yedekler, kullanım koşullarının kabulü ve tanıtımın görüldüğü bilgisi (kasa içeriği değildir). Android'in otomatik doldurma ve passkey hizmetleri kasayı okuyarak çalıştığı için kasa gidince boş döner.
 
-Boşaltma tek işlem olduğu için yarıda kalmaz: ya hepsi silinir ya hiçbiri (o zaman not klasörde durduğundan sonraki eşitleme yeniden dener). Parmak izi ya da Windows Hello anahtarı işlemden sonra silinir; silinemezse sarılmış yuva gittiği için hiçbir şey açamaz. "Başka cihazdan silindi" bayrağı kasa dışında küçük bir dosyadadır (koşul kabulü gibi) ve yalnızca bilgi içindir; silmeden önce yazılır, kasa kurulunca silinir.
+Boşaltma tek işlem olduğu için yarıda kalmaz: ya hepsi silinir ya hiçbiri (o zaman not klasörde durduğundan sonraki eşitleme yeniden dener). Silmeyle yarışan bir yazma (oturum kapanmadan önce başlamış bir kayıt ya da ayar yazımı) boşalan kasaya satır bırakabilir; bu satırlar eski anahtarla şifrelidir ve hiçbir yerde okunmaz, kasa yeniden kurulurken aynı işlemde silinir. Parmak izi ya da Windows Hello anahtarı işlemden sonra silinir; silinemezse sarılmış yuva gittiği için hiçbir şey açamaz. "Başka cihazdan silindi" bayrağı kasa dışında küçük bir dosyadadır (koşul kabulü gibi) ve yalnızca bilgi içindir; silmeden önce yazılır, kasa kurulunca silinir.
 
 ### Durma bilgisi
 

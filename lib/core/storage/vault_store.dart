@@ -135,12 +135,21 @@ final class VaultStore {
   }
 
   /// Kasayı kurar. Zaten kuruluysa [VaultAlreadyExistsException] fırlatır.
+  ///
+  /// Öteki tablolarda kalmış satırlar (ör. başka cihazdan istenen silmeyle
+  /// yarışan bir yazmanın bıraktığı) aynı işlemde silinir: eski anahtarla
+  /// şifreliler, yeni kasada açılmazlar.
   Future<void> createVault(VaultHeader header) {
     return _database.transaction(() async {
       final existing = await _database
           .select(_database.vaultMeta)
           .getSingleOrNull();
       if (existing != null) throw const VaultAlreadyExistsException();
+      await _database.delete(_database.records).go();
+      await _database.delete(_database.tombstones).go();
+      await _database.delete(_database.biometricSlot).go();
+      await _database.delete(_database.unlockState).go();
+      await _database.delete(_database.deviceSecrets).go();
       await _database
           .into(_database.vaultMeta)
           .insert(
