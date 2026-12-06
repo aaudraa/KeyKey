@@ -4,7 +4,7 @@
 - Telefon ekran görüntüleri: resources/design/magaza-ham/<dil>/*.png
   emülatör görüntüleri 1080x1920'lik (9:16) bir zemine ortalanır. Play uzun
   kenarın kısa kenarın en çok iki katı olmasını istiyor; ham görüntüler
-  (540x1200) bu oranı aşıyor.
+  (1080x2400, Medium_Phone_API_37.0) bu oranı aşıyor.
 - Öne çıkan görsel: 1024x500, turuncu zeminde beyaz K, KeyKey ve dilin
   kısa açıklaması.
 
