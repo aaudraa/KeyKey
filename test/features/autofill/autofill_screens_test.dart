@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keykey/app/ui/keykey_logo.dart';
@@ -53,6 +54,9 @@ class FakeAutofillBridge implements AutofillBridge {
   /// "Bu uygulamada önerme" seçildi mi; [notice] bildirimi de kaydedilir.
   bool blocked = false;
 
+  /// Doğruysa [blockCurrentApp] Android'deki bir hatayı taklit eder.
+  bool failBlock = false;
+
   @override
   Future<AutofillTarget?> currentTarget() async => target;
 
@@ -94,6 +98,7 @@ class FakeAutofillBridge implements AutofillBridge {
 
   @override
   Future<void> blockCurrentApp({required String notice}) async {
+    if (failBlock) throw PlatformException(code: 'engel');
     blocked = true;
     this.notice = notice;
   }
@@ -2008,6 +2013,24 @@ void main() {
         'kaybolur.',
       );
       expect(bridge.filled, isNull);
+    });
+
+    testWidgets('engellenemezse pencere boş kalmıyor, kapanıyor', (
+      tester,
+    ) async {
+      final bridge = await pumpAutofill(
+        tester,
+        status: VaultLocked(service.header),
+      );
+      bridge.failBlock = true;
+
+      await tester.tap(find.text(blockLink));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Önerme'));
+      await tester.pumpAndSettle();
+
+      expect(bridge.blocked, isFalse);
+      expect(bridge.cancelled, isTrue);
     });
 
     testWidgets('vazgeçince hiçbir şey olmuyor', (tester) async {
