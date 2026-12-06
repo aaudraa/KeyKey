@@ -20,19 +20,30 @@ final remoteWipeNoticeProvider =
     );
 
 /// Bayrak silmeden önce konur, bu cihazda yeniden bir kasa açılınca kalkar.
-/// Tasarım: resources/docs/senkron-durdurma.md, "Kasanın silinmesi".
+/// Açılışta kasa kuruluysa (süreç silme bitmeden öldü) bayrak bayattır ve
+/// kalkar. Tasarım: resources/docs/senkron-durdurma.md, "Kasanın silinmesi".
 class RemoteWipeNoticeController extends Notifier<bool> {
+  Future<void>? _clearing;
+
   @override
   bool build() {
     ref.listen(vaultControllerProvider, (_, next) {
       if (next is VaultOpen && state) unawaited(dismiss());
     });
-    return ref.read(initialRemoteWipeNoticeProvider);
+    final initial = ref.read(initialRemoteWipeNoticeProvider);
+    final vault = ref.read(vaultControllerProvider);
+    if (initial && (vault is VaultLocked || vault is VaultOpen)) {
+      _clearing = _clearStore();
+      return false;
+    }
+    return initial;
   }
 
   /// Bayrağı koyar. Dosyaya yazılamazsa bilgi yalnızca bu oturumda görünür.
   Future<void> show() async {
     state = true;
+    // Açılıştaki bayat bayrak silinirken yazılan yeni bayrak silinmesin.
+    await _clearing;
     try {
       await ref.read(remoteWipeNoticeStoreProvider).write();
     } on Exception {
@@ -42,6 +53,10 @@ class RemoteWipeNoticeController extends Notifier<bool> {
 
   Future<void> dismiss() async {
     state = false;
+    await _clearStore();
+  }
+
+  Future<void> _clearStore() async {
     try {
       await ref.read(remoteWipeNoticeStoreProvider).clear();
     } on Exception {

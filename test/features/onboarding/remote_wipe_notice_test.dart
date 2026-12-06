@@ -91,6 +91,47 @@ void main() {
       expect(container.read(remoteWipeNoticeProvider), isFalse);
       expect(store.flag, isFalse);
     });
+
+    // Bayrak silmeden önce yazılır; süreç silme bitmeden ölürse kasa yerinde
+    // kalır. Açılışta kasa kuruluysa bayrak bayattır ve kalkar.
+    test('açılışta kasa kuruluysa bayat bayrak siliniyor', () async {
+      final store = _MemoryStore()..flag = true;
+      final service = FakeVaultService(sodium);
+      final container = ProviderContainer(
+        overrides: [
+          vaultServiceProvider.overrideWithValue(service),
+          initialVaultStatusProvider.overrideWithValue(
+            VaultLocked(service.header),
+          ),
+          remoteWipeNoticeStoreProvider.overrideWithValue(store),
+          initialRemoteWipeNoticeProvider.overrideWithValue(true),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.listen(remoteWipeNoticeProvider, (_, _) {});
+      await Future<void>.delayed(Duration.zero);
+
+      expect(container.read(remoteWipeNoticeProvider), isFalse);
+      expect(store.flag, isFalse);
+    });
+
+    test('açılışta kasa yoksa bayrak kalıyor', () async {
+      final store = _MemoryStore()..flag = true;
+      final container = ProviderContainer(
+        overrides: [
+          vaultServiceProvider.overrideWithValue(FakeVaultService(sodium)),
+          initialVaultStatusProvider.overrideWithValue(const VaultNotSetUp()),
+          remoteWipeNoticeStoreProvider.overrideWithValue(store),
+          initialRemoteWipeNoticeProvider.overrideWithValue(true),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.listen(remoteWipeNoticeProvider, (_, _) {});
+      await Future<void>.delayed(Duration.zero);
+
+      expect(container.read(remoteWipeNoticeProvider), isTrue);
+      expect(store.flag, isTrue);
+    });
   });
 }
 
