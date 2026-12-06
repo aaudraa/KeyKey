@@ -13,7 +13,7 @@ KeyKey, Android için hesapsız, sunucusuz ve açık kaynak bir parola yönetici
 | 3 | Windows sürümü | XL | `faz/3-windows` | [Microsoft Store'da yayında](https://apps.microsoft.com/detail/9N6RL9152D21) (2026-12-03), `main`'de; Store sürümüyle telefon denemesi kaldı |
 | 4 | Yeni tasarım | XL | `faz/4-yeni-tasarim` | Bitti: `1.16.0` Play kapalı testinde ve Microsoft Store'da (2026-12-05), `main`'de |
 | 5 | Senkronu durdurma ve ayarlar | M | `faz/5-senkron-durdurma` | Kod `main`'de; `1.17.0` GitHub'da ve Play kapalı testinde (2026-12-06), Microsoft Store incelemede |
-| 6 | Otomatik doldurma isabeti | M | `faz/6-doldurma-isabeti` | Kod yazıldı (sınıflandırma, "Bu uygulamada önerme"); son inceleme ve telefonda deneme sırada |
+| 6 | Otomatik doldurma isabeti | M | `faz/6-doldurma-isabeti` | Kod, son inceleme ve emülatör denemesi bitti; telefonda deneme sırada |
 
 Büyüklük göreli iş miktarını gösterir, takvim sözü değildir. Dal adları faz başlayınca kesinleşir. İlerlemeyi [milestone'lardan](https://github.com/aaudraa/KeyKey/milestones) da izleyebilirsin.
 
@@ -301,7 +301,8 @@ Proje sahibinin 2026-12-06'da bulduğu iki sorun: TikTok mesajlarında "KeyKey i
 - [x] Sınıflandırma: kesin "hayır" işaretleri, güçlü kanıt, kelime sınırı, olumsuz sözcükler
 - [x] "Bu uygulamada önerme": uzun basma penceresi, doldurma penceresi, Ayarlar listesi
 - [x] Belgeler (güvenlik tasarımı, kılavuz, değişiklik günlüğü), testler; sürüm `1.18.0+26`
-- [ ] Son inceleme
+- [x] Taze bir alt ajanla son inceleme ve bulguların düzeltilmesi (2026-12-06; inputType vermeyen eski giriş formları, birleşik kelimedeki olumsuz sözcük, Chrome'un görsel kabul işareti)
+- [x] Emülatörde deneme (Android 17 ve 11, Chrome: mesaj ve yorum kutularında öneri yok, giriş formlarında var; uzun basma, doldurma penceresi, Ayarlar listesi; engellenen ekranda öneri o ekrandan çıkınca kayboluyor, bildirim bunu söylüyor)
 - [ ] Proje sahibinin telefonunda deneme
 - [ ] 1.18.0 yayını: GitHub, Play kapalı test, Microsoft Store (Store 1.17.0'ı onayladıktan sonra)
 
