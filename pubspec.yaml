@@ -18,7 +18,7 @@ dependencies:
     sdk: flutter
   flutter_riverpod: ^3.5.0
   flutter_zxing: ^4.0.0
-  go_router: ^18.1.3
+  go_router: ^18.1.5
   image_picker: ^1.2.4
   intl: any
   path_provider: ^2.1.6
