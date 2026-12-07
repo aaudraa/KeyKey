@@ -54,3 +54,6 @@ desktop.ini
 resources/test-apps/**/.gradle/
 resources/test-apps/**/*.jks
 android/.kotlin/
+
+# Eklenti araçları (resources/scripts/eklenti)
+node_modules/

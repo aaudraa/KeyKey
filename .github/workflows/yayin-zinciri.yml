@@ -3,7 +3,7 @@ name: Yayın zinciri
 # Play'e gidecek AAB'yi derler, yükleme anahtarıyla imzalar ve denetler;
 # Windows'un MSIX'ini ve kurucusunu üretir, denetler. Gerçek yayında
 # (prova: false) imzalı AAB'yi ve mapping.txt'yi "dist", Windows
-# dosyalarını "windows" artifact'ine koyar; taslak GitHub sürümünü yayin.yml oluşturur. Provada
+# dosyalarını "windows", imzalı Zen eklentisini "eklenti" artifact'ine koyar; taslak GitHub sürümünü yayin.yml oluşturur. Provada
 # (prova: true) tek kullanımlık bir anahtar kullanılır, dosya toplanmaz. Bu iş
 # akışı yazma izni istemez: prova onu yalnızca okuma izniyle çağırır.
 # Çağıranlar: yayin.yml (etiket), yayin-provasi.yml (PR, haftalık).
@@ -215,6 +215,59 @@ jobs:
         with:
           name: dist
           path: dist/
+          if-no-files-found: error
+          retention-days: 1
+
+  # Zen eklentisi: denetlenir, gerçek yayında Mozilla'nın listelenmeyen
+  # kanalında imzalanır (imzayı proje sahibinin Mozilla hesabının API
+  # anahtarı atar: AMO_JWT_ISSUER, AMO_JWT_SECRET). Anahtar yoksa eklenti
+  # o yayına girmez, zincir durmaz. Araç kilit dosyasıyla kurulur.
+  eklenti:
+    name: Zen eklentisi
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Araç
+        working-directory: resources/scripts/eklenti
+        run: npm ci --ignore-scripts
+      - name: Denetim
+        run: |
+          node --test extension/test/*.test.js
+          surum="$(sed -n 's/^version: \([0-9.]*\).*/\1/p' pubspec.yaml)"
+          eklenti="$(node -p "require('./extension/manifest.json').version")"
+          if [[ -z "$surum" || "$surum" != "$eklenti" ]]; then
+            echo "HATA: pubspec.yaml '$surum', extension/manifest.json '$eklenti'." >&2
+            exit 1
+          fi
+          resources/scripts/eklenti/node_modules/.bin/web-ext lint \
+            --source-dir extension --ignore-files 'test/**' --warnings-as-errors
+          echo "surum=$surum" >> "$GITHUB_ENV"
+      - name: İmza
+        if: ${{ !inputs.prova }}
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          mkdir -p eklenti
+          if [[ -z "$AMO_JWT_ISSUER" || -z "$AMO_JWT_SECRET" ]]; then
+            echo "::warning::Mozilla imza anahtarı yok; Zen eklentisi bu yayına girmez."
+            touch eklenti/imzasiz
+            exit 0
+          fi
+          resources/scripts/eklenti/node_modules/.bin/web-ext sign \
+            --source-dir extension --ignore-files 'test/**' \
+            --channel unlisted --artifacts-dir imza \
+            --api-key "$AMO_JWT_ISSUER" --api-secret "$AMO_JWT_SECRET" \
+            --approval-timeout 1200000
+          cp imza/*.xpi "eklenti/keykey-zen-${surum}.xpi"
+      - if: ${{ !inputs.prova }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: eklenti
+          path: eklenti/
           if-no-files-found: error
           retention-days: 1
 

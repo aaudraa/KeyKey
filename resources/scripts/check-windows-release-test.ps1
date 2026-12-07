@@ -9,7 +9,7 @@ $template = Join-Path $PSScriptRoot '..\..\windows\packaging\AppxManifest.xml.in
 $work = Join-Path ([System.IO.Path]::GetTempPath()) ("keykey-denetim-testi-" + [guid]::NewGuid())
 $failures = 0
 
-$files = @('keykey.exe', 'flutter_windows.dll', 'libsodium.dll', 'sqlite3.dll', 'fzx.dll',
+$files = @('keykey.exe', 'keykey-tarayici.exe', 'flutter_windows.dll', 'libsodium.dll', 'sqlite3.dll', 'fzx.dll',
   'file_selector_windows_plugin.dll', 'dartjni.dll', 'concrt140.dll', 'msvcp140.dll',
   'msvcp140_1.dll', 'msvcp140_2.dll', 'msvcp140_atomic_wait.dll', 'msvcp140_codecvt_ids.dll',
   'vcruntime140.dll', 'vcruntime140_1.dll')

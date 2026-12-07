@@ -1,0 +1,11 @@
+{
+  "extensionName": { "message": "KeyKey" },
+  "extensionDescription": {
+    "message": "Giriş kutusuna tıklayınca KeyKey kasandaki o sitenin kayıtlarını önerir ve doldurur. Bilgisayarda KeyKey'in Windows sürümü gerekir."
+  },
+  "chooseOther": { "message": "Başka bir kayıt seç" },
+  "fillWithKeyKey": { "message": "KeyKey ile doldur" },
+  "locked": { "message": "KeyKey kilitli · açmak için tıkla" },
+  "noUsername": { "message": "kullanıcı adı yok" },
+  "listLabel": { "message": "KeyKey önerileri" }
+}
