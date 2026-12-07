@@ -41,14 +41,30 @@
     return style.display !== 'none' && style.visibility !== 'hidden';
   }
 
-  /** Kutunun formu; form yoksa belge. */
-  function inputsAround(el, doc) {
-    const scope = el.form || doc;
-    return Array.from(scope.querySelectorAll('input'));
+  const SCOPE_DEPTH = 8;
+
+  /**
+   * Kutunun formu. Form yoksa kutudan yukarı, `body`'ye varmadan, yanında
+   * istenen türde görünür bir kutu bulunan ilk kap: üst bilgideki arama
+   * kutusu sayfanın başka yerindeki parola kutusuyla eşleşmesin.
+   */
+  function inputsAround(el, doc, view, wanted) {
+    if (el.form) return Array.from(el.form.querySelectorAll('input'));
+    let node = el.parentElement;
+    for (let depth = 0; node && depth < SCOPE_DEPTH; depth++) {
+      const tag = String(node.tagName || '').toUpperCase();
+      if (tag === 'BODY' || tag === 'HTML') break;
+      const inputs = Array.from(node.querySelectorAll('input'));
+      if (inputs.some((i) => i !== el && wanted(i) && isVisible(i, view))) return inputs;
+      node = node.parentElement;
+    }
+    return [el];
   }
 
   function hasVisiblePassword(el, doc, view) {
-    return inputsAround(el, doc).some((i) => isPassword(i) && isVisible(i, view));
+    return inputsAround(el, doc, view, isPassword).some(
+      (i) => i !== el && isPassword(i) && isVisible(i, view),
+    );
   }
 
   /**
@@ -78,13 +94,13 @@
   }
 
   function passwordAfter(el, doc, view) {
-    const inputs = inputsAround(el, doc);
+    const inputs = inputsAround(el, doc, view, isPassword);
     const index = inputs.indexOf(el);
     return inputs.slice(index + 1).find((i) => isPassword(i) && isVisible(i, view)) || null;
   }
 
   function usernameBefore(el, doc, view) {
-    const inputs = inputsAround(el, doc);
+    const inputs = inputsAround(el, doc, view, isTextLike);
     const index = inputs.indexOf(el);
     const before = inputs.slice(0, Math.max(index, 0)).filter((i) => isTextLike(i) && isVisible(i, view));
     return before.length ? before[before.length - 1] : null;
@@ -132,22 +148,47 @@
     return active;
   }
 
+  /** Listenin kabının sayfa stiliyle değişebilecek ama değişmemesi gereken özellikleri. */
+  const PINNED = {
+    filter: 'none',
+    transform: 'none',
+    clipPath: 'none',
+    maskImage: 'none',
+    mixBlendMode: 'normal',
+  };
+
+  function styleIsPlain(style) {
+    if (style.display === 'none' || style.visibility === 'hidden') return false;
+    if (parseFloat(style.opacity) < 1) return false;
+    return Object.keys(PINNED).every((key) => !style[key] || style[key] === PINNED[key]);
+  }
+
   /**
-   * Tıklama tuzağına karşı: liste çerçevesi ve ataları tam opak ve görünür
-   * mü, ortasında üstte başka bir öğe var mı.
+   * Tıklama tuzağına karşı: liste kabı tarayıcının üst katmanında (popover)
+   * ve tek üst katman öğesi mi, kendisi tam opak, filtre, dönüşüm, kırpma
+   * ya da maske yok mu, kendisi ve ataları gizli değil mi, ortasında üstte başka öğe
+   * var mı. Sayfa listeyi saydamlaştırıp ya da kaydırıp kullanıcıya başka
+   * bir şey tıklatamaz.
    */
-  function frameIsClear(frame, doc, view) {
-    if (!frame || frame.isConnected === false) return false;
-    for (let node = frame; node && node.nodeType === 1; node = node.parentElement) {
+  function frameIsClear(host, doc, view) {
+    if (!host || host.isConnected === false) return false;
+    if (typeof host.matches === 'function' && !host.matches(':popover-open')) return false;
+    if (doc.fullscreenElement) return false;
+    const topLayer = Array.from(doc.querySelectorAll(':popover-open, :modal'));
+    if (topLayer.some((el) => el !== host)) return false;
+    if (!styleIsPlain(view.getComputedStyle(host))) return false;
+    // Üst katmana atalarının saydamlığı, filtresi ve dönüşümü uygulanmaz
+    // (karanlık mod eklentilerinin html{filter:invert} kuralı listeyi
+    // engellemesin); yalnızca gizlenmeleri sayılır.
+    for (let node = host.parentElement; node && node.nodeType === 1; node = node.parentElement) {
       const style = view.getComputedStyle(node);
       if (style.display === 'none' || style.visibility === 'hidden') return false;
-      if (parseFloat(style.opacity) < 1) return false;
     }
-    const rect = frame.getBoundingClientRect();
+    const rect = host.getBoundingClientRect();
     if (!(rect.width > 0 && rect.height > 0)) return false;
     const x = rect.left + rect.width / 2;
     const y = rect.top + Math.min(rect.height / 2, 12);
-    return doc.elementFromPoint(x, y) === frame;
+    return doc.elementFromPoint(x, y) === host;
   }
 
   const api = {
@@ -160,6 +201,7 @@
     setValue,
     deepActive,
     frameIsClear,
+    PINNED,
   };
   if (typeof module === 'object' && module.exports) {
     module.exports = api;

@@ -353,9 +353,13 @@ std::optional<FlutterError> BrowserPipeServer::Send(
   memcpy(frame.data() + sizeof(length), message.data(), message.size());
   {
     std::lock_guard<std::mutex> lock(connection->write_mutex);
-    if (connection->pipe != INVALID_HANDLE_VALUE) {
-      PipeIo(connection->pipe, true, frame.data(),
-             static_cast<DWORD>(frame.size()), stop_, kWriteTimeoutMs);
+    if (connection->pipe != INVALID_HANDLE_VALUE &&
+        !PipeIo(connection->pipe, true, frame.data(),
+                static_cast<DWORD>(frame.size()), stop_, kWriteTimeoutMs)) {
+      // Köprü okumuyor (Zen dondu) ya da yarım yazıldı: bağlantı kapanır,
+      // sonraki mesajlar arayüzü bekletmez. Okuyan iş parçacığı iptalle
+      // döngüden çıkar ve bağlantıyı temizler.
+      ::CancelIoEx(connection->pipe, nullptr);
     }
   }
   // Mesaj parola taşıyabilir.

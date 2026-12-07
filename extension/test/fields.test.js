@@ -86,12 +86,24 @@ test('başka formdaki kutulara dokunulmaz', () => {
   assert.deepEqual(F.targets(pass, doc, view), { username: null, password: pass });
 });
 
-test('formsuz sayfada belge sırası kullanılır', () => {
+test('formsuz sayfada yakın kaptaki kutular birlikte sayılır', () => {
   const user = new FakeInput({ type: 'text' });
   const pass = new FakeInput({ type: 'password' });
-  const doc = fakeDocument([user, pass]);
+  const doc = fakeDocument([new FakeContainer('div', [user, pass])]);
   assert.equal(F.classify(user, doc, view), 'usernameAndPassword');
   assert.deepEqual(F.targets(pass, doc, view), { username: user, password: pass });
+});
+
+test('formsuz sayfada üst bilgideki arama kutusu uzak parola kutusuyla eşleşmez', () => {
+  const search = new FakeInput({ type: 'text' });
+  const pass = new FakeInput({ type: 'password' });
+  const header = new FakeContainer('header', [new FakeContainer('div', [search])]);
+  const main = new FakeContainer('main', [new FakeContainer('div', [pass])]);
+  const doc = fakeDocument([header, main]);
+  // Ortak kap yalnızca body: sayılmaz.
+  assert.equal(F.shouldSuggest(search, doc, view), false);
+  assert.equal(F.classify(search, doc, view), 'usernameOnly');
+  assert.deepEqual(F.targets(pass, doc, view), { username: null, password: pass });
 });
 
 test('yazınca input ve change gönderilir, kutu odaklanır', () => {
@@ -110,25 +122,68 @@ test('gölge DOM içindeki odaklı kutu bulunur', () => {
   assert.equal(F.deepActive(doc), inner);
 });
 
-test('tıklama tuzağı: saydam, gizli ya da üstü kapalı çerçeve sayılmaz', () => {
-  const frame = new FakeElement('iframe');
-  const wrapper = new FakeContainer('div', [frame]);
-  const doc = fakeDocument([wrapper]);
-  doc.topElement = frame;
-  assert.equal(F.frameIsClear(frame, doc, view), true);
+function openList() {
+  const host = new FakeElement('div', { popoverOpen: true });
+  const doc = fakeDocument([]);
+  doc.html.append(host);
+  doc.topElement = host;
+  doc.topLayer = [host];
+  return { host, doc };
+}
 
-  wrapper.style.opacity = '0.01';
-  assert.equal(F.frameIsClear(frame, doc, view), false);
-  wrapper.style.opacity = '1';
+test('tıklama tuzağı: üst katmanda, düz ve üstü açık liste sayılır', () => {
+  const { host, doc } = openList();
+  assert.equal(F.frameIsClear(host, doc, view), true);
+});
 
-  frame.style.visibility = 'hidden';
-  assert.equal(F.frameIsClear(frame, doc, view), false);
-  frame.style.visibility = 'visible';
+test('tıklama tuzağı: saydam, gizli, filtreli, dönüşümlü, kırpılmış liste sayılmaz', () => {
+  const cases = [
+    ['opacity', '0.01'],
+    ['visibility', 'hidden'],
+    ['display', 'none'],
+    ['filter', 'opacity(0)'],
+    ['transform', 'translate(300px, 0)'],
+    ['clipPath', 'inset(50%)'],
+    ['maskImage', 'linear-gradient(transparent, transparent)'],
+    ['mixBlendMode', 'multiply'],
+  ];
+  for (const [key, value] of cases) {
+    const { host, doc } = openList();
+    host.style[key] = value;
+    assert.equal(F.frameIsClear(host, doc, view), false, key);
+    // Atada yalnızca gizleme sayılır: üst katmana atanın saydamlığı,
+    // filtresi ve dönüşümü uygulanmaz.
+    const second = openList();
+    second.doc.html.style[key] = value;
+    const hides = key === 'visibility' || key === 'display';
+    assert.equal(F.frameIsClear(second.host, second.doc, view), !hides, 'ata ' + key);
+  }
+});
 
+test('tıklama tuzağı: üst katmanda değilse ya da başka üst katman öğesi varsa sayılmaz', () => {
+  let { host, doc } = openList();
+  host.popoverOpen = false;
+  assert.equal(F.frameIsClear(host, doc, view), false);
+
+  ({ host, doc } = openList());
+  doc.topLayer = [host, new FakeElement('dialog')];
+  assert.equal(F.frameIsClear(host, doc, view), false);
+
+  ({ host, doc } = openList());
+  doc.fullscreenElement = new FakeElement('video');
+  assert.equal(F.frameIsClear(host, doc, view), false);
+});
+
+test('tıklama tuzağı: ortasında başka öğe varsa ya da sayfadan çıktıysa sayılmaz', () => {
+  let { host, doc } = openList();
   doc.topElement = new FakeElement('div');
-  assert.equal(F.frameIsClear(frame, doc, view), false);
+  assert.equal(F.frameIsClear(host, doc, view), false);
 
-  doc.topElement = frame;
-  frame.isConnected = false;
-  assert.equal(F.frameIsClear(frame, doc, view), false);
+  ({ host, doc } = openList());
+  host.isConnected = false;
+  assert.equal(F.frameIsClear(host, doc, view), false);
+
+  ({ host, doc } = openList());
+  host.rect = { left: 0, top: 0, width: 0, height: 0 };
+  assert.equal(F.frameIsClear(host, doc, view), false);
 });

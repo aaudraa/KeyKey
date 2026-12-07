@@ -84,6 +84,10 @@ final class BrowserBridge extends Notifier<BrowserBridgeState> {
   /// Öneri listesinde en çok bu kadar kayıt.
   static const maxSuggestions = 20;
 
+  /// Bekleyen anahtarların tavanı: sayfa odağı kutular arasında
+  /// döndürse de bellek büyümez; en eskiler atılır.
+  static const maxTokens = 200;
+
   final _tokens = <String, _Token>{};
   final _pending = <int, Completer<Map<String, Object?>>>{};
   final _random = Random.secure();
@@ -174,7 +178,15 @@ final class BrowserBridge extends Notifier<BrowserBridgeState> {
     Map<String, Object?> json,
   ) async {
     final origin = WebOrigin.parse(json['origin']);
-    if (origin == null) return;
+    if (origin == null) {
+      // Desteklenmeyen köken: liste beklemeden kapanır.
+      _send(connection, {
+        'id': id,
+        'type': 'suggestions',
+        'state': 'unsupported',
+      });
+      return;
+    }
     if (!origin.isSecure) {
       _send(connection, {'id': id, 'type': 'suggestions', 'state': 'insecure'});
       return;
@@ -186,11 +198,16 @@ final class BrowserBridge extends Notifier<BrowserBridgeState> {
     }
     final matches = await _matches(origin);
     if (matches == null || !ref.mounted) return;
-    final now = ref.read(lockClockProvider).read();
+    final clock = ref.read(lockClockProvider);
+    final now = clock.read();
+    _tokens.removeWhere((_, t) => clock.hasPassed(t.issued, tokenLifetime));
     final items = <Map<String, Object?>>[];
     for (final item in matches.take(maxSuggestions)) {
       final token = _newToken();
       _tokens[token] = _Token(connection, origin, item.id, now);
+      while (_tokens.length > maxTokens) {
+        _tokens.remove(_tokens.keys.first);
+      }
       items.add({
         'token': token,
         'name': item.content.name,

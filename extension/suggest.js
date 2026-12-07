@@ -124,7 +124,7 @@ if (typeof module === 'object' && module.exports) {
     if (message.kind === 'vault') {
       // Kilit açılınca ya da kapanınca liste yeniden sorar.
       load();
-    } else if (message.kind === 'key' && message.session === session) {
+    } else if (message.kind === 'listKey' && message.session === session) {
       if (message.key === 'Enter') {
         if (selected >= 0) activate(selected);
       } else {

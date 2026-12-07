@@ -10,6 +10,10 @@ final class WebOrigin {
 
   /// Yalnızca `http` ve `https`, kullanıcı bilgisi, yol ve sorgu olmadan;
   /// alan adı küçük harfe ve punycode'a indirgenir. Uymazsa `null`.
+  /// Tarayıcının `location.origin`'i zaten bu biçimdedir; indirgenmiş hâli
+  /// gelenle birebir aynı değilse (sondaki nokta, IPv6, büyük harf) köken
+  /// reddedilir: içerik betiği doldurmadan önce iki metni karşılaştırır,
+  /// farklı olsalar hiçbir şey dolmazdı.
   static WebOrigin? parse(Object? value) {
     if (value is! String || value.length > 300) return null;
     final uri = Uri.tryParse(value);
@@ -22,16 +26,18 @@ final class WebOrigin {
       return null;
     }
     final host = DomainName.normalize(uri.host);
-    if (host == null) return null;
-    return WebOrigin._(uri.scheme, host, uri.hasPort ? uri.port : null);
+    if (host == null || DomainName.isIpAddress(host) && host.contains(':')) {
+      return null;
+    }
+    final origin = WebOrigin._(uri.scheme, host, uri.hasPort ? uri.port : null);
+    return origin.serialized == value ? origin : null;
   }
 
   final String scheme;
   final String host;
   final int? port;
 
-  bool get isLocalhost =>
-      host == 'localhost' || host == '127.0.0.1' || host == '[::1]';
+  bool get isLocalhost => host == 'localhost' || host == '127.0.0.1';
 
   /// Öneri ve sorulmadan doldurma yalnızca şifreli sayfalara (ve geliştirme
   /// için yerel makineye).

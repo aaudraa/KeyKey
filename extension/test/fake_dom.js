@@ -16,7 +16,17 @@ class FakeElement {
     this.isConnected = true;
     this.parentElement = null;
     this.attributes = {};
-    this.style = { display: 'block', visibility: 'visible', opacity: '1' };
+    this.style = {
+      display: 'block',
+      visibility: 'visible',
+      opacity: '1',
+      filter: 'none',
+      transform: 'none',
+      clipPath: 'none',
+      maskImage: 'none',
+      mixBlendMode: 'normal',
+    };
+    this.popoverOpen = false;
     this.rect = { left: 0, top: 0, width: 200, height: 30 };
     this.events = [];
     this.focused = false;
@@ -33,6 +43,11 @@ class FakeElement {
       if (node.getAttribute('aria-hidden') === 'true') return node;
     }
     return null;
+  }
+
+  matches(selector) {
+    if (selector !== ':popover-open') throw new Error('desteklenmeyen seçici');
+    return this.popoverOpen;
   }
 
   getBoundingClientRect() {
@@ -82,14 +97,21 @@ class FakeContainer extends FakeElement {
   }
 }
 
-/** Belge: kökü, odaklı öğesi ve elementFromPoint yanıtı. */
+/** Belge: kökü, odaklı öğesi, üst katmanı ve elementFromPoint yanıtı. */
 function fakeDocument(children = []) {
   const body = new FakeContainer('body', children);
+  const html = new FakeContainer('html', [body]);
   return {
     body,
+    html,
     activeElement: body,
     topElement: null,
-    querySelectorAll: (selector) => body.querySelectorAll(selector),
+    fullscreenElement: null,
+    topLayer: [],
+    querySelectorAll(selector) {
+      if (selector === ':popover-open, :modal') return this.topLayer;
+      return body.querySelectorAll(selector);
+    },
     elementFromPoint() {
       return this.topElement;
     },

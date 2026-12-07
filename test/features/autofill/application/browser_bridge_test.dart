@@ -152,6 +152,41 @@ void main() {
     expect(reply, {'v': 1, 'id': 7, 'type': 'suggestions', 'state': 'locked'});
   });
 
+  test('desteklenmeyen köken: liste beklemeden kapanır', () async {
+    final reply = await ask(suggest('https://example.com.'));
+    expect(reply, {
+      'v': 1,
+      'id': 7,
+      'type': 'suggestions',
+      'state': 'unsupported',
+    });
+  });
+
+  test('bekleyen anahtarlar tavanı aşmaz, süresi geçenler atılır', () async {
+    String firstToken(Map<String, Object?> reply) =>
+        ((reply['items']! as List).first as Map<String, Object?>)['token']!
+            as String;
+    final oldest = firstToken(await ask(suggest('https://github.com')));
+    // Her öneri iki anahtar üretir; tavan 200.
+    for (var i = 0; i < 101; i++) {
+      await ask(suggest('https://github.com'));
+    }
+    api.sent.clear();
+    link.onMessage(
+      1,
+      jsonEncode({
+        'v': 1,
+        'type': 'fill',
+        'token': oldest,
+        'origin': 'https://github.com',
+        'tabId': 3,
+        'frameId': 0,
+      }),
+    );
+    await pumpEventQueue();
+    expect(api.sent, isEmpty);
+  });
+
   test('şifresiz sayfada öneri yok', () async {
     final reply = await ask(suggest('http://github.com'));
     expect(reply['state'], 'insecure');
@@ -405,6 +440,7 @@ void main() {
       link.onMessage(1, raw);
     }
     await pumpEventQueue();
-    expect(api.sent, isEmpty);
+    // Desteklenmeyen kökene yalnızca veri içermeyen "unsupported" gider.
+    expect(api.sent.map((s) => s.$2['state']), ['unsupported']);
   });
 }

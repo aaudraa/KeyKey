@@ -3,6 +3,7 @@
 #include <sddl.h>
 
 #include <iterator>
+#include <string>
 #include <vector>
 
 namespace keykey {
@@ -23,6 +24,14 @@ std::wstring BrowserPipeName() {
     if (::ConvertSidToStringSidW(user->User.Sid, &sid)) {
       name = std::wstring(LR"(\\.\pipe\keykey-tarayici-)") + sid;
       ::LocalFree(sid);
+      // Aynı kullanıcının başka bir Windows oturumu (uzak masaüstü) kendi
+      // borusunu açabilsin: ad oturum numarasını da taşır.
+      DWORD session = 0;
+      if (::ProcessIdToSessionId(::GetCurrentProcessId(), &session)) {
+        name += L"-" + std::to_wstring(session);
+      } else {
+        name.clear();
+      }
     }
   }
   ::CloseHandle(token);

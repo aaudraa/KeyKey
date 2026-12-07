@@ -252,16 +252,25 @@ jobs:
           AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
         run: |
           mkdir -p eklenti
-          if [[ -z "$AMO_JWT_ISSUER" || -z "$AMO_JWT_SECRET" ]]; then
-            echo "::warning::Mozilla imza anahtarı yok; Zen eklentisi bu yayına girmez."
+          imzasiz() {
+            echo "::warning::$1; Zen eklentisi bu yayına girmez."
             touch eklenti/imzasiz
             exit 0
+          }
+          if [[ -z "$AMO_JWT_ISSUER" || -z "$AMO_JWT_SECRET" ]]; then
+            imzasiz "Mozilla imza anahtarı yok"
           fi
+          # Ön sürüm (1.20.0-rc.1) eklentide 1.20.0 olurdu; Mozilla aynı
+          # sürümü ikinci kez imzalamaz, asıl sürüm imzasız kalırdı.
+          if grep -q '^version: [0-9.]*-' pubspec.yaml; then
+            imzasiz "Ön sürüm"
+          fi
+          # İmza başarısızsa (Mozilla kapalı, onay gecikti) yayın durmaz.
           resources/scripts/eklenti/node_modules/.bin/web-ext sign \
             --source-dir extension --ignore-files 'test/**' \
             --channel unlisted --artifacts-dir imza \
             --api-key "$AMO_JWT_ISSUER" --api-secret "$AMO_JWT_SECRET" \
-            --approval-timeout 1200000
+            --approval-timeout 1200000 || imzasiz "Mozilla imzası başarısız"
           cp imza/*.xpi "eklenti/keykey-zen-${surum}.xpi"
       - if: ${{ !inputs.prova }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

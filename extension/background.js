@@ -81,7 +81,9 @@ function toLists(message) {
 
 async function onNative(message) {
   if (!message || message.v !== 1) return;
-  if (typeof message.id === 'number' && pending.has(message.id)) {
+  // Yalnızca öneri yanıtı bekleyen isteği karşılar: KeyKey'in kendi
+  // istekleri (context, fillNow) aynı numarayı taşıyabilir.
+  if (message.type === 'suggestions' && pending.has(message.id)) {
     const resolve = pending.get(message.id);
     pending.delete(message.id);
     resolve(message);
@@ -165,9 +167,13 @@ function fromPage(message, sender) {
     case 'open': {
       const origin = originOf(sender.url);
       if (!origin || typeof message.session !== 'string') return undefined;
+      if (typeof message.listFrameId !== 'number' || message.listFrameId <= 0) {
+        return undefined;
+      }
       sessions.set(message.session, {
         tabId: sender.tab.id,
         frameId: sender.frameId,
+        listFrameId: message.listFrameId,
         origin,
         field: typeof message.field === 'string' ? message.field : null,
       });
@@ -179,7 +185,8 @@ function fromPage(message, sender) {
     case 'key': {
       const session = sessions.get(message.session);
       if (session && session.tabId === sender.tab.id && session.frameId === sender.frameId) {
-        toLists({ kind: 'key', session: message.session, key: message.key });
+        // Ayrı tür: içerik betiğinin 'key' iletisi listeye doğrudan da ulaşır.
+        toLists({ kind: 'listKey', session: message.session, key: message.key });
       }
       return undefined;
     }
@@ -190,8 +197,15 @@ function fromPage(message, sender) {
 
 async function fromSuggestPage(message, sender) {
   const session = sessions.get(message.session);
-  // Liste yalnızca kendi sekmesindeki oturumu görür.
-  if (!session || session.tabId !== sender.tab.id) return undefined;
+  // Liste yalnızca içerik betiğinin açtığı çerçeveden konuşabilir: sayfa
+  // suggest.html'i kendisi gömse de oturuma sayılmaz.
+  if (
+    !session ||
+    session.tabId !== sender.tab.id ||
+    session.listFrameId !== sender.frameId
+  ) {
+    return undefined;
+  }
   switch (message.kind) {
     case 'suggest': {
       const reply = await request({

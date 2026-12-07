@@ -25,6 +25,13 @@
     return browser.runtime.sendMessage(message).catch(() => undefined);
   }
 
+  /** Kabın stili: satır içi ve !important, sayfanın stili ezemez. */
+  function pin(el, rules) {
+    for (const [name, value] of Object.entries(rules)) {
+      el.style.setProperty(name, value, 'important');
+    }
+  }
+
   function open(field) {
     const now = Date.now();
     if (list && list.field === field) return;
@@ -32,47 +39,73 @@
     lastAsk = { field, at: now };
     close();
     const session = randomSession();
+    // Kap tarayıcının üst katmanında (popover) durur: sayfanın hiçbir öğesi
+    // üstüne çıkamaz. Çerçeve kapalı bir gölge kökün içinde: sayfa onun
+    // adresini (eklentinin kimliği ve oturum) okuyamaz, onu stillendiremez.
+    const host = document.createElement('div');
+    host.setAttribute('popover', 'manual');
+    pin(host, {
+      position: 'fixed',
+      inset: 'auto',
+      margin: '0',
+      padding: '0',
+      border: '0',
+      overflow: 'visible',
+      background: 'transparent',
+      display: 'block',
+      opacity: '1',
+      visibility: 'visible',
+      filter: 'none',
+      transform: 'none',
+      'clip-path': 'none',
+      'mask-image': 'none',
+      'mix-blend-mode': 'normal',
+      'pointer-events': 'auto',
+      width: LIST_WIDTH + 'px',
+      height: '0',
+      'border-radius': '10px',
+      'box-shadow': '0 6px 24px rgba(0,0,0,.18)',
+    });
     const frame = document.createElement('iframe');
-    frame.src = browser.runtime.getURL('suggest.html') + '#' + session;
     frame.setAttribute('aria-label', 'KeyKey');
     frame.setAttribute('tabindex', '-1');
-    frame.style.cssText = [
-      'position:absolute',
-      'z-index:2147483647',
-      'border:0',
-      'margin:0',
-      'padding:0',
-      'opacity:1',
-      'visibility:visible',
-      'display:block',
-      'color-scheme:normal',
-      'background:transparent',
-      'width:' + LIST_WIDTH + 'px',
-      'height:0',
-      'border-radius:10px',
-      'box-shadow:0 6px 24px rgba(0,0,0,.18)',
-    ]
-      .map((rule) => rule + ' !important')
-      .join(';');
-    list = { field, frame, session, openedAt: now, selected: false };
+    frame.style.cssText =
+      'display:block;width:100%;height:100%;border:0;margin:0;padding:0;' +
+      'border-radius:10px;background:transparent;color-scheme:normal';
+    host.attachShadow({ mode: 'closed' }).appendChild(frame);
+    list = { field, host, frame, session, openedAt: now, selected: false };
     place();
-    document.documentElement.appendChild(frame);
-    send({ kind: 'open', session, field: F.classify(field, document, window) });
+    document.documentElement.appendChild(host);
+    host.showPopover();
+    let listFrameId;
+    try {
+      listFrameId = browser.runtime.getFrameId(frame);
+    } catch {
+      close();
+      return;
+    }
+    frame.src = browser.runtime.getURL('suggest.html') + '#' + session;
+    send({
+      kind: 'open',
+      session,
+      field: F.classify(field, document, window),
+      // Arka plan yalnızca bu çerçevenin isteklerini bu oturuma sayar.
+      listFrameId,
+    });
   }
 
   function place() {
     if (!list) return;
     const rect = list.field.getBoundingClientRect();
     const left = Math.max(0, Math.min(rect.left, window.innerWidth - LIST_WIDTH - 4));
-    list.frame.style.setProperty('left', window.scrollX + left + 'px', 'important');
-    list.frame.style.setProperty('top', window.scrollY + rect.bottom + 4 + 'px', 'important');
+    pin(list.host, { left: left + 'px', top: rect.bottom + 4 + 'px' });
   }
 
   function close() {
     if (!list) return;
-    const { frame, session } = list;
+    const { host, session } = list;
     list = null;
-    frame.remove();
+    host.remove();
     send({ kind: 'close', session });
   }
 
@@ -86,7 +119,7 @@
     (event) => {
       if (!event.isTrusted) return;
       const field = fieldOf(event);
-      if (list && field === list.frame) return;
+      if (list && field === list.host) return;
       if (F.shouldSuggest(field, document, window)) {
         open(field);
       } else if (list && field !== list.field) {
@@ -101,7 +134,7 @@
     (event) => {
       if (!list || !event.isTrusted) return;
       const target = fieldOf(event);
-      if (target !== list.frame && target !== list.field) close();
+      if (target !== list.host && target !== list.field) close();
     },
     true,
   );
@@ -179,7 +212,7 @@
       case 'size':
         if (list && message.session === list.session) {
           const height = Math.max(0, Math.min(Number(message.height) || 0, 400));
-          list.frame.style.setProperty('height', height + 'px', 'important');
+          list.host.style.setProperty('height', height + 'px', 'important');
         }
         return undefined;
       case 'selected':
@@ -191,7 +224,7 @@
           !!list &&
           message.session === list.session &&
           Date.now() - list.openedAt >= CLICK_GUARD_MS &&
-          F.frameIsClear(list.frame, document, window);
+          F.frameIsClear(list.host, document, window);
         return Promise.resolve(ok);
       }
       case 'close':
