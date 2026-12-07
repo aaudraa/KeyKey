@@ -322,7 +322,7 @@ Proje sahibi bilgisayarda KeyKey'i doldurma olmadığı için kullanamıyor (202
 - [x] Bildirim alanı, X'in gizlemesi, Windows açılınca başlat; Ayarlar → Otomatik doldurma (Windows)
 - [x] Güncelleme denetimi, indirme ve doğrulama, kurucuyu başlatıp yeniden açılma (bu bilgisayarda elle denendi)
 - [x] Belgeler (güvenlik tasarımı, kılavuz, gizlilik, kullanım koşulları sürüm 7, değişiklik günlüğü); sürüm `1.19.0+27`
-- [ ] Taze bir alt ajanla son inceleme ve bulguların düzeltilmesi
+- [x] Taze bir alt ajanla son inceleme ve bulguların düzeltilmesi
 - [ ] Proje sahibinin bilgisayarında deneme (Zen, Steam, Discord; bildirim alanı; 1.19.0'ı elle kur, sonraki sürüm uygulamanın içinden gelir)
 - [ ] 1.19.0 yayını: GitHub
 - [ ] 1.18.0 ve 1.19.0 Play kapalı testte (proje sahibi)
