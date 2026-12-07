@@ -2,7 +2,7 @@
 
 KeyKey, Android için hesapsız, sunucusuz ve açık kaynak bir parola yöneticisi ve 2FA uygulaması. Google Play'de, Windows sürümü Microsoft Store'da dağıtılır. Bu belge neyi, hangi sırayla ve neden yaptığımızın tek kaynağıdır; her faz bittiğinde güncellenir.
 
-**Son güncelleme:** 2026-12-06 · **Şu anki faz:** 6, otomatik doldurma isabeti; Faz 1 (Google Play) kapalı testte (2026-12-04'ten beri, şu an `1.17.0`); Faz 2 ve 4 bitti, Faz 3 Microsoft Store'da yayında (2026-12-03); Faz 5 `1.17.0` ile GitHub'da ve Play kapalı testinde, Microsoft Store incelemede; beş fazın da kodu `main`'de
+**Son güncelleme:** 2026-12-07 · **Şu anki faz:** 7, Windows'ta tarayıcı doldurma (tasarım); Faz 1 (Google Play) kapalı testte (2026-12-04'ten beri); Faz 2-6 bitti, kodları `main`'de. Windows'ta ana dağıtım 2026-12-07'den beri GitHub'daki kurulum dosyası; Microsoft Store şimdilik bekletiliyor (aşağıda)
 
 ## Durum
 
@@ -12,8 +12,9 @@ KeyKey, Android için hesapsız, sunucusuz ve açık kaynak bir parola yönetici
 | 2 | Google Drive senkronu | L | `faz/2-google-drive` | Bitti, `main`'de |
 | 3 | Windows sürümü | XL | `faz/3-windows` | [Microsoft Store'da yayında](https://apps.microsoft.com/detail/9N6RL9152D21) (2026-12-03), `main`'de; Store sürümüyle telefon denemesi kaldı |
 | 4 | Yeni tasarım | XL | `faz/4-yeni-tasarim` | Bitti: `1.16.0` Play kapalı testinde ve Microsoft Store'da (2026-12-05), `main`'de |
-| 5 | Senkronu durdurma ve ayarlar | M | `faz/5-senkron-durdurma` | Kod `main`'de; `1.17.0` GitHub'da ve Play kapalı testinde (2026-12-06), Microsoft Store incelemede |
-| 6 | Otomatik doldurma isabeti | M | `faz/6-doldurma-isabeti` | Kod ve denemeler bitti; 1.18.0 yayını Microsoft Store'un 1.17.0 onayını bekliyor |
+| 5 | Senkronu durdurma ve ayarlar | M | `faz/5-senkron-durdurma` | Bitti: `1.17.0` GitHub'da ve Play kapalı testinde (2026-12-06) |
+| 6 | Otomatik doldurma isabeti | M | `faz/6-doldurma-isabeti` | Bitti: `1.18.0` GitHub'da (2026-12-07), Play kapalı teste yüklenecek |
+| 7 | Windows'ta tarayıcı doldurma | XL | `faz/7-masaustu-doldurma` | Tasarım |
 
 Büyüklük göreli iş miktarını gösterir, takvim sözü değildir. Dal adları faz başlayınca kesinleşir. İlerlemeyi [milestone'lardan](https://github.com/aaudraa/KeyKey/milestones) da izleyebilirsin.
 
@@ -287,7 +288,7 @@ Proje sahibinin 2026-12-05'te istediği üç iş. Sürüm 1.17.0. Tasarım: [Sen
 - [x] Ayarlar ekranının yeni bölümleri
 - [x] Belgeler (güvenlik tasarımı, senkron, Google Drive, kılavuz), testler, son inceleme
 - [x] Telefon ve Windows arasında Drive ile deneme (proje sahibi, 2026-12-06): Kaldır (koru), Kaldır (sil), Bütün cihazlarda kapat (koru), her birinden sonra yeniden açma
-- [ ] 1.17.0 yayını: GitHub taslağı, Play iç ve kapalı test, Microsoft Store
+- [x] 1.17.0 yayını: GitHub ve Play kapalı test (2026-12-06); Microsoft Store'a gönderildi, Store 2026-12-07'de bekletmeye alındı
 
 **Bitti sayılması için:** Kaldırılan ya da "hepsini kapat"la durdurulan cihaz bir sonraki eşitlemede kapanıyor, "sil" seçildiyse kasası siliniyor; eski not geri konunca hiçbir cihazın kasası silinmiyor, hedeflenen cihaz durmuyor; ayarlar yeni düzende; kontroller ve CI yeşil.
 
@@ -305,9 +306,16 @@ Proje sahibinin 2026-12-06'da bulduğu iki sorun: TikTok mesajlarında "KeyKey i
 - [x] Emülatörde deneme (Android 17 ve 11, Chrome: mesaj ve yorum kutularında öneri yok, giriş formlarında var; uzun basma, doldurma penceresi, Ayarlar listesi; engellenen ekranda öneri o ekrandan çıkınca kayboluyor, bildirim bunu söylüyor)
 - [x] Proje sahibinin telefonunda deneme (2026-12-06, Samsung klavyesi: TikTok ve Instagram kutularında öneri yok, banka ve Instagram girişinde var; uzun basma, doldurma penceresi, geri açma)
 - [x] Bakım (`bakim/eksikler`, 2026-12-07, Store'u beklerken): `go_router` 18.1.5, Kotlin 2.5.0, Gradle 9.9.3, `androidx.biometric` 1.4.0 (`compileSdk` 36.1); son incelemenin ertelenen üç küçük bulgusu (büyük harfli yazıda noktasız ı, uzun basma penceresinde tarayıcı, engellenemeyince açık kalan pencere). `very_good_analysis` 11.1.0 Flutter 3.50'yi bekliyor.
-- [ ] 1.18.0 yayını: GitHub, Play kapalı test, Microsoft Store (Store 1.17.0'ı onayladıktan sonra)
+- [x] 1.18.0 yayını: GitHub (2026-12-07; Store artık beklenmiyor)
+- [ ] 1.18.0 Play kapalı testte (proje sahibi)
 
 **Bitti sayılması için:** TikTok ve Instagram'ın mesaj, yorum ve yanıt kutularında öneri çıkmıyor, klavye şeridi serbest; bugünkü giriş formu testleri geçiyor; gerçek giriş ekranlarında öneri çıkıyor; engellenen uygulamada KeyKey hiç yanıt vermiyor ve Ayarlar'dan geri açılıyor; kontroller ve CI yeşil.
+
+### Faz 7 — Windows'ta tarayıcı doldurma
+
+Proje sahibi bilgisayarda KeyKey'i doldurma olmadığı için kullanamıyor (2026-12-07). Aynı gün kararlar: Windows'ta süreçler GitHub'daki kurulum dosyasıyla yürür, Microsoft Store şimdilik bekletilir (hesap ve sayfa durur, yeni sürüm gönderilmez); sitede Store'un yanında kurulum dosyasının bağlantısı var. Kurulum dosyasıyla güncelleme bugün elle: yeni kurucu eskisinin üstüne kurar, kasa yerinde kalır. Takip: faz issue'su.
+
+- [ ] Tasarım ve onay (tarayıcı eklentisi ya da genel kısayol; uygulama içi güncelleme denetimi)
 
 ## Riskler
 
