@@ -51,6 +51,8 @@ add_subdirectory(${FLUTTER_MANAGED_DIR})
 
 # Application build; see runner/CMakeLists.txt.
 add_subdirectory("runner")
+# Zen eklentisinin yerel köprüsü (keykey-tarayici.exe).
+add_subdirectory("browser_host")
 
 
 # Generated plugin build rules, which manage building the plugins and adding

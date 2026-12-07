@@ -34,6 +34,19 @@ bool FocusRunningInstance(bool background) {
   return true;
 }
 
+// Yalnızca hata ayıklama derlemesinde: KEYKEY_TEST_INSTANCE=1 ise Windows
+// entegrasyon testleri kurulu KeyKey açıkken de çalışır. Testler kasaya
+// dokunmaz; yayın derlemesinde bu yol yoktur.
+bool TestInstanceAllowed() {
+#ifdef _DEBUG
+  wchar_t value[2] = {};
+  return ::GetEnvironmentVariableW(L"KEYKEY_TEST_INSTANCE", value, 2) == 1 &&
+         value[0] == L'1';
+#else
+  return false;
+#endif
+}
+
 bool HasBackgroundFlag() {
   int argc = 0;
   wchar_t** argv = ::CommandLineToArgvW(::GetCommandLineW(), &argc);
@@ -68,7 +81,9 @@ void ReacquireSingleInstance() {
 int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
                       _In_ wchar_t *command_line, _In_ int show_command) {
   const bool background = HasBackgroundFlag();
-  if (FocusRunningInstance(background)) return EXIT_SUCCESS;
+  if (!TestInstanceAllowed() && FocusRunningInstance(background)) {
+    return EXIT_SUCCESS;
+  }
 
   // Attach to console when present (e.g., 'flutter run') or create a
   // new console when running with a debugger.

@@ -10,6 +10,8 @@ add_executable(${BINARY_NAME} WIN32
   "flutter_window.cpp"
   "app_packages_api.cpp"
   "biometric_api.cpp"
+  "browser_pipe.cpp"
+  "browser_pipe_name.cpp"
   "clipboard_api.cpp"
   "desktop_api.cpp"
   "focus_restorer.cpp"
