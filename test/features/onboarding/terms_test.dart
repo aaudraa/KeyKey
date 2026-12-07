@@ -65,14 +65,14 @@ void main() {
       );
     });
 
-    test('5. sürümü kabul etmiş kullanıcıya yeniden sorulur', () async {
-      // Sürüm 6: Windows (bilgisayardaki kasa, Windows Hello).
-      final file = File('${dir.path}/terms')..writeAsStringSync('5');
+    test('6. sürümü kabul etmiş kullanıcıya yeniden sorulur', () async {
+      // Sürüm 7: Windows kurulum dosyası sürümünün güncelleme denetimi.
+      final file = File('${dir.path}/terms')..writeAsStringSync('6');
       final store = FileTermsAcceptanceStore(file);
       expect(await store.accepted(), isFalse);
       await store.write(currentTermsVersion);
       expect(await store.accepted(), isTrue);
-      expect(currentTermsVersion, 6);
+      expect(currentTermsVersion, 7);
     });
 
     test('bozuk içerik kabul edilmemiş sayılır', () async {
@@ -219,7 +219,7 @@ void main() {
       for (final text in [
         // Yedek ve dışa aktarma da var: veriler yalnızca telefonda değil.
         'senin seçtiğin yere',
-        'senin açtığın özellikler',
+        'güncelleme denetimi',
         'Argon2id',
         'kimse verilerini kurtaramaz',
         'şifreli yedek',
@@ -246,7 +246,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(TermsScreen), findsOneWidget);
-      expect(find.textContaining('senin açtığın özellikler'), findsOneWidget);
+      expect(find.textContaining('güncelleme denetimi'), findsOneWidget);
       expect(continueButton(), findsNothing);
       expect(find.byType(Checkbox), findsNothing);
     });

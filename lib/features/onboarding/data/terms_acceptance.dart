@@ -6,8 +6,9 @@ import 'dart:io';
 /// otomatik doldurmada uygulamanın sitesinin internetten doğrulanması. Sürüm
 /// 5: Google Drive senkronu (kopya Google'da, Google'ın koşullarıyla).
 /// Sürüm 6: Windows (bilgisayardaki kasa, Windows Hello, aynı Windows
-/// kullanıcısının programları).
-const currentTermsVersion = 6;
+/// kullanıcısının programları). Sürüm 7: Windows kurulum dosyası sürümünün
+/// güncelleme denetimi (varsayılan açık, yalnızca sürüm gider).
+const currentTermsVersion = 7;
 
 /// Dosyadaki metni kabul edilen sürüme çevirir. Boş ya da tanınmayan
 /// içerik hiç kabul edilmemiş (0) sayılır.

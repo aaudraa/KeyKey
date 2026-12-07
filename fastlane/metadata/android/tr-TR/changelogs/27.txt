@@ -1,0 +1,3 @@
+Bu sürümde telefonda büyük bir değişiklik yok, birkaç ince ayar var.
+• Kullanım koşullarını güncelledik; bir kez yeniden okuyup onaylaman yeterli.
+• Arka planda küçük iyileştirmeler.

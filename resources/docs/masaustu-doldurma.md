@@ -1,6 +1,6 @@
 # Windows'ta kısayolla doldurma (Faz 7)
 
-Durum: tasarım, onay bekliyor (2026-12-07). Takip: #36. Yazılınca yeni bir alt ajan kurucunun gözüyle okudu; bulguları işlendi.
+Durum: onaylandı ve yapıldı (2026-12-07, 1.19.0); plan: [2026-12-07](../planlar/2026-12-07-faz-7-masaustu-doldurma.md). Takip: #36. Yazılınca yeni bir alt ajan kurucunun gözüyle okudu; bulguları işlendi.
 
 ## Neden
 

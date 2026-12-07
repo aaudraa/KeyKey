@@ -281,18 +281,32 @@ Ayarlar → Hakkında → **Lisanslar**: önce KeyKey'in kendi lisansı (GPL-3.0
 
 ## Windows
 
-KeyKey 1.15.0'dan itibaren Windows 11'de (x64) de çalışır. Kasa, parolalar, kartlar, notlar, 2FA kodları, yedek, içe aktarma ve senkron telefondakiyle aynıdır; otomatik doldurma, passkey ve kamerayla QR okuma yalnızca telefonda.
+KeyKey 1.15.0'dan itibaren Windows 11'de (x64) de çalışır. Kasa, parolalar, kartlar, notlar, 2FA kodları, yedek, içe aktarma ve senkron telefondakiyle aynıdır. Android'deki otomatik doldurmanın yerine Windows'ta [kısayolla doldurma](#kısayolla-doldurma) var; passkey ve kamerayla QR okuma yalnızca telefonda.
 
 **Kurulum.** İki yol var:
 
-- **Microsoft Store** (önerilen): [Store sayfasını](https://apps.microsoft.com/detail/9N6RL9152D21) aç ya da Store'da "KeyKey" diye ara, **Yükle**. Paketi Microsoft imzalar, güncellemeler kendiliğinden gelir.
-- **GitHub'daki kurucu:** [yayınlar](https://github.com/aaudraa/KeyKey/releases) sayfasından `KeyKey-<sürüm>-windows-x64-kurulum.exe`. Yönetici izni istemez, kendi kullanıcı klasörüne kurar. Kurucu imzasız olduğu için Windows SmartScreen "Windows bilgisayarınızı korudu" der: **Ek bilgi** → **Yine de çalıştır**. Önce dosyanın yayın notundaki SHA-256 özetiyle aynı olduğunu denetle: PowerShell'de `Get-FileHash .\KeyKey-<sürüm>-windows-x64-kurulum.exe`. Güncellemeler kendiliğinden gelmez; yeni sürümün kurucusunu çalıştırınca eskisinin üstüne kurulur.
+- **GitHub'daki kurucu** (önerilen): [yayınlar](https://github.com/aaudraa/KeyKey/releases) sayfasından `KeyKey-<sürüm>-windows-x64-kurulum.exe`. Yönetici izni istemez, kendi kullanıcı klasörüne kurar. Kurucu imzasız olduğu için Windows SmartScreen "Windows bilgisayarınızı korudu" der: **Ek bilgi** → **Yine de çalıştır**. Önce dosyanın yayın notundaki SHA-256 özetiyle aynı olduğunu denetle: PowerShell'de `Get-FileHash .\KeyKey-<sürüm>-windows-x64-kurulum.exe`. 1.19.0'dan itibaren yeni sürüm çıkınca ana sayfada bir şerit görürsün: **Kur**'a basınca KeyKey kurucuyu indirip doğrular, kapanır, kurulumdan sonra yeniden açılır (kasa yerinde kalır, açılınca kilitlidir). Ayarlar → Hakkında → **Güncellemeleri denetle** ile bu denetimi kapatabilir, **Şimdi denetle** ile elle sorabilirsin. 1.18.0 ve öncesinden geçerken yeni kurucuyu bir kez elle çalıştırırsın.
+- **Microsoft Store:** [Store sayfası](https://apps.microsoft.com/detail/9N6RL9152D21). Paketi Microsoft imzalar; ama Store sürümü şimdilik güncellenmiyor, yeni özellikler önce GitHub'daki kurucuda.
 
 **Telefondaki kasayı bilgisayara almak.** Telefonda senkronu aç (Google Drive ya da kendi sunucun). Bilgisayarda KeyKey'i ilk açışta **Senkrondan kur**'u seç, aynı yeri seç ve ana parolanla aç. Google Drive'da Google'a giriş tarayıcında açılır; izin verince KeyKey'e dön. Bu girişi bir kez yaparsın, sonraki eşitlemeler tarayıcı açmadan olur.
 
 **Windows Hello.** Ayarlar → Kilit → **Windows Hello ile aç**: kasa yüzün, parmak izin ya da Hello PIN'inle açılır. Hello PIN'i her zaman kabul edilir.
 
-**Kilit.** Win+L ile Windows'u kilitlediğinde, ekran kapandığında ve bilgisayar uykuya geçtiğinde kasa hemen kilitlenir. Pencereyi simge durumuna küçültmek "Arka planda kilitlenme" ayarına uyar; başka pencereye geçmek kilitlemez.
+**Kilit.** Win+L ile Windows'u kilitlediğinde, ekran kapandığında ve bilgisayar uykuya geçtiğinde kasa hemen kilitlenir. Pencereyi simge durumuna küçültmek ya da X ile bildirim alanına almak "Arka planda kilitlenme" ayarına uyar; başka pencereye geçmek kilitlemez.
+
+### Kısayolla doldurma
+
+Tarayıcıda ya da Steam, Discord gibi bir programda giriş kutusuna tıkla ve **Ctrl+Shift+L**'ye bas. KeyKey küçük bir pencerede açılır (kasa kilitliyse önce Windows Hello ya da ana parola ister):
+
+- Üstte hangi programa yazacağını görürsün: program dosyasının adı ve pencere başlığı. Tarayıcıda KeyKey siteyi pencere başlığından **tahmin eder**; adres çubuğuna bakmayı unutma.
+- **Önerilen** listesinde o program ya da sitede son seçtiğin kayıt ve adı ya da adresi uyuşanlar, altında bütün kayıtlar. Yazarak ara, oklarla seç.
+- **Enter** kullanıcı adını yazar, Tab'a basar ve parolayı yazar. **Alt+U** yalnızca kullanıcı adını, **Alt+P** yalnızca parolayı, **Alt+K** kayda bağlı 2FA kodunu yazar (Steam Guard dahil). **Esc** hiçbir şey yazmadan kapatır.
+
+Kilidi kısayolla açtıysan sonraki 2 dakika kasa açık kalır; iki sayfalı girişlerde ikinci kez onay istenmez. Win+L, ekranın kapanması ve uyku yine hemen kilitler. Yönetici olarak çalışan pencerelere KeyKey yazamaz, bunu söyler; o zaman kopyala-yapıştır kullan.
+
+Ayarlar → Otomatik doldurma'da kısayolu değiştirebilir, kısayolla doldurmayı kapatabilir, harf kaçıran programlar için **Yavaş yaz**'ı açabilirsin. Kısayol başka bir programın kısayoluyla çakışırsa değiştir.
+
+**Bildirim alanı.** Pencerenin X'i KeyKey'i kapatmaz, bildirim alanına (saatin yanındaki simgeler) alır; kısayol çalışmaya devam eder. Simgeye sağ tıkla: **Aç**, **Kilitle**, **Çık**. Bunu Ayarlar → Otomatik doldurma → **Kapatınca bildirim alanında çalış** ile kapatabilirsin. **Windows açılınca başlat**'ı açarsan KeyKey bilgisayar açılınca penceresiz, kilitli başlar.
 
 **Pano.** Kopyaladığın parola Windows'un pano geçmişine (Win+V) ve bulut panosuna girmez, 30 saniye sonra silinir.
 

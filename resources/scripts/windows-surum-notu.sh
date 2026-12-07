@@ -25,7 +25,7 @@ cat <<NOT
 
 ## Windows
 
-- **Microsoft Store:** Store'daki sürüm Microsoft'ça imzalanır ve kendiliğinden güncellenir.
+- **Microsoft Store şimdilik güncellenmiyor;** yeni sürümler bu sayfadaki kurucuyla gelir. 1.19.0 ve sonrası yeni sürümü kendisi bulur ve ana sayfadaki şeritten kurar (Ayarlar → Hakkında → Güncellemeleri denetle). Daha eski bir sürümden geçerken yeni kurucuyu bir kez indirip çalıştır: eski sürümün üstüne kurar, kasan ve ayarların yerinde kalır.
 - **Kurucu (\`${setup}\`):** yönetici izni istemez, kullanıcının kendi klasörüne kurar. İmzasız olduğu için Windows SmartScreen uyarı verir: "Ek bilgi" → "Yine de çalıştır". Dosyanın bu sürümden geldiğini aşağıdaki SHA-256 özetiyle denetleyebilirsin (PowerShell: \`Get-FileHash <dosya>\`).
 - **MSIX:** Store'a yüklenen paket; imzasız olduğu için doğrudan kurulmaz.
 

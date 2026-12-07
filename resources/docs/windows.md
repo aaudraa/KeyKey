@@ -16,17 +16,17 @@ Kullanıcı parolalarını yalnızca telefonda değil bilgisayarda da kullanıyo
 - **Ekran koruması:** KeyKey penceresi ekran görüntüsünde, ekran kaydında ve ekran paylaşımında görünmez. AnyDesk gibi uzaktan bağlanma araçları da ekranı yakalayarak gönderdiğinden, uzaktan bağlanan kişi KeyKey penceresini göremez (görev çubuğu önizlemesi siyahtır); bilgisayarın başındaki kişi pencereyi görür.
 - **Geniş pencere düzeni:** liste ve ayrıntı yan yana, klavye kısayolları.
 - **2FA eklemek için QR:** görsel dosyasından ve panodaki görselden (Win+Shift+S ile ekranın bir parçasını kesip Ctrl+V).
-- **Dağıtım:** Microsoft Store (Store'un imzaladığı paket, kendiliğinden güncellenir) ve GitHub yayınında imzasız kurulum dosyası.
+- **Dağıtım:** Microsoft Store (Store'un imzaladığı paket, kendiliğinden güncellenir) ve GitHub yayınında imzasız kurulum dosyası. 2026-12-07'den beri Store güncellenmiyor; süreçler kurulum dosyasıyla yürür ve 1.19.0'dan itibaren kurulum dosyası sürümü kendini uygulamanın içinden günceller ([masaüstü doldurma](masaustu-doldurma.md), "Güncelleme").
 - Türkçe ve İngilizce, açık ve koyu tema, erişilebilirlik (Ekran Okuyucusu, büyük yazı, yalnızca klavyeyle kullanım).
 
 ## Hedef olmayanlar
 
-- **Otomatik doldurma ve tarayıcı eklentisi.** Bilgisayarda parola kopyala-yapıştırla kullanılır. Eklenti ayrı ve büyük bir iştir; bu fazda yok.
+- **Otomatik doldurma ve tarayıcı eklentisi.** Bilgisayarda parola kopyala-yapıştırla kullanılır. Eklenti ayrı ve büyük bir iştir; bu fazda yok. (Faz 7, 1.19.0: genel kısayolla doldurma geldi, [masaüstü doldurma](masaustu-doldurma.md); tarayıcı eklentisi sonraki faz.)
 - **Passkey sağlayıcısı.** Windows'un passkey sağlayıcı arayüzü yeni ve sınırlı; bu fazda yok.
 - **Kameradan QR.** Bilgisayarların çoğunda arka kamera yok; görsel ve pano yeterli.
 - **Windows 10 ve ARM64.** Test edemediğimiz sürümü desteklemiyoruz (yol haritasındaki Android kuralının aynısı); Windows 10'un desteği Ekim 2025'te bitti.
 - **Arka planda çalışma, bildirim alanı simgesi, Windows ile başlama.** Pencere kapanınca uygulama kapanır.
-- **GitHub sürümünde kendiliğinden güncelleme ve güncelleme denetimi.** KeyKey kullanıcının açmadığı hiçbir ağ işi yapmaz (yol haritası, İnternet kararı). Güncelleme isteyen Store sürümünü kullanır; README ve yayın notu bunu söyler.
+- **GitHub sürümünde kendiliğinden güncelleme ve güncelleme denetimi.** KeyKey kullanıcının açmadığı hiçbir ağ işi yapmaz (yol haritası, İnternet kararı). Güncelleme isteyen Store sürümünü kullanır; README ve yayın notu bunu söyler. (2026-11-19'da internet kararı değişti; Faz 7, 1.19.0: güncelleme denetimi geldi, varsayılan açık, [masaüstü doldurma](masaustu-doldurma.md).)
 - **Store ve GitHub sürümünün aynı kasayı paylaşmasını tasarlamak.** Windows'un kuralı kendiliğinden belirler (Doğrulanacaklar 5): `%APPDATA%\aaudraa` önceden yoksa Store paketinin verisi Windows'un ona ayırdığı klasörde durur, varsa (GitHub sürümü önce kullanıldıysa) Store sürümü de aynı klasörü kullanır. İkisi aynı anda açılmaz (aynı adlı mutex). Kullanıcıya söylenen: biri kaldırılıp öteki kurulursa kasa yedekle ya da senkronla taşınır.
 - **Taşınabilir (USB) sürüm, birden çok pencere, macOS ve Linux.**
 

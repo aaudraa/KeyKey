@@ -7,7 +7,7 @@ other: /kosullar/
 
 # Terms of use
 
-**Version:** 6 · **Date:** 2026-11-30 · Türkçe: [Kullanım koşulları](kosullar.md)
+**Version:** 7 · **Date:** 2026-12-07 · Türkçe: [Kullanım koşulları](kosullar.md)
 
 KeyKey shows these terms once before a vault is created or opened; you cannot continue without ticking "I have read and understood this, and I accept it." They can be read again under Settings → About → **Terms of use**. This page matches the text in the app; if the terms change, the version number goes up and the app asks once more. Data details are in the [privacy policy](privacy.md); the full license is the [GPL-3.0 text](https://www.gnu.org/licenses/gpl-3.0.html).
 
@@ -15,7 +15,7 @@ Please read this before you start using KeyKey. We kept it short; every point de
 
 ## Your data is in your hands
 
-Your passwords, 2FA accounts, cards and notes are kept in the vault on your phone or computer. A backup or export file is only created when you ask for it, and saved where you choose. KeyKey has no account and no server, shows no ads and collects no usage data. It goes online only for features you turn on yourself: the breach check in the password report (your passwords themselves are never sent), sync if you turn it on, and, if you turn it on, verifying an app's website during autofill (nothing from your vault is sent to the site). When you open a link, the page opens in your browser. The developers cannot see, collect or store your data.
+Your passwords, 2FA accounts, cards and notes are kept in the vault on your phone or computer. A backup or export file is only created when you ask for it, and saved where you choose. KeyKey has no account and no server, shows no ads and collects no usage data. It goes online only for these: the breach check in the password report (your passwords themselves are never sent), sync if you turn it on, verifying an app's website during autofill if you turn it on (nothing from your vault is sent to the site), and, on Windows when installed with the installer, an update check once a day (only KeyKey's version is sent; you can turn it off in Settings). When you open a link, the page opens in your browser. The developers cannot see, collect or store your data.
 
 ## How the vault is protected
 

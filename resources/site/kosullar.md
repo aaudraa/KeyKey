@@ -7,7 +7,7 @@ other: /terms/
 
 # Kullanım koşulları
 
-**Sürüm:** 6 · **Tarih:** 2026-11-30 · English: [Terms of use](terms.md)
+**Sürüm:** 7 · **Tarih:** 2026-12-07 · English: [Terms of use](terms.md)
 
 KeyKey bu koşulları kasa kurulmadan ya da açılmadan önce bir kez gösterir; "Okudum, anladım ve kabul ediyorum." işaretlenmeden devam edilmez. Ayarlar → Hakkında → **Kullanım koşulları**'ndan yeniden okunabilir. Uygulamadaki metinle bu sayfa aynıdır; koşullar değişirse sürüm numarası artar ve uygulama yeni metni bir kez daha sorar. Verilerle ilgili ayrıntılar [gizlilik bildiriminde](gizlilik.md), lisansın tamamı [GPL-3.0 metninde](https://www.gnu.org/licenses/gpl-3.0.html).
 
@@ -15,7 +15,7 @@ KeyKey'i kullanmaya başlamadan önce lütfen oku. Kısa tuttuk; her madde KeyKe
 
 ## Verilerin senin elinde
 
-Parolaların, 2FA hesapların, kartların ve notların telefonundaki ya da bilgisayarındaki kasada durur. Yedek ya da dışa aktarma dosyası yalnızca sen istersen oluşur ve senin seçtiğin yere kaydedilir. KeyKey hesap açtırmaz, sunucusu yoktur, reklam göstermez, kullanım bilgisi toplamaz. İnternete yalnızca senin açtığın özellikler için çıkar: parola raporundaki sızıntı kontrolü (parolalarının kendisi gönderilmez), açarsan senkron ve açarsan otomatik doldurmada uygulamanın sitesinin doğrulanması (siteye kasandan bir şey gitmez). Bir bağlantıyı açtığında sayfa tarayıcında açılır. Geliştiriciler verilerini göremez, toplamaz ve saklamaz.
+Parolaların, 2FA hesapların, kartların ve notların telefonundaki ya da bilgisayarındaki kasada durur. Yedek ya da dışa aktarma dosyası yalnızca sen istersen oluşur ve senin seçtiğin yere kaydedilir. KeyKey hesap açtırmaz, sunucusu yoktur, reklam göstermez, kullanım bilgisi toplamaz. İnternete yalnızca şunlar için çıkar: parola raporundaki sızıntı kontrolü (parolalarının kendisi gönderilmez), açarsan senkron, açarsan otomatik doldurmada uygulamanın sitesinin doğrulanması (siteye kasandan bir şey gitmez) ve Windows'ta kurulum dosyasıyla kurduysan günde bir kez güncelleme denetimi (yalnızca KeyKey'in sürümü gider, Ayarlar'dan kapatılabilir). Bir bağlantıyı açtığında sayfa tarayıcında açılır. Geliştiriciler verilerini göremez, toplamaz ve saklamaz.
 
 ## Kasa nasıl korunur
 
