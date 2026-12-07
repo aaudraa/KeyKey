@@ -42,6 +42,7 @@ import 'package:keykey/features/generator/data/wordlists.dart';
 import 'package:keykey/features/lock/application/lock_clock.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/settings/application/settings_controller.dart';
+import 'package:keykey/features/settings/application/update_controller.dart';
 import 'package:keykey/features/settings/data/app_settings.dart';
 import 'package:keykey/features/sync/data/sync_marks.dart';
 import 'package:keykey/features/vault/application/logins_controller.dart';
@@ -1153,6 +1154,9 @@ Future<void> pumpKeyKey(
         // Testlerin çoğu parola listesinden başlar; uygulama ana sayfayla
         // açılır (router_test).
         initialLocationProvider.overrideWithValue(location),
+        // Windows yetenekli testlerde güncelleme denetimi kendiliğinden
+        // başlamaz; testler denetimi kendisi çağırır.
+        updateStartDelayProvider.overrideWithValue(null),
         vaultServiceProvider.overrideWithValue(service),
         initialVaultStatusProvider.overrideWithValue(status),
         loginRepositoryFactoryProvider.overrideWithValue((_) => repository),

@@ -197,9 +197,13 @@ final class DesktopSettingsController extends AsyncNotifier<DesktopSettings> {
       await ref.watch(desktopSettingsStoreProvider)?.load() ??
       const DesktopSettings();
 
-  Future<void> change(DesktopSettings Function(DesktopSettings) update) async {
+  /// Değişikliği uygular, kaydeder ve yeni ayarı döner.
+  Future<DesktopSettings> change(
+    DesktopSettings Function(DesktopSettings) update,
+  ) async {
     final next = update(await future);
     state = AsyncData(next);
     await ref.read(desktopSettingsStoreProvider)?.save(next);
+    return next;
   }
 }

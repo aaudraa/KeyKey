@@ -15,6 +15,7 @@ import 'package:keykey/app/ui/kk_snack.dart';
 import 'package:keykey/app/ui/kk_switch.dart';
 import 'package:keykey/app/web_page.dart';
 import 'package:keykey/core/platform/app_packages.dart';
+import 'package:keykey/core/platform/desktop_settings.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/core/platform/sensitive_clipboard.dart';
 import 'package:keykey/core/vault/biometric_bridge.dart';
@@ -31,6 +32,7 @@ import 'package:keykey/features/lock/presentation/lock_button.dart';
 import 'package:keykey/features/settings/application/recovery_renewal_notice.dart';
 import 'package:keykey/features/settings/application/settings_controller.dart';
 import 'package:keykey/features/settings/application/theme_controller.dart';
+import 'package:keykey/features/settings/application/update_controller.dart';
 import 'package:keykey/features/settings/data/app_settings.dart';
 import 'package:keykey/features/sync/presentation/sync_screen.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
@@ -194,6 +196,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   /// Alttan açılan pencerede Hemen / 30 saniye / 1 dakika; seçilmeden
   /// kapatılırsa süre değişmez.
+  Future<void> _checkNow() async {
+    final l10n = AppLocalizations.of(context);
+    final snack = kkSnackFor(context);
+    final result = await ref.read(updateControllerProvider.notifier).checkNow();
+    snack(switch (result) {
+      UpdateCheckResult.available => l10n.updateFound(
+        ref.read(updateControllerProvider).available?.version ?? '',
+      ),
+      UpdateCheckResult.upToDate => l10n.updateUpToDate,
+      UpdateCheckResult.failed => l10n.updateCheckFailed,
+    });
+  }
+
   Future<void> _chooseBackgroundLock(BackgroundLock current) async {
     final l10n = AppLocalizations.of(context);
     final snack = kkSnackFor(context);
@@ -303,6 +318,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final settings = ref.watch(settingsControllerProvider);
     final capabilities = ref.watch(platformCapabilitiesProvider);
     final version = ref.watch(appVersionProvider).value;
+    final desktop = ref.watch(desktopSettingsProvider).value;
     final themeMode = ref.watch(themeModeProvider);
     return KkScaffold(
       glow: KkGlass.of(context).glow,
@@ -482,6 +498,31 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       title: Text(l10n.settingsVersion),
                       trailing: Text(version ?? ''),
                     ),
+                    if (capabilities.updateCheck) ...[
+                      KkSwitchTile(
+                        infoTitle: l10n.settingsCheckUpdates,
+                        info: l10n.settingsCheckUpdatesHelp,
+                        secondary: const KkIconBox(icon: Icons.update_rounded),
+                        title: Text(l10n.settingsCheckUpdates),
+                        value: desktop?.checkUpdates ?? false,
+                        onChanged: desktop == null
+                            ? null
+                            : (value) => unawaited(
+                                ref
+                                    .read(desktopSettingsProvider.notifier)
+                                    .change(
+                                      (s) => s.copyWith(checkUpdates: value),
+                                    ),
+                              ),
+                      ),
+                      ListTile(
+                        leading: const KkIconBox(
+                          icon: Icons.system_update_rounded,
+                        ),
+                        title: Text(l10n.settingsCheckNow),
+                        onTap: () => unawaited(_checkNow()),
+                      ),
+                    ],
                     ListTile(
                       leading: const KkIconBox(
                         icon: Icons.auto_stories_rounded,

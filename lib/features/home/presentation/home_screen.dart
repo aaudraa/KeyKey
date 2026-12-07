@@ -21,6 +21,7 @@ import 'package:keykey/features/backup/application/backup_service.dart';
 import 'package:keykey/features/backup/presentation/backup_reminder_banner.dart';
 import 'package:keykey/features/home/application/greeting.dart';
 import 'package:keykey/features/home/presentation/home_otp_section.dart';
+import 'package:keykey/features/home/presentation/update_banner.dart';
 import 'package:keykey/features/lock/presentation/lock_button.dart';
 import 'package:keykey/features/vault/application/recent_records.dart';
 import 'package:keykey/features/vault/application/recent_records_controller.dart';
@@ -187,6 +188,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             child: VaultSearchResults(query: query, includeOtps: true),
           )
         else ...[
+          const UpdateBanner(),
           const BackupReminderBanner(),
           if (empty)
             const _Welcome()

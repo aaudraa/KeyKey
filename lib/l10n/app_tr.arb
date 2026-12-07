@@ -995,5 +995,21 @@
   "hotkeyNotAllowed": "Bu bileşim olmaz. Ctrl, Alt ya da Win ile bir harf, rakam ya da F1–F12 gerekir; yalnız Shift olmaz, Ctrl ile Alt birlikte Türkçe klavyede AltGr'dir.",
   "hotkeySave": "Kaydet",
   "hotkeyCancel": "Vazgeç",
-  "hotkeyRegisterFailed": "Windows bu kısayolu kaydedemedi, başka bir program kullanıyor olabilir."
+  "hotkeyRegisterFailed": "Windows bu kısayolu kaydedemedi, başka bir program kullanıyor olabilir.",
+  "updateAvailable": "KeyKey {version} çıktı",
+  "updateWhatsNew": "Yenilikler",
+  "updateInstall": "Kur",
+  "updateSkip": "Bu sürümü atla",
+  "updateConfirmTitle": "KeyKey {version} kurulsun mu?",
+  "updateConfirmBody": "KeyKey kapanıp yeniden açılacak. Kasan yerinde kalır, açılınca kilitlidir.",
+  "updateConfirmInstall": "Kur ve yeniden aç",
+  "updateCancel": "Vazgeç",
+  "updateDownloading": "İndiriliyor…",
+  "updateFailed": "İndirilemedi ya da doğrulanamadı. Yeniden dene.",
+  "settingsCheckUpdates": "Güncellemeleri denetle",
+  "settingsCheckUpdatesHelp": "Günde bir kez GitHub'a KeyKey'in son sürümünü sorar. Giden tek bilgi KeyKey'in sürümüdür; kasan hiçbir yere gitmez.",
+  "settingsCheckNow": "Şimdi denetle",
+  "updateUpToDate": "KeyKey güncel",
+  "updateFound": "KeyKey {version} çıktı, ana sayfadan kurabilirsin",
+  "updateCheckFailed": "Denetlenemedi, bağlantını kontrol et."
 }

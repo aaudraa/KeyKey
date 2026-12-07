@@ -4,11 +4,12 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:keykey/core/platform/desktop_bridge.dart';
 import 'package:keykey/core/platform/desktop_sync.dart';
+import 'package:keykey/features/settings/application/update_controller.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
 
-/// Windows: masaüstü ayarlarını uygular ([desktopSyncProvider]) ve bildirim
-/// alanı menüsünün metinlerini uygulamanın diliyle verir; dil değişince
-/// yeniler.
+/// Windows: masaüstü ayarlarını uygular ([desktopSyncProvider]), güncelleme
+/// denetimini başlatır ([updateControllerProvider]) ve bildirim alanı
+/// menüsünün metinlerini uygulamanın diliyle verir; dil değişince yeniler.
 class DesktopScope extends ConsumerStatefulWidget {
   const new({required this.child, super.key});
 
@@ -34,7 +35,9 @@ class _DesktopScopeState extends ConsumerState<DesktopScope> {
 
   @override
   Widget build(BuildContext context) {
-    ref.watch(desktopSyncProvider);
+    ref
+      ..watch(desktopSyncProvider)
+      ..watch(updateControllerProvider);
     return widget.child;
   }
 }

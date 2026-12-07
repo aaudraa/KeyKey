@@ -75,16 +75,14 @@ class DesktopQuickFillSection extends ConsumerWidget {
           enabled: ready && settings.quickFill,
           leading: const KkIconBox(icon: Icons.keyboard_command_key_rounded),
           title: Text(l10n.desktopHotkey),
-          subtitle: registered == false && (settings?.quickFill ?? false)
-              ? KkRowSubtitle(l10n.desktopHotkeyNotRegistered)
-              : null,
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text((settings?.hotkey ?? Hotkey.defaults).label()),
-              const Icon(Icons.chevron_right_rounded),
-            ],
+          // Dar pencerede ve büyük yazıda sığsın diye kısayol alt satırda.
+          subtitle: KkRowSubtitle(
+            registered == false && (settings?.quickFill ?? false)
+                ? '${(settings?.hotkey ?? Hotkey.defaults).label()} · '
+                      '${l10n.desktopHotkeyNotRegistered}'
+                : (settings?.hotkey ?? Hotkey.defaults).label(),
           ),
+          trailing: const Icon(Icons.chevron_right_rounded),
           onTap: !ready
               ? null
               : () => unawaited(_recordHotkey(context, ref, settings)),

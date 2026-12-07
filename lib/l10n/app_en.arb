@@ -3817,5 +3817,42 @@
   "hotkeyNotAllowed": "This combination won't work. Use Ctrl, Alt or Win with a letter, digit or F1–F12; Shift alone won't do, and Ctrl with Alt is AltGr on Turkish keyboards.",
   "hotkeySave": "Save",
   "hotkeyCancel": "Cancel",
-  "hotkeyRegisterFailed": "Windows couldn't register this shortcut; another program may be using it."
+  "hotkeyRegisterFailed": "Windows couldn't register this shortcut; another program may be using it.",
+  "updateAvailable": "KeyKey {version} is out",
+  "@updateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateWhatsNew": "What's new",
+  "updateInstall": "Install",
+  "updateSkip": "Skip this version",
+  "updateConfirmTitle": "Install KeyKey {version}?",
+  "@updateConfirmTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateConfirmBody": "KeyKey will close and open again. Your vault stays where it is and opens locked.",
+  "updateConfirmInstall": "Install and reopen",
+  "updateCancel": "Cancel",
+  "updateDownloading": "Downloading…",
+  "updateFailed": "Couldn't download or verify the update. Try again.",
+  "settingsCheckUpdates": "Check for updates",
+  "settingsCheckUpdatesHelp": "Once a day KeyKey asks GitHub for its latest version. The only thing sent is KeyKey's version; your vault goes nowhere.",
+  "settingsCheckNow": "Check now",
+  "updateUpToDate": "KeyKey is up to date",
+  "updateFound": "KeyKey {version} is out; you can install it from the home screen",
+  "@updateFound": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCheckFailed": "Couldn't check; check your connection."
 }
