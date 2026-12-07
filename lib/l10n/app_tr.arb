@@ -505,6 +505,25 @@
   "backgroundLockImmediately": "Hemen",
   "backgroundLockSeconds30": "30 saniye",
   "backgroundLockMinute1": "1 dakika",
+  "desktopLockTitle": "Otomatik kilit",
+  "desktopLockIdle": "Bilgisayar {minutes} dakika boşta kalınca",
+  "@desktopLockIdle": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "desktopLockIdleShort": "{minutes} dk boşta",
+  "@desktopLockIdleShort": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "desktopLockOnHide": "KeyKey gizlenince",
+  "desktopLockHelp": "Bilgisayarı kullandığın sürece kasa açık kalır; fareye ve klavyeye bu süre hiç dokunulmazsa kilitlenir. Win+L, ekranın kapanması ve uyku her ayarda hemen kilitler. Bilgisayarı kilitlemeden kalkarsan bu sürede başına geçen biri kasayı açık bulur. \"KeyKey gizlenince\" seçilirse kasa pencereyi kapatınca kilitlenir (aşağıdaki Arka planda kilitlenme ayarı).",
   "settingsPlainKeyboard": "Gizli olmayan kutularda normal klavye",
   "settingsPlainKeyboardHelp": "Kayıt adı, site, klasör ve aramada büyük harf, adres tuşları ve klavyenin önerileri gelir. Bu kutulara yazılanlar klavyenin sözlüğüne ve klavye bulutuna girebilir. Parola, kullanıcı adı, notlar ve kart bilgileri her zaman öğrenmesiz klavyeyle açılır.",
   "autofillFor": "{target} için",
@@ -972,6 +991,29 @@
   "quickFillPassword": "Parola",
   "quickFillOtp": "2FA kodu",
   "quickFillClose": "Kapat",
+  "quickFillForeignTitle": "Bu kayıt bu siteye ait değil",
+  "quickFillForeignBody": "{name} kaydının adreslerinde {host} yok. Sahte bir site olabilir; adres çubuğuna bak. Yine de doldurulsun mu?",
+  "@quickFillForeignBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "quickFillInsecureTitle": "Bağlantı şifresiz",
+  "quickFillInsecureBody": "{host} şifresiz bağlantıyla (http) açılmış; dolduracağın bilgiler ağda açık gider. Yine de doldurulsun mu?",
+  "@quickFillInsecureBody": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "quickFillFillAnyway": "Yine de doldur",
+  "quickFillCancel": "Vazgeç",
   "quickFillArmed": "KeyKey bu pencerede giriş kutusunu göremiyor. Kutuya tıkla, sonra {shortcut} kısayoluna yeniden bas. Seçimin 1 dakika bekler.",
   "@quickFillArmed": {
     "placeholders": {
@@ -996,6 +1038,17 @@
   "desktopRunAtStartup": "Windows açılınca başlat",
   "desktopRunAtStartupHelp": "KeyKey penceresiz, bildirim alanında kilitli başlar.",
   "desktopSlowTyping": "Yavaş yaz",
+  "zenExtension": "Zen eklentisi",
+  "zenExtensionConnected": "Bağlı · sürüm {version}",
+  "@zenExtensionConnected": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "zenExtensionNotConnected": "Bağlı değil · kurmak için dokun",
+  "zenExtensionHelp": "Zen'de bir giriş kutusuna tıklayınca KeyKey o sitenin kayıtlarını kutunun altında önerir; birine tıklayınca kutular dolar. Liste yalnızca adresi eşleşen kayıtları gösterir, parola yalnızca tıkladığın kayıt için ve yalnızca o sayfaya gider.\n\nKurmak için bu satıra dokun: KeyKey'in GitHub'daki son yayını açılır. Oradaki keykey-zen-….xpi dosyasına Zen'de tıkla ve \"Ekle\"ye bas. KeyKey açıkken eklenti kendiliğinden bağlanır.",
   "desktopSlowTypingHelp": "Harfler arasında kısa bekler. Harf kaçıran programlar için.",
   "desktopQuickFillNote": "Kısayol başka bir programın kendi kısayoluyla çakışırsa KeyKey'inki öncelik alır; böyle olursa kısayolu değiştir.",
   "hotkeyRecordTitle": "Kısayolu değiştir",

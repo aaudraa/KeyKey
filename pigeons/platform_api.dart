@@ -697,6 +697,10 @@ abstract class DesktopApi {
 
   /// Uygulamayı gerçekten kapatır (bildirim alanında kalmaz).
   void quit();
+
+  /// Bilgisayarda son klavye ya da fare girdisinden beri geçen süre
+  /// (`GetLastInputInfo`), milisaniye. Boşta kilidi bunu sorar.
+  int idleMilliseconds();
 }
 
 @FlutterApi()
@@ -711,4 +715,32 @@ abstract class DesktopEventsApi {
 
   /// Bildirim alanından "Kilitle".
   void onLockRequested();
+}
+
+/// Zen eklentisi: yerel köprünün borusu. C++ yalnızca aktarır ve bağlananı
+/// denetler; mesajları Dart yorumlar. Tasarım: `resources/docs/
+/// tarayici-eklentisi.md`.
+@HostApi()
+abstract class BrowserApi {
+  /// Boru sunucusunu başlatır; Zen'in köprüyü bulması için kayıt
+  /// defterine yazar (yalnızca kurulum dosyası sürümünde ve köprü exe'si
+  /// varsa). Başlatılamazsa `false`.
+  bool start();
+
+  /// [connection] bağlantısına bir JSON mesajı gönderir; bağlantı yoksa
+  /// mesaj atılır.
+  void send(int connection, String message);
+
+  /// Öndeki pencere [connection]'ın köprüsünü başlatan tarayıcının mı.
+  /// Listeden gelen doldurma isteği ancak öyleyse parolayı alır.
+  bool isForeground(int connection);
+}
+
+@FlutterApi()
+abstract class BrowserEventsApi {
+  /// Köprü bağlandı ya da koptu.
+  void onConnection(int connection, bool open);
+
+  /// Köprüden gelen JSON mesajı (en çok 64 KB).
+  void onMessage(int connection, String message);
 }

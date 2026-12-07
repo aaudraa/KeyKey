@@ -15,6 +15,7 @@ import 'package:keykey/app/ui/kk_snack.dart';
 import 'package:keykey/app/ui/kk_switch.dart';
 import 'package:keykey/app/web_page.dart';
 import 'package:keykey/core/platform/app_packages.dart';
+import 'package:keykey/core/platform/desktop_bridge.dart';
 import 'package:keykey/core/platform/desktop_settings.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/core/platform/sensitive_clipboard.dart';
@@ -209,6 +210,33 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     });
   }
 
+  static String _desktopLockName(
+    AppLocalizations l10n,
+    DesktopLock lock, {
+    bool short = false,
+  }) {
+    final minutes = lock.idleLimit?.inMinutes;
+    if (minutes == null) return l10n.desktopLockOnHide;
+    return short
+        ? l10n.desktopLockIdleShort(minutes)
+        : l10n.desktopLockIdle(minutes);
+  }
+
+  Future<void> _chooseDesktopLock(DesktopLock current) async {
+    final l10n = AppLocalizations.of(context);
+    final chosen = await _choose<DesktopLock>(
+      title: l10n.desktopLockTitle,
+      note: l10n.desktopLockHelp,
+      options: DesktopLock.values.reversed.toList(),
+      current: current,
+      label: (lock) => _desktopLockName(l10n, lock),
+    );
+    if (!mounted || chosen == null || chosen == current) return;
+    await ref
+        .read(desktopSettingsProvider.notifier)
+        .change((s) => s.copyWith(lock: chosen));
+  }
+
   Future<void> _chooseBackgroundLock(BackgroundLock current) async {
     final l10n = AppLocalizations.of(context);
     final snack = kkSnackFor(context);
@@ -319,6 +347,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final capabilities = ref.watch(platformCapabilitiesProvider);
     final version = ref.watch(appVersionProvider).value;
     final desktop = ref.watch(desktopSettingsProvider).value;
+    // Bilgisayarda boşta kilidi yalnızca Windows köprüsü varken.
+    final desktopLock = ref.watch(desktopBridgeProvider) == null
+        ? null
+        : desktop?.lock;
     final themeMode = ref.watch(themeModeProvider);
     return KkScaffold(
       glow: KkGlass.of(context).glow,
@@ -375,29 +407,49 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         title: Text(_words(l10n).setting),
                         subtitle: KkRowSubtitle(_words(l10n).notEnrolled),
                       ),
-                    ListTile(
-                      leading: const KkIconBox(icon: Icons.timer_rounded),
-                      title: Text(l10n.settingsBackgroundLock),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            _backgroundLockName(
-                              l10n,
-                              settings?.backgroundLock ??
-                                  BackgroundLock.immediately,
+                    // Windows: bilgisayar boşta kalınca kilit (Faz 8).
+                    if (desktopLock != null)
+                      ListTile(
+                        leading: const KkIconBox(
+                          icon: Icons.desktop_windows_rounded,
+                        ),
+                        title: Text(l10n.desktopLockTitle),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              _desktopLockName(l10n, desktopLock, short: true),
                             ),
-                          ),
-                          const Icon(Icons.chevron_right_rounded),
-                        ],
+                            const Icon(Icons.chevron_right_rounded),
+                          ],
+                        ),
+                        onTap: () => unawaited(_chooseDesktopLock(desktopLock)),
                       ),
-                      enabled: settings != null,
-                      onTap: settings == null
-                          ? null
-                          : () => unawaited(
-                              _chooseBackgroundLock(settings.backgroundLock),
+                    if (desktopLock == null ||
+                        desktopLock == DesktopLock.onHide)
+                      ListTile(
+                        leading: const KkIconBox(icon: Icons.timer_rounded),
+                        title: Text(l10n.settingsBackgroundLock),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              _backgroundLockName(
+                                l10n,
+                                settings?.backgroundLock ??
+                                    BackgroundLock.immediately,
+                              ),
                             ),
-                    ),
+                            const Icon(Icons.chevron_right_rounded),
+                          ],
+                        ),
+                        enabled: settings != null,
+                        onTap: settings == null
+                            ? null
+                            : () => unawaited(
+                                _chooseBackgroundLock(settings.backgroundLock),
+                              ),
+                      ),
                     ListTile(
                       leading: const KkIconBox(icon: Icons.lock_rounded),
                       title: Text(l10n.settingsLockNow),

@@ -1,0 +1,211 @@
+// Hangi kutuya ne yazılacağı. Tasarım: resources/docs/tarayici-eklentisi.md,
+// "Hangi kutular" ve "Öneri listesi". Yalnızca DOM okur; sayfaya mesaj
+// kanalı açmaz. node --test ile de yüklenir (extension/test).
+'use strict';
+
+(function (root) {
+  const TEXT_TYPES = new Set(['', 'text', 'email', 'tel']);
+
+  function isInput(el) {
+    return !!el && typeof el.tagName === 'string' && el.tagName.toUpperCase() === 'INPUT';
+  }
+
+  function usable(el) {
+    return isInput(el) && !el.disabled && !el.readOnly;
+  }
+
+  function typeOf(el) {
+    return String(el.type || '').toLowerCase();
+  }
+
+  function isPassword(el) {
+    return usable(el) && typeOf(el) === 'password';
+  }
+
+  function isTextLike(el) {
+    return usable(el) && TEXT_TYPES.has(typeOf(el));
+  }
+
+  function autocompleteOf(el) {
+    const value = el.getAttribute ? el.getAttribute('autocomplete') : null;
+    return String(value || '').toLowerCase();
+  }
+
+  /** Gizli (`display:none`, sıfır boyutlu, `aria-hidden`) kutular sayılmaz. */
+  function isVisible(el, view) {
+    if (!el || el.isConnected === false) return false;
+    if (el.closest && el.closest('[aria-hidden="true"]')) return false;
+    const rect = el.getBoundingClientRect();
+    if (!(rect.width > 0 && rect.height > 0)) return false;
+    const style = view.getComputedStyle(el);
+    return style.display !== 'none' && style.visibility !== 'hidden';
+  }
+
+  const SCOPE_DEPTH = 8;
+
+  /**
+   * Kutunun formu. Form yoksa kutudan yukarı, `body`'ye varmadan, yanında
+   * istenen türde görünür bir kutu bulunan ilk kap: üst bilgideki arama
+   * kutusu sayfanın başka yerindeki parola kutusuyla eşleşmesin.
+   */
+  function inputsAround(el, doc, view, wanted) {
+    if (el.form) return Array.from(el.form.querySelectorAll('input'));
+    let node = el.parentElement;
+    for (let depth = 0; node && depth < SCOPE_DEPTH; depth++) {
+      const tag = String(node.tagName || '').toUpperCase();
+      if (tag === 'BODY' || tag === 'HTML') break;
+      const inputs = Array.from(node.querySelectorAll('input'));
+      if (inputs.some((i) => i !== el && wanted(i) && isVisible(i, view))) return inputs;
+      node = node.parentElement;
+    }
+    return [el];
+  }
+
+  function hasVisiblePassword(el, doc, view) {
+    return inputsAround(el, doc, view, isPassword).some(
+      (i) => i !== el && isPassword(i) && isVisible(i, view),
+    );
+  }
+
+  /**
+   * Öneri listesi bu kutuda açılır mı: görünür parola kutusu, formunda
+   * görünür parola kutusu olan yazı kutusu ya da kullanıcı adı / e-posta
+   * kutusu.
+   */
+  function shouldSuggest(el, doc, view) {
+    if (!isVisible(el, view)) return false;
+    if (isPassword(el)) return true;
+    if (!isTextLike(el)) return false;
+    const auto = autocompleteOf(el);
+    if (auto.includes('username') || auto.includes('email')) return true;
+    if (typeOf(el) === 'email') return true;
+    return hasVisiblePassword(el, doc, view);
+  }
+
+  /**
+   * Kutunun türü, KeyKey'in Enter'ı neye göre yazacağı:
+   * `password`, `usernameAndPassword`, `usernameOnly`; doldurulamazsa null.
+   */
+  function classify(el, doc, view) {
+    if (!isVisible(el, view)) return null;
+    if (isPassword(el)) return 'password';
+    if (!isTextLike(el)) return null;
+    return passwordAfter(el, doc, view) ? 'usernameAndPassword' : 'usernameOnly';
+  }
+
+  function passwordAfter(el, doc, view) {
+    const inputs = inputsAround(el, doc, view, isPassword);
+    const index = inputs.indexOf(el);
+    return inputs.slice(index + 1).find((i) => isPassword(i) && isVisible(i, view)) || null;
+  }
+
+  function usernameBefore(el, doc, view) {
+    const inputs = inputsAround(el, doc, view, isTextLike);
+    const index = inputs.indexOf(el);
+    const before = inputs.slice(0, Math.max(index, 0)).filter((i) => isTextLike(i) && isVisible(i, view));
+    return before.length ? before[before.length - 1] : null;
+  }
+
+  /**
+   * Odaklı kutudan başlayarak hedefler. Parola kutusundaysa kullanıcı adı
+   * yalnızca önündeki boş kutuya; yazı kutusundaysa parola ondan sonraki
+   * görünür parola kutusuna.
+   */
+  function targets(el, doc, view) {
+    if (isPassword(el)) {
+      const user = usernameBefore(el, doc, view);
+      return { username: user && !user.value ? user : null, password: el };
+    }
+    if (isTextLike(el)) {
+      return { username: el, password: passwordAfter(el, doc, view) };
+    }
+    return { username: null, password: null };
+  }
+
+  /**
+   * Değeri yazar ve sayfanın çatısının (React gibi) görmesi için `input`
+   * ve `change` olaylarını gönderir.
+   */
+  function setValue(el, value, view) {
+    if (typeof el.focus === 'function') el.focus();
+    const proto = Object.getPrototypeOf(el);
+    const descriptor = proto && Object.getOwnPropertyDescriptor(proto, 'value');
+    if (descriptor && typeof descriptor.set === 'function') {
+      descriptor.set.call(el, value);
+    } else {
+      el.value = value;
+    }
+    el.dispatchEvent(new view.Event('input', { bubbles: true }));
+    el.dispatchEvent(new view.Event('change', { bubbles: true }));
+  }
+
+  /** Odak gölge DOM'un içindeyse içteki kutu. */
+  function deepActive(doc) {
+    let active = doc.activeElement;
+    while (active && active.shadowRoot && active.shadowRoot.activeElement) {
+      active = active.shadowRoot.activeElement;
+    }
+    return active;
+  }
+
+  /** Listenin kabının sayfa stiliyle değişebilecek ama değişmemesi gereken özellikleri. */
+  const PINNED = {
+    filter: 'none',
+    transform: 'none',
+    clipPath: 'none',
+    maskImage: 'none',
+    mixBlendMode: 'normal',
+  };
+
+  function styleIsPlain(style) {
+    if (style.display === 'none' || style.visibility === 'hidden') return false;
+    if (parseFloat(style.opacity) < 1) return false;
+    return Object.keys(PINNED).every((key) => !style[key] || style[key] === PINNED[key]);
+  }
+
+  /**
+   * Tıklama tuzağına karşı: liste kabı tarayıcının üst katmanında (popover)
+   * ve tek üst katman öğesi mi, kendisi tam opak, filtre, dönüşüm, kırpma
+   * ya da maske yok mu, kendisi ve ataları gizli değil mi, ortasında üstte başka öğe
+   * var mı. Sayfa listeyi saydamlaştırıp ya da kaydırıp kullanıcıya başka
+   * bir şey tıklatamaz.
+   */
+  function frameIsClear(host, doc, view) {
+    if (!host || host.isConnected === false) return false;
+    if (typeof host.matches === 'function' && !host.matches(':popover-open')) return false;
+    if (doc.fullscreenElement) return false;
+    const topLayer = Array.from(doc.querySelectorAll(':popover-open, :modal'));
+    if (topLayer.some((el) => el !== host)) return false;
+    if (!styleIsPlain(view.getComputedStyle(host))) return false;
+    // Üst katmana atalarının saydamlığı, filtresi ve dönüşümü uygulanmaz
+    // (karanlık mod eklentilerinin html{filter:invert} kuralı listeyi
+    // engellemesin); yalnızca gizlenmeleri sayılır.
+    for (let node = host.parentElement; node && node.nodeType === 1; node = node.parentElement) {
+      const style = view.getComputedStyle(node);
+      if (style.display === 'none' || style.visibility === 'hidden') return false;
+    }
+    const rect = host.getBoundingClientRect();
+    if (!(rect.width > 0 && rect.height > 0)) return false;
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + Math.min(rect.height / 2, 12);
+    return doc.elementFromPoint(x, y) === host;
+  }
+
+  const api = {
+    isVisible,
+    isPassword,
+    isTextLike,
+    shouldSuggest,
+    classify,
+    targets,
+    setValue,
+    deepActive,
+    frameIsClear,
+    PINNED,
+  };
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+  } else {
+    root.KeyKeyFields = api;
+  }
+})(typeof globalThis === 'object' ? globalThis : this);

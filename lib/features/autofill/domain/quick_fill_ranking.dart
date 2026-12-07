@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:keykey/features/autofill/domain/domain_name.dart';
+import 'package:keykey/features/autofill/domain/login_matcher.dart';
 import 'package:keykey/features/autofill/domain/public_suffix_list.dart';
 import 'package:keykey/features/autofill/domain/quick_fill_target.dart';
 import 'package:keykey/features/vault/application/login_search.dart';
@@ -30,7 +31,8 @@ Set<String> _words(String text) => {
 /// Kayıtları hedefe göre sıralar. Tasarım: `resources/docs/
 /// masaustu-doldurma.md`, "Öneri (tahmin)". Bu yalnızca bir tahmindir:
 /// pencere başlığını program ya da site belirler. [suffixes] henüz
-/// yüklenmediyse alan adının tamamının ilk etiketi kullanılır.
+/// yüklenmediyse alan adının tamamının ilk etiketi kullanılır. Eklentinin
+/// bildirdiği çerçevede tahmin yoktur: adres eşleşmesi kullanılır.
 RankedLogins rankLogins({
   required QuickFillTarget target,
   required Iterable<LoginItem> items,
@@ -45,7 +47,15 @@ RankedLogins rankLogins({
     );
   }
 
+  // Zen eklentisiyle site kesin bilinir: yalnızca adresi eşleşenler
+  // (Android'deki kural), ada bakılmaz.
+  final host = target.frame?.origin.host;
+
   bool matches(LoginItem item) {
+    if (host != null) {
+      if (suffixes != null) return webMatchKind(item, host, suffixes) != null;
+      return item.content.urls.any((u) => DomainName.hostOfUrl(u) == host);
+    }
     if (_words(item.content.name).any(targetWords.contains)) return true;
     for (final url in item.content.urls) {
       final host = DomainName.hostOfUrl(url);

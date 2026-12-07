@@ -67,6 +67,9 @@ void FlutterWindow::RegisterPlatformApis() {
   desktop_ = std::make_unique<keykey::DesktopApiImpl>(GetHandle(), messenger,
                                                       geometry_.get());
   keykey::DesktopApi::SetUp(messenger, desktop_.get());
+  browser_ =
+      std::make_unique<keykey::BrowserPipeServer>(GetHandle(), messenger);
+  keykey::BrowserApi::SetUp(messenger, browser_.get());
 }
 
 void FlutterWindow::OnDestroy() {
@@ -74,6 +77,7 @@ void FlutterWindow::OnDestroy() {
   if (clipboard_) clipboard_->ClearIfOurs();
   window_protection_ = nullptr;
   desktop_ = nullptr;
+  browser_ = nullptr;
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
   }
@@ -102,6 +106,12 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
   // Kısayol, hızlı doldurma kipi, bildirim alanı.
   if (desktop_) {
     if (auto result = desktop_->OnMessage(message, wparam, lparam)) {
+      return *result;
+    }
+  }
+  // Zen köprüsünden gelen olaylar.
+  if (browser_) {
+    if (auto result = browser_->OnMessage(message, wparam, lparam)) {
       return *result;
     }
   }

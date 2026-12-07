@@ -100,6 +100,7 @@ Proje sahibinin kararı (2026-11-30): **ikisi birden.** Store'daki sürüm kayna
 | `ImportCryptoApi` | AES-GCM ve KeePass AES-KDF Windows'un CNG'siyle (`BCrypt`), Argon2 Android'de kullanılan başvuru C kodunun aynısıyla. |
 | `WebLinkApi` | `ShellExecuteW` ile yalnızca `http`/`https`. |
 | Yeni: pencere ve oturum | Ekran koruması, oturum kilidi ve uyku olayları, tek örnek, panodaki görseli okuma. |
+| `BrowserApi` (1.20.0) | Zen eklentisinin boru sunucusu (`browser_pipe.cpp`); köprü ayrı bir programdır: `windows/browser_host` → `keykey-tarayici.exe`, `keykey.exe`'nin yanına kurulur. Tasarım: [Zen eklentisi](tarayici-eklentisi.md). |
 
 Dosya seçme, kaydetme ve klasör seçme `file_selector`'ın Windows uygulamasıyla (Windows'un kendi pencereleri). Otomatik yedek klasörü düz bir yol olarak (ayar kaydında, şifreli) saklanır; Android'deki kalıcı klasör izni Windows'ta gerekmez.
 
@@ -152,9 +153,10 @@ Dosya seçme, kaydetme ve klasör seçme `file_selector`'ın Windows uygulaması
 
 - Kasa durumları, hatalı parola beklemesi ve "Arka planda kilitlenme" ayarı Android'deki gibi.
 - **Windows oturumu kilitlenince** (Win+L, `WTS_SESSION_LOCK`), **ekran kapanınca** (`GUID_CONSOLE_DISPLAY_STATE`) ve **bilgisayar uykuya geçince** (`RegisterSuspendResumeNotification`) kasa her ayarda hemen kilitlenir. Bu bilgisayar gibi Modern Standby kullanan makinelerde kapak kapanınca uyku olayı gelmeyebilir; ekran ve oturum olayları bunu karşılar (Doğrulanacaklar 6).
+- **Otomatik kilit (1.20.0):** varsayılan "Bilgisayar 15 dakika boşta kalınca": gizlemek ve küçültmek kilitlemez, bilgisayarda klavye ve fareye 15 dakika dokunulmazsa (`GetLastInputInfo`) kilitlenir; 5, 30, 60 dakika da seçilebilir ([güvenlik tasarımı](guvenlik-tasarimi.md#otomatik-kilit)). "KeyKey gizlenince" seçilirse aşağıdaki iki kural geçerlidir.
 - **Pencere simge durumuna küçültülünce** (`hidden`) "Arka planda kilitlenme" ayarı uygulanır (varsayılan: hemen).
 - **Odak kaybı** (`inactive`: başka pencereye geçmek) kilitlemez; parolayı kopyalayıp tarayıcıya yapıştırmak bunu gerektirir.
-- **Dokunmama kilidi:** KeyKey penceresinde 5 dakika fare ya da klavye hareketi olmazsa kilitlenir.
+- **Dokunmama kilidi** ("KeyKey gizlenince" kipinde): KeyKey penceresinde 5 dakika fare ya da klavye hareketi olmazsa kilitlenir.
 - Pencere kapanınca uygulama kapanır (`detached`), kasa kapanır.
 - Bekleme süresinin saatleri: duvar saati ve Android'deki `CLOCK_BOOTTIME`'ın yerine uykuda da ilerleyen `GetTickCount64`.
 - **Tek örnek:** İkinci kez açılırsa yeni süreç açık olan pencereyi öne getirip kapanır (adlı mutex); aynı veritabanını iki süreç kullanmaz.
@@ -192,7 +194,7 @@ Uygulamada verilen kararlar (Görev 10):
 - **Sıra:** Kod şimdi yazılır, ama Windows ancak Faz 1 ve Faz 2 `main`'e birleştikten sonra yayımlanır: telefonla eşitleme Android'in Play'deki 1.14.0'ına (Drive senkronu) dayanıyor; o çıkmadan Windows'un asıl işi olan eşitleme kullanıcıya ulaşmaz. Dal Faz 2'nin üstünde kalır, PR'lar 1 → 2 → 3 sırasıyla açılır. Play adımları uzarsa Windows'un erken yayımlanması ayrıca konuşulur.
 - **CI:** Windows çalıştırıcısında `flutter build windows --release`; çıktıdan MSIX (Store için, imzasız yüklenir, Store imzalar) ve Inno Setup kurucusu (`KeyKey-<sürüm>-windows-x64-kurulum.exe`). İkisi de SHA-256 özetleriyle taslak GitHub yayınına girer; Store'a MSIX'i proje sahibi Partner Center'dan yükler (Android'deki AAB düzeninin aynısı).
 - **MSIX kimliği:** Partner Center'da ad ayrıldıktan sonra Store'un verdiği paket adı ve yayıncı kimliği. Tam güven (`runFullTrust`) masaüstü uygulamaları için Store'un standart yetkisi; başka yetki istenmez.
-- **Yayın denetimi:** Android'deki `check-release-apk.sh`'in Windows karşılığı: paketteki DLL listesi beklenen listeyle karşılaştırılır (Flutter motoru, C++ kodu olan eklentilerin `*_plugin.dll` dosyaları, libsodium, SQLite, zxing, MSVC çalışma kitaplıkları; Argon2 ayrı bir DLL değil, çalıştırıcının içinde), MSIX yetkileri yalnızca `runFullTrust`.
+- **Yayın denetimi:** Android'deki `check-release-apk.sh`'in Windows karşılığı: paketteki DLL listesi beklenen listeyle karşılaştırılır (Flutter motoru, C++ kodu olan eklentilerin `*_plugin.dll` dosyaları, libsodium, SQLite, zxing, MSVC çalışma kitaplıkları, 1.20.0'dan beri Zen eklentisinin köprüsü `keykey-tarayici.exe`; Argon2 ayrı bir DLL değil, çalıştırıcının içinde), MSIX yetkileri yalnızca `runFullTrust`.
 - **MSVC çalışma kitaplıkları** (`vcruntime140.dll`, `vcruntime140_1.dll`, `msvcp140.dll`): Flutter bunları paketlemez. Kurucu bunları uygulamanın yanına koyar; MSIX'e de pakete eklenir ya da Store'un VCLibs bağımlılığıyla gelir (plan seçer).
 - **SQLite** Windows'ta da depodaki kaynaktan derlenir (`pubspec.yaml`'da `windows: source`); hazır indirilen kütüphane uygulamaya girmez.
 - **Store sayfası:** Türkçe ve İngilizce metinler, ekran görüntüleri, gizlilik bildirimi adresi, yaş derecelendirmesi formu cevapları `resources/microsoft-store/` altında (Play'deki `google-play/` gibi).

@@ -60,6 +60,14 @@ Source: "{#SourceDir}\*"; DestDir: "{app}"; Excludes: "*.exp,*.lib,*.pdb"; Flags
 ; "Windows açılınca başlat" bu değeri uygulamanın içinden yazar
 ; (desktop_api.cpp); kurucu yazmaz, kaldırırken siler.
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "KeyKey"; Flags: uninsdeletevalue dontcreatekey
+; Zen eklentisinin köprü kaydı: KeyKey her açılışta yazar (browser_pipe.cpp),
+; kaldırırken silinir.
+Root: HKCU; Subkey: "Software\Mozilla\NativeMessagingHosts\io.github.aaudraa.keykey"; ValueType: none; Flags: uninsdeletekey dontcreatekey
+
+[UninstallDelete]
+; Köprü kaydının gösterdiği JSON; kasa ve ayarlar aynı klasörün dışında
+; kalır, silinmez.
+Type: filesandordirs; Name: "{localappdata}\aaudraa\KeyKey\tarayici"
 
 [Icons]
 Name: "{autoprograms}\KeyKey"; Filename: "{app}\keykey.exe"

@@ -18,6 +18,7 @@ $ErrorActionPreference = 'Stop'
 # buraya ve resources/docs/bagimliliklar.md'ye.
 $expected = @(
   'keykey.exe'                        # Çalıştırıcı (C++ köprüleri, içe aktarma kriptosu, Argon2)
+  'keykey-tarayici.exe'               # Zen eklentisinin yerel köprüsü (windows/browser_host)
   'flutter_windows.dll'               # Flutter motoru
   'libsodium.dll'                     # sodium paketi
   'sqlite3.dll'                       # sqlite3 paketi, depodaki kaynaktan

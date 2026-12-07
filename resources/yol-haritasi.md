@@ -14,7 +14,8 @@ KeyKey, Android için hesapsız, sunucusuz ve açık kaynak bir parola yönetici
 | 4 | Yeni tasarım | XL | `faz/4-yeni-tasarim` | Bitti: `1.16.0` Play kapalı testinde ve Microsoft Store'da (2026-12-05), `main`'de |
 | 5 | Senkronu durdurma ve ayarlar | M | `faz/5-senkron-durdurma` | Bitti: `1.17.0` GitHub'da ve Play kapalı testinde (2026-12-06) |
 | 6 | Otomatik doldurma isabeti | M | `faz/6-doldurma-isabeti` | Bitti: `1.18.0` GitHub'da (2026-12-07), Play kapalı teste yüklenecek |
-| 7 | Windows'ta tarayıcı doldurma | XL | `faz/7-masaustu-doldurma` | Tasarım |
+| 7 | Windows'ta tarayıcı doldurma | XL | `faz/7-masaustu-doldurma` | Bitti: `1.19.0` GitHub'da (2026-12-08), Play kapalı teste yüklenecek |
+| 8 | Zen eklentisi | L | `faz/8-zen-eklentisi` | Sürüyor |
 
 Büyüklük göreli iş miktarını gösterir, takvim sözü değildir. Dal adları faz başlayınca kesinleşir. İlerlemeyi [milestone'lardan](https://github.com/aaudraa/KeyKey/milestones) da izleyebilirsin.
 
@@ -325,10 +326,26 @@ Proje sahibi bilgisayarda KeyKey'i doldurma olmadığı için kullanamıyor (202
 - [x] Taze bir alt ajanla son inceleme ve bulguların düzeltilmesi
 - [x] Proje sahibinin bilgisayarında deneme (2026-12-07: Zen, Steam ve Discord'da kısayolla yazıyor; Discord'un pencere değişince kutuyu bırakması ve Steam'in UI Automation odağını klavyeye geçirmemesi düzeltildi)
 - [x] Kutuyu göremeyen uygulamalar için ikinci basış ve kademeli girişte Enter'ın odaklı kutuya göre yazması ([plan](planlar/2026-12-07-ikinci-basis.md); Discord, Steam ve Zen'de denendi)
-- [ ] 1.19.0 yayını: GitHub
+- [x] 1.19.0 yayını: GitHub (2026-12-08; ilk denemede GitHub'ın makinesi Android NDK'yı bozuk indirdi, iş yeniden çalıştırıldı)
 - [ ] 1.18.0 ve 1.19.0 Play kapalı testte (proje sahibi)
 
 **Bitti sayılması için:** Zen'de, Steam'de ve Discord'da kısayolla giriş yapılabiliyor; yönetici penceresinde KeyKey yazmadığını söylüyor; X'ten sonra kısayol çalışıyor; kurulum dosyası sürümü bir sonraki sürümü uygulamanın içinden kuruyor; kontroller ve CI yeşil.
+
+### Faz 8 — Zen eklentisi
+
+Proje sahibi (2026-12-07): eklenti şimdilik yalnızca Zen için, Chrome sonra; öneriler kısayolsuz, kutunun altında çıksın; bilgisayarda sürekli Windows Hello istenmesin. Tasarım: [tarayıcı eklentisi](docs/tarayici-eklentisi.md); plan: [2026-12-08](planlar/2026-12-08-faz-8-zen-eklentisi.md). Takip: #38.
+
+- [x] Tasarım ve plan (2026-12-07, proje sahibi uyurken; kararlar gerekçeleriyle belgede)
+- [x] Bilgisayarda kilit: bilgisayar 15 dakika boşta kalınca (ayarlanabilir)
+- [x] Yerel köprü (`keykey-tarayici.exe`) ve boru sunucusu; Windows entegrasyon testi
+- [x] Dart köprüsü: öneri, doldurma, seçim penceresi, kısayolda eklenti
+- [x] Eklenti: öneri listesi, doldurma, köken denetimi
+- [x] Ayarlar, kurulum, belgeler; uçtan uca deneme geçici profilli gerçek Zen'de (2026-12-08: bağlantı, öneri, köken reddi, doldurma)
+- [x] Son inceleme (2026-12-08; bulgular düzeltildi: liste çerçevesi gölge kökte ve üst katmanda, tıklama tuzağı, ok tuşları, imza)
+- [ ] Eklentinin Mozilla imzası (proje sahibinin hesabı)
+- [ ] Proje sahibinin bilgisayarında deneme
+
+**Bitti sayılması için:** Zen'de giriş kutusuna tıklayınca sitenin kayıtları kutunun altında çıkıyor ve tıklayınca doluyor; sahte sitede kayıt adı görünmüyor; eklenti yokken kısayol Faz 7'deki gibi çalışıyor; bilgisayarda kullanırken Windows Hello tekrar tekrar sorulmuyor; kontroller ve CI yeşil.
 
 ## Riskler
 

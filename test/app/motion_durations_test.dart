@@ -11,6 +11,8 @@ const _allowed = {
   'otp_ring.dart': ['warningThreshold'],
   // Kameranın iki okuma arasındaki bekleme süresi.
   'qr_scan_screen.dart': ['scanDelay'],
+  // Bilgisayarda kilit: sistemin boşta kalma süresinin yoklaması.
+  'auto_lock_scope.dart': ['_idlePoll', 'idleMilliseconds()'],
   // Yanlış parola beklemesinin saniyelik sayacı.
   'wait_countdown.dart': ['Timer.periodic', '_left - const Duration'],
 };

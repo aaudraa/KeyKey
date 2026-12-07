@@ -1,0 +1,257 @@
+// KeyKey'le bağlantı: yerel köprü (keykey-tarayici.exe) üzerinden. Bu
+// betik mesajları taşır ve kökeni sayfanın değil tarayıcının bildirdiği
+// adresten alır. Tasarım: resources/docs/tarayici-eklentisi.md, "Akış".
+'use strict';
+
+const HOST = 'io.github.aaudraa.keykey';
+const REQUEST_TIMEOUT_MS = 3000;
+const RETRY_MS = 60 * 1000;
+const SUGGEST_PAGE = browser.runtime.getURL('suggest.html');
+
+let port = null;
+let nextId = 1;
+const pending = new Map();
+
+/** Açık listeler: oturum → sekme, çerçeve, köken ve kutu türü. */
+const sessions = new Map();
+
+function connect() {
+  if (port) return port;
+  try {
+    port = browser.runtime.connectNative(HOST);
+  } catch (_) {
+    port = null;
+    return null;
+  }
+  port.onMessage.addListener(onNative);
+  port.onDisconnect.addListener(() => {
+    port = null;
+    for (const resolve of pending.values()) resolve(null);
+    pending.clear();
+  });
+  post({ type: 'hello', version: browser.runtime.getManifest().version });
+  return port;
+}
+
+function post(message) {
+  const p = connect();
+  if (!p) return false;
+  try {
+    p.postMessage({ v: 1, ...message });
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+/** KeyKey'e sorar; yanıt gelmezse ya da KeyKey kapalıysa null. */
+function request(message) {
+  const id = nextId++;
+  return new Promise((resolve) => {
+    pending.set(id, resolve);
+    if (!post({ id, ...message })) {
+      pending.delete(id);
+      resolve(null);
+      return;
+    }
+    setTimeout(() => {
+      if (pending.delete(id)) resolve(null);
+    }, REQUEST_TIMEOUT_MS);
+  });
+}
+
+function originOf(url) {
+  try {
+    const origin = new URL(url).origin;
+    return origin === 'null' ? null : origin;
+  } catch (_) {
+    return null;
+  }
+}
+
+function toFrame(session, message) {
+  return browser.tabs
+    .sendMessage(session.tabId, message, { frameId: session.frameId })
+    .catch(() => undefined);
+}
+
+function toLists(message) {
+  return browser.runtime.sendMessage(message).catch(() => undefined);
+}
+
+async function onNative(message) {
+  if (!message || message.v !== 1) return;
+  // Yalnızca öneri yanıtı bekleyen isteği karşılar: KeyKey'in kendi
+  // istekleri (context, fillNow) aynı numarayı taşıyabilir.
+  if (message.type === 'suggestions' && pending.has(message.id)) {
+    const resolve = pending.get(message.id);
+    pending.delete(message.id);
+    resolve(message);
+    return;
+  }
+  switch (message.type) {
+    case 'vault':
+      toLists({ kind: 'vault', state: message.state });
+      break;
+    case 'context':
+      post({ id: message.id, type: 'context', ...(await focusedField()) });
+      break;
+    case 'fillNow':
+      post({ id: message.id, type: 'filled', result: await fillFrame(message) });
+      break;
+    default:
+      break;
+  }
+}
+
+/** Kısayol: odaktaki pencerenin etkin sekmesinde odaklı kutusu olan çerçeve. */
+async function focusedField() {
+  try {
+    const [tab] = await browser.tabs.query({ active: true, lastFocusedWindow: true });
+    if (!tab) return { found: false };
+    const reply = await browser.tabs.sendMessage(tab.id, { kind: 'context' });
+    if (!reply || typeof reply.frameId !== 'number') return { found: false };
+    return {
+      found: true,
+      tabId: tab.id,
+      frameId: reply.frameId,
+      origin: reply.origin,
+      field: reply.field,
+    };
+  } catch (_) {
+    return { found: false };
+  }
+}
+
+/** KeyKey'in kaydı yalnızca o sekmenin o çerçevesine gider. */
+async function fillFrame(message) {
+  if (typeof message.tabId !== 'number' || typeof message.frameId !== 'number') {
+    return 'noField';
+  }
+  const fill = { kind: 'fill', origin: message.origin };
+  for (const key of ['username', 'password', 'text']) {
+    if (typeof message[key] === 'string') fill[key] = message[key];
+  }
+  try {
+    const result = await browser.tabs.sendMessage(message.tabId, fill, {
+      frameId: message.frameId,
+    });
+    return typeof result === 'string' ? result : 'noField';
+  } catch (_) {
+    return 'noField';
+  }
+}
+
+function frameMessage(session, extra) {
+  return {
+    origin: session.origin,
+    tabId: session.tabId,
+    frameId: session.frameId,
+    ...extra,
+  };
+}
+
+/** Listedeki tıklama sayılsın mı: içerik betiği çerçevenin görünürlüğünü denetler. */
+async function clickCounts(session, sessionId) {
+  return (await toFrame(session, { kind: 'visible', session: sessionId })) === true;
+}
+
+browser.runtime.onMessage.addListener((message, sender) => {
+  if (!message || typeof message.kind !== 'string' || !sender.tab) return undefined;
+  const fromList = typeof sender.url === 'string' && sender.url.startsWith(SUGGEST_PAGE);
+  return fromList ? fromSuggestPage(message, sender) : fromPage(message, sender);
+});
+
+function fromPage(message, sender) {
+  switch (message.kind) {
+    case 'open': {
+      const origin = originOf(sender.url);
+      if (!origin || typeof message.session !== 'string') return undefined;
+      if (typeof message.listFrameId !== 'number' || message.listFrameId <= 0) {
+        return undefined;
+      }
+      sessions.set(message.session, {
+        tabId: sender.tab.id,
+        frameId: sender.frameId,
+        listFrameId: message.listFrameId,
+        origin,
+        field: typeof message.field === 'string' ? message.field : null,
+      });
+      return undefined;
+    }
+    case 'close':
+      sessions.delete(message.session);
+      return undefined;
+    case 'key': {
+      const session = sessions.get(message.session);
+      if (session && session.tabId === sender.tab.id && session.frameId === sender.frameId) {
+        // Ayrı tür: içerik betiğinin 'key' iletisi listeye doğrudan da ulaşır.
+        toLists({ kind: 'listKey', session: message.session, key: message.key });
+      }
+      return undefined;
+    }
+    default:
+      return undefined;
+  }
+}
+
+async function fromSuggestPage(message, sender) {
+  const session = sessions.get(message.session);
+  // Liste yalnızca içerik betiğinin açtığı çerçeveden konuşabilir: sayfa
+  // suggest.html'i kendisi gömse de oturuma sayılmaz.
+  if (
+    !session ||
+    session.tabId !== sender.tab.id ||
+    session.listFrameId !== sender.frameId
+  ) {
+    return undefined;
+  }
+  switch (message.kind) {
+    case 'suggest': {
+      const reply = await request({
+        type: 'suggest',
+        ...frameMessage(session, { field: session.field }),
+      });
+      if (!reply) return { state: 'offline' };
+      return {
+        state: reply.state,
+        items: Array.isArray(reply.items) ? reply.items : [],
+        host: new URL(session.origin).hostname,
+      };
+    }
+    case 'size':
+      toFrame(session, { kind: 'size', session: message.session, height: message.height });
+      return undefined;
+    case 'selected':
+      toFrame(session, { kind: 'selected', session: message.session, has: message.has });
+      return undefined;
+    case 'pick':
+      if (typeof message.token !== 'string') return undefined;
+      if (!(await clickCounts(session, message.session))) return false;
+      post({ type: 'fill', ...frameMessage(session, { token: message.token }) });
+      return true;
+    case 'choose':
+      if (!(await clickCounts(session, message.session))) return false;
+      post({ type: 'choose', ...frameMessage(session, { field: session.field }) });
+      toFrame(session, { kind: 'close', session: message.session });
+      return true;
+    case 'close':
+      toFrame(session, { kind: 'close', session: message.session });
+      return undefined;
+    default:
+      return undefined;
+  }
+}
+
+browser.tabs.onRemoved.addListener((tabId) => {
+  for (const [id, session] of sessions) {
+    if (session.tabId === tabId) sessions.delete(id);
+  }
+});
+
+// KeyKey sonradan açılırsa kısayol da eklentiyi bulsun diye arada bir
+// yeniden bağlanılır (köprü KeyKey kapalıyken hemen kapanır).
+connect();
+setInterval(() => {
+  if (!port) connect();
+}, RETRY_MS);

@@ -302,9 +302,19 @@ Tarayıcıda ya da Steam, Discord gibi bir programda giriş kutusuna tıkla ve *
 - **Önerilen** listesinde o program ya da sitede son seçtiğin kayıt ve adı ya da adresi uyuşanlar, altında bütün kayıtlar. Yazarak ara, oklarla seç.
 - **Enter** kullanıcı adını yazar, Tab'a basar ve parolayı yazar. **Alt+U** yalnızca kullanıcı adını, **Alt+P** yalnızca parolayı, **Alt+K** kayda bağlı 2FA kodunu yazar (Steam Guard dahil). **Esc** hiçbir şey yazmadan kapatır.
 
-Kilidi kısayolla açtıysan sonraki 2 dakika kasa açık kalır; iki sayfalı girişlerde ikinci kez onay istenmez. Win+L, ekranın kapanması ve uyku yine hemen kilitler. Yönetici olarak çalışan pencerelere KeyKey yazamaz, bunu söyler; o zaman kopyala-yapıştır kullan.
+Bilgisayarda KeyKey, sen bilgisayarı kullandığın sürece açık kalır; klavye ve fareye 15 dakika dokunulmazsa kilitlenir. Win+L, ekranın kapanması ve uyku hemen kilitler. Süreyi Ayarlar → Kilit → **Otomatik kilit**'ten değiştirebilirsin; "KeyKey gizlenince" seçersen telefondaki gibi davranır ve kilidi kısayolla açtıysan sonraki 2 dakika açık kalır. Yönetici olarak çalışan pencerelere KeyKey yazamaz, bunu söyler; o zaman kopyala-yapıştır kullan.
 
 Ayarlar → Otomatik doldurma'da kısayolu değiştirebilir, kısayolla doldurmayı kapatabilir, harf kaçıran programlar için **Yavaş yaz**'ı açabilirsin. Kısayol başka bir programın kısayoluyla çakışırsa değiştir.
+
+### Zen eklentisi
+
+Zen kullanıyorsan eklentiyle kısayola bile gerek kalmaz:
+
+1. KeyKey'de Ayarlar → Otomatik doldurma → **Zen eklentisi**'ne dokun. KeyKey'in GitHub'daki son yayını açılır; oradaki `keykey-zen-….xpi` dosyasına Zen'de tıkla ve **Ekle**'ye bas. KeyKey açıkken eklenti kendiliğinden bağlanır; satır "Bağlı" yazar.
+2. Zen'de bir giriş kutusuna tıkla. O sitenin kayıtları kutunun hemen altında çıkar; birine tıkla, kullanıcı adı ve parola dolar. Oklarla seçip Enter'a da basabilirsin; Esc listeyi kapatır.
+3. Kasa kilitliyse liste "KeyKey kilitli · açmak için tıkla" der. Sitenin kaydı yoksa "KeyKey ile doldur", istediğin kayıt listede değilse "Başka bir kayıt seç" KeyKey'in penceresini o site için açar. Siteye ait olmayan bir kayıt seçersen KeyKey önce uyarır: sahte bir site olabilir, adres çubuğuna bak.
+
+Liste yalnızca adresi eşleşen kayıtları gösterir; sahte bir sitede kayıtlarının adı görünmez. Eklenti kuruluyken Ctrl+Shift+L de siteyi pencere başlığından tahmin etmez, eklentiden öğrenir. Eklenti yalnızca GitHub'daki kurucuyla kurulan KeyKey'le çalışır.
 
 **Bildirim alanı.** Pencerenin X'i KeyKey'i kapatmaz, bildirim alanına (saatin yanındaki simgeler) alır; kısayol çalışmaya devam eder. Simgeye sağ tıkla: **Aç**, **Kilitle**, **Çık**. Bunu Ayarlar → Otomatik doldurma → **Kapatınca bildirim alanında çalış** ile kapatabilirsin. **Windows açılınca başlat**'ı açarsan KeyKey bilgisayar açılınca penceresiz, kilitli başlar.
 

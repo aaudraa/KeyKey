@@ -3,12 +3,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keykey/app/router.dart';
+import 'package:keykey/core/platform/browser_link.dart';
 import 'package:keykey/core/platform/desktop_bridge.dart';
 import 'package:keykey/core/platform/desktop_settings.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:sodium/sodium_sumo.dart';
 
+import '../../../support/fake_browser_api.dart';
 import '../../../support/fake_desktop_api.dart';
 import '../../../support/fake_vault_service.dart';
 
@@ -31,6 +33,7 @@ void main() {
   Future<ProviderContainer> open(
     WidgetTester tester, {
     PlatformCapabilities capabilities = PlatformCapabilities.windows,
+    BrowserLink? browser,
   }) async {
     tester.view.physicalSize = const Size(1200, 4000);
     tester.view.devicePixelRatio = 1;
@@ -46,6 +49,7 @@ void main() {
           desktopBridgeProvider.overrideWithValue(
             DesktopBridge(api, listen: false),
           ),
+        if (browser != null) browserLinkProvider.overrideWithValue(browser),
       ],
     );
     return ProviderScope.containerOf(
@@ -73,9 +77,26 @@ void main() {
     expect(find.text('Windows açılınca başlat'), findsOneWidget);
   });
 
+  testWidgets(
+    'otomatik kilit: varsayılan 15 dakika, "gizlenince" eski ayarı açar',
+    (tester) async {
+      final container = await open(tester);
+      expect(find.text('Otomatik kilit'), findsOneWidget);
+      expect(find.text('15 dk boşta'), findsOneWidget);
+      expect(find.text('Arka planda kilitlenme'), findsNothing);
+      await tester.tap(find.text('Otomatik kilit'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('KeyKey gizlenince'));
+      await tester.pumpAndSettle();
+      expect(settingsOf(container).lock, DesktopLock.onHide);
+      expect(find.text('Arka planda kilitlenme'), findsOneWidget);
+    },
+  );
+
   testWidgets("Android'de bölüm yok", (tester) async {
     await open(tester, capabilities: PlatformCapabilities.android);
     expect(find.text('Kısayolla doldurma'), findsNothing);
+    expect(find.text('Otomatik kilit'), findsNothing);
   });
 
   testWidgets('Store paketinde "Windows açılınca başlat" yok', (tester) async {
@@ -152,5 +173,33 @@ void main() {
     expect(find.textContaining('kaydedemedi'), findsOneWidget);
     expect(settingsOf(container).hotkey, Hotkey.defaults);
     expect(api.calls, ['registerHotkey(12,75)', 'registerHotkey(6,76)']);
+  });
+
+  testWidgets('Zen eklentisi: köprü yoksa satır yok', (tester) async {
+    await open(tester);
+    expect(find.text('Zen eklentisi'), findsNothing);
+  });
+
+  testWidgets('Zen eklentisi: bağlı değil, bağlanınca sürüm', (tester) async {
+    final browser = FakeBrowserApi();
+    final link = BrowserLink(browser, listen: false);
+    await open(tester, browser: link);
+    await tester.pumpAndSettle();
+    expect(find.text('Zen eklentisi'), findsOneWidget);
+    expect(find.text('Bağlı değil · kurmak için dokun'), findsOneWidget);
+    link
+      ..onConnection(1, true)
+      ..onMessage(1, '{"v":1,"type":"hello","version":"1.20.0"}');
+    await tester.pumpAndSettle();
+    expect(find.text('Bağlı · sürüm 1.20.0'), findsOneWidget);
+  });
+
+  testWidgets('Zen eklentisi: başlatılamazsa (Store sürümü) satır yok', (
+    tester,
+  ) async {
+    final browser = FakeBrowserApi()..startResult = false;
+    await open(tester, browser: BrowserLink(browser, listen: false));
+    await tester.pumpAndSettle();
+    expect(find.text('Zen eklentisi'), findsNothing);
   });
 }

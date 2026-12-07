@@ -15,6 +15,23 @@ enum TypingSpeed {
   final Duration charDelay;
 }
 
+/// Windows'ta otomatik kilit. Tasarım: `resources/docs/
+/// tarayici-eklentisi.md`, "Bilgisayarda kilit".
+enum DesktopLock {
+  /// Telefondaki kurallar: gizlenince "Arka planda kilitlenme" ayarı ve
+  /// KeyKey penceresine 5 dakika dokunulmazsa.
+  onHide(null),
+  idle5(Duration(minutes: 5)),
+  idle15(Duration(minutes: 15)),
+  idle30(Duration(minutes: 30)),
+  idle60(Duration(minutes: 60));
+
+  new(this.idleLimit);
+
+  /// Bilgisayar bu kadar boşta kalınca kilitlenir; `null` ise [onHide].
+  final Duration? idleLimit;
+}
+
 /// Genel kısayol: Windows'un `RegisterHotKey` değiştiricileri ve sanal tuş
 /// kodu.
 @immutable
@@ -80,6 +97,7 @@ final class DesktopSettings {
     this.checkUpdates = true,
     this.lastUpdateCheck,
     this.skippedVersion,
+    this.lock = DesktopLock.idle15,
   });
 
   /// Bozuk ya da eksik alan varsayılanını alır; dosya gizli değildir,
@@ -100,6 +118,9 @@ final class DesktopSettings {
     final speed = TypingSpeed.values
         .where((s) => s.name == json['typingSpeed'])
         .firstOrNull;
+    final lock = DesktopLock.values
+        .where((l) => l.name == json['lock'])
+        .firstOrNull;
     final checked = json['lastUpdateCheck'];
     final skipped = json['skippedVersion'];
     return DesktopSettings(
@@ -111,6 +132,7 @@ final class DesktopSettings {
       checkUpdates: flag('checkUpdates', fallback: d.checkUpdates),
       lastUpdateCheck: checked is String ? DateTime.tryParse(checked) : null,
       skippedVersion: skipped is String ? skipped : null,
+      lock: lock ?? d.lock,
     );
   }
 
@@ -125,6 +147,11 @@ final class DesktopSettings {
   /// Şeridi kapatılan sürüm; daha yenisi çıkınca şerit yine görünür.
   final String? skippedVersion;
 
+  /// Otomatik kilit. Dosya şifresiz: aynı kullanıcının bir programı süreyi
+  /// uzatabilir, ama o program kasa dosyasını da okuyabilir (bilinen sınır
+  /// 16); şifreleme bundan etkilenmez.
+  final DesktopLock lock;
+
   DesktopSettings copyWith({
     Hotkey? hotkey,
     bool? quickFill,
@@ -134,6 +161,7 @@ final class DesktopSettings {
     bool? checkUpdates,
     DateTime? lastUpdateCheck,
     String? skippedVersion,
+    DesktopLock? lock,
   }) => DesktopSettings(
     hotkey: hotkey ?? this.hotkey,
     quickFill: quickFill ?? this.quickFill,
@@ -143,6 +171,7 @@ final class DesktopSettings {
     checkUpdates: checkUpdates ?? this.checkUpdates,
     lastUpdateCheck: lastUpdateCheck ?? this.lastUpdateCheck,
     skippedVersion: skippedVersion ?? this.skippedVersion,
+    lock: lock ?? this.lock,
   );
 
   Map<String, Object?> toJson() => {
@@ -154,6 +183,7 @@ final class DesktopSettings {
     'checkUpdates': checkUpdates,
     'lastUpdateCheck': lastUpdateCheck?.toUtc().toIso8601String(),
     'skippedVersion': skippedVersion,
+    'lock': lock.name,
   };
 }
 
@@ -191,7 +221,7 @@ final desktopSettingsProvider =
       DesktopSettingsController.new,
     );
 
-final class DesktopSettingsController extends AsyncNotifier<DesktopSettings> {
+base class DesktopSettingsController extends AsyncNotifier<DesktopSettings> {
   @override
   Future<DesktopSettings> build() async =>
       await ref.watch(desktopSettingsStoreProvider)?.load() ??

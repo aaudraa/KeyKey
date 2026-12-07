@@ -47,6 +47,10 @@ jobs:
         with:
           name: windows
           path: windows
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: eklenti
+          path: eklenti
       - env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.zincir.outputs.version }}
@@ -57,6 +61,10 @@ jobs:
           # Windows: dosyalar ve özetleri. Kurucu imzasız (resources/docs/windows.md).
           bash resources/scripts/windows-surum-notu.sh windows/SHA256SUMS-windows.txt >> notlar.md
           cp windows/*.msix windows/*-kurulum.exe dist/
+          # Zen eklentisi yalnızca imzalandıysa (yayin-zinciri.yml, "eklenti").
+          if compgen -G 'eklenti/*.xpi' > /dev/null; then
+            cp eklenti/*.xpi dist/
+          fi
           prerelease=()
           [[ "$VERSION" == *-* ]] && prerelease=(--prerelease)
           gh release create "$TAG" dist/* \

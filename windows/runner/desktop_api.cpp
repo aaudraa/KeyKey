@@ -405,6 +405,14 @@ ErrorOr<bool> DesktopApiImpl::IsRunAtStartup() {
 
 ErrorOr<bool> DesktopApiImpl::IsPackaged() { return Packaged(); }
 
+ErrorOr<int64_t> DesktopApiImpl::IdleMilliseconds() {
+  LASTINPUTINFO info{};
+  info.cbSize = sizeof(info);
+  if (!::GetLastInputInfo(&info)) return int64_t{0};
+  // İkisi de 32 bitlik sayaç; işaretsiz çıkarma 49 günlük taşmada da doğru.
+  return static_cast<int64_t>(static_cast<DWORD>(::GetTickCount() - info.dwTime));
+}
+
 namespace {
 
 std::wstring LowerLongPath(const std::wstring& path) {

@@ -65,6 +65,8 @@ template<class T> class ErrorOr {
   friend class WindowEventsApi;
   friend class DesktopApi;
   friend class DesktopEventsApi;
+  friend class BrowserApi;
+  friend class BrowserEventsApi;
   ErrorOr() = default;
   T TakeValue() && { return std::get<T>(std::move(v_)); }
 
@@ -199,6 +201,8 @@ class BiometricPromptTexts {
   friend class WindowEventsApi;
   friend class DesktopApi;
   friend class DesktopEventsApi;
+  friend class BrowserApi;
+  friend class BrowserEventsApi;
   friend class PigeonInternalCodecSerializer;
   std::string title_;
   std::string negative_button_;
@@ -253,6 +257,8 @@ class BiometricWrapResult {
   friend class WindowEventsApi;
   friend class DesktopApi;
   friend class DesktopEventsApi;
+  friend class BrowserApi;
+  friend class BrowserEventsApi;
   friend class PigeonInternalCodecSerializer;
   BiometricStatus status_;
   std::optional<std::vector<uint8_t>> iv_;
@@ -303,6 +309,8 @@ class BiometricUnwrapResult {
   friend class WindowEventsApi;
   friend class DesktopApi;
   friend class DesktopEventsApi;
+  friend class BrowserApi;
+  friend class BrowserEventsApi;
   friend class PigeonInternalCodecSerializer;
   BiometricStatus status_;
   std::optional<std::vector<uint8_t>> plain_text_;
@@ -352,6 +360,8 @@ class AppDomain {
   friend class WindowEventsApi;
   friend class DesktopApi;
   friend class DesktopEventsApi;
+  friend class BrowserApi;
+  friend class BrowserEventsApi;
   friend class PigeonInternalCodecSerializer;
   std::string host_;
   bool verified_;
@@ -400,6 +410,8 @@ class AutofillSaveValues {
   friend class WindowEventsApi;
   friend class DesktopApi;
   friend class DesktopEventsApi;
+  friend class BrowserApi;
+  friend class BrowserEventsApi;
   friend class PigeonInternalCodecSerializer;
   std::string username_;
   std::string password_;
@@ -515,6 +527,8 @@ class AutofillRequestInfo {
   friend class WindowEventsApi;
   friend class DesktopApi;
   friend class DesktopEventsApi;
+  friend class BrowserApi;
+  friend class BrowserEventsApi;
   friend class PigeonInternalCodecSerializer;
   std::string package_name_;
   std::optional<std::string> app_label_;
@@ -592,6 +606,8 @@ class CardFillValues {
   friend class WindowEventsApi;
   friend class DesktopApi;
   friend class DesktopEventsApi;
+  friend class BrowserApi;
+  friend class BrowserEventsApi;
   friend class PigeonInternalCodecSerializer;
   std::string number_;
   std::string cardholder_;
@@ -661,6 +677,8 @@ class AutofillSetupStatus {
   friend class WindowEventsApi;
   friend class DesktopApi;
   friend class DesktopEventsApi;
+  friend class BrowserApi;
+  friend class BrowserEventsApi;
   friend class PigeonInternalCodecSerializer;
   bool supported_;
   bool enabled_;
@@ -715,6 +733,8 @@ class BlockedApp {
   friend class WindowEventsApi;
   friend class DesktopApi;
   friend class DesktopEventsApi;
+  friend class BrowserApi;
+  friend class BrowserEventsApi;
   friend class PigeonInternalCodecSerializer;
   std::string package_name_;
   std::optional<std::string> label_;
@@ -767,6 +787,8 @@ class DocumentResult {
   friend class WindowEventsApi;
   friend class DesktopApi;
   friend class DesktopEventsApi;
+  friend class BrowserApi;
+  friend class BrowserEventsApi;
   friend class PigeonInternalCodecSerializer;
   DocumentStatus status_;
   std::optional<std::vector<uint8_t>> bytes_;
@@ -824,6 +846,8 @@ class FolderPickResult {
   friend class WindowEventsApi;
   friend class DesktopApi;
   friend class DesktopEventsApi;
+  friend class BrowserApi;
+  friend class BrowserEventsApi;
   friend class PigeonInternalCodecSerializer;
   FolderPickStatus status_;
   std::optional<std::string> uri_;
@@ -877,6 +901,8 @@ class PasskeyKeyPair {
   friend class WindowEventsApi;
   friend class DesktopApi;
   friend class DesktopEventsApi;
+  friend class BrowserApi;
+  friend class BrowserEventsApi;
   friend class PigeonInternalCodecSerializer;
   std::vector<uint8_t> private_key_;
   std::vector<uint8_t> x_;
@@ -960,6 +986,8 @@ class PasskeyRequestInfo {
   friend class WindowEventsApi;
   friend class DesktopApi;
   friend class DesktopEventsApi;
+  friend class BrowserApi;
+  friend class BrowserEventsApi;
   friend class PigeonInternalCodecSerializer;
   std::string kind_;
   std::string request_json_;
@@ -1022,6 +1050,8 @@ class PasskeyAssertion {
   friend class WindowEventsApi;
   friend class DesktopApi;
   friend class DesktopEventsApi;
+  friend class BrowserApi;
+  friend class BrowserEventsApi;
   friend class PigeonInternalCodecSerializer;
   std::string credential_id_;
   std::string user_name_;
@@ -1075,6 +1105,8 @@ class DriveAuthResult {
   friend class WindowEventsApi;
   friend class DesktopApi;
   friend class DesktopEventsApi;
+  friend class BrowserApi;
+  friend class BrowserEventsApi;
   friend class PigeonInternalCodecSerializer;
   DriveAuthStatus status_;
   std::optional<std::string> token_;
@@ -1135,6 +1167,8 @@ class QuickFillTargetInfo {
   friend class WindowEventsApi;
   friend class DesktopApi;
   friend class DesktopEventsApi;
+  friend class BrowserApi;
+  friend class BrowserEventsApi;
   friend class PigeonInternalCodecSerializer;
   std::string exe_name_;
   std::string title_;
@@ -1195,6 +1229,8 @@ class TypeRequest {
   friend class WindowEventsApi;
   friend class DesktopApi;
   friend class DesktopEventsApi;
+  friend class BrowserApi;
+  friend class BrowserEventsApi;
   friend class PigeonInternalCodecSerializer;
   ::flutter::EncodableList steps_;
   std::string username_;
@@ -1810,6 +1846,9 @@ class DesktopApi {
   virtual std::optional<FlutterError> LaunchInstallerAndExit(const std::string& path) = 0;
   // Uygulamayı gerçekten kapatır (bildirim alanında kalmaz).
   virtual std::optional<FlutterError> Quit() = 0;
+  // Bilgisayarda son klavye ya da fare girdisinden beri geçen süre
+  // (`GetLastInputInfo`), milisaniye. Boşta kilidi bunu sorar.
+  virtual ErrorOr<int64_t> IdleMilliseconds() = 0;
 
   // The codec used by DesktopApi.
   static const ::flutter::StandardMessageCodec& GetCodec();
@@ -1848,6 +1887,69 @@ class DesktopEventsApi {
     std::function<void(const FlutterError&)>&& on_error);
   // Bildirim alanından "Kilitle".
   void OnLockRequested(
+    std::function<void(void)>&& on_success,
+    std::function<void(const FlutterError&)>&& on_error);
+ private:
+  ::flutter::BinaryMessenger* binary_messenger_;
+  std::string message_channel_suffix_;
+};
+
+// Zen eklentisi: yerel köprünün borusu. C++ yalnızca aktarır ve bağlananı
+// denetler; mesajları Dart yorumlar. Tasarım: `resources/docs/
+// tarayici-eklentisi.md`.
+//
+// Generated interface from Pigeon that represents a handler of messages from Flutter.
+class BrowserApi {
+ public:
+  BrowserApi(const BrowserApi&) = delete;
+  BrowserApi& operator=(const BrowserApi&) = delete;
+  virtual ~BrowserApi() {}
+  // Boru sunucusunu başlatır; Zen'in köprüyü bulması için kayıt
+  // defterine yazar (yalnızca kurulum dosyası sürümünde ve köprü exe'si
+  // varsa). Başlatılamazsa `false`.
+  virtual ErrorOr<bool> Start() = 0;
+  // [connection] bağlantısına bir JSON mesajı gönderir; bağlantı yoksa
+  // mesaj atılır.
+  virtual std::optional<FlutterError> Send(
+    int64_t connection,
+    const std::string& message) = 0;
+  // Öndeki pencere [connection]'ın köprüsünü başlatan tarayıcının mı.
+  // Listeden gelen doldurma isteği ancak öyleyse parolayı alır.
+  virtual ErrorOr<bool> IsForeground(int64_t connection) = 0;
+
+  // The codec used by BrowserApi.
+  static const ::flutter::StandardMessageCodec& GetCodec();
+  // Sets up an instance of `BrowserApi` to handle messages through the `binary_messenger`.
+  static void SetUp(
+    ::flutter::BinaryMessenger* binary_messenger,
+    BrowserApi* api);
+  static void SetUp(
+    ::flutter::BinaryMessenger* binary_messenger,
+    BrowserApi* api,
+    const std::string& message_channel_suffix);
+  static ::flutter::EncodableValue WrapError(std::string_view error_message);
+  static ::flutter::EncodableValue WrapError(const FlutterError& error);
+ protected:
+  BrowserApi() = default;
+};
+// Generated class from Pigeon that represents Flutter messages that can be called from C++.
+class BrowserEventsApi {
+ public:
+  BrowserEventsApi(::flutter::BinaryMessenger* binary_messenger);
+  BrowserEventsApi(
+    ::flutter::BinaryMessenger* binary_messenger,
+    const std::string& message_channel_suffix);
+  static const ::flutter::StandardMessageCodec& GetCodec();
+  // Köprü bağlandı ya da koptu.
+  void OnConnection(
+    int64_t connection,
+    bool open,
+    std::function<void(void)>&& on_success,
+    std::function<void(const FlutterError&)>&& on_error);
+  // Köprüden gelen JSON mesajı (en çok 64 KB).
+  void OnMessage(
+    int64_t connection,
+    const std::string& message,
     std::function<void(void)>&& on_success,
     std::function<void(const FlutterError&)>&& on_error);
  private:

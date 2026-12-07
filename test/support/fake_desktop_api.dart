@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:keykey/core/platform/desktop_settings.dart';
 import 'package:keykey/core/platform/platform_api.g.dart';
 
 /// C++ köprüsünün sahtesi: çağrıları kaydeder.
@@ -10,6 +11,9 @@ final class FakeDesktopApi implements DesktopApi {
   bool packaged = false;
   bool runAtStartup = false;
   TypeResult typeResult = TypeResult.ok;
+
+  /// Bilgisayarın boşta kaldığı süre (`idleMilliseconds`).
+  Duration idle = Duration.zero;
 
   /// Verilirse yazma bu tamamlanana kadar sürer (yazma sırasında kilit).
   Completer<TypeResult>? typeGate;
@@ -64,5 +68,18 @@ final class FakeDesktopApi implements DesktopApi {
   Future<void> quit() async => calls.add('quit');
 
   @override
+  Future<int> idleMilliseconds() async => idle.inMilliseconds;
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// Masaüstü ayarlarını dosyasız sabitler; `change` yalnızca bellekte.
+final class FixedDesktopSettings extends DesktopSettingsController {
+  new(this.initial);
+
+  final DesktopSettings initial;
+
+  @override
+  Future<DesktopSettings> build() async => initial;
 }

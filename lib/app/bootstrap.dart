@@ -8,6 +8,7 @@ import 'package:keykey/core/backup/backup_codec.dart';
 import 'package:keykey/core/crypto/crypto_exceptions.dart';
 import 'package:keykey/core/platform/app_packages.dart';
 import 'package:keykey/core/platform/backup_folders.dart';
+import 'package:keykey/core/platform/browser_link.dart';
 import 'package:keykey/core/platform/desktop_bridge.dart';
 import 'package:keykey/core/platform/desktop_settings.dart';
 import 'package:keykey/core/platform/document_files.dart';
@@ -155,6 +156,7 @@ Future<List<Override>> bootstrap() async {
     windowEventsProvider.overrideWithValue(platform.windowEvents),
     if (desktop != null) ...[
       desktopBridgeProvider.overrideWithValue(desktop),
+      browserLinkProvider.overrideWithValue(platform.browser),
       desktopSettingsStoreProvider.overrideWithValue(
         DesktopSettingsStore(File('${directory.path}/desktop_settings.json')),
       ),

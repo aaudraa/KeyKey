@@ -8,6 +8,7 @@
 
 #include "app_packages_api.h"
 #include "biometric_api.h"
+#include "browser_pipe.h"
 #include "clipboard_api.h"
 #include "desktop_api.h"
 #include "web_link_api.h"
@@ -41,6 +42,7 @@ class FlutterWindow : public Win32Window {
   std::unique_ptr<keykey::WindowsAppPackages> app_packages_;
   std::unique_ptr<keykey::WindowProtection> window_protection_;
   std::unique_ptr<keykey::DesktopApiImpl> desktop_;
+  std::unique_ptr<keykey::BrowserPipeServer> browser_;
   std::unique_ptr<keykey::WindowGeometry> geometry_;
 
   bool start_hidden_;

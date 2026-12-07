@@ -42,6 +42,16 @@ jobs:
         run: flutter analyze
       - name: Test
         run: flutter test
+      # Zen eklentisi: kutu seçimi, öneri listesi, tıklama tuzağı.
+      - name: Eklenti testleri
+        run: |
+          node --test extension/test/*.test.js
+          surum="$(sed -n 's/^version: \([0-9.]*\).*/\1/p' pubspec.yaml)"
+          eklenti="$(node -p "require('./extension/manifest.json').version")"
+          if [[ "$surum" != "$eklenti" ]]; then
+            echo "HATA: pubspec.yaml '$surum', extension/manifest.json '$eklenti'." >&2
+            exit 1
+          fi
       # Play'in mağaza metinleri: fastlane/metadata/android
       - name: Mağaza açıklamaları
         run: python3 resources/scripts/check-fastlane.py
@@ -124,7 +134,7 @@ jobs:
       # örnek kilidi de yeni süreci kapatıyor.
       - name: Entegrasyon testleri
         run: |
-          $files = 'crypto', 'import', 'kdbx', 'storage', 'backup', 'auto_backup', 'lock_clock', 'clipboard', 'qr', 'vault_flow'
+          $files = 'crypto', 'import', 'kdbx', 'storage', 'backup', 'auto_backup', 'lock_clock', 'clipboard', 'qr', 'vault_flow', 'browser_pipe'
           foreach ($f in $files) {
             flutter test -d windows "integration_test/${f}_test.dart"
             if ($LASTEXITCODE -ne 0) { exit 1 }

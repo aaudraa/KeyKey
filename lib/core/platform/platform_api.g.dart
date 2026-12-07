@@ -3063,6 +3063,26 @@ class DesktopApi {
       isNullValid: true,
     );
   }
+
+  /// Bilgisayarda son klavye ya da fare girdisinden beri geçen süre
+  /// (`GetLastInputInfo`), milisaniye. Boşta kilidi bunu sorar.
+  Future<int> idleMilliseconds() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.keykey.DesktopApi.idleMilliseconds$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as int;
+  }
 }
 
 abstract class DesktopEventsApi {
@@ -3171,6 +3191,163 @@ abstract class DesktopEventsApi {
         pigeonVar_channel.setMessageHandler((Object? message) async {
           try {
             api.onLockRequested();
+            return wrapResponse(empty: true);
+          } on PlatformException catch (e) {
+            return wrapResponse(error: e);
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
+          }
+        });
+      }
+    }
+  }
+}
+
+/// Zen eklentisi: yerel köprünün borusu. C++ yalnızca aktarır ve bağlananı
+/// denetler; mesajları Dart yorumlar. Tasarım: `resources/docs/
+/// tarayici-eklentisi.md`.
+class BrowserApi {
+  /// Constructor for [BrowserApi]. The [binaryMessenger] named argument is
+  /// available for dependency injection. If it is left null, the default
+  /// BinaryMessenger will be used which routes to the host platform.
+  BrowserApi({
+    BinaryMessenger? binaryMessenger,
+    String messageChannelSuffix = '',
+  }) : pigeonVar_binaryMessenger = binaryMessenger,
+       pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty
+           ? '.$messageChannelSuffix'
+           : '';
+
+  final BinaryMessenger? pigeonVar_binaryMessenger;
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  final String pigeonVar_messageChannelSuffix;
+
+  /// Boru sunucusunu başlatır; Zen'in köprüyü bulması için kayıt
+  /// defterine yazar (yalnızca kurulum dosyası sürümünde ve köprü exe'si
+  /// varsa). Başlatılamazsa `false`.
+  Future<bool> start() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.keykey.BrowserApi.start$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as bool;
+  }
+
+  /// [connection] bağlantısına bir JSON mesajı gönderir; bağlantı yoksa
+  /// mesaj atılır.
+  Future<void> send(int connection, String message) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.keykey.BrowserApi.send$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[connection, message],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  /// Öndeki pencere [connection]'ın köprüsünü başlatan tarayıcının mı.
+  /// Listeden gelen doldurma isteği ancak öyleyse parolayı alır.
+  Future<bool> isForeground(int connection) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.keykey.BrowserApi.isForeground$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[connection],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as bool;
+  }
+}
+
+abstract class BrowserEventsApi {
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  /// Köprü bağlandı ya da koptu.
+  void onConnection(int connection, bool open);
+
+  /// Köprüden gelen JSON mesajı (en çok 64 KB).
+  void onMessage(int connection, String message);
+
+  static void setUp(
+    BrowserEventsApi? api, {
+    BinaryMessenger? binaryMessenger,
+    String messageChannelSuffix = '',
+  }) {
+    messageChannelSuffix = messageChannelSuffix.isNotEmpty
+        ? '.$messageChannelSuffix'
+        : '';
+    {
+      final pigeonVar_channel = BasicMessageChannel<Object?>(
+        'dev.flutter.pigeon.keykey.BrowserEventsApi.onConnection$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
+      if (api == null) {
+        pigeonVar_channel.setMessageHandler(null);
+      } else {
+        pigeonVar_channel.setMessageHandler((Object? message) async {
+          final List<Object?> args = message! as List<Object?>;
+          final int arg_connection = args[0]! as int;
+          final bool arg_open = args[1]! as bool;
+          try {
+            api.onConnection(arg_connection, arg_open);
+            return wrapResponse(empty: true);
+          } on PlatformException catch (e) {
+            return wrapResponse(error: e);
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
+          }
+        });
+      }
+    }
+    {
+      final pigeonVar_channel = BasicMessageChannel<Object?>(
+        'dev.flutter.pigeon.keykey.BrowserEventsApi.onMessage$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
+      if (api == null) {
+        pigeonVar_channel.setMessageHandler(null);
+      } else {
+        pigeonVar_channel.setMessageHandler((Object? message) async {
+          final List<Object?> args = message! as List<Object?>;
+          final int arg_connection = args[0]! as int;
+          final String arg_message = args[1]! as String;
+          try {
+            api.onMessage(arg_connection, arg_message);
             return wrapResponse(empty: true);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);

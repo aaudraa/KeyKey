@@ -1,0 +1,11 @@
+{
+  "extensionName": { "message": "KeyKey" },
+  "extensionDescription": {
+    "message": "Click a sign-in field and KeyKey suggests and fills that site's items from your vault. Needs the KeyKey Windows app on this computer."
+  },
+  "chooseOther": { "message": "Choose another item" },
+  "fillWithKeyKey": { "message": "Fill with KeyKey" },
+  "locked": { "message": "KeyKey is locked · click to unlock" },
+  "noUsername": { "message": "no username" },
+  "listLabel": { "message": "KeyKey suggestions" }
+}

@@ -2,6 +2,16 @@
 
 KeyKey'deki kullanıcıya görünen değişiklikler. Sürüm numaraları [anlamsal sürümlemeye](https://semver.org/lang/tr/) uyar. Yayımlanmamış değişiklikler "Yayımlanmamış" başlığı altında birikir; yayında başlık sürümün adını alır ([yayın](docs/yayin.md)).
 
+## 1.20.0
+
+### Yeni
+
+- **Zen eklentisi:** Zen'de bir giriş kutusuna tıklayınca KeyKey o sitenin kayıtlarını kutunun hemen altında önerir; birine tıklayınca kullanıcı adı ve parola dolar. Liste yalnızca adresi eşleşen kayıtları gösterir; sahte bir sitede kayıtların adı görünmez. Kasa kilitliyse liste tek satırdır, tıklayınca KeyKey'in kilidi açılır. "Başka bir kayıt seç" KeyKey'in seçim penceresini o site için açar; siteye ait olmayan bir kayıt seçersen önce uyarır. Eklenti kuruluyken Ctrl+Shift+L de siteyi pencere başlığından tahmin etmez, eklentiden öğrenir. Eklenti GitHub yayınındaki `.xpi` dosyasıyla kurulur.
+
+### Değişenler
+
+- **Bilgisayarda kilit:** KeyKey artık pencere gizlenince değil, bilgisayar 15 dakika boşta kalınca kilitlenir; böylece kullanırken Windows Hello tekrar tekrar sorulmaz. Süreyi Ayarlar → Kilit → Otomatik kilit'ten değiştirebilir ya da eski davranışa dönebilirsin.
+
 ## 1.19.0
 
 ### Yeni

@@ -1,0 +1,8 @@
+{
+  "name": "keykey-eklenti-araclari",
+  "private": true,
+  "description": "Zen eklentisini denetleyen ve Mozilla'da imzalayan araç (web-ext). Ayrıntılar: resources/docs/tarayici-eklentisi.md",
+  "devDependencies": {
+    "web-ext": "10.8.0"
+  }
+}
