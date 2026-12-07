@@ -21,11 +21,13 @@ class FocusRestorer {
   FocusRestorer();
   ~FocusRestorer();
 
-  // Öndeki pencerenin odaklı öğesini hatırlar; öğe process_id sürecinden
-  // değilse ya da yalnızca bir pencere veya pano ise hiçbir şey tutulmaz.
-  // Ayrı bir iş parçacığında çalışır ve biter (UI Automation çağrıları
-  // KeyKey'in kendi pencere iş parçacığında yapılmaz); süre sınırlıdır.
-  void Capture(DWORD process_id);
+  // Öndeki pencerenin odaklı öğesini hatırlar; öğe hedefin (process_id ya
+  // da target penceresinin içi) değilse ya da yalnızca bir pencere veya pano
+  // ise hiçbir şey tutulmaz. Odaklı kutu biliniyorsa true döner: belirli bir
+  // öğe ya da tarayıcı dışı bir programın belge alanı. Ayrı bir iş
+  // parçacığında çalışır ve biter (UI Automation çağrıları KeyKey'in kendi
+  // pencere iş parçacığında yapılmaz); süre sınırlıdır.
+  bool Capture(HWND target, DWORD process_id);
 
   // Hatırlanan öğeye odak verir; öğe yoksa bir şey yapmaz. Öğe bir yazı
   // kutusuysa ve target penceresinde görünüyorsa ortasına bir kez tıklanır
@@ -36,7 +38,8 @@ class FocusRestorer {
   void Clear();
 
  private:
-  void CaptureOnThisThread(DWORD process_id);
+  bool CaptureOnThisThread(HWND target, DWORD process_id);
+  bool InTarget(IUIAutomationElement* element, HWND target, DWORD process_id);
   bool ClickElement(HWND target);
 
   bool mta_ = false;

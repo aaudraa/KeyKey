@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:drift/native.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keykey/core/platform/desktop_bridge.dart';
@@ -105,9 +106,23 @@ void main() {
     });
 
     Future<void> hotkey([String exe = 'steam.exe']) async {
-      bridge.onHotkey(QuickFillTargetInfo(exeName: exe, title: 'Steam'));
+      bridge.onHotkey(
+        QuickFillTargetInfo(exeName: exe, title: 'Steam', focusKnown: true),
+      );
       await pumpEventQueue();
     }
+
+    /// Odaklı kutunun görünmediği bir hedefte kısayol.
+    Future<void> blindHotkey(String exe) async {
+      bridge.onHotkey(
+        QuickFillTargetInfo(exeName: exe, title: 'Java', focusKnown: false),
+      );
+      await pumpEventQueue();
+    }
+
+    QuickFillController controller() =>
+        container.read(quickFillControllerProvider.notifier);
+    QuickFillState state() => container.read(quickFillControllerProvider);
 
     test('kısayol kipi açar, Esc kapatır', () async {
       await hotkey();
@@ -257,6 +272,88 @@ void main() {
       expect(state, isA<QuickFillFailed>());
       expect((state as QuickFillFailed).reason, TypeResult.windowChanged);
       expect(api.calls.last, 'enterQuickFill');
+    });
+    group('kutu görünmüyor: ikinci basış', () {
+      Future<void> arm() async {
+        await blindHotkey('java.exe');
+        await controller().fill(item('Steam'), QuickFillAction.both);
+      }
+
+      test('doldurma yazmaz, seçimi bekletir', () async {
+        await arm();
+        expect(api.typed, isEmpty);
+        expect(state(), isA<QuickFillArmed>());
+      });
+
+      test('kullanıcının tıklaması pencereyi kapatır, seçim bekler', () async {
+        await arm();
+        bridge.onQuickFillFocusLost();
+        await pumpEventQueue();
+        expect(state(), isA<QuickFillArmed>());
+        expect(api.calls.last, 'exitQuickFill');
+      });
+
+      test('aynı programda ikinci kısayol pencere açmadan yazar', () async {
+        await arm();
+        bridge.onQuickFillFocusLost();
+        await pumpEventQueue();
+        api.calls.clear();
+        await blindHotkey('java.exe');
+        expect(api.calls, ['type']);
+        expect(api.typed.single.username, 'furkan');
+        expect(state(), isA<QuickFillIdle>());
+      });
+
+      test(
+        'başka programda ikinci kısayol yazmaz, seçim penceresi açılır',
+        () async {
+          await arm();
+          bridge.onQuickFillFocusLost();
+          await pumpEventQueue();
+          await hotkey('discord.exe');
+          expect(api.typed, isEmpty);
+          expect(state(), isA<QuickFillActive>());
+          expect((state() as QuickFillActive).target.exeName, 'discord.exe');
+        },
+      );
+
+      test('1 dakika sonra seçim düşer', () {
+        fakeAsync((async) {
+          unawaited(arm());
+          async.elapse(const Duration(milliseconds: 100));
+          expect(state(), isA<QuickFillArmed>());
+          async
+            ..elapse(const Duration(minutes: 1, seconds: 1))
+            ..flushMicrotasks();
+          expect(state(), isA<QuickFillIdle>());
+        });
+      });
+
+      test('kilit bekleyen seçimi siler', () async {
+        await arm();
+        container.read(vaultControllerProvider.notifier).lock();
+        await pumpEventQueue();
+        expect(state(), isA<QuickFillIdle>());
+        await blindHotkey('java.exe');
+        expect(api.typed, isEmpty);
+        expect(state(), isA<QuickFillActive>());
+      });
+
+      test('Esc bekleyen seçimi siler', () async {
+        await arm();
+        await controller().cancel();
+        expect(state(), isA<QuickFillIdle>());
+      });
+
+      test('ikinci basışta yazılamazsa hata gösterilir', () async {
+        await arm();
+        bridge.onQuickFillFocusLost();
+        await pumpEventQueue();
+        api.typeResult = TypeResult.windowChanged;
+        await blindHotkey('java.exe');
+        expect(state(), isA<QuickFillFailed>());
+        expect(api.calls.last, 'enterQuickFill');
+      });
     });
   });
 }

@@ -1065,15 +1065,23 @@ class DriveAuthResult {
 /// Kısayola basıldığında öndeki pencere. Tasarım:
 /// `resources/docs/masaustu-doldurma.md`, "Kısayol ve hedef".
 class QuickFillTargetInfo {
-  QuickFillTargetInfo({required this.exeName, required this.title});
+  QuickFillTargetInfo({
+    required this.exeName,
+    required this.title,
+    required this.focusKnown,
+  });
 
   /// Küçük harfli dosya adı (`steam.exe`).
   String exeName;
 
   String title;
 
+  /// Kısayol anında odaklı kutu biliniyor mu (UI Automation). Bilinmiyorsa
+  /// KeyKey körlemesine yazmaz, ikinci basışı bekler.
+  bool focusKnown;
+
   List<Object?> _toList() {
-    return <Object?>[exeName, title];
+    return <Object?>[exeName, title, focusKnown];
   }
 
   Object encode() {
@@ -1085,6 +1093,7 @@ class QuickFillTargetInfo {
     return QuickFillTargetInfo(
       exeName: result[0]! as String,
       title: result[1]! as String,
+      focusKnown: result[2]! as bool,
     );
   }
 
@@ -1098,7 +1107,8 @@ class QuickFillTargetInfo {
       return true;
     }
     return _deepEquals(exeName, other.exeName) &&
-        _deepEquals(title, other.title);
+        _deepEquals(title, other.title) &&
+        _deepEquals(focusKnown, other.focusKnown);
   }
 
   @override
@@ -1107,7 +1117,7 @@ class QuickFillTargetInfo {
 
   @override
   String toString() {
-    return 'QuickFillTargetInfo(exeName: $exeName, title: $title)';
+    return 'QuickFillTargetInfo(exeName: $exeName, title: $title, focusKnown: $focusKnown)';
   }
 }
 

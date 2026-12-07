@@ -1077,7 +1077,8 @@ class QuickFillTargetInfo {
   // Constructs an object setting all fields.
   explicit QuickFillTargetInfo(
     const std::string& exe_name,
-    const std::string& title);
+    const std::string& title,
+    bool focus_known);
 
   // Küçük harfli dosya adı (`steam.exe`).
   const std::string& exe_name() const;
@@ -1085,6 +1086,11 @@ class QuickFillTargetInfo {
 
   const std::string& title() const;
   void set_title(std::string_view value_arg);
+
+  // Kısayol anında odaklı kutu biliniyor mu (UI Automation). Bilinmiyorsa
+  // KeyKey körlemesine yazmaz, ikinci basışı bekler.
+  bool focus_known() const;
+  void set_focus_known(bool value_arg);
 
   bool operator==(const QuickFillTargetInfo& other) const;
   bool operator!=(const QuickFillTargetInfo& other) const;
@@ -1114,6 +1120,7 @@ class QuickFillTargetInfo {
   friend class PigeonInternalCodecSerializer;
   std::string exe_name_;
   std::string title_;
+  bool focus_known_;
 };
 
 

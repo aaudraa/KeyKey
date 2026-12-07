@@ -40,6 +40,22 @@ final class QuickFillFailed extends QuickFillState {
   final TypeResult reason;
 }
 
+/// Hedefte odaklı kutu görünmüyordu: seçim yazılmadı, kullanıcının kutuya
+/// tıklayıp kısayola yeniden basması bekleniyor ([armedTimeout] boyunca).
+/// Tasarım: `resources/docs/masaustu-doldurma.md`, "Kutuyu göremeyince:
+/// ikinci basış".
+final class QuickFillArmed extends QuickFillState {
+  const new(this.target, this.item, this.action, this.otpCode);
+
+  final QuickFillTarget target;
+  final LoginItem item;
+  final QuickFillAction action;
+  final String otpCode;
+}
+
+/// Bekleyen seçimin en uzun ömrü.
+const armedTimeout = Duration(minutes: 1);
+
 /// Yazılacak parçalar. Boş alan atlanır, araya Tab da girmez; KeyKey
 /// hiçbir zaman Enter'a basmaz.
 List<QuickFillStep> stepsFor(LoginContent content, QuickFillAction action) {
@@ -77,10 +93,11 @@ final class QuickFillController extends Notifier<QuickFillState> {
     if (bridge == null) return const QuickFillIdle();
     final subscriptions = [
       bridge.hotkeys.listen(_onHotkey),
-      bridge.focusLost.listen((_) => unawaited(cancel())),
+      bridge.focusLost.listen((_) => unawaited(_onFocusLost())),
     ];
     ref
       ..onDispose(() {
+        _armedTimer?.cancel();
         for (final s in subscriptions) {
           unawaited(s.cancel());
         }
@@ -103,8 +120,20 @@ final class QuickFillController extends Notifier<QuickFillState> {
   // doldurma yarıda kalır (Esc, kilit). Aynı anda tek doldurma.
   int _session = 0;
   bool _typing = false;
+  Timer? _armedTimer;
 
   void _onHotkey(QuickFillTarget target) {
+    final current = state;
+    if (current is QuickFillArmed) {
+      _armedTimer?.cancel();
+      // Aynı hedef: seçim penceresi açılmadan yazılır. Başka bir program:
+      // bekleyen seçim atılır, parola oraya asla yazılmaz.
+      if (current.target.choiceKey == target.choiceKey) {
+        unawaited(_fillArmed(current, target));
+        return;
+      }
+      state = const QuickFillIdle();
+    }
     if (state is! QuickFillIdle) return;
     _session++;
     state = QuickFillActive(target);
@@ -116,9 +145,20 @@ final class QuickFillController extends Notifier<QuickFillState> {
   /// karakterden önce keser.
   Future<void> cancel() async {
     if (state is QuickFillIdle) return;
+    _armedTimer?.cancel();
     _session++;
     state = const QuickFillIdle();
     await _api?.exitQuickFill();
+  }
+
+  /// Kip açıkken odak başka programa geçti. Bekleyen seçim varken bu,
+  /// kullanıcının kutuya tıklamasıdır: pencere kapanır, seçim bekler.
+  Future<void> _onFocusLost() async {
+    if (state is QuickFillArmed) {
+      await _api?.exitQuickFill();
+      return;
+    }
+    await cancel();
   }
 
   /// [otpCode] yalnızca [QuickFillAction.otp] için.
@@ -151,29 +191,84 @@ final class QuickFillController extends Notifier<QuickFillState> {
       if (!stillCurrent()) return;
       // Kasa zaten açıksa süre ilk kısayol doldurmasından başlar.
       ref.read(quickFillGraceProvider.notifier).start();
-      final speed =
-          ref.read(desktopSettingsProvider).value?.typingSpeed ??
-          TypingSpeed.fast;
-      final result = await api.type(
-        TypeRequest(
-          steps: steps,
-          username: typeable(item.content.username),
-          password: typeable(item.content.password),
-          text: typeable(otpCode),
-          charDelayMillis: speed.charDelay.inMilliseconds,
-        ),
-      );
-      // Yazarken Esc ya da kilit: geç gelen sonuç pencereyi açmaz.
-      if (!stillCurrent()) return;
-      if (result == TypeResult.ok) {
-        state = const QuickFillIdle();
+      if (!current.target.focusKnown) {
+        _arm(QuickFillArmed(current.target, item, action, otpCode));
         return;
       }
-      state = QuickFillFailed(current.target, result);
-      await api.enterQuickFill();
+      await _type(api, current, item.content, steps, otpCode, stillCurrent);
     } finally {
       _typing = false;
     }
+  }
+
+  void _arm(QuickFillArmed armed) {
+    state = armed;
+    _armedTimer?.cancel();
+    _armedTimer = Timer(armedTimeout, () {
+      if (!identical(state, armed)) return;
+      state = const QuickFillIdle();
+      unawaited(_api?.exitQuickFill());
+    });
+  }
+
+  /// İkinci basış: bekleyen seçim, seçim penceresi açılmadan yazılır.
+  Future<void> _fillArmed(QuickFillArmed armed, QuickFillTarget target) async {
+    final api = _api;
+    final steps = stepsFor(armed.item.content, armed.action);
+    if (api == null || _typing || steps.isEmpty) {
+      state = const QuickFillIdle();
+      return;
+    }
+    final session = ++_session;
+    final active = QuickFillActive(target);
+    state = active;
+    bool stillCurrent() =>
+        session == _session &&
+        ref.read(vaultControllerProvider) is VaultOpen &&
+        identical(state, active);
+    _typing = true;
+    try {
+      await _type(
+        api,
+        active,
+        armed.item.content,
+        steps,
+        armed.otpCode,
+        stillCurrent,
+      );
+    } finally {
+      _typing = false;
+    }
+  }
+
+  Future<void> _type(
+    DesktopApi api,
+    QuickFillActive current,
+    LoginContent content,
+    List<QuickFillStep> steps,
+    String otpCode,
+    bool Function() stillCurrent,
+  ) async {
+    final speed =
+        ref.read(desktopSettingsProvider).value?.typingSpeed ??
+        TypingSpeed.fast;
+    final result = await api.type(
+      TypeRequest(
+        steps: steps,
+        username: typeable(content.username),
+        password: typeable(content.password),
+        text: typeable(otpCode),
+        charDelayMillis: speed.charDelay.inMilliseconds,
+      ),
+    );
+    // Yazarken Esc ya da kilit: geç gelen sonuç pencereyi açmaz.
+    if (!stillCurrent()) return;
+    if (result == TypeResult.ok) {
+      state = const QuickFillIdle();
+      return;
+    }
+    state = QuickFillFailed(current.target, result);
+    await api.enterQuickFill();
   }
 
   /// Bu hedefte son seçilen kayıt. Kasada artık olmayan kimlik depodan

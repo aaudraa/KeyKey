@@ -2101,9 +2101,11 @@ size_t PigeonInternalDeepHash(const DriveAuthResult& v) {
 
 QuickFillTargetInfo::QuickFillTargetInfo(
   const std::string& exe_name,
-  const std::string& title)
+  const std::string& title,
+  bool focus_known)
  : exe_name_(exe_name),
-    title_(title) {}
+    title_(title),
+    focus_known_(focus_known) {}
 
 const std::string& QuickFillTargetInfo::exe_name() const {
   return exe_name_;
@@ -2123,23 +2125,34 @@ void QuickFillTargetInfo::set_title(std::string_view value_arg) {
 }
 
 
+bool QuickFillTargetInfo::focus_known() const {
+  return focus_known_;
+}
+
+void QuickFillTargetInfo::set_focus_known(bool value_arg) {
+  focus_known_ = value_arg;
+}
+
+
 EncodableList QuickFillTargetInfo::ToEncodableList() const {
   EncodableList list;
-  list.reserve(2);
+  list.reserve(3);
   list.push_back(EncodableValue(exe_name_));
   list.push_back(EncodableValue(title_));
+  list.push_back(EncodableValue(focus_known_));
   return list;
 }
 
 QuickFillTargetInfo QuickFillTargetInfo::FromEncodableList(const EncodableList& list) {
   QuickFillTargetInfo decoded(
     std::get<std::string>(list[0]),
-    std::get<std::string>(list[1]));
+    std::get<std::string>(list[1]),
+    std::get<bool>(list[2]));
   return decoded;
 }
 
 bool QuickFillTargetInfo::operator==(const QuickFillTargetInfo& other) const {
-  return PigeonInternalDeepEquals(exe_name_, other.exe_name_) && PigeonInternalDeepEquals(title_, other.title_);
+  return PigeonInternalDeepEquals(exe_name_, other.exe_name_) && PigeonInternalDeepEquals(title_, other.title_) && PigeonInternalDeepEquals(focus_known_, other.focus_known_);
 }
 
 bool QuickFillTargetInfo::operator!=(const QuickFillTargetInfo& other) const {
@@ -2150,6 +2163,7 @@ size_t QuickFillTargetInfo::Hash() const {
   size_t result = 1;
   result = result * 31 + PigeonInternalDeepHash(exe_name_);
   result = result * 31 + PigeonInternalDeepHash(title_);
+  result = result * 31 + PigeonInternalDeepHash(focus_known_);
   return result;
 }
 
@@ -2161,6 +2175,8 @@ std::ostream& operator<<(
   os << PigeonInternalToString(obj.exe_name_);
   os << ", title: ";
   os << PigeonInternalToString(obj.title_);
+  os << ", focus_known: ";
+  os << PigeonInternalToString(obj.focus_known_);
   os << ")";
   return os;
 }

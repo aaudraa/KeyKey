@@ -586,11 +586,19 @@ abstract class WindowEventsApi {
 /// Kısayola basıldığında öndeki pencere. Tasarım:
 /// `resources/docs/masaustu-doldurma.md`, "Kısayol ve hedef".
 class QuickFillTargetInfo {
-  QuickFillTargetInfo({required this.exeName, required this.title});
+  QuickFillTargetInfo({
+    required this.exeName,
+    required this.title,
+    required this.focusKnown,
+  });
 
   /// Küçük harfli dosya adı (`steam.exe`).
   String exeName;
   String title;
+
+  /// Kısayol anında odaklı kutu biliniyor mu (UI Automation). Bilinmiyorsa
+  /// KeyKey körlemesine yazmaz, ikinci basışı bekler.
+  bool focusKnown;
 }
 
 /// Yazmanın sonucu.

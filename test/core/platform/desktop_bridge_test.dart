@@ -12,9 +12,19 @@ void main() {
       final targets = bridge.hotkeys.take(2).toList();
       bridge
         ..onHotkey(
-          QuickFillTargetInfo(exeName: 'zen.exe', title: 'GitHub — Zen'),
+          QuickFillTargetInfo(
+            exeName: 'zen.exe',
+            title: 'GitHub — Zen',
+            focusKnown: true,
+          ),
         )
-        ..onHotkey(QuickFillTargetInfo(exeName: 'steam.exe', title: 'Steam'));
+        ..onHotkey(
+          QuickFillTargetInfo(
+            exeName: 'steam.exe',
+            title: 'Steam',
+            focusKnown: true,
+          ),
+        );
       final list = await targets;
       expect(list[0].isBrowser, isTrue);
       expect(list[0].title, 'GitHub — Zen');

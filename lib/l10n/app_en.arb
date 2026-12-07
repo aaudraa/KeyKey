@@ -3794,6 +3794,14 @@
   "quickFillPassword": "Password",
   "quickFillOtp": "2FA code",
   "quickFillClose": "Close",
+  "quickFillArmed": "KeyKey can't see the sign-in field in this window. Click the field, then press {shortcut} again. Your choice waits for 1 minute.",
+  "@quickFillArmed": {
+    "placeholders": {
+      "shortcut": {
+        "type": "String"
+      }
+    }
+  },
   "quickFillWindowChanged": "The window changed, so nothing or only part was typed. Click the sign-in field and press the shortcut again.",
   "quickFillElevated": "This window runs as administrator, so KeyKey can't type into it. You can copy and paste the password instead.",
   "quickFillKeysHeld": "The keys weren't released, so nothing was typed. Press the shortcut again.",

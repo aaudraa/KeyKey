@@ -1,5 +1,6 @@
 #include "focus_restorer.h"
 
+#include <string>
 #include <thread>
 
 namespace keykey {
@@ -30,6 +31,18 @@ bool IsSpecific(CONTROLTYPEID type) {
          type != UIA_WindowControlTypeId && type != UIA_DocumentControlTypeId;
 }
 
+// Tarayıcı motorunun sayfası mı: sayfanın kendisi odaklıysa sayfada kutu
+// odaklı değildir.
+bool IsBrowserEngine(IUIAutomationElement* element) {
+  BSTR framework = nullptr;
+  if (FAILED(element->get_CurrentFrameworkId(&framework)) || !framework) {
+    return false;
+  }
+  const std::wstring name(framework, ::SysStringLen(framework));
+  ::SysFreeString(framework);
+  return name == L"Chrome" || name == L"Gecko";
+}
+
 }  // namespace
 
 FocusRestorer::FocusRestorer() {
@@ -47,14 +60,43 @@ FocusRestorer::~FocusRestorer() {
   if (mta_) ::CoDecrementMTAUsage(mta_cookie_);
 }
 
-void FocusRestorer::Capture(DWORD process_id) {
+bool FocusRestorer::Capture(HWND target, DWORD process_id) {
   Clear();
-  if (!mta_) return;
-  std::thread worker([this, process_id] { CaptureOnThisThread(process_id); });
+  if (!mta_) return false;
+  bool known = false;
+  std::thread worker([this, target, process_id, &known] {
+    known = CaptureOnThisThread(target, process_id);
+  });
   worker.join();
+  return known;
 }
 
-void FocusRestorer::CaptureOnThisThread(DWORD process_id) {
+bool FocusRestorer::InTarget(IUIAutomationElement* element, HWND target,
+                             DWORD process_id) {
+  int owner = 0;
+  if (FAILED(element->get_CurrentProcessId(&owner))) return false;
+  if (static_cast<DWORD>(owner) == process_id) return true;
+  // UWP: ön pencere ApplicationFrameHost'un, içerik uygulamanın sürecinde.
+  // Öğenin en yakın penceresi hedefin içindeyse kabul edilir.
+  Microsoft::WRL::ComPtr<IUIAutomationTreeWalker> walker;
+  if (FAILED(automation_->get_ControlViewWalker(&walker))) return false;
+  Microsoft::WRL::ComPtr<IUIAutomationElement> current = element;
+  for (int depth = 0; current && depth < 16; ++depth) {
+    UIA_HWND handle = nullptr;
+    if (SUCCEEDED(current->get_CurrentNativeWindowHandle(&handle)) &&
+        handle != nullptr) {
+      const HWND window = static_cast<HWND>(handle);
+      return ::GetAncestor(window, GA_ROOT) == ::GetAncestor(target, GA_ROOT);
+    }
+    Microsoft::WRL::ComPtr<IUIAutomationElement> parent;
+    if (FAILED(walker->GetParentElement(current.Get(), &parent))) break;
+    current = parent;
+  }
+  return false;
+}
+
+bool FocusRestorer::CaptureOnThisThread(HWND target, DWORD process_id) {
+  bool known = false;
   const HRESULT init = ::CoInitializeEx(nullptr, COINIT_MULTITHREADED);
   {
     std::lock_guard<std::mutex> lock(mutex_);
@@ -72,15 +114,21 @@ void FocusRestorer::CaptureOnThisThread(DWORD process_id) {
       const ULONGLONG deadline = ::GetTickCount64() + kCaptureBudgetMs;
       while (true) {
         Microsoft::WRL::ComPtr<IUIAutomationElement> element;
-        int owner = 0;
         if (FAILED(automation_->GetFocusedElement(&element)) || !element ||
-            FAILED(element->get_CurrentProcessId(&owner)) ||
-            static_cast<DWORD>(owner) != process_id) {
+            !InTarget(element.Get(), target, process_id)) {
           break;
         }
         const CONTROLTYPEID type = ControlType(element.Get());
         if (IsSpecific(type)) {
           element_ = element;
+          known = true;
+          break;
+        }
+        // Klasik bir programın belge alanı (Not Defteri, Word): odağı
+        // program kendisi geri verir, dokunulmaz.
+        if (type == UIA_DocumentControlTypeId &&
+            !IsBrowserEngine(element.Get())) {
+          known = true;
           break;
         }
         // Pano ya da sayfa dönüyorsa ağaç henüz kurulmamış olabilir.
@@ -94,6 +142,7 @@ void FocusRestorer::CaptureOnThisThread(DWORD process_id) {
     }
   }
   if (SUCCEEDED(init)) ::CoUninitialize();
+  return known;
 }
 
 bool FocusRestorer::ClickElement(HWND target) {

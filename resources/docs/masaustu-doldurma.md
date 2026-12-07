@@ -129,6 +129,19 @@ Kayıt biçimi değişmediği için Windows uygulaması kayda bağlanmaz; öneri
 - Metinler C++'ta yazıldıktan hemen sonra `SecureZeroMemory` ile silinir; Dart tarafı bugünkü pano yolu kadar temizler (Pigeon'un ara kopyaları hariç; pano bölümündeki sınırla aynı).
 - Pano kullanılmaz.
 
+### Kutuyu göremeyince: ikinci basış (2026-12-07)
+
+Neden: KeyKey'in seçim penceresi öne gelince hedef odağı kaybeder. Klasik programlar ve tarayıcılar odağı kendileri geri verir; Discord ve Steam gibileri vermez, onlarda kutu yeniden odaklanır (yukarıda 4. adım). Ama odaklı kutuyu UI Automation'a hiç göstermeyen uygulamalar da var: Java, oyunların kendi ekranları, uzak masaüstü. Orada KeyKey körlemesine yazar ve yazı boşa gidebilir, fark da edilmez. Denenmemiş onlarca uygulama için genel kural (proje sahibinin onayı, 2026-12-07):
+
+- Kısayol anında C++ odaklı öğeye bakar ve `QuickFillTargetInfo.focusKnown`'u Dart'a verir. **Biliniyor:** öğe bir yazı kutusu ya da pano, pencere ve sayfa dışında belirli bir öğe; ya da Chromium (`FrameworkId` "Chrome") ve Firefox ("Gecko") dışındaki bir programın kendi belge alanı (Not Defteri, Word; bunlar odağı kendileri geri verir). **Bilinmiyor:** yalnızca pano ya da pencere, Chromium/Firefox sayfasının kendisi (sayfada kutu odaklı değil) ya da UI Automation yanıt vermedi.
+- Biliniyorsa her şey bugünkü gibi.
+- Bilinmiyorsa seçim penceresi her zamanki gibi açılır; kayıt seçilince KeyKey yazmaz, pencerede "Giriş kutusuna tıkla, sonra {kısayol}'a yeniden bas" yazar. Bekleyen seçim (kayıt, eylem, varsa 2FA kodu) en çok **1 dakika** Dart belleğinde durur.
+- Kullanıcı hedefe tıklayınca KeyKey'in penceresi kapanır, bekleyen seçim kalır.
+- Bekleyen seçim varken kısayol: hedefin program adı aynıysa (tarayıcıda program adı ve site başlığı, son seçim anahtarıyla aynı) seçim penceresi açılmadan doğrudan yazılır ve bekleyen seçim silinir. Program farklıysa bekleyen seçim atılır ve o hedef için seçim penceresi her zamanki gibi açılır: parola başka bir programa asla yazılmaz.
+- Esc, kilit ve sürenin dolması bekleyen seçimi siler.
+- Yaklaşımlar: (A) seçim penceresi öne gelmeden klavyeyi düşük düzeyli kancayla dinlemek; KeyKey'i tuş kaydedici gibi yapar, antivirüs ve Türkçe giriş sorunları, reddedildi. (B) bu yol, seçildi. (C) her zaman ikinci basış; çalışan uygulamalarda da bir adım ekler, reddedildi.
+- Kalan sınır: sahte tuş vuruşunu hiç kabul etmeyen programlar (yönetici penceresi dışında, hileye karşı korumalı bazı oyunlar) yine yazılamaz; KeyKey bunu fark edemez.
+
 ### Bildirim alanı ve başlangıç
 
 - `Shell_NotifyIconW` ile simge; menü "Aç", "Kilitle", "Çık". X tuşu ayar açıksa pencereyi gizler (`WM_CLOSE` yakalanır); ayar kapalıysa bugünkü gibi kapatır. Yalnızca kullanıcının X'i ve Alt+F4 gizler: oturum kapatma ve bilgisayarın kapanması (`WM_QUERYENDSESSION`, `WM_ENDSESSION`), Restart Manager, menüdeki "Çık" ve güncellemenin kendi çıkışı süreci gerçekten bitirir. Gizlenmek, simge durumuna küçültmek gibi "Arka planda kilitlenme" ayarını uygular.

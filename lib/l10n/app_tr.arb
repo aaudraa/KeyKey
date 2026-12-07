@@ -972,6 +972,14 @@
   "quickFillPassword": "Parola",
   "quickFillOtp": "2FA kodu",
   "quickFillClose": "Kapat",
+  "quickFillArmed": "KeyKey bu pencerede giriş kutusunu göremiyor. Kutuya tıkla, sonra {shortcut} kısayoluna yeniden bas. Seçimin 1 dakika bekler.",
+  "@quickFillArmed": {
+    "placeholders": {
+      "shortcut": {
+        "type": "String"
+      }
+    }
+  },
   "quickFillWindowChanged": "Pencere değişti, hiçbir şey yazılmadı ya da yarım kaldı. Giriş kutusuna tıklayıp kısayola yeniden bas.",
   "quickFillElevated": "Bu pencere yönetici olarak çalışıyor, KeyKey yazamıyor. Parolayı kopyalayıp yapıştırabilirsin.",
   "quickFillKeysHeld": "Tuşlar bırakılmadı, hiçbir şey yazılmadı. Kısayola yeniden bas.",

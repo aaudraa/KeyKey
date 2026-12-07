@@ -26,6 +26,7 @@ final class QuickFillTarget {
     required this.exeName,
     required this.title,
     required this.isBrowser,
+    this.focusKnown = true,
   });
 
   /// Programın küçük harfli dosya adı (`steam.exe`).
@@ -35,6 +36,11 @@ final class QuickFillTarget {
   final String title;
 
   final bool isBrowser;
+
+  /// Kısayol anında odaklı kutu biliniyor mu. Bilinmiyorsa seçim yazılmaz,
+  /// ikinci basışı bekler (`resources/docs/masaustu-doldurma.md`, "Kutuyu
+  /// göremeyince: ikinci basış").
+  final bool focusKnown;
 
   /// Başlığın tarayıcı eki atılmış hâli; tarayıcı değilse başlığın kendisi.
   String get siteTitle =>

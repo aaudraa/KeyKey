@@ -154,7 +154,9 @@ void main() {
       container.read(quickFillGraceProvider.notifier).start();
       setLifecycle(tester, AppLifecycleState.hidden);
       await tester.pump();
-      bridge.onHotkey(QuickFillTargetInfo(exeName: 'steam.exe', title: 'S'));
+      bridge.onHotkey(
+        QuickFillTargetInfo(exeName: 'steam.exe', title: 'S', focusKnown: true),
+      );
       await tester.pump();
       setLifecycle(tester, AppLifecycleState.resumed);
       await tester.pumpAndSettle();

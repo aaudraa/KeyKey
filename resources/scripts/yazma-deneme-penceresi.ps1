@@ -9,11 +9,12 @@
 # açılınca ilk kutu odaklanır ve Ctrl+Shift+L gönderilir; -Sure saniye
 # sonra pencere kapanır. -OdakBirak ile pencere odağı gidince kutu odağı
 # bırakır ve geri gelince odak bir düğmeye gider (Discord'un giriş ekranı
-# gibi).
+# gibi). -Kutusuz ile pencerede kutu yoktur (KeyKey odaklı kutuyu göremez).
 param(
   [switch]$Kisayol,
   [int]$Sure = 0,
-  [switch]$OdakBirak
+  [switch]$OdakBirak,
+  [switch]$Kutusuz
 )
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 Add-Type -AssemblyName System.Windows.Forms
@@ -26,8 +27,10 @@ $user = New-Object System.Windows.Forms.TextBox
 $user.Left = 20; $user.Top = 20; $user.Width = 360
 $pass = New-Object System.Windows.Forms.TextBox
 $pass.Left = 20; $pass.Top = 60; $pass.Width = 360
-$form.Controls.Add($user)
-$form.Controls.Add($pass)
+if (-not $Kutusuz) {
+  $form.Controls.Add($user)
+  $form.Controls.Add($pass)
+}
 if ($OdakBirak) {
   $button = New-Object System.Windows.Forms.Button
   $button.Left = 20; $button.Top = 100; $button.Text = 'OK'

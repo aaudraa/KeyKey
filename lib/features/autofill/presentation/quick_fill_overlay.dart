@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:keykey/app/ui/kk_section.dart';
 import 'package:keykey/app/ui/record_avatar.dart';
+import 'package:keykey/core/platform/desktop_settings.dart';
 import 'package:keykey/core/platform/platform_api.g.dart';
 import 'package:keykey/features/authenticator/application/otp_clock.dart';
 import 'package:keykey/features/authenticator/application/otp_generator.dart';
@@ -71,6 +72,7 @@ class _Panel extends ConsumerWidget {
         QuickFillIdle() => const SizedBox.shrink(),
         QuickFillActive(:final target) => _Picker(target: target),
         QuickFillFailed(:final reason) => _Failure(reason: reason),
+        QuickFillArmed() => const _Armed(),
       };
 }
 
@@ -395,6 +397,44 @@ class _Failure extends ConsumerWidget {
               Text(message, textAlign: TextAlign.center),
               const SizedBox(height: 24),
               FilledButton(onPressed: close, child: Text(l10n.quickFillClose)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Kutu görünmüyordu: kullanıcı kutuya tıklayıp kısayola yeniden basar.
+/// Tıklama pencereyi kapatır; seçim [armedTimeout] boyunca bekler.
+class _Armed extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final shortcut =
+        (ref.watch(desktopSettingsProvider).value?.hotkey ?? Hotkey.defaults)
+            .label();
+    void close() =>
+        unawaited(ref.read(quickFillControllerProvider.notifier).cancel());
+    return CallbackShortcuts(
+      bindings: {const SingleActivator(LogicalKeyboardKey.escape): close},
+      child: Focus(
+        autofocus: true,
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.ads_click_rounded, size: 40),
+              const SizedBox(height: 16),
+              Text(l10n.quickFillArmed(shortcut), textAlign: TextAlign.center),
+              const SizedBox(height: 24),
+              OutlinedButton(
+                onPressed: close,
+                child: Text(l10n.quickFillClose),
+              ),
             ],
           ),
         ),

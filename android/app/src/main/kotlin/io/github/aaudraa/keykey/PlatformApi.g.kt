@@ -1138,20 +1138,27 @@ data class DriveAuthResult (
 data class QuickFillTargetInfo (
   /** Küçük harfli dosya adı (`steam.exe`). */
   val exeName: String,
-  val title: String
+  val title: String,
+  /**
+   * Kısayol anında odaklı kutu biliniyor mu (UI Automation). Bilinmiyorsa
+   * KeyKey körlemesine yazmaz, ikinci basışı bekler.
+   */
+  val focusKnown: Boolean
 )
  {
   companion object {
     fun fromList(pigeonVar_list: List<Any?>): QuickFillTargetInfo {
       val exeName = pigeonVar_list[0] as String
       val title = pigeonVar_list[1] as String
-      return QuickFillTargetInfo(exeName, title)
+      val focusKnown = pigeonVar_list[2] as Boolean
+      return QuickFillTargetInfo(exeName, title, focusKnown)
     }
   }
   fun toList(): List<Any?> {
     return listOf(
       exeName,
       title,
+      focusKnown,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -1162,17 +1169,18 @@ data class QuickFillTargetInfo (
       return true
     }
     val other = other as QuickFillTargetInfo
-    return PlatformApiPigeonUtils.deepEquals(this.exeName, other.exeName) && PlatformApiPigeonUtils.deepEquals(this.title, other.title)
+    return PlatformApiPigeonUtils.deepEquals(this.exeName, other.exeName) && PlatformApiPigeonUtils.deepEquals(this.title, other.title) && PlatformApiPigeonUtils.deepEquals(this.focusKnown, other.focusKnown)
   }
 
   override fun hashCode(): Int {
     var result = javaClass.hashCode()
     result = 31 * result + PlatformApiPigeonUtils.deepHash(this.exeName)
     result = 31 * result + PlatformApiPigeonUtils.deepHash(this.title)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.focusKnown)
     return result
   }
   override fun toString(): String {
-    return "QuickFillTargetInfo(exeName=$exeName, title=$title)"
+    return "QuickFillTargetInfo(exeName=$exeName, title=$title, focusKnown=$focusKnown)"
   }
 }
 

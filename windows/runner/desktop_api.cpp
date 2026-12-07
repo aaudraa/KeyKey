@@ -588,9 +588,9 @@ void DesktopApiImpl::OnHotkey() {
   target_window_ = foreground;
   target_process_ = process_id;
   // KeyKey öne gelmeden: o an odaklı öğe (pencere değişince kaybolabilir).
-  focus_.Capture(process_id);
+  const bool focus_known = focus_.Capture(foreground, process_id);
   events_.OnHotkey(QuickFillTargetInfo(WideToUtf8(ProcessFileName(process_id)),
-                                       WideToUtf8(title)),
+                                       WideToUtf8(title), focus_known),
                    Ignore, IgnoreError);
 }
 

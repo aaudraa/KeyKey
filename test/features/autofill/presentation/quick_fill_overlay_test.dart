@@ -48,6 +48,7 @@ void main() {
     required VaultStatus status,
     FakeOtpRepository? otps,
     AppSettings settings = AppSettings.defaults,
+    bool focusKnown = true,
   }) async {
     await pumpKeyKey(
       tester,
@@ -64,7 +65,13 @@ void main() {
       ),
       extraOverrides: [desktopBridgeProvider.overrideWithValue(bridge)],
     );
-    bridge.onHotkey(QuickFillTargetInfo(exeName: 'steam.exe', title: 'Steam'));
+    bridge.onHotkey(
+      QuickFillTargetInfo(
+        exeName: 'steam.exe',
+        title: 'Steam',
+        focusKnown: focusKnown,
+      ),
+    );
     await tester.pumpAndSettle();
   }
 
@@ -121,6 +128,24 @@ void main() {
     await open(tester, status: VaultLocked(service.header));
     expect(find.text('Doldur: Steam'), findsNothing);
     expect(api.calls, contains('enterQuickFill'));
+  });
+
+  testWidgets('kutu görünmüyorsa yazmaz, kutuya tıklamayı söyler', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      status: VaultOpen(service.newSession()),
+      focusKnown: false,
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(api.typed, isEmpty);
+    expect(find.textContaining('Ctrl+Shift+L kısayoluna'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Ctrl+Shift+L kısayoluna'), findsNothing);
+    expect(api.calls.last, 'exitQuickFill');
   });
 
   testWidgets('yazılamazsa neden gösterilir', (tester) async {
