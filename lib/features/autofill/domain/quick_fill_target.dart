@@ -1,3 +1,4 @@
+import 'package:keykey/core/platform/platform_api.g.dart';
 import 'package:keykey/features/vault/application/login_search.dart';
 
 /// Windows'ta tarayıcı sayılan programlar (dosya adıyla, küçük harf).
@@ -27,6 +28,7 @@ final class QuickFillTarget {
     required this.title,
     required this.isBrowser,
     this.focusKnown = true,
+    this.field = QuickFillField.unknown,
   });
 
   /// Programın küçük harfli dosya adı (`steam.exe`).
@@ -41,6 +43,9 @@ final class QuickFillTarget {
   /// ikinci basışı bekler (`resources/docs/masaustu-doldurma.md`, "Kutuyu
   /// göremeyince: ikinci basış").
   final bool focusKnown;
+
+  /// Odaklı kutunun türü: Enter neyi yazacağını buna göre seçer.
+  final QuickFillField field;
 
   /// Başlığın tarayıcı eki atılmış hâli; tarayıcı değilse başlığın kendisi.
   String get siteTitle =>

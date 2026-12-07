@@ -129,6 +129,18 @@ Kayıt biçimi değişmediği için Windows uygulaması kayda bağlanmaz; öneri
 - Metinler C++'ta yazıldıktan hemen sonra `SecureZeroMemory` ile silinir; Dart tarafı bugünkü pano yolu kadar temizler (Pigeon'un ara kopyaları hariç; pano bölümündeki sınırla aynı).
 - Pano kullanılmaz.
 
+### Kademeli giriş: Enter neyi yazar (2026-12-07)
+
+Neden: Google ve Microsoft gibi siteler önce e-postayı, "İleri"den sonra parolayı ister. Enter her zaman "kullanıcı adı, Tab, parola" yazsaydı ilk sayfada parola Tab'ın vardığı öğeye yazılırdı; o öğe görünür bir yazı kutusuysa parola ekranda açık kalırdı. İkinci sayfada da kullanıcı adı parola kutusuna yazılırdı. Proje sahibinin onayı, 2026-12-07.
+
+- Kısayol anında C++ odaklı kutuya bakar (UI Automation, içerik okunmaz) ve `QuickFillTargetInfo.field`'ı verir:
+  - `password`: odaklı kutu parola kutusu (`IsPassword`). Enter yalnızca parolayı yazar.
+  - `usernameOnly`: odaklı düz kutunun formunda (sayfaya ya da pencereye kadar) görünür parola kutusu yok (`IsPassword` ve `IsOffscreen` değil; gizli parola kutuları sayılmaz). Enter yalnızca kullanıcı adını yazar.
+  - `usernameAndPassword`: düz kutu ve yakınında görünür parola kutusu. Enter kullanıcı adı, Tab, parola.
+  - `unknown`: kutu yazı kutusu değil, görünmüyor ya da arama zaman aşımına uğradı. Enter bugünkü gibi ikisini yazar.
+- Seçim penceresindeki Enter düğmesinin yazısı buna göre değişir ("Parola ↵", "Kullanıcı adı ↵"). Alt+U ve Alt+P etkilenmez.
+- İkinci basışta (yukarıda) kutunun türü ikinci basış anındaki kutuya göre belirlenir.
+
 ### Kutuyu göremeyince: ikinci basış (2026-12-07)
 
 Neden: KeyKey'in seçim penceresi öne gelince hedef odağı kaybeder. Klasik programlar ve tarayıcılar odağı kendileri geri verir; Discord ve Steam gibileri vermez, onlarda kutu yeniden odaklanır (yukarıda 4. adım). Ama odaklı kutuyu UI Automation'a hiç göstermeyen uygulamalar da var: Java, oyunların kendi ekranları, uzak masaüstü. Orada KeyKey körlemesine yazar ve yazı boşa gidebilir, fark da edilmez. Denenmemiş onlarca uygulama için genel kural (proje sahibinin onayı, 2026-12-07):

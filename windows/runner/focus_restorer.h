@@ -18,16 +18,25 @@ namespace keykey {
 // resources/docs/masaustu-doldurma.md.
 class FocusRestorer {
  public:
+  // Odaklı kutunun türü (içeriği okunmadan). Tasarım: "Kademeli giriş".
+  enum class Field { kUnknown, kPassword, kUsernameOnly, kUsernameAndPassword };
+
+  struct Capture {
+    // Odaklı kutu biliniyor mu: belirli bir öğe ya da tarayıcı dışı bir
+    // programın belge alanı.
+    bool known = false;
+    Field field = Field::kUnknown;
+  };
+
   FocusRestorer();
   ~FocusRestorer();
 
   // Öndeki pencerenin odaklı öğesini hatırlar; öğe hedefin (process_id ya
   // da target penceresinin içi) değilse ya da yalnızca bir pencere veya pano
-  // ise hiçbir şey tutulmaz. Odaklı kutu biliniyorsa true döner: belirli bir
-  // öğe ya da tarayıcı dışı bir programın belge alanı. Ayrı bir iş
-  // parçacığında çalışır ve biter (UI Automation çağrıları KeyKey'in kendi
-  // pencere iş parçacığında yapılmaz); süre sınırlıdır.
-  bool Capture(HWND target, DWORD process_id);
+  // ise hiçbir şey tutulmaz. Ayrı bir iş parçacığında çalışır ve biter (UI
+  // Automation çağrıları KeyKey'in kendi pencere iş parçacığında
+  // yapılmaz); süre sınırlıdır.
+  Capture CaptureFocus(HWND target, DWORD process_id);
 
   // Hatırlanan öğeye odak verir; öğe yoksa bir şey yapmaz. Öğe bir yazı
   // kutusuysa ve target penceresinde görünüyorsa ortasına bir kez tıklanır
@@ -38,7 +47,8 @@ class FocusRestorer {
   void Clear();
 
  private:
-  bool CaptureOnThisThread(HWND target, DWORD process_id);
+  Capture CaptureOnThisThread(HWND target, DWORD process_id);
+  Field Classify(IUIAutomationElement* element, CONTROLTYPEID type);
   bool InTarget(IUIAutomationElement* element, HWND target, DWORD process_id);
   bool ClickElement(HWND target);
 

@@ -57,11 +57,24 @@ final class QuickFillArmed extends QuickFillState {
 const armedTimeout = Duration(minutes: 1);
 
 /// Yazılacak parçalar. Boş alan atlanır, araya Tab da girmez; KeyKey
-/// hiçbir zaman Enter'a basmaz.
-List<QuickFillStep> stepsFor(LoginContent content, QuickFillAction action) {
+/// hiçbir zaman Enter'a basmaz. Enter ([QuickFillAction.both]) odaklı
+/// kutuya göre seçer: parola kutusunda yalnızca parola, yakınında parola
+/// kutusu olmayan düz kutuda (kademeli girişin ilk sayfası) yalnızca
+/// kullanıcı adı; parola böylece bir e-posta sayfasına düşmez.
+List<QuickFillStep> stepsFor(
+  LoginContent content,
+  QuickFillAction action, {
+  QuickFillField field = QuickFillField.unknown,
+}) {
   final user = content.username.isNotEmpty;
   final pass = content.password.isNotEmpty;
   return switch (action) {
+    QuickFillAction.both when field == QuickFillField.password => [
+      if (pass) QuickFillStep.password,
+    ],
+    QuickFillAction.both when field == QuickFillField.usernameOnly => [
+      if (user) QuickFillStep.username,
+    ],
     QuickFillAction.both => [
       if (user) QuickFillStep.username,
       if (user && pass) QuickFillStep.tab,
@@ -170,7 +183,7 @@ final class QuickFillController extends Notifier<QuickFillState> {
     final current = state;
     final api = _api;
     if (current is! QuickFillActive || api == null || _typing) return;
-    final steps = stepsFor(item.content, action);
+    final steps = stepsFor(item.content, action, field: current.target.field);
     if (steps.isEmpty) return;
     final session = _session;
     bool stillCurrent() =>
@@ -214,7 +227,12 @@ final class QuickFillController extends Notifier<QuickFillState> {
   /// İkinci basış: bekleyen seçim, seçim penceresi açılmadan yazılır.
   Future<void> _fillArmed(QuickFillArmed armed, QuickFillTarget target) async {
     final api = _api;
-    final steps = stepsFor(armed.item.content, armed.action);
+    // İkinci basışta kutu artık görünüyor olabilir: o anki kutuya göre.
+    final steps = stepsFor(
+      armed.item.content,
+      armed.action,
+      field: target.field,
+    );
     if (api == null || _typing || steps.isEmpty) {
       state = const QuickFillIdle();
       return;

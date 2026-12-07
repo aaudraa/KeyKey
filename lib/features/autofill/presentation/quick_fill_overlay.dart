@@ -309,7 +309,14 @@ class _PickerState extends ConsumerState<_Picker> {
                           : () => unawaited(
                               _controller.fill(current, QuickFillAction.both),
                             ),
-                      child: Text('${l10n.quickFillBoth}  ↵'),
+                      // Enter odaklı kutuya göre yazar (stepsFor).
+                      child: Text(switch (widget.target.field) {
+                        QuickFillField.password =>
+                          '${l10n.quickFillPassword}  ↵',
+                        QuickFillField.usernameOnly =>
+                          '${l10n.quickFillUsername}  ↵',
+                        _ => '${l10n.quickFillBoth}  ↵',
+                      }),
                     ),
                     OutlinedButton(
                       onPressed:

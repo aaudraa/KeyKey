@@ -2102,10 +2102,12 @@ size_t PigeonInternalDeepHash(const DriveAuthResult& v) {
 QuickFillTargetInfo::QuickFillTargetInfo(
   const std::string& exe_name,
   const std::string& title,
-  bool focus_known)
+  bool focus_known,
+  const QuickFillField& field)
  : exe_name_(exe_name),
     title_(title),
-    focus_known_(focus_known) {}
+    focus_known_(focus_known),
+    field_(field) {}
 
 const std::string& QuickFillTargetInfo::exe_name() const {
   return exe_name_;
@@ -2134,12 +2136,22 @@ void QuickFillTargetInfo::set_focus_known(bool value_arg) {
 }
 
 
+const QuickFillField& QuickFillTargetInfo::field() const {
+  return field_;
+}
+
+void QuickFillTargetInfo::set_field(const QuickFillField& value_arg) {
+  field_ = value_arg;
+}
+
+
 EncodableList QuickFillTargetInfo::ToEncodableList() const {
   EncodableList list;
-  list.reserve(3);
+  list.reserve(4);
   list.push_back(EncodableValue(exe_name_));
   list.push_back(EncodableValue(title_));
   list.push_back(EncodableValue(focus_known_));
+  list.push_back(CustomEncodableValue(field_));
   return list;
 }
 
@@ -2147,12 +2159,13 @@ QuickFillTargetInfo QuickFillTargetInfo::FromEncodableList(const EncodableList& 
   QuickFillTargetInfo decoded(
     std::get<std::string>(list[0]),
     std::get<std::string>(list[1]),
-    std::get<bool>(list[2]));
+    std::get<bool>(list[2]),
+    std::any_cast<const QuickFillField&>(std::get<CustomEncodableValue>(list[3])));
   return decoded;
 }
 
 bool QuickFillTargetInfo::operator==(const QuickFillTargetInfo& other) const {
-  return PigeonInternalDeepEquals(exe_name_, other.exe_name_) && PigeonInternalDeepEquals(title_, other.title_) && PigeonInternalDeepEquals(focus_known_, other.focus_known_);
+  return PigeonInternalDeepEquals(exe_name_, other.exe_name_) && PigeonInternalDeepEquals(title_, other.title_) && PigeonInternalDeepEquals(focus_known_, other.focus_known_) && PigeonInternalDeepEquals(field_, other.field_);
 }
 
 bool QuickFillTargetInfo::operator!=(const QuickFillTargetInfo& other) const {
@@ -2164,6 +2177,7 @@ size_t QuickFillTargetInfo::Hash() const {
   result = result * 31 + PigeonInternalDeepHash(exe_name_);
   result = result * 31 + PigeonInternalDeepHash(title_);
   result = result * 31 + PigeonInternalDeepHash(focus_known_);
+  result = result * 31 + PigeonInternalDeepHash(field_);
   return result;
 }
 
@@ -2177,6 +2191,8 @@ std::ostream& operator<<(
   os << PigeonInternalToString(obj.title_);
   os << ", focus_known: ";
   os << PigeonInternalToString(obj.focus_known_);
+  os << ", field: ";
+  os << PigeonInternalToString(obj.field_);
   os << ")";
   return os;
 }
@@ -2340,62 +2356,67 @@ EncodableValue PigeonInternalCodecSerializer::ReadValueOfType(
     case 134: {
         const auto& encodable_enum_arg = ReadValue(stream);
         const int64_t enum_arg_value = encodable_enum_arg.IsNull() ? 0 : encodable_enum_arg.LongValue();
-        return encodable_enum_arg.IsNull() ? EncodableValue() : CustomEncodableValue(static_cast<TypeResult>(enum_arg_value));
+        return encodable_enum_arg.IsNull() ? EncodableValue() : CustomEncodableValue(static_cast<QuickFillField>(enum_arg_value));
       }
     case 135: {
         const auto& encodable_enum_arg = ReadValue(stream);
         const int64_t enum_arg_value = encodable_enum_arg.IsNull() ? 0 : encodable_enum_arg.LongValue();
-        return encodable_enum_arg.IsNull() ? EncodableValue() : CustomEncodableValue(static_cast<QuickFillStep>(enum_arg_value));
+        return encodable_enum_arg.IsNull() ? EncodableValue() : CustomEncodableValue(static_cast<TypeResult>(enum_arg_value));
       }
     case 136: {
-        return CustomEncodableValue(BiometricPromptTexts::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+        const auto& encodable_enum_arg = ReadValue(stream);
+        const int64_t enum_arg_value = encodable_enum_arg.IsNull() ? 0 : encodable_enum_arg.LongValue();
+        return encodable_enum_arg.IsNull() ? EncodableValue() : CustomEncodableValue(static_cast<QuickFillStep>(enum_arg_value));
       }
     case 137: {
-        return CustomEncodableValue(BiometricWrapResult::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+        return CustomEncodableValue(BiometricPromptTexts::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
       }
     case 138: {
-        return CustomEncodableValue(BiometricUnwrapResult::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+        return CustomEncodableValue(BiometricWrapResult::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
       }
     case 139: {
-        return CustomEncodableValue(AppDomain::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+        return CustomEncodableValue(BiometricUnwrapResult::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
       }
     case 140: {
-        return CustomEncodableValue(AutofillSaveValues::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+        return CustomEncodableValue(AppDomain::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
       }
     case 141: {
-        return CustomEncodableValue(AutofillRequestInfo::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+        return CustomEncodableValue(AutofillSaveValues::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
       }
     case 142: {
-        return CustomEncodableValue(CardFillValues::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+        return CustomEncodableValue(AutofillRequestInfo::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
       }
     case 143: {
-        return CustomEncodableValue(AutofillSetupStatus::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+        return CustomEncodableValue(CardFillValues::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
       }
     case 144: {
-        return CustomEncodableValue(BlockedApp::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+        return CustomEncodableValue(AutofillSetupStatus::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
       }
     case 145: {
-        return CustomEncodableValue(DocumentResult::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+        return CustomEncodableValue(BlockedApp::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
       }
     case 146: {
-        return CustomEncodableValue(FolderPickResult::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+        return CustomEncodableValue(DocumentResult::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
       }
     case 147: {
-        return CustomEncodableValue(PasskeyKeyPair::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+        return CustomEncodableValue(FolderPickResult::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
       }
     case 148: {
-        return CustomEncodableValue(PasskeyRequestInfo::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+        return CustomEncodableValue(PasskeyKeyPair::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
       }
     case 149: {
-        return CustomEncodableValue(PasskeyAssertion::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+        return CustomEncodableValue(PasskeyRequestInfo::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
       }
     case 150: {
-        return CustomEncodableValue(DriveAuthResult::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+        return CustomEncodableValue(PasskeyAssertion::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
       }
     case 151: {
-        return CustomEncodableValue(QuickFillTargetInfo::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+        return CustomEncodableValue(DriveAuthResult::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
       }
     case 152: {
+        return CustomEncodableValue(QuickFillTargetInfo::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+      }
+    case 153: {
         return CustomEncodableValue(TypeRequest::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
       }
     default:
@@ -2432,98 +2453,103 @@ void PigeonInternalCodecSerializer::WriteValue(
       WriteValue(EncodableValue(static_cast<int>(std::any_cast<DriveAuthStatus>(*custom_value))), stream);
       return;
     }
-    if (custom_value->type() == typeid(TypeResult)) {
+    if (custom_value->type() == typeid(QuickFillField)) {
       stream->WriteByte(134);
+      WriteValue(EncodableValue(static_cast<int>(std::any_cast<QuickFillField>(*custom_value))), stream);
+      return;
+    }
+    if (custom_value->type() == typeid(TypeResult)) {
+      stream->WriteByte(135);
       WriteValue(EncodableValue(static_cast<int>(std::any_cast<TypeResult>(*custom_value))), stream);
       return;
     }
     if (custom_value->type() == typeid(QuickFillStep)) {
-      stream->WriteByte(135);
+      stream->WriteByte(136);
       WriteValue(EncodableValue(static_cast<int>(std::any_cast<QuickFillStep>(*custom_value))), stream);
       return;
     }
     if (custom_value->type() == typeid(BiometricPromptTexts)) {
-      stream->WriteByte(136);
+      stream->WriteByte(137);
       WriteValue(EncodableValue(std::any_cast<BiometricPromptTexts>(*custom_value).ToEncodableList()), stream);
       return;
     }
     if (custom_value->type() == typeid(BiometricWrapResult)) {
-      stream->WriteByte(137);
+      stream->WriteByte(138);
       WriteValue(EncodableValue(std::any_cast<BiometricWrapResult>(*custom_value).ToEncodableList()), stream);
       return;
     }
     if (custom_value->type() == typeid(BiometricUnwrapResult)) {
-      stream->WriteByte(138);
+      stream->WriteByte(139);
       WriteValue(EncodableValue(std::any_cast<BiometricUnwrapResult>(*custom_value).ToEncodableList()), stream);
       return;
     }
     if (custom_value->type() == typeid(AppDomain)) {
-      stream->WriteByte(139);
+      stream->WriteByte(140);
       WriteValue(EncodableValue(std::any_cast<AppDomain>(*custom_value).ToEncodableList()), stream);
       return;
     }
     if (custom_value->type() == typeid(AutofillSaveValues)) {
-      stream->WriteByte(140);
+      stream->WriteByte(141);
       WriteValue(EncodableValue(std::any_cast<AutofillSaveValues>(*custom_value).ToEncodableList()), stream);
       return;
     }
     if (custom_value->type() == typeid(AutofillRequestInfo)) {
-      stream->WriteByte(141);
+      stream->WriteByte(142);
       WriteValue(EncodableValue(std::any_cast<AutofillRequestInfo>(*custom_value).ToEncodableList()), stream);
       return;
     }
     if (custom_value->type() == typeid(CardFillValues)) {
-      stream->WriteByte(142);
+      stream->WriteByte(143);
       WriteValue(EncodableValue(std::any_cast<CardFillValues>(*custom_value).ToEncodableList()), stream);
       return;
     }
     if (custom_value->type() == typeid(AutofillSetupStatus)) {
-      stream->WriteByte(143);
+      stream->WriteByte(144);
       WriteValue(EncodableValue(std::any_cast<AutofillSetupStatus>(*custom_value).ToEncodableList()), stream);
       return;
     }
     if (custom_value->type() == typeid(BlockedApp)) {
-      stream->WriteByte(144);
+      stream->WriteByte(145);
       WriteValue(EncodableValue(std::any_cast<BlockedApp>(*custom_value).ToEncodableList()), stream);
       return;
     }
     if (custom_value->type() == typeid(DocumentResult)) {
-      stream->WriteByte(145);
+      stream->WriteByte(146);
       WriteValue(EncodableValue(std::any_cast<DocumentResult>(*custom_value).ToEncodableList()), stream);
       return;
     }
     if (custom_value->type() == typeid(FolderPickResult)) {
-      stream->WriteByte(146);
+      stream->WriteByte(147);
       WriteValue(EncodableValue(std::any_cast<FolderPickResult>(*custom_value).ToEncodableList()), stream);
       return;
     }
     if (custom_value->type() == typeid(PasskeyKeyPair)) {
-      stream->WriteByte(147);
+      stream->WriteByte(148);
       WriteValue(EncodableValue(std::any_cast<PasskeyKeyPair>(*custom_value).ToEncodableList()), stream);
       return;
     }
     if (custom_value->type() == typeid(PasskeyRequestInfo)) {
-      stream->WriteByte(148);
+      stream->WriteByte(149);
       WriteValue(EncodableValue(std::any_cast<PasskeyRequestInfo>(*custom_value).ToEncodableList()), stream);
       return;
     }
     if (custom_value->type() == typeid(PasskeyAssertion)) {
-      stream->WriteByte(149);
+      stream->WriteByte(150);
       WriteValue(EncodableValue(std::any_cast<PasskeyAssertion>(*custom_value).ToEncodableList()), stream);
       return;
     }
     if (custom_value->type() == typeid(DriveAuthResult)) {
-      stream->WriteByte(150);
+      stream->WriteByte(151);
       WriteValue(EncodableValue(std::any_cast<DriveAuthResult>(*custom_value).ToEncodableList()), stream);
       return;
     }
     if (custom_value->type() == typeid(QuickFillTargetInfo)) {
-      stream->WriteByte(151);
+      stream->WriteByte(152);
       WriteValue(EncodableValue(std::any_cast<QuickFillTargetInfo>(*custom_value).ToEncodableList()), stream);
       return;
     }
     if (custom_value->type() == typeid(TypeRequest)) {
-      stream->WriteByte(152);
+      stream->WriteByte(153);
       WriteValue(EncodableValue(std::any_cast<TypeRequest>(*custom_value).ToEncodableList()), stream);
       return;
     }

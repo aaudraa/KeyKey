@@ -45,6 +45,7 @@ void main() {
       expect(hit.title, 'KeyKey yazma denemesi');
       expect(hit.isBrowser, isFalse);
       expect(hit.focusKnown, isTrue);
+      expect(hit.field, QuickFillField.usernameAndPassword);
 
       await api.enterQuickFill();
       final result = await api.type(
@@ -158,6 +159,44 @@ void main() {
     timeout: const Timeout(Duration(minutes: 2)),
   );
 
+  for (final (name, flag, field) in [
+    (
+      'kademeli girişin ilk sayfası: yalnızca kullanıcı adı',
+      '-TekKutu',
+      QuickFillField.usernameOnly,
+    ),
+    (
+      'kademeli girişin ikinci sayfası: parola kutusu',
+      '-ParolaOdak',
+      QuickFillField.password,
+    ),
+  ]) {
+    testWidgets(name, (tester) async {
+      final api = DesktopApi();
+      final bridge = DesktopBridge(api);
+      expect(await api.registerHotkey(0x2 | 0x4, 0x4C), isTrue);
+      addTearDown(api.unregisterHotkey);
+
+      final target = bridge.hotkeys.first.timeout(const Duration(seconds: 20));
+      final window = await Process.start('powershell', [
+        '-NoProfile',
+        '-ExecutionPolicy',
+        'Bypass',
+        '-File',
+        'resources/scripts/yazma-deneme-penceresi.ps1',
+        '-Kisayol',
+        flag,
+        '-Sure',
+        '3',
+      ]);
+      addTearDown(window.kill);
+      final hit = await target;
+      expect(hit.focusKnown, isTrue);
+      expect(hit.field, field);
+      await window.exitCode.timeout(const Duration(seconds: 20));
+    }, timeout: const Timeout(Duration(minutes: 2)));
+  }
+
   testWidgets('odaklı kutu yoksa focusKnown false', (tester) async {
     final api = DesktopApi();
     final bridge = DesktopBridge(api);
@@ -180,6 +219,7 @@ void main() {
     final hit = await target;
     expect(hit.exeName, 'powershell.exe');
     expect(hit.focusKnown, isFalse);
+    expect(hit.field, QuickFillField.unknown);
     await window.exitCode.timeout(const Duration(seconds: 20));
   }, timeout: const Timeout(Duration(minutes: 2)));
 

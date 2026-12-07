@@ -14,7 +14,9 @@ param(
   [switch]$Kisayol,
   [int]$Sure = 0,
   [switch]$OdakBirak,
-  [switch]$Kutusuz
+  [switch]$Kutusuz,
+  [switch]$TekKutu,
+  [switch]$ParolaOdak
 )
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 Add-Type -AssemblyName System.Windows.Forms
@@ -27,9 +29,10 @@ $user = New-Object System.Windows.Forms.TextBox
 $user.Left = 20; $user.Top = 20; $user.Width = 360
 $pass = New-Object System.Windows.Forms.TextBox
 $pass.Left = 20; $pass.Top = 60; $pass.Width = 360
+$pass.UseSystemPasswordChar = $true
 if (-not $Kutusuz) {
   $form.Controls.Add($user)
-  $form.Controls.Add($pass)
+  if (-not $TekKutu) { $form.Controls.Add($pass) }
 }
 if ($OdakBirak) {
   $button = New-Object System.Windows.Forms.Button
@@ -39,7 +42,7 @@ if ($OdakBirak) {
 }
 $form.Add_Shown({
   $form.Activate()
-  $user.Focus()
+  if ($ParolaOdak) { [void]$pass.Focus() } else { [void]$user.Focus() }
   if ($Kisayol) {
     Start-Sleep -Milliseconds 500
     [System.Windows.Forms.SendKeys]::SendWait('^+l')

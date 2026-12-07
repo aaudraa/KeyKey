@@ -155,7 +155,12 @@ void main() {
       setLifecycle(tester, AppLifecycleState.hidden);
       await tester.pump();
       bridge.onHotkey(
-        QuickFillTargetInfo(exeName: 'steam.exe', title: 'S', focusKnown: true),
+        QuickFillTargetInfo(
+          exeName: 'steam.exe',
+          title: 'S',
+          focusKnown: true,
+          field: QuickFillField.unknown,
+        ),
       );
       await tester.pump();
       setLifecycle(tester, AppLifecycleState.resumed);

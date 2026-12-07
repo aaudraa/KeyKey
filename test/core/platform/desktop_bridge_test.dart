@@ -16,6 +16,7 @@ void main() {
             exeName: 'zen.exe',
             title: 'GitHub — Zen',
             focusKnown: true,
+            field: QuickFillField.unknown,
           ),
         )
         ..onHotkey(
@@ -23,6 +24,7 @@ void main() {
             exeName: 'steam.exe',
             title: 'Steam',
             focusKnown: true,
+            field: QuickFillField.unknown,
           ),
         );
       final list = await targets;

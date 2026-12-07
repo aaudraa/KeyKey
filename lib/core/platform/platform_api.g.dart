@@ -162,6 +162,22 @@ enum DriveAuthStatus {
   failed,
 }
 
+/// Kısayol anında odaklı kutu (UI Automation, içeriği okunmadan).
+enum QuickFillField {
+  /// Bilinmiyor: kullanıcı adı, Tab ve parola.
+  unknown,
+
+  /// Parola kutusu (kademeli girişin ikinci sayfası): yalnızca parola.
+  password,
+
+  /// Düz kutu, yakınında görünür parola kutusu yok (kademeli girişin ilk
+  /// sayfası): yalnızca kullanıcı adı.
+  usernameOnly,
+
+  /// Düz kutu ve yakınında parola kutusu: kullanıcı adı, Tab ve parola.
+  usernameAndPassword,
+}
+
 /// Yazmanın sonucu.
 enum TypeResult {
   ok,
@@ -1069,6 +1085,7 @@ class QuickFillTargetInfo {
     required this.exeName,
     required this.title,
     required this.focusKnown,
+    required this.field,
   });
 
   /// Küçük harfli dosya adı (`steam.exe`).
@@ -1080,8 +1097,11 @@ class QuickFillTargetInfo {
   /// KeyKey körlemesine yazmaz, ikinci basışı bekler.
   bool focusKnown;
 
+  /// Odaklı kutunun türü; Enter neyi yazacağını buna göre seçer.
+  QuickFillField field;
+
   List<Object?> _toList() {
-    return <Object?>[exeName, title, focusKnown];
+    return <Object?>[exeName, title, focusKnown, field];
   }
 
   Object encode() {
@@ -1094,6 +1114,7 @@ class QuickFillTargetInfo {
       exeName: result[0]! as String,
       title: result[1]! as String,
       focusKnown: result[2]! as bool,
+      field: result[3]! as QuickFillField,
     );
   }
 
@@ -1108,7 +1129,8 @@ class QuickFillTargetInfo {
     }
     return _deepEquals(exeName, other.exeName) &&
         _deepEquals(title, other.title) &&
-        _deepEquals(focusKnown, other.focusKnown);
+        _deepEquals(focusKnown, other.focusKnown) &&
+        _deepEquals(field, other.field);
   }
 
   @override
@@ -1117,7 +1139,7 @@ class QuickFillTargetInfo {
 
   @override
   String toString() {
-    return 'QuickFillTargetInfo(exeName: $exeName, title: $title, focusKnown: $focusKnown)';
+    return 'QuickFillTargetInfo(exeName: $exeName, title: $title, focusKnown: $focusKnown, field: $field)';
   }
 }
 
@@ -1208,62 +1230,65 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is DriveAuthStatus) {
       buffer.putUint8(133);
       writeValue(buffer, value.index);
-    } else if (value is TypeResult) {
+    } else if (value is QuickFillField) {
       buffer.putUint8(134);
       writeValue(buffer, value.index);
-    } else if (value is QuickFillStep) {
+    } else if (value is TypeResult) {
       buffer.putUint8(135);
       writeValue(buffer, value.index);
-    } else if (value is BiometricPromptTexts) {
+    } else if (value is QuickFillStep) {
       buffer.putUint8(136);
-      writeValue(buffer, value.encode());
-    } else if (value is BiometricWrapResult) {
+      writeValue(buffer, value.index);
+    } else if (value is BiometricPromptTexts) {
       buffer.putUint8(137);
       writeValue(buffer, value.encode());
-    } else if (value is BiometricUnwrapResult) {
+    } else if (value is BiometricWrapResult) {
       buffer.putUint8(138);
       writeValue(buffer, value.encode());
-    } else if (value is AppDomain) {
+    } else if (value is BiometricUnwrapResult) {
       buffer.putUint8(139);
       writeValue(buffer, value.encode());
-    } else if (value is AutofillSaveValues) {
+    } else if (value is AppDomain) {
       buffer.putUint8(140);
       writeValue(buffer, value.encode());
-    } else if (value is AutofillRequestInfo) {
+    } else if (value is AutofillSaveValues) {
       buffer.putUint8(141);
       writeValue(buffer, value.encode());
-    } else if (value is CardFillValues) {
+    } else if (value is AutofillRequestInfo) {
       buffer.putUint8(142);
       writeValue(buffer, value.encode());
-    } else if (value is AutofillSetupStatus) {
+    } else if (value is CardFillValues) {
       buffer.putUint8(143);
       writeValue(buffer, value.encode());
-    } else if (value is BlockedApp) {
+    } else if (value is AutofillSetupStatus) {
       buffer.putUint8(144);
       writeValue(buffer, value.encode());
-    } else if (value is DocumentResult) {
+    } else if (value is BlockedApp) {
       buffer.putUint8(145);
       writeValue(buffer, value.encode());
-    } else if (value is FolderPickResult) {
+    } else if (value is DocumentResult) {
       buffer.putUint8(146);
       writeValue(buffer, value.encode());
-    } else if (value is PasskeyKeyPair) {
+    } else if (value is FolderPickResult) {
       buffer.putUint8(147);
       writeValue(buffer, value.encode());
-    } else if (value is PasskeyRequestInfo) {
+    } else if (value is PasskeyKeyPair) {
       buffer.putUint8(148);
       writeValue(buffer, value.encode());
-    } else if (value is PasskeyAssertion) {
+    } else if (value is PasskeyRequestInfo) {
       buffer.putUint8(149);
       writeValue(buffer, value.encode());
-    } else if (value is DriveAuthResult) {
+    } else if (value is PasskeyAssertion) {
       buffer.putUint8(150);
       writeValue(buffer, value.encode());
-    } else if (value is QuickFillTargetInfo) {
+    } else if (value is DriveAuthResult) {
       buffer.putUint8(151);
       writeValue(buffer, value.encode());
-    } else if (value is TypeRequest) {
+    } else if (value is QuickFillTargetInfo) {
       buffer.putUint8(152);
+      writeValue(buffer, value.encode());
+    } else if (value is TypeRequest) {
+      buffer.putUint8(153);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -1290,43 +1315,46 @@ class _PigeonCodec extends StandardMessageCodec {
         return value == null ? null : DriveAuthStatus.values[value];
       case 134:
         final value = readValue(buffer) as int?;
-        return value == null ? null : TypeResult.values[value];
+        return value == null ? null : QuickFillField.values[value];
       case 135:
         final value = readValue(buffer) as int?;
-        return value == null ? null : QuickFillStep.values[value];
+        return value == null ? null : TypeResult.values[value];
       case 136:
-        return BiometricPromptTexts.decode(readValue(buffer)!);
+        final value = readValue(buffer) as int?;
+        return value == null ? null : QuickFillStep.values[value];
       case 137:
-        return BiometricWrapResult.decode(readValue(buffer)!);
+        return BiometricPromptTexts.decode(readValue(buffer)!);
       case 138:
-        return BiometricUnwrapResult.decode(readValue(buffer)!);
+        return BiometricWrapResult.decode(readValue(buffer)!);
       case 139:
-        return AppDomain.decode(readValue(buffer)!);
+        return BiometricUnwrapResult.decode(readValue(buffer)!);
       case 140:
-        return AutofillSaveValues.decode(readValue(buffer)!);
+        return AppDomain.decode(readValue(buffer)!);
       case 141:
-        return AutofillRequestInfo.decode(readValue(buffer)!);
+        return AutofillSaveValues.decode(readValue(buffer)!);
       case 142:
-        return CardFillValues.decode(readValue(buffer)!);
+        return AutofillRequestInfo.decode(readValue(buffer)!);
       case 143:
-        return AutofillSetupStatus.decode(readValue(buffer)!);
+        return CardFillValues.decode(readValue(buffer)!);
       case 144:
-        return BlockedApp.decode(readValue(buffer)!);
+        return AutofillSetupStatus.decode(readValue(buffer)!);
       case 145:
-        return DocumentResult.decode(readValue(buffer)!);
+        return BlockedApp.decode(readValue(buffer)!);
       case 146:
-        return FolderPickResult.decode(readValue(buffer)!);
+        return DocumentResult.decode(readValue(buffer)!);
       case 147:
-        return PasskeyKeyPair.decode(readValue(buffer)!);
+        return FolderPickResult.decode(readValue(buffer)!);
       case 148:
-        return PasskeyRequestInfo.decode(readValue(buffer)!);
+        return PasskeyKeyPair.decode(readValue(buffer)!);
       case 149:
-        return PasskeyAssertion.decode(readValue(buffer)!);
+        return PasskeyRequestInfo.decode(readValue(buffer)!);
       case 150:
-        return DriveAuthResult.decode(readValue(buffer)!);
+        return PasskeyAssertion.decode(readValue(buffer)!);
       case 151:
-        return QuickFillTargetInfo.decode(readValue(buffer)!);
+        return DriveAuthResult.decode(readValue(buffer)!);
       case 152:
+        return QuickFillTargetInfo.decode(readValue(buffer)!);
+      case 153:
         return TypeRequest.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);

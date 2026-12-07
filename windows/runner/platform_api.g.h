@@ -125,6 +125,19 @@ enum class DriveAuthStatus {
   kFailed = 4
 };
 
+// Kısayol anında odaklı kutu (UI Automation, içeriği okunmadan).
+enum class QuickFillField {
+  // Bilinmiyor: kullanıcı adı, Tab ve parola.
+  kUnknown = 0,
+  // Parola kutusu (kademeli girişin ikinci sayfası): yalnızca parola.
+  kPassword = 1,
+  // Düz kutu, yakınında görünür parola kutusu yok (kademeli girişin ilk
+  // sayfası): yalnızca kullanıcı adı.
+  kUsernameOnly = 2,
+  // Düz kutu ve yakınında parola kutusu: kullanıcı adı, Tab ve parola.
+  kUsernameAndPassword = 3
+};
+
 // Yazmanın sonucu.
 enum class TypeResult {
   kOk = 0,
@@ -1078,7 +1091,8 @@ class QuickFillTargetInfo {
   explicit QuickFillTargetInfo(
     const std::string& exe_name,
     const std::string& title,
-    bool focus_known);
+    bool focus_known,
+    const QuickFillField& field);
 
   // Küçük harfli dosya adı (`steam.exe`).
   const std::string& exe_name() const;
@@ -1091,6 +1105,10 @@ class QuickFillTargetInfo {
   // KeyKey körlemesine yazmaz, ikinci basışı bekler.
   bool focus_known() const;
   void set_focus_known(bool value_arg);
+
+  // Odaklı kutunun türü; Enter neyi yazacağını buna göre seçer.
+  const QuickFillField& field() const;
+  void set_field(const QuickFillField& value_arg);
 
   bool operator==(const QuickFillTargetInfo& other) const;
   bool operator!=(const QuickFillTargetInfo& other) const;
@@ -1121,6 +1139,7 @@ class QuickFillTargetInfo {
   std::string exe_name_;
   std::string title_;
   bool focus_known_;
+  QuickFillField field_;
 };
 
 

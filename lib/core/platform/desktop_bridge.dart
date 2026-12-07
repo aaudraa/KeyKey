@@ -30,6 +30,7 @@ final class DesktopBridge implements DesktopEventsApi {
       title: target.title,
       isBrowser: browserExeNames.contains(target.exeName),
       focusKnown: target.focusKnown,
+      field: target.field,
     ),
   );
 

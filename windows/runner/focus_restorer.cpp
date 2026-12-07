@@ -60,15 +60,67 @@ FocusRestorer::~FocusRestorer() {
   if (mta_) ::CoDecrementMTAUsage(mta_cookie_);
 }
 
-bool FocusRestorer::Capture(HWND target, DWORD process_id) {
+FocusRestorer::Capture FocusRestorer::CaptureFocus(HWND target,
+                                                   DWORD process_id) {
   Clear();
-  if (!mta_) return false;
-  bool known = false;
-  std::thread worker([this, target, process_id, &known] {
-    known = CaptureOnThisThread(target, process_id);
+  if (!mta_) return {};
+  Capture result;
+  std::thread worker([this, target, process_id, &result] {
+    result = CaptureOnThisThread(target, process_id);
   });
   worker.join();
-  return known;
+  return result;
+}
+
+FocusRestorer::Field FocusRestorer::Classify(IUIAutomationElement* element,
+                                             CONTROLTYPEID type) {
+  if (type != UIA_EditControlTypeId) return Field::kUnknown;
+  BOOL password = FALSE;
+  if (SUCCEEDED(element->get_CurrentIsPassword(&password)) && password) {
+    return Field::kPassword;
+  }
+  // Kutunun formu: sayfaya ya da pencereye kadar çıkılır, orada görünür
+  // bir parola kutusu aranır (gizli parola kutuları sayılmaz).
+  Microsoft::WRL::ComPtr<IUIAutomationTreeWalker> walker;
+  if (FAILED(automation_->get_ControlViewWalker(&walker))) {
+    return Field::kUnknown;
+  }
+  Microsoft::WRL::ComPtr<IUIAutomationElement> scope = element;
+  for (int depth = 0; depth < 32; ++depth) {
+    Microsoft::WRL::ComPtr<IUIAutomationElement> parent;
+    if (FAILED(walker->GetParentElement(scope.Get(), &parent)) || !parent) {
+      break;
+    }
+    scope = parent;
+    const CONTROLTYPEID parent_type = ControlType(scope.Get());
+    if (parent_type == UIA_DocumentControlTypeId ||
+        parent_type == UIA_WindowControlTypeId) {
+      break;
+    }
+  }
+  VARIANT yes{};
+  yes.vt = VT_BOOL;
+  yes.boolVal = VARIANT_TRUE;
+  VARIANT no{};
+  no.vt = VT_BOOL;
+  no.boolVal = VARIANT_FALSE;
+  Microsoft::WRL::ComPtr<IUIAutomationCondition> is_password;
+  Microsoft::WRL::ComPtr<IUIAutomationCondition> on_screen;
+  Microsoft::WRL::ComPtr<IUIAutomationCondition> both;
+  if (FAILED(automation_->CreatePropertyCondition(UIA_IsPasswordPropertyId,
+                                                  yes, &is_password)) ||
+      FAILED(automation_->CreatePropertyCondition(UIA_IsOffscreenPropertyId,
+                                                  no, &on_screen)) ||
+      FAILED(automation_->CreateAndCondition(is_password.Get(),
+                                             on_screen.Get(), &both))) {
+    return Field::kUnknown;
+  }
+  Microsoft::WRL::ComPtr<IUIAutomationElement> found;
+  // Zaman aşımı ya da hata: bilinmiyor (bugünkü gibi ikisi yazılır).
+  if (FAILED(scope->FindFirst(TreeScope_Descendants, both.Get(), &found))) {
+    return Field::kUnknown;
+  }
+  return found ? Field::kUsernameAndPassword : Field::kUsernameOnly;
 }
 
 bool FocusRestorer::InTarget(IUIAutomationElement* element, HWND target,
@@ -95,8 +147,9 @@ bool FocusRestorer::InTarget(IUIAutomationElement* element, HWND target,
   return false;
 }
 
-bool FocusRestorer::CaptureOnThisThread(HWND target, DWORD process_id) {
-  bool known = false;
+FocusRestorer::Capture FocusRestorer::CaptureOnThisThread(HWND target,
+                                                          DWORD process_id) {
+  Capture result;
   const HRESULT init = ::CoInitializeEx(nullptr, COINIT_MULTITHREADED);
   {
     std::lock_guard<std::mutex> lock(mutex_);
@@ -121,14 +174,15 @@ bool FocusRestorer::CaptureOnThisThread(HWND target, DWORD process_id) {
         const CONTROLTYPEID type = ControlType(element.Get());
         if (IsSpecific(type)) {
           element_ = element;
-          known = true;
+          result.known = true;
+          result.field = Classify(element.Get(), type);
           break;
         }
         // Klasik bir programın belge alanı (Not Defteri, Word): odağı
         // program kendisi geri verir, dokunulmaz.
         if (type == UIA_DocumentControlTypeId &&
             !IsBrowserEngine(element.Get())) {
-          known = true;
+          result.known = true;
           break;
         }
         // Pano ya da sayfa dönüyorsa ağaç henüz kurulmamış olabilir.
@@ -142,7 +196,7 @@ bool FocusRestorer::CaptureOnThisThread(HWND target, DWORD process_id) {
     }
   }
   if (SUCCEEDED(init)) ::CoUninitialize();
-  return known;
+  return result;
 }
 
 bool FocusRestorer::ClickElement(HWND target) {

@@ -588,9 +588,23 @@ void DesktopApiImpl::OnHotkey() {
   target_window_ = foreground;
   target_process_ = process_id;
   // KeyKey öne gelmeden: o an odaklı öğe (pencere değişince kaybolabilir).
-  const bool focus_known = focus_.Capture(foreground, process_id);
+  const FocusRestorer::Capture focus = focus_.CaptureFocus(foreground, process_id);
+  QuickFillField field = QuickFillField::kUnknown;
+  switch (focus.field) {
+    case FocusRestorer::Field::kPassword:
+      field = QuickFillField::kPassword;
+      break;
+    case FocusRestorer::Field::kUsernameOnly:
+      field = QuickFillField::kUsernameOnly;
+      break;
+    case FocusRestorer::Field::kUsernameAndPassword:
+      field = QuickFillField::kUsernameAndPassword;
+      break;
+    case FocusRestorer::Field::kUnknown:
+      break;
+  }
   events_.OnHotkey(QuickFillTargetInfo(WideToUtf8(ProcessFileName(process_id)),
-                                       WideToUtf8(title), focus_known),
+                                       WideToUtf8(title), focus.known, field),
                    Ignore, IgnoreError);
 }
 

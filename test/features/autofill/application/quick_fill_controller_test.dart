@@ -55,6 +55,54 @@ void main() {
         isEmpty,
       );
     });
+    test('Enter odaklı kutuya göre: parola kutusunda yalnızca parola', () {
+      expect(
+        stepsFor(
+          item('a').content,
+          QuickFillAction.both,
+          field: QuickFillField.password,
+        ),
+        [QuickFillStep.password],
+      );
+    });
+    test('Enter: yakında parola kutusu yoksa yalnızca kullanıcı adı', () {
+      expect(
+        stepsFor(
+          item('a').content,
+          QuickFillAction.both,
+          field: QuickFillField.usernameOnly,
+        ),
+        [QuickFillStep.username],
+      );
+    });
+    test('Enter: düz kutu ve parola kutusu birlikteyse ikisi', () {
+      expect(
+        stepsFor(
+          item('a').content,
+          QuickFillAction.both,
+          field: QuickFillField.usernameAndPassword,
+        ),
+        [QuickFillStep.username, QuickFillStep.tab, QuickFillStep.password],
+      );
+    });
+    test('Alt+U ve Alt+P kutu türünden etkilenmez', () {
+      expect(
+        stepsFor(
+          item('a').content,
+          QuickFillAction.username,
+          field: QuickFillField.password,
+        ),
+        [QuickFillStep.username],
+      );
+      expect(
+        stepsFor(
+          item('a').content,
+          QuickFillAction.password,
+          field: QuickFillField.usernameOnly,
+        ),
+        [QuickFillStep.password],
+      );
+    });
     test('tek alan eylemleri', () {
       expect(stepsFor(item('a').content, QuickFillAction.username), [
         QuickFillStep.username,
@@ -107,7 +155,12 @@ void main() {
 
     Future<void> hotkey([String exe = 'steam.exe']) async {
       bridge.onHotkey(
-        QuickFillTargetInfo(exeName: exe, title: 'Steam', focusKnown: true),
+        QuickFillTargetInfo(
+          exeName: exe,
+          title: 'Steam',
+          focusKnown: true,
+          field: QuickFillField.unknown,
+        ),
       );
       await pumpEventQueue();
     }
@@ -115,7 +168,12 @@ void main() {
     /// Odaklı kutunun görünmediği bir hedefte kısayol.
     Future<void> blindHotkey(String exe) async {
       bridge.onHotkey(
-        QuickFillTargetInfo(exeName: exe, title: 'Java', focusKnown: false),
+        QuickFillTargetInfo(
+          exeName: exe,
+          title: 'Java',
+          focusKnown: false,
+          field: QuickFillField.unknown,
+        ),
       );
       await pumpEventQueue();
     }
@@ -251,6 +309,23 @@ void main() {
       api.typeGate!.complete(TypeResult.ok);
       await first;
     });
+
+    test(
+      'kademeli girişin parola sayfasında Enter yalnızca parolayı yazar',
+      () async {
+        bridge.onHotkey(
+          QuickFillTargetInfo(
+            exeName: 'steam.exe',
+            title: 'Steam',
+            focusKnown: true,
+            field: QuickFillField.password,
+          ),
+        );
+        await pumpEventQueue();
+        await controller().fill(item('Steam'), QuickFillAction.both);
+        expect(api.typed.single.steps, [QuickFillStep.password]);
+      },
+    );
 
     test('denetim karakterleri yazılmaz (Enter, Tab)', () async {
       await hotkey();

@@ -590,6 +590,7 @@ class QuickFillTargetInfo {
     required this.exeName,
     required this.title,
     required this.focusKnown,
+    required this.field,
   });
 
   /// Küçük harfli dosya adı (`steam.exe`).
@@ -599,6 +600,25 @@ class QuickFillTargetInfo {
   /// Kısayol anında odaklı kutu biliniyor mu (UI Automation). Bilinmiyorsa
   /// KeyKey körlemesine yazmaz, ikinci basışı bekler.
   bool focusKnown;
+
+  /// Odaklı kutunun türü; Enter neyi yazacağını buna göre seçer.
+  QuickFillField field;
+}
+
+/// Kısayol anında odaklı kutu (UI Automation, içeriği okunmadan).
+enum QuickFillField {
+  /// Bilinmiyor: kullanıcı adı, Tab ve parola.
+  unknown,
+
+  /// Parola kutusu (kademeli girişin ikinci sayfası): yalnızca parola.
+  password,
+
+  /// Düz kutu, yakınında görünür parola kutusu yok (kademeli girişin ilk
+  /// sayfası): yalnızca kullanıcı adı.
+  usernameOnly,
+
+  /// Düz kutu ve yakınında parola kutusu: kullanıcı adı, Tab ve parola.
+  usernameAndPassword,
 }
 
 /// Yazmanın sonucu.

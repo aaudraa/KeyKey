@@ -49,6 +49,7 @@ void main() {
     FakeOtpRepository? otps,
     AppSettings settings = AppSettings.defaults,
     bool focusKnown = true,
+    QuickFillField field = QuickFillField.unknown,
   }) async {
     await pumpKeyKey(
       tester,
@@ -70,6 +71,7 @@ void main() {
         exeName: 'steam.exe',
         title: 'Steam',
         focusKnown: focusKnown,
+        field: field,
       ),
     );
     await tester.pumpAndSettle();
@@ -147,6 +149,21 @@ void main() {
     expect(find.textContaining('Ctrl+Shift+L kısayoluna'), findsNothing);
     expect(api.calls.last, 'exitQuickFill');
   });
+
+  testWidgets(
+    'parola kutusunda Enter "Parola" der ve yalnızca parolayı yazar',
+    (tester) async {
+      await open(
+        tester,
+        status: VaultOpen(service.newSession()),
+        field: QuickFillField.password,
+      );
+      expect(find.text('Parola  ↵'), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(api.typed.single.steps, [QuickFillStep.password]);
+    },
+  );
 
   testWidgets('yazılamazsa neden gösterilir', (tester) async {
     api.typeResult = TypeResult.elevated;
