@@ -953,5 +953,27 @@
   "passkeyInvalid": "Passkey isteği okunamadı.",
   "passkeyRpMismatch": "Bu istek geldiği siteyle eşleşmiyor; güvenlik için reddedildi.",
   "passkeyTooMany": "Bu kayıtta çok fazla passkey var.",
-  "passkeyNoRequest": "Passkey isteği yok."
+  "passkeyNoRequest": "Passkey isteği yok.",
+  "quickFillTitle": "Doldur: {target}",
+  "@quickFillTitle": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "quickFillGuessNote": "KeyKey siteyi pencere başlığından tahmin eder. Doldurmadan önce adres çubuğuna bak.",
+  "quickFillSuggested": "Önerilen",
+  "quickFillAll": "Bütün kayıtlar",
+  "quickFillEmpty": "Kasada parola yok.",
+  "quickFillNoMatch": "Aramayla eşleşen kayıt yok.",
+  "quickFillBoth": "Kullanıcı adı ve parola",
+  "quickFillUsername": "Kullanıcı adı",
+  "quickFillPassword": "Parola",
+  "quickFillOtp": "2FA kodu",
+  "quickFillClose": "Kapat",
+  "quickFillWindowChanged": "Pencere değişti, hiçbir şey yazılmadı ya da yarım kaldı. Giriş kutusuna tıklayıp kısayola yeniden bas.",
+  "quickFillElevated": "Bu pencere yönetici olarak çalışıyor, KeyKey yazamıyor. Parolayı kopyalayıp yapıştırabilirsin.",
+  "quickFillKeysHeld": "Tuşlar bırakılmadı, hiçbir şey yazılmadı. Kısayola yeniden bas.",
+  "quickFillBlocked": "Windows yazmayı engelledi. Kısayola yeniden bas."
 }

@@ -1,0 +1,69 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:keykey/core/platform/desktop_bridge.dart';
+import 'package:keykey/core/platform/platform_api.g.dart';
+
+/// Kısayolla doldurmanın C++ köprüsünü gerçek Windows'ta sınar: deneme
+/// penceresi (resources/scripts/yazma-deneme-penceresi.ps1) açılır, gerçek
+/// kısayol gönderilir, KeyKey o pencereye yazar, pencere kapanınca
+/// kutuların içeriği okunur. Kasaya dokunmaz. Masaüstü oturumu ister; CI
+/// listesinde değil, elle çalıştırılır:
+/// `flutter test -d windows integration_test/quick_fill_test.dart`.
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets(
+    'kısayol hedefi yakalar, kullanıcı adı ve parola o pencereye yazılır',
+    (tester) async {
+      final api = DesktopApi();
+      final bridge = DesktopBridge(api);
+      expect(await api.registerHotkey(0x2 | 0x4, 0x4C), isTrue);
+      addTearDown(api.unregisterHotkey);
+
+      final target = bridge.hotkeys.first.timeout(const Duration(seconds: 20));
+      final window = await Process.start('powershell', [
+        '-NoProfile',
+        '-ExecutionPolicy',
+        'Bypass',
+        '-File',
+        'resources/scripts/yazma-deneme-penceresi.ps1',
+        '-Kisayol',
+        '-Sure',
+        '8',
+      ]);
+      final output = window.stdout
+          .transform(utf8.decoder)
+          .join()
+          .timeout(const Duration(seconds: 40));
+
+      final hit = await target;
+      expect(hit.exeName, 'powershell.exe');
+      expect(hit.title, 'KeyKey yazma denemesi');
+      expect(hit.isBrowser, isFalse);
+
+      await api.enterQuickFill();
+      final result = await api.type(
+        TypeRequest(
+          steps: [
+            QuickFillStep.username,
+            QuickFillStep.tab,
+            QuickFillStep.password,
+          ],
+          username: 'furkan',
+          password: 'Şifre-ığüİ1!',
+          text: '',
+          charDelayMillis: 0,
+        ),
+      );
+      expect(result, TypeResult.ok);
+
+      final text = await output;
+      expect(text, contains('kullanici=[furkan]'));
+      expect(text, contains('parola=[Şifre-ığüİ1!]'));
+    },
+    timeout: const Timeout(Duration(minutes: 2)),
+  );
+}

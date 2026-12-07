@@ -3775,5 +3775,27 @@
   "passkeyNoRequest": "There is no passkey request.",
   "@passkeyNoRequest": {
     "description": "The passkey window was opened without a request."
-  }
+  },
+  "quickFillTitle": "Fill: {target}",
+  "@quickFillTitle": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "quickFillGuessNote": "KeyKey guesses the site from the window title. Check the address bar before filling.",
+  "quickFillSuggested": "Suggested",
+  "quickFillAll": "All items",
+  "quickFillEmpty": "No passwords in your vault.",
+  "quickFillNoMatch": "No items match your search.",
+  "quickFillBoth": "Username and password",
+  "quickFillUsername": "Username",
+  "quickFillPassword": "Password",
+  "quickFillOtp": "2FA code",
+  "quickFillClose": "Close",
+  "quickFillWindowChanged": "The window changed, so nothing or only part was typed. Click the sign-in field and press the shortcut again.",
+  "quickFillElevated": "This window runs as administrator, so KeyKey can't type into it. You can copy and paste the password instead.",
+  "quickFillKeysHeld": "The keys weren't released, so nothing was typed. Press the shortcut again.",
+  "quickFillBlocked": "Windows blocked typing. Press the shortcut again."
 }

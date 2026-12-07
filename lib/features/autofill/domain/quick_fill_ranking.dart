@@ -29,11 +29,12 @@ Set<String> _words(String text) => {
 
 /// Kayıtları hedefe göre sıralar. Tasarım: `resources/docs/
 /// masaustu-doldurma.md`, "Öneri (tahmin)". Bu yalnızca bir tahmindir:
-/// pencere başlığını program ya da site belirler.
+/// pencere başlığını program ya da site belirler. [suffixes] henüz
+/// yüklenmediyse alan adının tamamının ilk etiketi kullanılır.
 RankedLogins rankLogins({
   required QuickFillTarget target,
   required Iterable<LoginItem> items,
-  required PublicSuffixList suffixes,
+  required PublicSuffixList? suffixes,
   Uint8List? lastChoiceId,
 }) {
   final targetWords = _words(target.siteTitle);
@@ -49,7 +50,7 @@ RankedLogins rankLogins({
     for (final url in item.content.urls) {
       final host = DomainName.hostOfUrl(url);
       if (host == null) continue;
-      final site = suffixes.registrableDomain(host) ?? host;
+      final site = suffixes?.registrableDomain(host) ?? host;
       if (targetWords.contains(foldForSearch(site.split('.').first))) {
         return true;
       }

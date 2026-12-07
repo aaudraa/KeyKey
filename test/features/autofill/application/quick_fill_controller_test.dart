@@ -1,0 +1,176 @@
+import 'dart:typed_data';
+
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:keykey/core/platform/desktop_bridge.dart';
+import 'package:keykey/core/platform/platform_api.g.dart';
+import 'package:keykey/core/storage/vault_database.dart';
+import 'package:keykey/core/storage/vault_store.dart';
+import 'package:keykey/features/autofill/application/quick_fill_controller.dart';
+import 'package:keykey/features/autofill/data/quick_fill_choices.dart';
+import 'package:keykey/features/lock/application/vault_controller.dart';
+import 'package:keykey/features/vault/application/logins_controller.dart';
+import 'package:keykey/features/vault/data/login_content.dart';
+import 'package:keykey/features/vault/data/login_repository.dart';
+import 'package:sodium/sodium_sumo.dart';
+
+import '../../../support/fake_desktop_api.dart';
+import '../../../support/fake_vault_service.dart';
+
+LoginItem item(
+  String name, {
+  String username = 'furkan',
+  String password = 'p',
+}) => LoginItem(
+  id: Uint8List.fromList(name.codeUnits),
+  content: LoginContent(name: name, username: username, password: password),
+  createdAt: DateTime(2026),
+  updatedAt: DateTime(2026),
+);
+
+void main() {
+  group('stepsFor', () {
+    test('iki alan dolu', () {
+      expect(stepsFor(item('a').content, QuickFillAction.both), [
+        QuickFillStep.username,
+        QuickFillStep.tab,
+        QuickFillStep.password,
+      ]);
+    });
+    test('kullanıcı adı boş: yalnızca parola, Tab yok', () {
+      expect(stepsFor(item('a', username: '').content, QuickFillAction.both), [
+        QuickFillStep.password,
+      ]);
+    });
+    test('ikisi boş: hiçbir şey', () {
+      expect(
+        stepsFor(
+          item('a', username: '', password: '').content,
+          QuickFillAction.both,
+        ),
+        isEmpty,
+      );
+    });
+    test('tek alan eylemleri', () {
+      expect(stepsFor(item('a').content, QuickFillAction.username), [
+        QuickFillStep.username,
+      ]);
+      expect(stepsFor(item('a').content, QuickFillAction.password), [
+        QuickFillStep.password,
+      ]);
+      expect(
+        stepsFor(item('a', password: '').content, QuickFillAction.password),
+        isEmpty,
+      );
+    });
+  });
+
+  group('QuickFillController', () {
+    late SodiumSumo sodium;
+    late FakeVaultService service;
+    late FakeDesktopApi api;
+    late DesktopBridge bridge;
+    late ProviderContainer container;
+    late QuickFillChoices choices;
+
+    setUpAll(() async {
+      sodium = await SodiumSumoInit.init();
+    });
+
+    setUp(() {
+      service = FakeVaultService(sodium);
+      api = FakeDesktopApi();
+      bridge = DesktopBridge(api, listen: false);
+      final database = VaultDatabase(NativeDatabase.memory());
+      addTearDown(database.close);
+      choices = QuickFillChoices(VaultStore(database), sodium);
+      container = ProviderContainer(
+        overrides: [
+          vaultServiceProvider.overrideWithValue(service),
+          initialVaultStatusProvider.overrideWithValue(
+            VaultOpen(service.newSession()),
+          ),
+          loginRepositoryFactoryProvider.overrideWithValue(
+            (_) => FakeLoginRepository(items: [item('Steam')]),
+          ),
+          desktopBridgeProvider.overrideWithValue(bridge),
+          quickFillChoicesProvider.overrideWithValue(choices),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.listen(quickFillControllerProvider, (_, _) {});
+    });
+
+    Future<void> hotkey([String exe = 'steam.exe']) async {
+      bridge.onHotkey(QuickFillTargetInfo(exeName: exe, title: 'Steam'));
+      await pumpEventQueue();
+    }
+
+    test('kısayol kipi açar, Esc kapatır', () async {
+      await hotkey();
+      expect(
+        container.read(quickFillControllerProvider),
+        isA<QuickFillActive>(),
+      );
+      expect(api.calls, contains('enterQuickFill'));
+      await container.read(quickFillControllerProvider.notifier).cancel();
+      expect(container.read(quickFillControllerProvider), isA<QuickFillIdle>());
+      expect(api.calls.last, 'exitQuickFill');
+    });
+
+    test('kip açıkken ikinci kısayol hedefi değiştirmez', () async {
+      await hotkey();
+      await hotkey('discord.exe');
+      final state =
+          container.read(quickFillControllerProvider) as QuickFillActive;
+      expect(state.target.exeName, 'steam.exe');
+      expect(api.calls.where((c) => c == 'enterQuickFill'), hasLength(1));
+    });
+
+    test('kip açıkken kasa kilitlenince kip kapanır', () async {
+      await hotkey();
+      container.read(vaultControllerProvider.notifier).lock();
+      await pumpEventQueue();
+      expect(container.read(quickFillControllerProvider), isA<QuickFillIdle>());
+      expect(api.calls.last, 'exitQuickFill');
+    });
+
+    test('odak başka programa geçince kip kapanır', () async {
+      await hotkey();
+      bridge.onQuickFillFocusLost();
+      await pumpEventQueue();
+      expect(container.read(quickFillControllerProvider), isA<QuickFillIdle>());
+    });
+
+    test('doldurma önce seçimi hatırlar, sonra yazar', () async {
+      await hotkey();
+      final steam = item('Steam');
+      await container
+          .read(quickFillControllerProvider.notifier)
+          .fill(steam, QuickFillAction.both);
+      final session =
+          (container.read(vaultControllerProvider) as VaultOpen).session;
+      expect(await choices.lastFor(session, 'steam.exe'), steam.id);
+      expect(api.typed.single.username, 'furkan');
+      expect(api.typed.single.steps, [
+        QuickFillStep.username,
+        QuickFillStep.tab,
+        QuickFillStep.password,
+      ]);
+      expect(container.read(quickFillControllerProvider), isA<QuickFillIdle>());
+    });
+
+    test('pencere değişirse hata gösterilir', () async {
+      api.typeResult = TypeResult.windowChanged;
+      await hotkey();
+      await container
+          .read(quickFillControllerProvider.notifier)
+          .fill(item('Steam'), QuickFillAction.both);
+      final state = container.read(quickFillControllerProvider);
+      expect(state, isA<QuickFillFailed>());
+      expect((state as QuickFillFailed).reason, TypeResult.windowChanged);
+      expect(api.calls.last, 'enterQuickFill');
+    });
+  });
+}

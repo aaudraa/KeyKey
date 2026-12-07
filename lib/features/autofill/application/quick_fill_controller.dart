@@ -1,0 +1,153 @@
+import 'dart:async';
+import 'dart:typed_data';
+
+import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:keykey/core/platform/desktop_bridge.dart';
+import 'package:keykey/core/platform/desktop_settings.dart';
+import 'package:keykey/core/platform/platform_api.g.dart';
+import 'package:keykey/features/autofill/data/quick_fill_choices.dart';
+import 'package:keykey/features/autofill/domain/quick_fill_target.dart';
+import 'package:keykey/features/lock/application/vault_controller.dart';
+import 'package:keykey/features/vault/data/login_content.dart';
+import 'package:keykey/features/vault/data/login_repository.dart';
+
+/// Seçim penceresindeki eylemler: Enter, Alt+U, Alt+P, Alt+K.
+enum QuickFillAction { both, username, password, otp }
+
+sealed class QuickFillState {
+  const new();
+}
+
+final class QuickFillIdle extends QuickFillState {
+  const new();
+}
+
+/// Seçim penceresi açık.
+final class QuickFillActive extends QuickFillState {
+  const new(this.target);
+
+  final QuickFillTarget target;
+}
+
+/// Yazılamadı; pencere nedenini gösterir, Esc kapatır. Yeniden denemek
+/// için kısayola yeniden basılır (hedef yeniden yakalanır).
+final class QuickFillFailed extends QuickFillState {
+  const new(this.target, this.reason);
+
+  final QuickFillTarget target;
+  final TypeResult reason;
+}
+
+/// Yazılacak parçalar. Boş alan atlanır, araya Tab da girmez; KeyKey
+/// hiçbir zaman Enter'a basmaz.
+List<QuickFillStep> stepsFor(LoginContent content, QuickFillAction action) {
+  final user = content.username.isNotEmpty;
+  final pass = content.password.isNotEmpty;
+  return switch (action) {
+    QuickFillAction.both => [
+      if (user) QuickFillStep.username,
+      if (user && pass) QuickFillStep.tab,
+      if (pass) QuickFillStep.password,
+    ],
+    QuickFillAction.username => [if (user) QuickFillStep.username],
+    QuickFillAction.password => [if (pass) QuickFillStep.password],
+    QuickFillAction.otp => [QuickFillStep.text],
+  };
+}
+
+final quickFillControllerProvider =
+    NotifierProvider<QuickFillController, QuickFillState>(
+      QuickFillController.new,
+    );
+
+/// Kısayolla doldurmanın akışı. Tasarım: `resources/docs/
+/// masaustu-doldurma.md`, "Seçim penceresi" ve "Yazma".
+final class QuickFillController extends Notifier<QuickFillState> {
+  @override
+  QuickFillState build() {
+    final bridge = ref.watch(desktopBridgeProvider);
+    if (bridge == null) return const QuickFillIdle();
+    final subscriptions = [
+      bridge.hotkeys.listen(_onHotkey),
+      bridge.focusLost.listen((_) => unawaited(cancel())),
+    ];
+    ref
+      ..onDispose(() {
+        for (final s in subscriptions) {
+          unawaited(s.cancel());
+        }
+      })
+      ..listen(vaultControllerProvider, (previous, next) {
+        if (previous is VaultOpen && next is! VaultOpen) unawaited(cancel());
+      });
+    return const QuickFillIdle();
+  }
+
+  DesktopApi? get _api => ref.read(desktopBridgeProvider)?.api;
+
+  void _onHotkey(QuickFillTarget target) {
+    if (state is! QuickFillIdle) return;
+    state = QuickFillActive(target);
+    unawaited(_api?.enterQuickFill());
+  }
+
+  /// Esc, pencerenin dışına tıklama ya da kilit: hiçbir şey yazılmaz.
+  Future<void> cancel() async {
+    if (state is QuickFillIdle) return;
+    state = const QuickFillIdle();
+    await _api?.exitQuickFill();
+  }
+
+  /// [otpCode] yalnızca [QuickFillAction.otp] için.
+  Future<void> fill(
+    LoginItem item,
+    QuickFillAction action, {
+    String otpCode = '',
+  }) async {
+    final current = state;
+    final api = _api;
+    if (current is! QuickFillActive || api == null) return;
+    final steps = stepsFor(item.content, action);
+    if (steps.isEmpty) return;
+    final vault = ref.read(vaultControllerProvider);
+    final choices = ref.read(quickFillChoicesProvider);
+    if (vault is VaultOpen && choices != null) {
+      await choices.remember(vault.session, current.target.choiceKey, item.id);
+    }
+    final speed =
+        ref.read(desktopSettingsProvider).value?.typingSpeed ??
+        TypingSpeed.fast;
+    final result = await api.type(
+      TypeRequest(
+        steps: steps,
+        username: item.content.username,
+        password: item.content.password,
+        text: otpCode,
+        charDelayMillis: speed.charDelay.inMilliseconds,
+      ),
+    );
+    if (result == TypeResult.ok) {
+      state = const QuickFillIdle();
+      return;
+    }
+    state = QuickFillFailed(current.target, result);
+    await api.enterQuickFill();
+  }
+
+  /// Bu hedefte son seçilen kayıt. Kasada artık olmayan kimlik depodan
+  /// düşer.
+  Future<Uint8List?> lastChoice(
+    QuickFillTarget target,
+    Iterable<LoginItem> items,
+  ) async {
+    final vault = ref.read(vaultControllerProvider);
+    final choices = ref.read(quickFillChoicesProvider);
+    if (vault is! VaultOpen || choices == null) return null;
+    final id = await choices.lastFor(vault.session, target.choiceKey);
+    if (id == null) return null;
+    if (items.any((item) => listEquals(item.id, id))) return id;
+    await choices.forgetLogin(vault.session, id);
+    return null;
+  }
+}

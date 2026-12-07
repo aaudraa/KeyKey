@@ -7,7 +7,9 @@ import 'package:keykey/app/ui/kk_ambient.dart';
 import 'package:keykey/app/ui/kk_motion.dart';
 import 'package:keykey/app/ui/kk_snack.dart';
 import 'package:keykey/app/ui/window_frame_sync.dart';
+import 'package:keykey/core/platform/desktop_bridge.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
+import 'package:keykey/features/autofill/presentation/quick_fill_overlay.dart';
 import 'package:keykey/features/backup/application/auto_backup_controller.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/lock/presentation/auto_lock_scope.dart';
@@ -40,10 +42,14 @@ class KeyKeyApp extends ConsumerWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: ref.watch(routerProvider),
       builder: (context, child) {
-        final app = KkAmbient(
+        var app = KkAmbient(
           enabled: ref.watch(ambientMotionProvider),
           child: AutoLockScope(child: child ?? const SizedBox.shrink()),
-        );
+        ) as Widget;
+        // Kısayolla doldurmanın seçim ekranı (Windows).
+        if (ref.watch(desktopBridgeProvider) != null) {
+          app = QuickFillOverlay(child: app);
+        }
         // Klavye kısayolları yalnızca masaüstünde.
         return ref.watch(platformCapabilitiesProvider).wideLayout
             ? WindowFrameSync(child: DesktopShortcuts(child: app))
