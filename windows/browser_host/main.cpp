@@ -92,8 +92,7 @@ bool ReadFrame(Read read, std::vector<BYTE>& frame) {
 
 // Karşıdaki sunucu bu programın yanındaki keykey.exe mi (başka bir
 // programın aynı adla açtığı boru değil).
-bool ServerIsKeyKey(HANDLE pipe) {
-  ULONG server = 0;
+bool ServerIsKeyKey(HANDLE pipe, ULONG& server) {
   if (!::GetNamedPipeServerProcessId(pipe, &server)) return false;
   const std::wstring directory = keykey::ModuleDirectory();
   return !directory.empty() &&
@@ -128,7 +127,8 @@ int wmain() {
   }
   HANDLE pipe = OpenPipe();
   if (pipe == INVALID_HANDLE_VALUE) return 2;
-  if (!ServerIsKeyKey(pipe)) {
+  ULONG server = 0;
+  if (!ServerIsKeyKey(pipe, server)) {
     ::CloseHandle(pipe);
     return 3;
   }
@@ -139,10 +139,15 @@ int wmain() {
   std::thread to_keykey([&] {
     std::vector<BYTE> frame;
     while (ReadFrame([&](void* b, DWORD n) { return ReadAll(input, b, n); },
-                     frame) &&
-           PipeIo(pipe, true, frame.data(),
-                  static_cast<DWORD>(frame.size()))) {
+                     frame)) {
+      // Zen bu süreci başlattığı için öne geçme hakkını KeyKey'e
+      // devredebilir: "Başka bir kayıt seç" ve kilit penceresi Zen'in
+      // önüne çıkar. Hak, sonraki kullanıcı girdisine kadar geçerli.
+      ::AllowSetForegroundWindow(server);
+      const bool sent =
+          PipeIo(pipe, true, frame.data(), static_cast<DWORD>(frame.size()));
       ::SecureZeroMemory(frame.data(), frame.size());
+      if (!sent) break;
     }
     ::SecureZeroMemory(frame.data(), frame.size());
     ::SetEvent(finished);

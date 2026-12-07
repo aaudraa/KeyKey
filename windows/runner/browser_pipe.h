@@ -31,6 +31,7 @@ class BrowserPipeServer : public BrowserApi {
   ErrorOr<bool> Start() override;
   std::optional<FlutterError> Send(int64_t connection,
                                    const std::string& message) override;
+  ErrorOr<bool> IsForeground(int64_t connection) override;
 
   // Üst düzey pencerenin iletileri: iş parçacıklarından gelen olaylar
   // Flutter'ın iş parçacığında Dart'a verilir.
@@ -42,6 +43,8 @@ class BrowserPipeServer : public BrowserApi {
   struct Connection {
     int64_t id = 0;
     HANDLE pipe = INVALID_HANDLE_VALUE;
+    // Köprüyü başlatan tarayıcı süreci (Zen'in ana süreci).
+    DWORD browser = 0;
     std::mutex write_mutex;
   };
 
@@ -55,7 +58,7 @@ class BrowserPipeServer : public BrowserApi {
   bool RegisterHost();
   void Listen();
   void Serve(std::shared_ptr<Connection> connection);
-  bool ClientAllowed(HANDLE pipe) const;
+  bool ClientAllowed(HANDLE pipe, DWORD& browser) const;
   void Post(Event event);
 
   HWND window_;

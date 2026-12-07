@@ -3266,6 +3266,28 @@ class BrowserApi {
       isNullValid: true,
     );
   }
+
+  /// Öndeki pencere [connection]'ın köprüsünü başlatan tarayıcının mı.
+  /// Listeden gelen doldurma isteği ancak öyleyse parolayı alır.
+  Future<bool> isForeground(int connection) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.keykey.BrowserApi.isForeground$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[connection],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as bool;
+  }
 }
 
 abstract class BrowserEventsApi {

@@ -5,15 +5,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:keykey/app/ui/kk_section.dart';
 import 'package:keykey/app/ui/kk_snack.dart';
 import 'package:keykey/app/ui/kk_switch.dart';
+import 'package:keykey/app/web_page.dart';
 import 'package:keykey/core/platform/desktop_bridge.dart';
 import 'package:keykey/core/platform/desktop_settings.dart';
 import 'package:keykey/core/platform/desktop_sync.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
+import 'package:keykey/features/autofill/application/browser_bridge.dart';
 import 'package:keykey/features/autofill/presentation/hotkey_record_dialog.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
 
 /// Ayarlar → Otomatik doldurma (Windows): kısayolla doldurma, kısayol,
-/// bildirim alanı, başlangıç ve yazma hızı. Tasarım:
+/// bildirim alanı, başlangıç, Zen eklentisi ve yazma hızı. Tasarım:
 /// `resources/docs/masaustu-doldurma.md`, "Ayarlar → Otomatik doldurma
 /// (Windows)".
 class DesktopQuickFillSection extends ConsumerWidget {
@@ -56,6 +58,7 @@ class DesktopQuickFillSection extends ConsumerWidget {
     final settings = ref.watch(desktopSettingsProvider).value;
     final registered = ref.watch(desktopSyncProvider);
     final ready = settings != null;
+    final browser = ref.watch(browserBridgeProvider);
     return KkSection(
       title: l10n.settingsGroupAutofill,
       children: [
@@ -111,6 +114,34 @@ class DesktopQuickFillSection extends ConsumerWidget {
                 : (value) => unawaited(
                     _change(ref, (s) => s.copyWith(runAtStartup: value)),
                   ),
+          ),
+        // Kurulum dosyası sürümünde: eklentinin durumu ve kurulumu.
+        if (browser.available)
+          ListTile(
+            leading: const KkIconBox(icon: Icons.extension_rounded),
+            title: Text(l10n.zenExtension),
+            subtitle: KkRowSubtitle(
+              browser.connected
+                  ? l10n.zenExtensionConnected(browser.extensionVersion ?? '?')
+                  : l10n.zenExtensionNotConnected,
+            ),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                KkInfoButton(
+                  title: l10n.zenExtension,
+                  info: l10n.zenExtensionHelp,
+                ),
+                const Icon(Icons.open_in_new_rounded),
+              ],
+            ),
+            onTap: () => unawaited(
+              openWebPage(
+                context,
+                ref,
+                Uri.parse('$keyKeyRepository/releases/latest'),
+              ),
+            ),
           ),
         KkSwitchTile(
           infoTitle: l10n.desktopSlowTyping,

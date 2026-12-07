@@ -198,11 +198,12 @@ bool BrowserPipeServer::RegisterHost() {
          ERROR_SUCCESS;
 }
 
-bool BrowserPipeServer::ClientAllowed(HANDLE pipe) const {
+bool BrowserPipeServer::ClientAllowed(HANDLE pipe, DWORD& browser) const {
   ULONG client = 0;
   if (!::GetNamedPipeClientProcessId(pipe, &client)) return false;
   if (!SamePath(ProcessImagePath(client), directory_ + kHostExe)) return false;
   const DWORD parent_id = ParentProcessId(client);
+  browser = parent_id;
 #ifdef _DEBUG
   // Windows entegrasyon testi köprüyü KeyKey'in içinden başlatır.
   if (parent_id == ::GetCurrentProcessId()) return true;
@@ -259,13 +260,15 @@ void BrowserPipeServer::Listen() {
       }
     }
     ::CloseHandle(overlapped.hEvent);
-    if (!connected || !ClientAllowed(pipe)) {
+    DWORD browser = 0;
+    if (!connected || !ClientAllowed(pipe, browser)) {
       ::DisconnectNamedPipe(pipe);
       ::CloseHandle(pipe);
       continue;
     }
     auto connection = std::make_shared<Connection>();
     connection->pipe = pipe;
+    connection->browser = browser;
     {
       std::lock_guard<std::mutex> lock(mutex_);
       connection->id = next_id_++;
@@ -275,6 +278,21 @@ void BrowserPipeServer::Listen() {
     Post({connection->id, Event::Kind::kOpened, {}});
   }
   ::LocalFree(descriptor);
+}
+
+ErrorOr<bool> BrowserPipeServer::IsForeground(int64_t connection) {
+  DWORD browser = 0;
+  {
+    std::lock_guard<std::mutex> lock(mutex_);
+    const auto found = connections_.find(connection);
+    if (found == connections_.end()) return false;
+    browser = found->second->browser;
+  }
+  HWND foreground = ::GetForegroundWindow();
+  if (!foreground || browser == 0) return false;
+  DWORD owner = 0;
+  ::GetWindowThreadProcessId(foreground, &owner);
+  return owner == browser;
 }
 
 void BrowserPipeServer::Serve(std::shared_ptr<Connection> connection) {

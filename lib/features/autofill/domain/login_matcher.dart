@@ -127,6 +127,14 @@ Future<LoginMatches> matchLogins({
   return LoginMatches(matches: matches, signatureMismatches: mismatches);
 }
 
+/// Web hedefinde [item]'ın [host] ile eşleşme türü; eşleşmezse `null`.
+/// Windows'taki Zen eklentisi de bunu kullanır (aynı kurallar).
+LoginMatchKind? webMatchKind(
+  LoginItem item,
+  String host,
+  PublicSuffixList suffixes,
+) => _webMatch(item, host, suffixes.registrableDomain(host), suffixes);
+
 bool _onVerifiedSite(
   LoginItem item,
   Set<String> sites,

@@ -3292,6 +3292,11 @@ interface BrowserApi {
    * mesaj atılır.
    */
   fun send(connection: Long, message: String)
+  /**
+   * Öndeki pencere [connection]'ın köprüsünü başlatan tarayıcının mı.
+   * Listeden gelen doldurma isteği ancak öyleyse parolayı alır.
+   */
+  fun isForeground(connection: Long): Boolean
 
   companion object {
     /** The codec used by BrowserApi. */
@@ -3327,6 +3332,23 @@ interface BrowserApi {
             val wrapped: List<Any?> = try {
               api.send(connectionArg, messageArg)
               listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.keykey.BrowserApi.isForeground$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val connectionArg = args[0] as Long
+            val wrapped: List<Any?> = try {
+              listOf(api.isForeground(connectionArg))
             } catch (exception: Throwable) {
               PlatformApiPigeonUtils.wrapError(exception)
             }

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:keykey/app/ui/kk_section.dart';
+import 'package:keykey/app/ui/kk_sheet.dart';
 import 'package:keykey/app/ui/record_avatar.dart';
 import 'package:keykey/core/platform/desktop_settings.dart';
 import 'package:keykey/core/platform/platform_api.g.dart';
@@ -15,7 +16,9 @@ import 'package:keykey/features/authenticator/data/otp_repository.dart';
 import 'package:keykey/features/authenticator/presentation/otp_gate.dart';
 import 'package:keykey/features/autofill/application/autofill_matches.dart';
 import 'package:keykey/features/autofill/application/autofill_otp.dart';
+import 'package:keykey/features/autofill/application/browser_bridge.dart';
 import 'package:keykey/features/autofill/application/quick_fill_controller.dart';
+import 'package:keykey/features/autofill/domain/login_matcher.dart';
 import 'package:keykey/features/autofill/domain/quick_fill_ranking.dart';
 import 'package:keykey/features/autofill/domain/quick_fill_target.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
@@ -38,6 +41,8 @@ class QuickFillOverlay extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Zen eklentisinin köprüsü uygulama açık kaldıkça dinlesin.
+    ref.listen(browserBridgeProvider, (_, _) {});
     final state = ref.watch(quickFillControllerProvider);
     final open = ref.watch(vaultControllerProvider) is VaultOpen;
     if (state is QuickFillIdle || !open) return child;
@@ -117,6 +122,42 @@ class _PickerState extends ConsumerState<_Picker> {
   QuickFillController get _controller =>
       ref.read(quickFillControllerProvider.notifier);
 
+  /// Eklentiyle doldururken kayıt bu sitenin değilse ya da sayfa şifresizse
+  /// önce onay (güvenlik tasarımı, "Şüpheli durumlar"; tarayıcı eklentisi).
+  Future<void> _fill(
+    LoginItem item,
+    QuickFillAction action, {
+    String otpCode = '',
+  }) async {
+    final frame = widget.target.frame;
+    if (frame != null) {
+      final suffixes = ref.read(publicSuffixListProvider).value;
+      final foreign =
+          suffixes == null ||
+          webMatchKind(item, frame.origin.host, suffixes) == null;
+      if (foreign || !frame.origin.isSecure) {
+        final l10n = AppLocalizations.of(context);
+        final confirmed = await showKkConfirm(
+          context,
+          title: foreign
+              ? l10n.quickFillForeignTitle
+              : l10n.quickFillInsecureTitle,
+          message: [
+            if (foreign)
+              l10n.quickFillForeignBody(item.content.name, frame.origin.host),
+            if (!frame.origin.isSecure)
+              l10n.quickFillInsecureBody(frame.origin.host),
+          ].join('\n\n'),
+          confirmLabel: l10n.quickFillFillAnyway,
+          cancelLabel: l10n.quickFillCancel,
+          destructive: true,
+        );
+        if (!confirmed || !mounted) return;
+      }
+    }
+    await _controller.fill(item, action, otpCode: otpCode);
+  }
+
   /// Alt+K: ek onay açıksa ve bu oturumda verilmediyse önce kimlik onayı.
   Future<void> _fillOtp(LoginItem item, OtpItem otp) async {
     if (ref.read(otpCodesVisibleProvider) != true) {
@@ -127,7 +168,7 @@ class _PickerState extends ConsumerState<_Picker> {
       otp.content.parameters,
       ref.read(otpClockProvider)(),
     );
-    await _controller.fill(item, QuickFillAction.otp, otpCode: code);
+    await _fill(item, QuickFillAction.otp, otpCode: code);
   }
 
   KeyEventResult _onKey(
@@ -171,7 +212,7 @@ class _PickerState extends ConsumerState<_Picker> {
     };
     if (action == null) return KeyEventResult.ignored;
     final item = current();
-    if (item != null) unawaited(_controller.fill(item, action));
+    if (item != null) unawaited(_fill(item, action));
     return KeyEventResult.handled;
   }
 
@@ -228,7 +269,7 @@ class _PickerState extends ConsumerState<_Picker> {
           trailing: index == selected
               ? const Icon(Icons.keyboard_return_rounded)
               : null,
-          onTap: () => unawaited(_controller.fill(item, QuickFillAction.both)),
+          onTap: () => unawaited(_fill(item, QuickFillAction.both)),
         );
 
         final current = selected < 0 ? null : visible[selected];
@@ -248,12 +289,15 @@ class _PickerState extends ConsumerState<_Picker> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${target.exeName} · “${target.title}”',
+                  switch (target.frame) {
+                    final frame? => frame.origin.serialized,
+                    null => '${target.exeName} · “${target.title}”',
+                  },
                   style: theme.textTheme.bodySmall,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                if (target.isBrowser) ...[
+                if (target.isBrowser && target.frame == null) ...[
                   const SizedBox(height: 8),
                   Text(
                     l10n.quickFillGuessNote,
@@ -306,9 +350,8 @@ class _PickerState extends ConsumerState<_Picker> {
                     FilledButton(
                       onPressed: current == null
                           ? null
-                          : () => unawaited(
-                              _controller.fill(current, QuickFillAction.both),
-                            ),
+                          : () =>
+                                unawaited(_fill(current, QuickFillAction.both)),
                       // Enter odaklı kutuya göre yazar (stepsFor).
                       child: Text(switch (widget.target.field) {
                         QuickFillField.password =>
@@ -323,10 +366,7 @@ class _PickerState extends ConsumerState<_Picker> {
                           current == null || current.content.username.isEmpty
                           ? null
                           : () => unawaited(
-                              _controller.fill(
-                                current,
-                                QuickFillAction.username,
-                              ),
+                              _fill(current, QuickFillAction.username),
                             ),
                       child: Text('${l10n.quickFillUsername}  Alt+U'),
                     ),
@@ -335,10 +375,7 @@ class _PickerState extends ConsumerState<_Picker> {
                           current == null || current.content.password.isEmpty
                           ? null
                           : () => unawaited(
-                              _controller.fill(
-                                current,
-                                QuickFillAction.password,
-                              ),
+                              _fill(current, QuickFillAction.password),
                             ),
                       child: Text('${l10n.quickFillPassword}  Alt+P'),
                     ),

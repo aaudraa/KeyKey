@@ -6,7 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:keykey/core/platform/desktop_bridge.dart';
 import 'package:keykey/core/platform/desktop_settings.dart';
 import 'package:keykey/core/platform/platform_api.g.dart';
+import 'package:keykey/features/autofill/application/browser_bridge.dart';
 import 'package:keykey/features/autofill/data/quick_fill_choices.dart';
+import 'package:keykey/features/autofill/domain/browser_frame.dart';
 import 'package:keykey/features/autofill/domain/quick_fill_target.dart';
 import 'package:keykey/features/lock/application/quick_fill_grace.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
@@ -148,9 +150,48 @@ final class QuickFillController extends Notifier<QuickFillState> {
       state = const QuickFillIdle();
     }
     if (state is! QuickFillIdle) return;
-    _session++;
+    final session = ++_session;
+    // Zen eklentisi bağlıysa site ve kutu ondan öğrenilir.
+    if (_extensionBrowsers.contains(target.exeName) &&
+        ref.read(browserBridgeProvider).connected) {
+      unawaited(_openWithBrowserFocus(target, session));
+      return;
+    }
+    _open(target);
+  }
+
+  /// Eklentinin çalıştığı tarayıcılar (Zen, Firefox tabanı).
+  static const _extensionBrowsers = {'zen.exe', 'firefox.exe'};
+
+  Future<void> _openWithBrowserFocus(
+    QuickFillTarget target,
+    int session,
+  ) async {
+    final focus = await ref.read(browserBridgeProvider.notifier).focusedFrame();
+    if (session != _session || state is! QuickFillIdle) return;
+    _open(focus == null ? target : target.withFrame(focus.frame, focus.field));
+  }
+
+  void _open(QuickFillTarget target) {
     state = QuickFillActive(target);
     unawaited(_api?.enterQuickFill());
+  }
+
+  /// Eklentinin listesinden "Başka bir kayıt seç", "KeyKey ile doldur" ya
+  /// da "açmak için tıkla": seçim penceresi bu çerçeve için açılır.
+  void openForFrame(BrowserFrame frame, QuickFillField field) {
+    if (state is QuickFillActive || state is QuickFillArmed) return;
+    _armedTimer?.cancel();
+    _session++;
+    _open(QuickFillTarget.forFrame(frame, field));
+  }
+
+  /// Eklentinin listesinden doldurulan kayıt, o sitenin son seçimi olur.
+  Future<void> rememberWebChoice(WebOrigin origin, Uint8List itemId) async {
+    final vault = ref.read(vaultControllerProvider);
+    final choices = ref.read(quickFillChoicesProvider);
+    if (vault is! VaultOpen || choices == null) return;
+    await choices.remember(vault.session, webChoiceKey(origin), itemId);
   }
 
   /// Esc, pencerenin dışına tıklama ya da kilit: hiçbir şey yazılmaz.
@@ -204,7 +245,7 @@ final class QuickFillController extends Notifier<QuickFillState> {
       if (!stillCurrent()) return;
       // Kasa zaten açıksa süre ilk kısayol doldurmasından başlar.
       ref.read(quickFillGraceProvider.notifier).start();
-      if (!current.target.focusKnown) {
+      if (!current.target.focusKnown && current.target.frame == null) {
         _arm(QuickFillArmed(current.target, item, action, otpCode));
         return;
       }
@@ -267,6 +308,21 @@ final class QuickFillController extends Notifier<QuickFillState> {
     String otpCode,
     bool Function() stillCurrent,
   ) async {
+    if (current.target.frame case final frame?) {
+      // Eklentiyle: pencere kapanır, kutular sayfada doldurulur.
+      await api.exitQuickFill();
+      final result = await ref
+          .read(browserBridgeProvider.notifier)
+          .fill(frame, content, steps, text: otpCode);
+      if (!stillCurrent()) return;
+      if (result == TypeResult.ok) {
+        state = const QuickFillIdle();
+        return;
+      }
+      state = QuickFillFailed(current.target, result);
+      await api.enterQuickFill();
+      return;
+    }
     final speed =
         ref.read(desktopSettingsProvider).value?.typingSpeed ??
         TypingSpeed.fast;

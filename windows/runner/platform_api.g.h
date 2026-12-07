@@ -1913,6 +1913,9 @@ class BrowserApi {
   virtual std::optional<FlutterError> Send(
     int64_t connection,
     const std::string& message) = 0;
+  // Öndeki pencere [connection]'ın köprüsünü başlatan tarayıcının mı.
+  // Listeden gelen doldurma isteği ancak öyleyse parolayı alır.
+  virtual ErrorOr<bool> IsForeground(int64_t connection) = 0;
 
   // The codec used by BrowserApi.
   static const ::flutter::StandardMessageCodec& GetCodec();

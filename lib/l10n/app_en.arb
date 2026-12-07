@@ -3813,6 +3813,29 @@
   "quickFillPassword": "Password",
   "quickFillOtp": "2FA code",
   "quickFillClose": "Close",
+  "quickFillForeignTitle": "This item isn't for this site",
+  "quickFillForeignBody": "{name} doesn't list {host} among its websites. This could be a fake site; check the address bar. Fill anyway?",
+  "@quickFillForeignBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "quickFillInsecureTitle": "The connection isn't encrypted",
+  "quickFillInsecureBody": "{host} is open over an unencrypted connection (http); what you fill travels in the clear. Fill anyway?",
+  "@quickFillInsecureBody": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "quickFillFillAnyway": "Fill anyway",
+  "quickFillCancel": "Cancel",
   "quickFillArmed": "KeyKey can't see the sign-in field in this window. Click the field, then press {shortcut} again. Your choice waits for 1 minute.",
   "@quickFillArmed": {
     "placeholders": {
@@ -3837,6 +3860,17 @@
   "desktopRunAtStartup": "Start with Windows",
   "desktopRunAtStartupHelp": "KeyKey starts locked in the notification area, without a window.",
   "desktopSlowTyping": "Type slowly",
+  "zenExtension": "Zen extension",
+  "zenExtensionConnected": "Connected · version {version}",
+  "@zenExtensionConnected": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "zenExtensionNotConnected": "Not connected · tap to install",
+  "zenExtensionHelp": "Click a sign-in field in Zen and KeyKey suggests that site's items right below it; click one to fill. The list only shows items whose website matches, and the password goes only to the page you clicked, only for the item you picked.\n\nTo install, tap this row: KeyKey's latest GitHub release opens. Click the keykey-zen-….xpi file there in Zen and choose \"Add\". The extension connects by itself while KeyKey is open.",
   "desktopSlowTypingHelp": "Waits briefly between letters. For programs that drop letters.",
   "desktopQuickFillNote": "If the shortcut clashes with another program's own shortcut, KeyKey's wins; change it if that happens.",
   "hotkeyRecordTitle": "Change shortcut",

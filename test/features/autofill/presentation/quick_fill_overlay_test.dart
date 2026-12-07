@@ -1,13 +1,17 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:keykey/core/platform/browser_link.dart';
 import 'package:keykey/core/platform/desktop_bridge.dart';
 import 'package:keykey/core/platform/platform_api.g.dart';
 import 'package:keykey/features/authenticator/application/otp_generator.dart';
 import 'package:keykey/features/authenticator/data/otp_content.dart';
 import 'package:keykey/features/authenticator/data/otp_parameters.dart';
+import 'package:keykey/features/autofill/application/autofill_matches.dart';
+import 'package:keykey/features/autofill/domain/public_suffix_list.dart';
 import 'package:keykey/features/autofill/presentation/quick_fill_overlay.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/settings/data/app_settings.dart';
@@ -15,6 +19,7 @@ import 'package:keykey/features/vault/data/login_content.dart';
 import 'package:keykey/features/vault/data/login_repository.dart';
 import 'package:sodium/sodium_sumo.dart';
 
+import '../../../support/fake_browser_api.dart';
 import '../../../support/fake_desktop_api.dart';
 import '../../../support/fake_vault_service.dart';
 
@@ -234,5 +239,131 @@ void main() {
   ) async {
     await open(tester, status: VaultOpen(service.newSession()));
     expect(api.calls, containsAll(['setTrayTexts', 'registerHotkey(6,76)']));
+  });
+
+  group('Zen eklentisiyle', () {
+    late PublicSuffixList psl;
+    late FakeBrowserApi browser;
+    late BrowserLink link;
+
+    setUpAll(() {
+      psl = PublicSuffixList.parse(
+        File(publicSuffixListPath).readAsStringSync(),
+      );
+    });
+
+    /// "Başka bir kayıt seç": seçim penceresi github.com için açılır.
+    Future<void> openForSite(WidgetTester tester, String origin) async {
+      browser = FakeBrowserApi();
+      link = BrowserLink(browser, listen: false);
+      await pumpKeyKey(
+        tester,
+        status: VaultOpen(service.newSession()),
+        service: service,
+        clock: () => now,
+        logins: FakeLoginRepository(
+          items: [
+            FakeLoginRepository.item(
+              const LoginContent(
+                name: 'GitHub',
+                username: 'furkan',
+                password: 'parola-GitHub',
+                urls: ['https://github.com'],
+              ),
+              id: 1,
+            ),
+            item(2, 'Steam', username: 'steamci'),
+          ],
+        ),
+        extraOverrides: [
+          desktopBridgeProvider.overrideWithValue(bridge),
+          browserLinkProvider.overrideWithValue(link),
+          publicSuffixListProvider.overrideWith((ref) => psl),
+        ],
+      );
+      link
+        ..onConnection(1, true)
+        ..onMessage(
+          1,
+          jsonEncode({
+            'v': 1,
+            'type': 'choose',
+            'origin': origin,
+            'tabId': 3,
+            'frameId': 0,
+            'field': 'usernameAndPassword',
+          }),
+        );
+      await tester.pumpAndSettle();
+    }
+
+    Future<Map<String, Object?>?> answerFill(WidgetTester tester) async {
+      await tester.pumpAndSettle();
+      final fillNow = browser.sent
+          .map((s) => s.$2)
+          .where((m) => m['type'] == 'fillNow')
+          .lastOrNull;
+      if (fillNow != null) {
+        link.onMessage(
+          1,
+          jsonEncode({
+            'v': 1,
+            'id': fillNow['id'],
+            'type': 'filled',
+            'result': 'ok',
+          }),
+        );
+        await tester.pumpAndSettle();
+      }
+      return fillNow;
+    }
+
+    testWidgets('başlıkta site, tahmin uyarısı yok, eşleşen kayıt doğrudan', (
+      tester,
+    ) async {
+      await openForSite(tester, 'https://github.com');
+      expect(find.text('Doldur: github.com'), findsOneWidget);
+      expect(find.text('https://github.com'), findsOneWidget);
+      expect(find.textContaining('adres çubuğuna'), findsNothing);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      final fillNow = await answerFill(tester);
+      expect(fillNow?['password'], 'parola-GitHub');
+      expect(api.typed, isEmpty);
+    });
+
+    testWidgets('bu siteye ait olmayan kayıt önce uyarı ve onay ister', (
+      tester,
+    ) async {
+      await openForSite(tester, 'https://github.com');
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(quickFillPanelKey),
+          matching: find.byType(EditableText),
+        ),
+        'steam',
+      );
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(find.text('Bu kayıt bu siteye ait değil'), findsOneWidget);
+      await tester.tap(find.text('Vazgeç'));
+      expect(await answerFill(tester), isNull);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Yine de doldur'));
+      final fillNow = await answerFill(tester);
+      expect(fillNow?['password'], 'parola-Steam');
+    });
+
+    testWidgets('şifresiz sayfada eşleşen kayıt için de onay', (tester) async {
+      await openForSite(tester, 'http://github.com');
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(find.text('Bağlantı şifresiz'), findsOneWidget);
+      expect(find.text('Bu kayıt bu siteye ait değil'), findsNothing);
+      await tester.tap(find.text('Vazgeç'));
+      expect(await answerFill(tester), isNull);
+    });
   });
 }

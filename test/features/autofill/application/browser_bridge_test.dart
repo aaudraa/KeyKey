@@ -1,0 +1,410 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:keykey/core/platform/browser_link.dart';
+import 'package:keykey/core/platform/desktop_bridge.dart';
+import 'package:keykey/core/platform/platform_api.g.dart';
+import 'package:keykey/core/storage/vault_database.dart';
+import 'package:keykey/core/storage/vault_store.dart';
+import 'package:keykey/features/autofill/application/autofill_matches.dart';
+import 'package:keykey/features/autofill/application/browser_bridge.dart';
+import 'package:keykey/features/autofill/application/quick_fill_controller.dart';
+import 'package:keykey/features/autofill/data/quick_fill_choices.dart';
+import 'package:keykey/features/autofill/domain/public_suffix_list.dart';
+import 'package:keykey/features/lock/application/lock_clock.dart';
+import 'package:keykey/features/lock/application/vault_controller.dart';
+import 'package:keykey/features/vault/application/logins_controller.dart';
+import 'package:keykey/features/vault/data/login_content.dart';
+import 'package:keykey/features/vault/data/login_repository.dart';
+import 'package:sodium/sodium_sumo.dart';
+
+import '../../../support/fake_browser_api.dart';
+import '../../../support/fake_desktop_api.dart';
+import '../../../support/fake_vault_service.dart';
+
+/// Zen eklentisinin Dart tarafı. Tasarım: resources/docs/
+/// tarayici-eklentisi.md, "Akış" ve "Öneri listesi".
+LoginItem login(String name, List<String> urls, {String username = 'furkan'}) =>
+    LoginItem(
+      id: Uint8List.fromList(name.codeUnits),
+      content: LoginContent(
+        name: name,
+        username: username,
+        password: 'parola-$name',
+        urls: urls,
+      ),
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+    );
+
+void main() {
+  late SodiumSumo sodium;
+  late PublicSuffixList psl;
+  late FakeVaultService service;
+  late FakeBrowserApi api;
+  late BrowserLink link;
+  late FakeDesktopApi desktop;
+  late FakeLockClock clock;
+  late ProviderContainer container;
+
+  setUpAll(() async {
+    sodium = await SodiumSumoInit.init();
+    psl = PublicSuffixList.parse(File(publicSuffixListPath).readAsStringSync());
+  });
+
+  setUp(() async {
+    service = FakeVaultService(sodium);
+    api = FakeBrowserApi();
+    link = BrowserLink(api, listen: false);
+    desktop = FakeDesktopApi();
+    clock = FakeLockClock();
+    final database = VaultDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
+    container = ProviderContainer(
+      overrides: [
+        vaultServiceProvider.overrideWithValue(service),
+        initialVaultStatusProvider.overrideWithValue(
+          VaultOpen(service.newSession()),
+        ),
+        loginRepositoryFactoryProvider.overrideWithValue(
+          (_) => FakeLoginRepository(
+            items: [
+              login('GitHub', ['https://github.com/login']),
+              login('GitHub iş', ['github.com'], username: 'furkan-is'),
+              login('Steam', ['https://store.steampowered.com']),
+            ],
+          ),
+        ),
+        publicSuffixListProvider.overrideWith((ref) => psl),
+        browserLinkProvider.overrideWithValue(link),
+        desktopBridgeProvider.overrideWithValue(
+          DesktopBridge(desktop, listen: false),
+        ),
+        quickFillChoicesProvider.overrideWithValue(
+          QuickFillChoices(VaultStore(database), sodium),
+        ),
+        lockClockProvider.overrideWithValue(clock),
+      ],
+    );
+    addTearDown(container.dispose);
+    container
+      ..listen(browserBridgeProvider, (_, _) {})
+      ..listen(quickFillControllerProvider, (_, _) {})
+      ..listen(loginsControllerProvider, (_, _) {});
+    link.onConnection(1, true);
+    await pumpEventQueue();
+    api.sent.clear();
+  });
+
+  Future<Map<String, Object?>> ask(Map<String, Object?> message) async {
+    api.sent.clear();
+    link.onMessage(1, jsonEncode({'v': 1, ...message}));
+    await pumpEventQueue();
+    return api.sent.last.$2;
+  }
+
+  Map<String, Object?> suggest(String origin) => {
+    'id': 7,
+    'type': 'suggest',
+    'origin': origin,
+    'field': 'usernameAndPassword',
+    'tabId': 3,
+    'frameId': 0,
+  };
+
+  test('bağlanınca köprü başlar ve kasanın durumu gönderilir', () async {
+    expect(api.started, isTrue);
+    link.onConnection(2, true);
+    await pumpEventQueue();
+    expect(api.sent.single.$1, 2);
+    expect(api.sent.single.$2, {'v': 1, 'type': 'vault', 'state': 'open'});
+    expect(container.read(browserBridgeProvider).connections, {1, 2});
+  });
+
+  test('öneri: yalnızca adresi eşleşen kayıtlar, parola yok', () async {
+    final reply = await ask(suggest('https://github.com'));
+    expect(reply['type'], 'suggestions');
+    expect(reply['id'], 7);
+    expect(reply['state'], 'open');
+    final items = (reply['items']! as List).cast<Map<String, Object?>>();
+    expect(items.map((i) => i['name']), ['GitHub', 'GitHub iş']);
+    expect(items.first['username'], 'furkan');
+    expect(jsonEncode(reply), isNot(contains('parola')));
+    expect(items.first['token'], isA<String>());
+  });
+
+  test('alt alan adı aynı siteyle eşleşir, benzer ad eşleşmez', () async {
+    var reply = await ask(suggest('https://gist.github.com'));
+    expect(reply['items']! as List, hasLength(2));
+    reply = await ask(suggest('https://github.com.sahte.example'));
+    expect(reply['items'], isEmpty);
+  });
+
+  test('kasa kilitliyken yalnızca "locked", kayıt adı yok', () async {
+    container.read(vaultControllerProvider.notifier).lock();
+    await pumpEventQueue();
+    final reply = await ask(suggest('https://github.com'));
+    expect(reply, {'v': 1, 'id': 7, 'type': 'suggestions', 'state': 'locked'});
+  });
+
+  test('şifresiz sayfada öneri yok', () async {
+    final reply = await ask(suggest('http://github.com'));
+    expect(reply['state'], 'insecure');
+    expect(reply.containsKey('items'), isFalse);
+  });
+
+  test('listeden tıklanan kayıt yalnızca o çerçeveye doldurulur', () async {
+    final reply = await ask(suggest('https://github.com'));
+    final token =
+        ((reply['items']! as List).first as Map<String, Object?>)['token'];
+    final fillNow = await ask({
+      'id': 8,
+      'type': 'fill',
+      'token': token,
+      'origin': 'https://github.com',
+      'tabId': 3,
+      'frameId': 0,
+    });
+    expect(fillNow['type'], 'fillNow');
+    expect(fillNow['tabId'], 3);
+    expect(fillNow['frameId'], 0);
+    expect(fillNow['origin'], 'https://github.com');
+    expect(fillNow['username'], 'furkan');
+    expect(fillNow['password'], 'parola-GitHub');
+  });
+
+  test(
+    'anahtar başka kökende, ikinci kez ya da süresi geçince geçmez',
+    () async {
+      Future<String> token() async {
+        final reply = await ask(suggest('https://github.com'));
+        return ((reply['items']! as List).first
+                as Map<String, Object?>)['token']!
+            as String;
+      }
+
+      Future<bool> fills(String t, String origin) async {
+        api.sent.clear();
+        link.onMessage(
+          1,
+          jsonEncode({
+            'v': 1,
+            'type': 'fill',
+            'token': t,
+            'origin': origin,
+            'tabId': 3,
+            'frameId': 0,
+          }),
+        );
+        await pumpEventQueue();
+        return api.sent.any((s) => s.$2['type'] == 'fillNow');
+      }
+
+      expect(await fills(await token(), 'https://sahte.example'), isFalse);
+      final once = await token();
+      unawaited(fills(once, 'https://github.com'));
+      await pumpEventQueue();
+      expect(await fills(once, 'https://github.com'), isFalse);
+      final old = await token();
+      clock.advance(const Duration(minutes: 2, seconds: 1));
+      expect(await fills(old, 'https://github.com'), isFalse);
+    },
+  );
+
+  test('Zen önde değilse listeden gelen istek doldurulmaz', () async {
+    final reply = await ask(suggest('https://github.com'));
+    final token =
+        ((reply['items']! as List).first as Map<String, Object?>)['token'];
+    api
+      ..foreground = false
+      ..sent.clear();
+    link.onMessage(
+      1,
+      jsonEncode({
+        'v': 1,
+        'type': 'fill',
+        'token': token,
+        'origin': 'https://github.com',
+        'tabId': 3,
+        'frameId': 0,
+      }),
+    );
+    await pumpEventQueue();
+    expect(api.sent, isEmpty);
+  });
+
+  test('kilitlenince anahtarlar silinir', () async {
+    final reply = await ask(suggest('https://github.com'));
+    final token =
+        ((reply['items']! as List).first as Map<String, Object?>)['token'];
+    container.read(vaultControllerProvider.notifier).lock();
+    await pumpEventQueue();
+    expect(api.sent.last.$2, {'v': 1, 'type': 'vault', 'state': 'locked'});
+    api.sent.clear();
+    link.onMessage(
+      1,
+      jsonEncode({
+        'v': 1,
+        'type': 'fill',
+        'token': token,
+        'origin': 'https://github.com',
+        'tabId': 3,
+        'frameId': 0,
+      }),
+    );
+    await pumpEventQueue();
+    expect(api.sent, isEmpty);
+  });
+
+  test('"Başka bir kayıt seç" seçim penceresini bu site için açar', () async {
+    link.onMessage(
+      1,
+      jsonEncode({
+        'v': 1,
+        'id': 9,
+        'type': 'choose',
+        'origin': 'https://github.com',
+        'tabId': 3,
+        'frameId': 0,
+        'field': 'password',
+      }),
+    );
+    await pumpEventQueue();
+    final state = container.read(quickFillControllerProvider);
+    expect(state, isA<QuickFillActive>());
+    final target = (state as QuickFillActive).target;
+    expect(target.frame?.origin.host, 'github.com');
+    expect(target.field, QuickFillField.password);
+    expect(desktop.calls, contains('enterQuickFill'));
+  });
+
+  test(
+    "kısayol Zen'deyken site eklentiden öğrenilir, doldurma eklentiyle",
+    () async {
+      container
+          .read(desktopBridgeProvider)!
+          .onHotkey(
+            QuickFillTargetInfo(
+              exeName: 'zen.exe',
+              title: 'GitHub — Zen Browser',
+              focusKnown: true,
+              field: QuickFillField.unknown,
+            ),
+          );
+      await pumpEventQueue();
+      final context = api.sent.last;
+      expect(context.$2['type'], 'context');
+      link.onMessage(
+        1,
+        jsonEncode({
+          'v': 1,
+          'id': context.$2['id'],
+          'type': 'context',
+          'found': true,
+          'origin': 'https://github.com',
+          'tabId': 4,
+          'frameId': 2,
+          'field': 'usernameOnly',
+        }),
+      );
+      await pumpEventQueue();
+      final state = container.read(quickFillControllerProvider);
+      final target = (state as QuickFillActive).target;
+      expect(target.frame?.tabId, 4);
+      expect(target.siteTitle, 'github.com');
+
+      final filled = container
+          .read(quickFillControllerProvider.notifier)
+          .fill(login('GitHub', ['github.com']), QuickFillAction.both);
+      await pumpEventQueue();
+      final fillNow = api.sent.last.$2;
+      expect(fillNow['type'], 'fillNow');
+      // Kademeli girişin ilk sayfası: yalnızca kullanıcı adı.
+      expect(fillNow['username'], 'furkan');
+      expect(fillNow.containsKey('password'), isFalse);
+      link.onMessage(
+        1,
+        jsonEncode({
+          'v': 1,
+          'id': fillNow['id'],
+          'type': 'filled',
+          'result': 'ok',
+        }),
+      );
+      await filled;
+      expect(container.read(quickFillControllerProvider), isA<QuickFillIdle>());
+      expect(desktop.typed, isEmpty);
+    },
+  );
+
+  test('eklenti köken değişti derse doldurulmadı denir', () async {
+    link.onMessage(
+      1,
+      jsonEncode({
+        'v': 1,
+        'id': 9,
+        'type': 'choose',
+        'origin': 'https://github.com',
+        'tabId': 3,
+        'frameId': 0,
+      }),
+    );
+    await pumpEventQueue();
+    final filled = container
+        .read(quickFillControllerProvider.notifier)
+        .fill(login('GitHub', ['github.com']), QuickFillAction.both);
+    await pumpEventQueue();
+    final fillNow = api.sent.last.$2;
+    link.onMessage(
+      1,
+      jsonEncode({
+        'v': 1,
+        'id': fillNow['id'],
+        'type': 'filled',
+        'result': 'originChanged',
+      }),
+    );
+    await filled;
+    expect(container.read(quickFillControllerProvider), isA<QuickFillFailed>());
+  });
+
+  test('eklenti yanıt vermezse kısayol bugünkü gibi açılır', () async {
+    container
+        .read(desktopBridgeProvider)!
+        .onHotkey(
+          QuickFillTargetInfo(
+            exeName: 'zen.exe',
+            title: 'GitHub — Zen Browser',
+            focusKnown: true,
+            field: QuickFillField.unknown,
+          ),
+        );
+    await Future<void>.delayed(const Duration(milliseconds: 450));
+    await pumpEventQueue();
+    final target =
+        (container.read(quickFillControllerProvider) as QuickFillActive).target;
+    expect(target.frame, isNull);
+    expect(target.siteTitle, 'GitHub');
+  });
+
+  test('bozuk ve bilinmeyen mesajlar yok sayılır', () async {
+    api.sent.clear();
+    for (final raw in [
+      'json değil',
+      '[]',
+      '{"v":2,"type":"suggest"}',
+      '{"v":1,"type":"bilinmeyen"}',
+      '{"v":1,"id":1,"type":"suggest","origin":"javascript:alert(1)"}',
+      '{"v":1,"type":"fill","token":"yok","origin":"https://github.com","tabId":1,"frameId":0}',
+    ]) {
+      link.onMessage(1, raw);
+    }
+    await pumpEventQueue();
+    expect(api.sent, isEmpty);
+  });
+}

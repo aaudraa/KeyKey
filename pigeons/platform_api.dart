@@ -730,6 +730,10 @@ abstract class BrowserApi {
   /// [connection] bağlantısına bir JSON mesajı gönderir; bağlantı yoksa
   /// mesaj atılır.
   void send(int connection, String message);
+
+  /// Öndeki pencere [connection]'ın köprüsünü başlatan tarayıcının mı.
+  /// Listeden gelen doldurma isteği ancak öyleyse parolayı alır.
+  bool isForeground(int connection);
 }
 
 @FlutterApi()
