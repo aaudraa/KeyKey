@@ -341,7 +341,7 @@ Proje sahibi (2026-12-07): eklenti şimdilik yalnızca Zen için, Chrome sonra; 
 - [x] Dart köprüsü: öneri, doldurma, seçim penceresi, kısayolda eklenti
 - [x] Eklenti: öneri listesi, doldurma, köken denetimi
 - [x] Ayarlar, kurulum, belgeler; uçtan uca deneme geçici profilli gerçek Zen'de (2026-12-08: bağlantı, öneri, köken reddi, doldurma)
-- [ ] Son inceleme
+- [x] Son inceleme (2026-12-08; bulgular düzeltildi: liste çerçevesi gölge kökte ve üst katmanda, tıklama tuzağı, ok tuşları, imza)
 - [ ] Eklentinin Mozilla imzası (proje sahibinin hesabı)
 - [ ] Proje sahibinin bilgisayarında deneme
 
