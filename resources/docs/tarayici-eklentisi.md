@@ -1,6 +1,6 @@
 # Zen eklentisi (Faz 8)
 
-Durum: tasarım (2026-12-07). Proje sahibi Faz 8'in yalnızca Zen için yapılmasını istedi ("zen için olsun şimdilik, ileride çıkarırız Chrome için"). Ardından önerilerin kısayolsuz, kutunun altında çıkmasını istedi ("kısayola basmayla değil de direkt öneri olarak sunsun"; "eklenti aktifse neden tuşa basıp dolduralım"): eklenti bağlıyken Zen'de kısayol gerekmez. İşi gece bana bıraktı; bu ikisi dışındaki kararlar benim, gerekçeleriyle yazılı. Proje sahibi sabah okuyup düzeltebilir. Takip: Faz 8 issue'su.
+Durum: yapıldı, proje sahibinin denemesini ve Mozilla imzasını bekliyor (tasarım 2026-12-07, kod 2026-12-08). Proje sahibi Faz 8'in yalnızca Zen için yapılmasını istedi ("zen için olsun şimdilik, ileride çıkarırız Chrome için"). Ardından önerilerin kısayolsuz, kutunun altında çıkmasını istedi ("kısayola basmayla değil de direkt öneri olarak sunsun"; "eklenti aktifse neden tuşa basıp dolduralım"): eklenti bağlıyken Zen'de kısayol gerekmez. İşi gece bana bıraktı; bu ikisi dışındaki kararlar benim, gerekçeleriyle yazılı. Proje sahibi sabah okuyup düzeltebilir. Takip: Faz 8 issue'su.
 
 ## Neden
 
@@ -80,29 +80,29 @@ Bedeli: bilgisayar kilitsiz bırakılırsa 15 dakika boyunca başına geçen bir
 
 ### Öneri listesi
 
-- **Ne zaman:** içerik betiği görünür bir parola kutusuna ya da formunda görünür parola kutusu olan bir yazı kutusuna (ya da `autocomplete="username"`, `type="email"` olan bir kutuya) odaklanınca, en çok 1 saniyede bir, eklentiye `öneri` sorusunu gönderir: çerçevenin kökeni ve kutu türü.
-- **KeyKey'in yanıtı:** kasa açıksa adresi eşleşen kayıtların listesi, her biri için yalnızca **geçici bir anahtar**, ad ve kullanıcı adı (parola yok). Kasa kilitliyse yalnızca `kilitli`. Eşleşme yoksa boş liste. Geçici anahtarlar o köken için üretilir, 2 dakika ya da kilit gelene kadar geçerlidir; kayıt kimliği dışarı çıkmaz. Yalnızca `https` kökenlere (ve `http://localhost`) öneri verilir.
-- **Çizim:** liste sayfanın DOM'una değil, eklentinin kendi sayfasını (`moz-extension://.../oneri.html`) yükleyen bir çerçeveye çizilir. Farklı kökenden olduğu için sayfanın betiği çerçevenin içini okuyamaz ve içine tıklama gönderemez. Liste, satırlar ve kullanıcı adları yalnızca o çerçevede durur; içerik betiği yalnızca çerçevenin yerini ayarlar.
+- **Ne zaman:** içerik betiği görünür bir parola kutusuna ya da formunda görünür parola kutusu olan bir yazı kutusuna (ya da `autocomplete="username"`, `type="email"` olan bir kutuya) odaklanınca, en çok 1 saniyede bir, eklentiye `suggest` sorusunu gönderir: çerçevenin kökeni ve kutu türü.
+- **KeyKey'in yanıtı:** kasa açıksa adresi eşleşen kayıtların listesi, her biri için yalnızca **geçici bir anahtar**, ad ve kullanıcı adı (parola yok). Kasa kilitliyse yalnızca `locked`. Eşleşme yoksa boş liste. Geçici anahtarlar o köken için üretilir, 2 dakika ya da kilit gelene kadar geçerlidir; kayıt kimliği dışarı çıkmaz. Yalnızca `https` kökenlere (ve `http://localhost`) öneri verilir.
+- **Çizim:** liste sayfanın DOM'una değil, eklentinin kendi sayfasını (`moz-extension://.../suggest.html`) yükleyen bir çerçeveye çizilir. Farklı kökenden olduğu için sayfanın betiği çerçevenin içini okuyamaz ve içine tıklama gönderemez. Liste, satırlar ve kullanıcı adları yalnızca o çerçevede durur; içerik betiği yalnızca çerçevenin yerini ayarlar.
 - **Tıklama tuzağına karşı:** çerçeve `opacity`, `visibility` ya da üstünde başka bir öğe yüzünden görünmüyorsa (sayfa onu saydamlaştırıp kullanıcıya başka bir şey tıklattırmaya çalışıyorsa) tıklama yok sayılır; listenin açılmasından sonraki ilk 300 ms'deki tıklamalar da sayılmaz. Tıklama yalnızca çerçevenin kendi `isTrusted` olayından gelir.
-- **Doldurma:** tıklanan satırın geçici anahtarı eklentiyle KeyKey'e `doldur` olarak gider. KeyKey anahtarı, kökeni ve kaydın hâlâ o kökenle eşleştiğini denetler; parolayı yalnızca o sekmenin o çerçevesine gönderir. Kalanı kısayol yolundaki gibidir (5. adım). Kayıt, Faz 7'deki gibi son seçim olarak hatırlanır.
-- **Başka bir kayıt:** "Başka bir kayıt seç" ve "KeyKey ile doldur" KeyKey'e `seç` isteği gönderir (köken, sekme ve çerçeve). KeyKey seçim penceresini kısayoldaki gibi açar ve hedefi bu çerçeve yapar; seçimden sonra [Akış](#akış)'ın 4. adımından devam edilir. Bu istek de yalnızca listedeki gerçek bir tıklamayla gider.
-- **Kilit:** "açmak için tıkla" KeyKey'e `aç` isteği gönderir; KeyKey penceresi öne gelir ve kilit ekranını gösterir (seçim penceresi açılmaz). Kilit açılınca KeyKey eklentiye `kasaAçıldı` bildirir; açık liste yeniden sorar.
+- **Doldurma:** tıklanan satırın geçici anahtarı eklentiyle KeyKey'e `fill` olarak gider. KeyKey anahtarı, kökeni ve kaydın hâlâ o kökenle eşleştiğini denetler; parolayı yalnızca o sekmenin o çerçevesine gönderir. Kalanı kısayol yolundaki gibidir (5. adım). Kayıt, Faz 7'deki gibi son seçim olarak hatırlanır.
+- **Başka bir kayıt:** "Başka bir kayıt seç" ve "KeyKey ile doldur" KeyKey'e `choose` isteği gönderir (köken, sekme ve çerçeve). KeyKey seçim penceresini kısayoldaki gibi açar ve hedefi bu çerçeve yapar; seçimden sonra [Akış](#akış)'ın 4. adımından devam edilir. Bu istek de yalnızca listedeki gerçek bir tıklamayla gider.
+- **Kilit:** "açmak için tıkla" da `choose` gönderir: seçim penceresi o site için açılır, kasa kilitli olduğu için önce kilit ekranı görünür, kilit açılınca seçim gelir (uygulamada ayrı bir `aç` isteği gerekmedi; tek yol daha az kod ve kullanıcı için aynı sonuç). Kilit açılınca ya da kapanınca KeyKey eklentiye `vault` bildirir; açık liste yeniden sorar.
 
 ### Parçalar
 
-- **Eklenti** (`extension/`): Manifest V3, `browser_specific_settings.gecko.id = keykey@aaudraa.github.io`. İzinler: `nativeMessaging`, `tabs` (yalnızca etkin sekmenin adresi için), içerik betiği `<all_urls>` ve `all_frames`. Uzak kod, `eval`, harici kaynak yok.
+- **Eklenti** (`extension/`): Manifest V3, `browser_specific_settings.gecko.id = keykey@aaudraa.github.io`. İzinler: yalnızca `nativeMessaging`; içerik betiği `<all_urls>` ve `all_frames`. `tabs` izni gerekmedi: etkin sekmenin kimliği izinsiz alınır, köken çerçevenin içerik betiğinden ve gönderenin adresinden gelir. Uzak kod, `eval`, harici kaynak yok. Dosyalar: `manifest.json`, `background.js` (KeyKey'le bağlantı, oturumlar), `content.js` (sayfadaki kutular), `fields.js` (kutu seçimi; `node --test` ile sınanır), `suggest.html/.js/.css` (liste), `_locales` (Türkçe, İngilizce).
 - **Yerel köprü** (`keykey-tarayici.exe`, `windows/` altında ayrı küçük bir C++ programı): Zen, eklentinin `runtime.connectNative` çağrısıyla bunu başlatır. Köprü standart giriş ve çıkıştaki mesajları KeyKey'in adlandırılmış borusuna aktarır, kendisi bir şey yorumlamaz.
 - **KeyKey** (`keykey.exe`): boru sunucusu. Boru adı oturuma özel (`\\.\pipe\keykey-tarayici-<oturum kimliği>`), erişim yalnızca aynı Windows kullanıcısına açık, uzaktan bağlantı kapalı (`PIPE_REJECT_REMOTE_CLIENTS`). KeyKey bağlanan sürecin dosya yolunun kendi kurulum klasöründeki `keykey-tarayici.exe` olduğunu denetler.
 - **Kayıt:** Zen eklentinin köprüsünü `HKCU\Software\Mozilla\NativeMessagingHosts\io.github.aaudraa.keykey` altındaki JSON dosyasından bulur. Dosyada `allowed_extensions` yalnızca KeyKey eklentisinin kimliğidir; başka bir eklenti köprüyü başlatamaz. Kurucu yazar, kaldırıcı siler; yönetici izni gerekmez.
 
 ### Akış
 
-1. Kısayola basılınca C++ öndeki pencerenin `zen.exe` (ya da `firefox.exe`) olduğunu görür ve bağlı bir eklenti varsa ona `bağlam` sorusunu gönderir (en çok 400 ms bekler).
+1. Kısayola basılınca C++ öndeki pencerenin `zen.exe` (ya da `firefox.exe`) olduğunu görür ve bağlı bir eklenti varsa ona `context` sorusunu gönderir (en çok 400 ms bekler).
 2. Eklenti odaktaki pencerenin etkin sekmesini bulur, sekmedeki çerçevelere sorar: odaklı bir giriş kutusu olan çerçeve kendi kökenini ve kutu türünü (`password`, `usernameOnly`, `usernameAndPassword`) verir. Yanıt: sekme kimliği, çerçeve kimliği, çerçevenin kökeni (`https://github.com`), kutu türü.
 3. Dart hedefi web hedefi yapar: öneriler `matchLogins`'in web kuralıyla (kayıt edilebilir alan adı, Public Suffix List) hesaplanır. Eşleştirme odaklı kutunun çerçevesinin kökeniyle yapılır (Android'deki "gömülü çerçeveler" kuralı).
-4. Kullanıcı kaydı seçer. Şüpheli durum yoksa (eşleşen kayıt, `https`) doğrudan, varsa uyarı ve onaydan sonra Dart `doldur` isteğini gönderir: sekme ve çerçeve kimliği, beklenen köken, adımlar, kullanıcı adı, parola.
-5. Eklenti isteği yalnızca o sekmenin o çerçevesine iletir. İçerik betiği `location.origin` beklenen kökenle aynı değilse hiçbir şey yapmaz ve `kökenDeğişti` döner. Aynıysa kutuları doldurur ve `input` ile `change` olaylarını gönderir. Yanıt: `tamam`, `kutuYok` ya da `kökenDeğişti`.
-6. `tamam` değilse Dart Faz 7'deki gibi nedeni gösterir; tuşla yazmaya kendiliğinden geçmez (köken değiştiyse geçmesi yanlış yere yazmak olur).
+4. Kullanıcı kaydı seçer. Şüpheli durum yoksa (eşleşen kayıt, `https`) doğrudan, varsa uyarı ve onaydan sonra Dart `fillNow` isteğini gönderir: sekme ve çerçeve kimliği, beklenen köken, adımlar, kullanıcı adı, parola.
+5. Eklenti isteği yalnızca o sekmenin o çerçevesine iletir. İçerik betiği `location.origin` beklenen kökenle aynı değilse hiçbir şey yapmaz ve `originChanged` döner. Aynıysa kutuları doldurur ve `input` ile `change` olaylarını gönderir. Yanıt: `ok`, `noField` ya da `originChanged`.
+6. `ok` değilse Dart Faz 7'deki gibi nedeni gösterir; tuşla yazmaya kendiliğinden geçmez (köken değiştiyse geçmesi yanlış yere yazmak olur).
 
 Bağlam sorusu yanıtsız kalırsa (eklenti yok, köprü kapalı) hedef bugünkü gibi pencere başlığından kurulur ve tuşla yazılır.
 
@@ -118,25 +118,43 @@ Adımlar Faz 7'deki gibi Enter, Alt+U ve Alt+P'den gelir.
 
 ### Mesajlar
 
-Uzunluk önekli JSON (Firefox'un yerel mesajlaşma biçimi), her mesajda `v: 1` ve `id`. Köprüden geçen mesajlar en çok 64 KB; büyükse bağlantı kapanır. Eklentinin KeyKey'e gönderebileceği istekler yalnızca `merhaba` (sürüm), `öneri` (köken ve kutu türü; yanıtta parola yok), `doldur` (geçici anahtar ve köken), `seç` ve `aç`'tır; KeyKey bilinmeyen mesajı yok sayar.
+Uzunluk önekli JSON (Firefox'un yerel mesajlaşma biçimi), her mesajda `v: 1`; yanıt bekleyenlerde `id`. Köprüden geçen mesajlar en çok 64 KB; büyükse bağlantı kapanır. Adlar koddaki gibi İngilizce:
+
+| Yön | Mesaj | İçerik |
+| --- | --- | --- |
+| Eklenti → KeyKey | `hello` | eklentinin sürümü (Ayarlar'da görünür) |
+| Eklenti → KeyKey | `suggest` | köken, sekme, çerçeve, kutu türü; yanıt `suggestions`: `state` (`open`, `locked`, `insecure`) ve `items` (anahtar, ad, kullanıcı adı; parola yok) |
+| Eklenti → KeyKey | `fill` | geçici anahtar, köken, sekme, çerçeve |
+| Eklenti → KeyKey | `choose` | köken, sekme, çerçeve, kutu türü: seçim penceresi |
+| KeyKey → Eklenti | `context` | kısayolda odaklı çerçeve sorusu; yanıt `found`, köken, sekme, çerçeve, kutu türü |
+| KeyKey → Eklenti | `fillNow` | sekme, çerçeve, beklenen köken, kullanıcı adı, parola ya da 2FA kodu (`text`); yanıt `filled`: `ok`, `noField`, `originChanged` |
+| KeyKey → Eklenti | `vault` | `open` ya da `locked` |
+
+KeyKey bilinmeyen ya da bozuk mesajı yok sayar. Listeden gelen `fill` ancak öndeki pencere o köprüyü başlatan tarayıcı sürecininse parolayı alır ([Güvenlik](#güvenlik)).
 
 ## Güvenlik
 
-- **Kimler bağlanabilir:** Köprüyü yalnızca KeyKey eklentisi başlatabilir (`allowed_extensions`); boruya yalnızca aynı kullanıcının süreçleri bağlanabilir ve KeyKey bağlananın kendi `keykey-tarayici.exe`'si olduğunu denetler. Aynı kullanıcının kötü amaçlı bir programı köprüyü kendisi başlatıp bağlanabilir; bu, o programın zaten klavyeyi dinleyebilmesi ve kasa dosyasını okuyabilmesiyle aynı sınırdır ([bilinen sınır 16](guvenlik-tasarimi.md#bilinen-sınırlar)). Böyle bir bağlantı `öneri` ile bir sitenin kayıt adlarını ve kullanıcı adlarını öğrenebilir, `doldur` ile de parolayı isteyebilir; bu yüzden KeyKey, `doldur`'dan sonra parolayı göndermeden önce Zen penceresinin önde olduğunu ve bağlantının Zen'in başlattığı köprüden geldiğini (köprünün üst süreci `zen.exe`) denetler. Aynı kullanıcının programına karşı bu tam bir koruma değildir; bilinen sınır 16 burada da geçerlidir.
+- **Kimler bağlanabilir:** Köprüyü yalnızca KeyKey eklentisi başlatabilir (`allowed_extensions`); boruya yalnızca aynı kullanıcının süreçleri bağlanabilir ve KeyKey bağlananın kendi `keykey-tarayici.exe`'si olduğunu denetler. Aynı kullanıcının kötü amaçlı bir programı köprüyü kendisi başlatıp bağlanabilir; bu, o programın zaten klavyeyi dinleyebilmesi ve kasa dosyasını okuyabilmesiyle aynı sınırdır ([bilinen sınır 16](guvenlik-tasarimi.md#bilinen-sınırlar)). Böyle bir bağlantı `suggest` ile bir sitenin kayıt adlarını ve kullanıcı adlarını öğrenebilir, `fill` ile de parolayı isteyebilir; bu yüzden KeyKey, `fill`'den sonra parolayı göndermeden önce öndeki pencerenin o köprüyü başlatan tarayıcı sürecine ait olduğunu (`GetForegroundWindow`) ve bağlantının Zen'in başlattığı köprüden geldiğini (köprünün üst süreci `zen.exe`) denetler. Aynı kullanıcının programına karşı bu tam bir koruma değildir; bilinen sınır 16 burada da geçerlidir.
 - **Web sayfaları:** İçerik betiği sayfaya mesaj kanalı açmaz (`window.postMessage` dinlemez), sayfanın değişkenlerine dokunmaz. Sayfanın betiği doldurulan değeri her zaman okuyabilir; bu her parola yöneticisinde ve elle yazmada da böyledir.
 - **Sekme değişimi:** Köken, öneri ya da kısayol anında ve doldurmadan hemen önce iki kez denetlenir.
 - **Öneri listesi:** kasa kilitliyken yalnızca "kilitli" yazar; adresi eşleşmeyen sitede açılmaz; `http` sayfalarda açılmaz.
-- **Bellekte:** C++ ve eklenti parolayı yalnızca mesajı iletirken tutar; C++ kopyaları `SecureZeroMemory` ile silinir. JavaScript dizgeleri silinemez; sekmenin çöp toplayıcısına kalır ([bilinen sınırlara](guvenlik-tasarimi.md#bilinen-sınırlar) eklenecek).
+- **Bellekte:** C++ ve eklenti parolayı yalnızca mesajı iletirken tutar; C++ kopyaları `SecureZeroMemory` ile silinir. JavaScript dizgeleri silinemez; sekmenin çöp toplayıcısına kalır ([bilinen sınır 21](guvenlik-tasarimi.md#bilinen-sınırlar)).
 - **İmza:** Eklenti Mozilla'nın listelenmeyen kanalında imzalanır; imzayı proje sahibinin Mozilla hesabı atar. İmzasız eklentiyi Zen kalıcı olarak kurmaz.
 
 ## Denemeler
 
-- Eklentinin kutu seçimi, öneri listesinin ne zaman açıldığı, tıklama tuzağı denetimi ve köken denetimi: `node --test` ile, bağımlılıksız küçük bir DOM taklidiyle.
+- Eklentinin kutu seçimi, öneri listesinin ne zaman açıldığı, tıklama tuzağı denetimi ve listenin satırları: `node --test extension/test/*.test.js`, bağımlılıksız küçük bir DOM taklidiyle (CI'da "Kod kalitesi"). Mozilla'nın denetimi: `web-ext lint`, uyarılar hata sayılır (yayın zincirinde).
+- Dart köprüsü (öneri, anahtarlar, köken, kilit, kısayol, öne gelme): `test/features/autofill/application/browser_bridge_test.dart`; seçim penceresinin uyarıları: `quick_fill_overlay_test.dart`.
 - Köprü ve boru: Windows entegrasyon testi, köprüyü bir test eklentisi gibi başlatıp mesaj gönderir.
 - Uçtan uca: Zen'de **ayrı, tek kullanımlık bir profil** ve geçici eklentiyle (`web-ext run`); proje sahibinin profili kullanılmaz.
 - Proje sahibinin bilgisayarında: imzalı eklentiyle Zen'de gerçek siteler (GitHub, Google'ın kademeli girişi, Discord'un web sürümü).
 
+## Paketleme ve imza
+
+- `resources/scripts/eklenti/`: `web-ext` kilit dosyasıyla (`npm ci --ignore-scripts`); yayına girmez.
+- Yayın zincirinin "Zen eklentisi" işi testleri, sürüm uyumunu (`extension/manifest.json` = `pubspec.yaml`) ve `web-ext lint`'i koşar. Gerçek yayında `AMO_JWT_ISSUER` ve `AMO_JWT_SECRET` sırları varsa eklentiyi Mozilla'nın listelenmeyen kanalında imzalatır ve `keykey-zen-<sürüm>.xpi` olarak yayına koyar; sırlar yoksa uyarı verir, eklenti o yayına girmez, zincir durmaz.
+
 ## Proje sahibine kalanlar
 
-1. Mozilla eklenti sitesinde hesap ve imza için API anahtarı (zamanı gelince komutuyla birlikte istenir).
+1. Mozilla eklenti sitesinde hesap ve imza için API anahtarı; anahtar GitHub'a `AMO_JWT_ISSUER` ve `AMO_JWT_SECRET` sırları olarak girer (zamanı gelince komutuyla birlikte istenir).
 2. Bilgisayarında deneme.
