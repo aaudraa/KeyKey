@@ -16,6 +16,9 @@ final class PlatformCapabilities {
     required this.wideLayout,
     required this.clipboardImage,
     required this.desktopLockRules,
+    required this.quickFill,
+    required this.runAtStartup,
+    required this.updateCheck,
   });
 
   static const android = PlatformCapabilities(
@@ -28,6 +31,9 @@ final class PlatformCapabilities {
     wideLayout: false,
     clipboardImage: false,
     desktopLockRules: false,
+    quickFill: false,
+    runAtStartup: false,
+    updateCheck: false,
   );
 
   static const windows = PlatformCapabilities(
@@ -40,6 +46,9 @@ final class PlatformCapabilities {
     wideLayout: true,
     clipboardImage: true,
     desktopLockRules: true,
+    quickFill: true,
+    runAtStartup: true,
+    updateCheck: true,
   );
 
   /// Android'in otomatik doldurma servisi.
@@ -69,6 +78,31 @@ final class PlatformCapabilities {
   /// Pencere kuralları: arka plan süresi yalnızca simge durumunda işler,
   /// başka pencereye geçmek kilitlemez (resources/docs/windows.md, "Kilit").
   final bool desktopLockRules;
+
+  /// Kısayolla doldurma, bildirim alanı (resources/docs/masaustu-doldurma.md).
+  final bool quickFill;
+
+  /// "Windows açılınca başlat" (Run anahtarı; paketli uygulamada yok).
+  final bool runAtStartup;
+
+  /// GitHub'dan güncelleme denetimi (kurucu sürümü; Store kendisi günceller).
+  final bool updateCheck;
+
+  /// Store (MSIX) paketi: Run anahtarı ve kurucuyla güncelleme yok.
+  PlatformCapabilities packaged() => PlatformCapabilities(
+    autofill: autofill,
+    passkeys: passkeys,
+    cameraQr: cameraQr,
+    plainKeyboardSetting: plainKeyboardSetting,
+    playServices: playServices,
+    windowsHello: windowsHello,
+    wideLayout: wideLayout,
+    clipboardImage: clipboardImage,
+    desktopLockRules: desktopLockRules,
+    quickFill: quickFill,
+    runAtStartup: false,
+    updateCheck: false,
+  );
 }
 
 /// `bootstrap` platforma göre doldurur; varsayılan Android'dir.

@@ -12,6 +12,18 @@ void main() {
     expect(windows.windowsHello, isTrue);
     expect(windows.wideLayout, isTrue);
     expect(windows.clipboardImage, isTrue);
+    expect(windows.quickFill, isTrue);
+    expect(windows.runAtStartup, isTrue);
+    expect(windows.updateCheck, isTrue);
+  });
+
+  test('Store (MSIX) paketi: başlangıç ve güncelleme denetimi yok', () {
+    final packaged = PlatformCapabilities.windows.packaged();
+    expect(packaged.quickFill, isTrue);
+    expect(packaged.runAtStartup, isFalse);
+    expect(packaged.updateCheck, isFalse);
+    expect(packaged.windowsHello, isTrue);
+    expect(packaged.desktopLockRules, isTrue);
   });
 
   test('Android: Android özellikleri açık, masaüstü özellikleri kapalı', () {
@@ -24,5 +36,8 @@ void main() {
     expect(android.windowsHello, isFalse);
     expect(android.wideLayout, isFalse);
     expect(android.clipboardImage, isFalse);
+    expect(android.quickFill, isFalse);
+    expect(android.runAtStartup, isFalse);
+    expect(android.updateCheck, isFalse);
   });
 }

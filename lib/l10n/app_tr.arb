@@ -978,5 +978,22 @@
   "quickFillBlocked": "Windows yazmayı engelledi. Kısayola yeniden bas.",
   "trayOpen": "Aç",
   "trayLock": "Kilitle",
-  "trayQuit": "Çık"
+  "trayQuit": "Çık",
+  "desktopQuickFill": "Kısayolla doldurma",
+  "desktopQuickFillHelp": "Bir giriş kutusuna tıkla ve kısayola bas: KeyKey seçtiğin kaydın kullanıcı adını ve parolasını o pencereye yazar. Tarayıcıda siteyi pencere başlığından tahmin eder; adres çubuğuna bak. Yönetici olarak çalışan pencerelere yazamaz.",
+  "desktopHotkey": "Kısayol",
+  "desktopHotkeyNotRegistered": "Kayıtlı değil: başka bir program kullanıyor olabilir",
+  "desktopCloseToTray": "Kapatınca bildirim alanında çalış",
+  "desktopCloseToTrayHelp": "Pencerenin X'i KeyKey'i kapatmaz, bildirim alanına alır; kısayol çalışmaya devam eder. Bildirim alanı simgesinin menüsünde Aç, Kilitle ve Çık var.",
+  "desktopRunAtStartup": "Windows açılınca başlat",
+  "desktopRunAtStartupHelp": "KeyKey penceresiz, bildirim alanında kilitli başlar.",
+  "desktopSlowTyping": "Yavaş yaz",
+  "desktopSlowTypingHelp": "Harfler arasında kısa bekler. Harf kaçıran programlar için.",
+  "desktopQuickFillNote": "Kısayol başka bir programın kendi kısayoluyla çakışırsa KeyKey'inki öncelik alır; böyle olursa kısayolu değiştir.",
+  "hotkeyRecordTitle": "Kısayolu değiştir",
+  "hotkeyRecordPrompt": "Yeni kısayolun tuşlarına birlikte bas.",
+  "hotkeyNotAllowed": "Bu bileşim olmaz. Ctrl, Alt ya da Win ile bir harf, rakam ya da F1–F12 gerekir; yalnız Shift olmaz, Ctrl ile Alt birlikte Türkçe klavyede AltGr'dir.",
+  "hotkeySave": "Kaydet",
+  "hotkeyCancel": "Vazgeç",
+  "hotkeyRegisterFailed": "Windows bu kısayolu kaydedemedi, başka bir program kullanıyor olabilir."
 }

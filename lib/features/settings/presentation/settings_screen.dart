@@ -21,6 +21,7 @@ import 'package:keykey/core/vault/biometric_bridge.dart';
 import 'package:keykey/core/vault/vault_session.dart';
 import 'package:keykey/features/authenticator/presentation/confirm_identity.dart';
 import 'package:keykey/features/autofill/presentation/autofill_setup_section.dart';
+import 'package:keykey/features/autofill/presentation/desktop_quick_fill_section.dart';
 import 'package:keykey/features/backup/presentation/backup_section.dart';
 import 'package:keykey/features/backup/presentation/backup_status_card.dart';
 import 'package:keykey/features/backup/presentation/transfer_section.dart';
@@ -418,6 +419,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ),
                   ],
                 ),
+                if (capabilities.quickFill) const DesktopQuickFillSection(),
                 if (capabilities.autofill)
                   AutofillSetupSection(
                     children: [

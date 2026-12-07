@@ -3800,5 +3800,22 @@
   "quickFillBlocked": "Windows blocked typing. Press the shortcut again.",
   "trayOpen": "Open",
   "trayLock": "Lock",
-  "trayQuit": "Quit"
+  "trayQuit": "Quit",
+  "desktopQuickFill": "Fill with a shortcut",
+  "desktopQuickFillHelp": "Click a sign-in box and press the shortcut: KeyKey types the username and password of the item you pick into that window. In a browser it guesses the site from the window title; check the address bar. It can't type into windows running as administrator.",
+  "desktopHotkey": "Shortcut",
+  "desktopHotkeyNotRegistered": "Not registered: another program may be using it",
+  "desktopCloseToTray": "Keep running in the notification area when closed",
+  "desktopCloseToTrayHelp": "The window's X doesn't quit KeyKey; it moves it to the notification area and the shortcut keeps working. The notification area icon's menu has Open, Lock and Quit.",
+  "desktopRunAtStartup": "Start with Windows",
+  "desktopRunAtStartupHelp": "KeyKey starts locked in the notification area, without a window.",
+  "desktopSlowTyping": "Type slowly",
+  "desktopSlowTypingHelp": "Waits briefly between letters. For programs that drop letters.",
+  "desktopQuickFillNote": "If the shortcut clashes with another program's own shortcut, KeyKey's wins; change it if that happens.",
+  "hotkeyRecordTitle": "Change shortcut",
+  "hotkeyRecordPrompt": "Press the keys of the new shortcut together.",
+  "hotkeyNotAllowed": "This combination won't work. Use Ctrl, Alt or Win with a letter, digit or F1–F12; Shift alone won't do, and Ctrl with Alt is AltGr on Turkish keyboards.",
+  "hotkeySave": "Save",
+  "hotkeyCancel": "Cancel",
+  "hotkeyRegisterFailed": "Windows couldn't register this shortcut; another program may be using it."
 }

@@ -127,7 +127,11 @@ Future<List<Override>> bootstrap() async {
   return [
     ...theme,
     ...terms,
-    platformCapabilitiesProvider.overrideWithValue(platform.capabilities),
+    platformCapabilitiesProvider.overrideWithValue(
+      desktop != null && await desktop.api.isPackaged()
+          ? platform.capabilities.packaged()
+          : platform.capabilities,
+    ),
     randomSourceProvider.overrideWithValue(SodiumRandomSource(sodium)),
     sensitiveClipboardProvider.overrideWithValue(platform.clipboard),
     qrImageReaderProvider.overrideWithValue(platform.qrImages),
