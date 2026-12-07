@@ -6,6 +6,7 @@
 #include <any>
 #include <cwctype>
 
+#include "single_instance.h"
 #include "utf8.h"
 
 namespace keykey {
@@ -386,9 +387,66 @@ ErrorOr<bool> DesktopApiImpl::IsRunAtStartup() {
 
 ErrorOr<bool> DesktopApiImpl::IsPackaged() { return Packaged(); }
 
+namespace {
+
+std::wstring LowerLongPath(const std::wstring& path) {
+  wchar_t full[MAX_PATH * 2] = {};
+  DWORD length = ::GetFullPathNameW(path.c_str(), MAX_PATH * 2, full, nullptr);
+  if (length == 0 || length >= MAX_PATH * 2) return std::wstring();
+  wchar_t long_path[MAX_PATH * 2] = {};
+  // %TEMP% kısa adla (AAUDR~1) gelebilir; karşılaştırma uzun adla.
+  length = ::GetLongPathNameW(full, long_path, MAX_PATH * 2);
+  std::wstring result = length == 0 || length >= MAX_PATH * 2
+                            ? std::wstring(full)
+                            : std::wstring(long_path, length);
+  std::transform(result.begin(), result.end(), result.begin(),
+                 [](wchar_t c) { return std::towlower(c); });
+  return result;
+}
+
+bool EndsWith(const std::wstring& text, const std::wstring& suffix) {
+  return text.size() >= suffix.size() &&
+         text.compare(text.size() - suffix.size(), suffix.size(), suffix) == 0;
+}
+
+}  // namespace
+
 std::optional<FlutterError> DesktopApiImpl::LaunchInstallerAndExit(
     const std::string& path) {
-  return FlutterError("not-implemented");
+  if (Packaged()) return FlutterError("packaged");
+  // Yalnızca Dart'ın indirip doğruladığı yerdeki kurucu:
+  // %TEMP%\keykey-guncelleme<rastgele>\KeyKey-<sürüm>-windows-x64-kurulum.exe
+  const std::wstring file = LowerLongPath(Utf8ToWide(path));
+  wchar_t temp[MAX_PATH + 1] = {};
+  const DWORD temp_length = ::GetTempPathW(MAX_PATH + 1, temp);
+  const std::wstring root =
+      temp_length == 0 ? std::wstring()
+                       : LowerLongPath(std::wstring(temp, temp_length));
+  const std::wstring prefix =
+      (EndsWith(root, L"\\") ? root : root + L"\\") + L"keykey-guncelleme";
+  const size_t slash = file.find_last_of(L'\\');
+  if (root.empty() || file.empty() || file.rfind(prefix, 0) != 0 ||
+      slash == std::wstring::npos || slash < prefix.size() ||
+      file.find(L'\\', prefix.size()) != slash ||
+      !EndsWith(file, L"-windows-x64-kurulum.exe") ||
+      ::GetFileAttributesW(file.c_str()) == INVALID_FILE_ATTRIBUTES) {
+    return FlutterError("path", "Kurucu beklenen yerde değil");
+  }
+
+  std::wstring command = L"\"" + file +
+                         L"\" /SILENT /SUPPRESSMSGBOXES /NORESTART /relaunch";
+  STARTUPINFOW startup{sizeof(startup)};
+  PROCESS_INFORMATION process{};
+  ReleaseSingleInstance();
+  if (!::CreateProcessW(nullptr, command.data(), nullptr, nullptr, FALSE, 0,
+                        nullptr, nullptr, &startup, &process)) {
+    ReacquireSingleInstance();
+    return FlutterError("launch", "Kurucu başlatılamadı");
+  }
+  ::CloseHandle(process.hThread);
+  ::CloseHandle(process.hProcess);
+  QuitNow();
+  return std::nullopt;
 }
 
 std::optional<FlutterError> DesktopApiImpl::Quit() {

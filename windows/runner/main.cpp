@@ -7,16 +7,20 @@
 
 #include "desktop_api.h"
 #include "flutter_window.h"
+#include "single_instance.h"
 #include "utils.h"
 
 namespace {
+
+constexpr wchar_t kMutexName[] = LR"(Local\KeyKey-io.github.aaudraa.keykey)";
+HANDLE g_instance_mutex = nullptr;
 
 // Tek örnek: KeyKey ikinci kez açılırsa açık olan pencere (bildirim
 // alanında gizli olsa da) "Aç"ılır ve yeni süreç kapanır; aynı veritabanını
 // iki süreç açmaz. Mutex süreç bitene kadar tutulur. Windows açılırken
 // (--background) ikinci örnek bir şey göstermez.
 bool FocusRunningInstance(bool background) {
-  ::CreateMutexW(nullptr, TRUE, LR"(Local\KeyKey-io.github.aaudraa.keykey)");
+  g_instance_mutex = ::CreateMutexW(nullptr, TRUE, kMutexName);
   if (::GetLastError() != ERROR_ALREADY_EXISTS) return false;
   HWND existing = ::FindWindowW(L"FLUTTER_RUNNER_WIN32_WINDOW", L"KeyKey");
   if (existing != nullptr && !background) {
@@ -43,6 +47,23 @@ bool HasBackgroundFlag() {
 }
 
 }  // namespace
+
+namespace keykey {
+
+void ReleaseSingleInstance() {
+  if (g_instance_mutex == nullptr) return;
+  ::ReleaseMutex(g_instance_mutex);
+  ::CloseHandle(g_instance_mutex);
+  g_instance_mutex = nullptr;
+}
+
+void ReacquireSingleInstance() {
+  if (g_instance_mutex == nullptr) {
+    g_instance_mutex = ::CreateMutexW(nullptr, TRUE, kMutexName);
+  }
+}
+
+}  // namespace keykey
 
 int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
                       _In_ wchar_t *command_line, _In_ int show_command) {

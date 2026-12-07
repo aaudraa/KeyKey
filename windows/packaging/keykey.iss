@@ -67,3 +67,43 @@ Name: "{autodesktop}\KeyKey"; Filename: "{app}\keykey.exe"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\keykey.exe"; Description: "{cm:LaunchProgram,KeyKey}"; Flags: nowait postinstall skipifsilent
+; Uygulamanın içinden güncelleme (/relaunch): sessiz kurulum bitince KeyKey
+; yeniden açılır.
+Filename: "{app}\keykey.exe"; Flags: nowait; Check: IsRelaunch
+
+[Code]
+const
+  InstanceMutex = 'Local\KeyKey-io.github.aaudraa.keykey';
+
+function IsRelaunch: Boolean;
+var
+  I: Integer;
+begin
+  Result := False;
+  for I := 1 to ParamCount do
+    if CompareText(ParamStr(I), '/relaunch') = 0 then
+      Result := True;
+end;
+
+// Uygulamanın içinden güncellemede KeyKey kurucuyu başlatıp hemen çıkar;
+// çıkması birkaç saniye sürebilir. Sessiz kurulum 10 saniye bekler, KeyKey
+// hâlâ açıksa kurmadan çıkar (sessizde soru sorulamaz).
+function InitializeSetup: Boolean;
+var
+  Waited: Integer;
+begin
+  Result := True;
+  if not WizardSilent then
+    Exit;
+  Waited := 0;
+  while CheckForMutexes(InstanceMutex) and (Waited < 10000) do
+  begin
+    Sleep(250);
+    Waited := Waited + 250;
+  end;
+  if CheckForMutexes(InstanceMutex) then
+  begin
+    Log('KeyKey is still running; silent setup skipped.');
+    Result := False;
+  end;
+end;
