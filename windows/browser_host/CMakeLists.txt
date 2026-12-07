@@ -9,5 +9,4 @@ target_compile_definitions(keykey-tarayici PRIVATE "NOMINMAX")
 target_include_directories(keykey-tarayici PRIVATE "${CMAKE_SOURCE_DIR}")
 target_link_libraries(keykey-tarayici PRIVATE "advapi32.lib")
 
-install(TARGETS keykey-tarayici RUNTIME DESTINATION "${CMAKE_INSTALL_PREFIX}"
-  COMPONENT Runtime)
+# Kurulumu ana CMakeLists.txt yapar: önek orada, bu dosyadan sonra ayarlanır.
