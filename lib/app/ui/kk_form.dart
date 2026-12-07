@@ -5,37 +5,57 @@ import 'package:keykey/app/ui/kk_glass.dart';
 import 'package:keykey/app/ui/kk_motion.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
 
-/// Formdaki bir alanı saran cam kart. [onRemove] verilirse sonda küçük
+/// Formdaki bir alanı saran kart. [onRemove] verilirse sonda küçük
 /// kaldırma düğmesi durur (ek alanlar için).
 class KkFieldCard extends StatelessWidget {
-  const new({
+  const new({required this.child, this.onRemove, this.removeTooltip, super.key})
+    : panel = false;
+
+  const new panel({
     required this.child,
     this.onRemove,
     this.removeTooltip,
     super.key,
-  });
+  }) : panel = true;
 
   final Widget child;
+  final bool panel;
   final VoidCallback? onRemove;
   final String? removeTooltip;
 
   @override
   Widget build(BuildContext context) {
-    // Windows görünümünde çerçeveyi metin kutusu çizer; ikinci kutu yok.
-    if (KkGlass.of(context).fluent) {
+    final fluent = KkGlass.of(context).fluent;
+    final remove = onRemove == null
+        ? null
+        : IconButton(
+            tooltip:
+                removeTooltip ?? AppLocalizations.of(context).formRemoveField,
+            icon: fluent
+                ? const Icon(Icons.close_rounded, size: 18)
+                : Icon(
+                    Icons.close_rounded,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+            onPressed: onRemove,
+          );
+    // Metin kutusu kendi dolgusu ve çerçevesiyle kutudur (yeni-tasarim.md,
+    // "Metin kutuları"); çevresine ikinci bir kart çizilmez. Windows
+    // görünümünde de öyle. Kart yalnızca metin kutusu olmayan içerik içindir.
+    if (fluent || !panel) {
       return Padding(
-        padding: const EdgeInsets.only(bottom: 12),
+        padding: EdgeInsets.only(bottom: fluent ? 12 : 10),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(child: child),
-            if (onRemove != null)
-              IconButton(
-                tooltip:
-                    removeTooltip ??
-                    AppLocalizations.of(context).formRemoveField,
-                icon: const Icon(Icons.close_rounded, size: 18),
-                onPressed: onRemove,
+            if (remove != null)
+              Padding(
+                // Telefonda 60'lık kutunun ilk satırıyla aynı hizada durur.
+                padding: fluent
+                    ? EdgeInsets.zero
+                    : const EdgeInsetsDirectional.only(start: 4, top: 6),
+                child: remove,
               ),
           ],
         ),
@@ -46,7 +66,7 @@ class KkFieldCard extends StatelessWidget {
       child: GlassSurface(
         padding: EdgeInsetsDirectional.only(
           start: 4,
-          end: onRemove == null ? 4 : 0,
+          end: remove == null ? 4 : 0,
           top: 2,
           bottom: 2,
         ),
@@ -54,17 +74,7 @@ class KkFieldCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(child: child),
-            if (onRemove != null)
-              IconButton(
-                tooltip:
-                    removeTooltip ??
-                    AppLocalizations.of(context).formRemoveField,
-                icon: Icon(
-                  Icons.close_rounded,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-                onPressed: onRemove,
-              ),
+            ?remove,
           ],
         ),
       ),

@@ -41,6 +41,43 @@ void main() {
     );
   });
 
+  // Telefonda da metin kutusu kendi dolgusuyla kutudur (yeni-tasarim.md,
+  // "Metin kutuları"); çevresine kart çizilince iki çerçeve iç içe giriyordu.
+  for (final (name, theme) in [
+    ('açık', AppTheme.light),
+    ('koyu', AppTheme.dark),
+  ]) {
+    testWidgets('$name: alan kartı metin kutusunun çevresine kutu çizmiyor', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _host(const KkFieldCard(child: TextField()), theme: theme),
+      );
+      expect(
+        find.descendant(
+          of: find.byType(KkFieldCard),
+          matching: find.byType(GlassSurface),
+        ),
+        findsNothing,
+      );
+    });
+  }
+
+  // Metin kutusu olmayan içerik (uygulama satırı, gelişmiş ayarlar) kartta
+  // kalır; yoksa ekranda yüzer.
+  testWidgets('panel kartı telefonda kutu çiziyor', (tester) async {
+    await tester.pumpWidget(
+      _host(const KkFieldCard.panel(child: ListTile(title: Text('uygulama')))),
+    );
+    expect(
+      find.descendant(
+        of: find.byType(KkFieldCard),
+        matching: find.byType(GlassSurface),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('kapalıyken yongalar yok, açılınca görünür ve ekler', (
     tester,
   ) async {
@@ -161,7 +198,7 @@ void main() {
     ('açık', AppTheme.light),
     ('koyu', AppTheme.dark),
   ]) {
-    testWidgets('$name: dolu alanın etiketi kartın içinde kalır', (
+    testWidgets('$name: dolu alanın etiketi kutunun içinde kalır', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -185,7 +222,7 @@ void main() {
       final card = tester.getRect(
         find.descendant(
           of: find.byKey(const Key('kart')),
-          matching: find.byType(GlassSurface),
+          matching: find.byType(InputDecorator),
         ),
       );
       final label = tester.getRect(find.text('Kullanıcı adı'));

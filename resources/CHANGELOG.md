@@ -17,6 +17,7 @@ KeyKey'deki kullanıcıya görünen değişiklikler. Sürüm numaraları [anlams
 - **Senkron:** bozuk zamanlı bir "dur" notu her eşitlemeyi düşürebiliyordu; artık yok sayılıyor.
 - **Kaldır** penceresi, sunucunun dosya geçmişindeki ve çöp kutusundaki kopyalara KeyKey'in erişemediğini yine söylüyor.
 - **Animasyonları kaldır** açıkken "Daha fazla seçenek" ve ekleme paneli açılıp kapanırken çizim hatası oluşabiliyordu.
+- **Formlar:** parola, kart, not ve 2FA eklerken her kutunun çevresinde ikinci bir kart çiziliyor, iki çerçeve iç içe giriyordu. Kutular artık tek çerçeveli; "Oluştur" ve "Yapıştır" düğmeleri kutunun kenarıyla hizalı.
 
 ## 1.17.0
 

@@ -2,4 +2,4 @@ KeyKey now suggests autofill only where it actually helps.
 • No more "Fill with KeyKey" in message, comment and reply boxes; your keyboard's suggestion strip stays yours.
 • Don't want suggestions in an app? Long-press the suggestion and choose "Don't suggest". Turn it back on anytime in Settings.
 • Several fixes for sync and remote erase.
-• Small display fixes.
+• Tidier add screens: fields no longer look boxed twice. Plus a few small display fixes.

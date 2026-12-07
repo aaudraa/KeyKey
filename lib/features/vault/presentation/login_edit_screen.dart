@@ -346,7 +346,10 @@ class _LoginEditScreenState extends ConsumerState<LoginEditScreen> {
                         onChanged: _changed,
                       ),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 4, 8, 8),
+                        padding: const EdgeInsetsDirectional.only(
+                          start: 4,
+                          top: 8,
+                        ),
                         child: Row(
                           children: [
                             Expanded(
@@ -403,7 +406,7 @@ class _LoginEditScreenState extends ConsumerState<LoginEditScreen> {
                     ),
                   ),
                 for (final (index, app) in _apps.indexed)
-                  KkFieldCard(
+                  KkFieldCard.panel(
                     onRemove: () => setState(() {
                       _apps.removeAt(index);
                       _dirty = true;
@@ -488,6 +491,7 @@ class _LoginEditScreenState extends ConsumerState<LoginEditScreen> {
                           textInputAction: TextInputAction.next,
                           onChanged: _changed,
                         ),
+                        const SizedBox(height: 10),
                         SecretField(
                           controller: field.value,
                           label: l10n.loginFieldValue,

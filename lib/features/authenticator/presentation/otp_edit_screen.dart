@@ -477,7 +477,7 @@ class _OtpEditScreenState extends ConsumerState<OtpEditScreen> {
                         onChanged: _onSecretChanged,
                       ),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+                        padding: const EdgeInsets.only(top: 8),
                         child: Align(
                           alignment: AlignmentDirectional.centerEnd,
                           child: TextButton.icon(
@@ -516,7 +516,7 @@ class _OtpEditScreenState extends ConsumerState<OtpEditScreen> {
                   ),
                 ),
               if (_showLink)
-                KkFieldCard(
+                KkFieldCard.panel(
                   child: _LinkedLoginField(
                     name: switch (_linkedLogin()) {
                       final login? =>
@@ -529,7 +529,7 @@ class _OtpEditScreenState extends ConsumerState<OtpEditScreen> {
                   ),
                 ),
               if (_showAdvanced)
-                KkFieldCard(
+                KkFieldCard.panel(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                     child: Column(
