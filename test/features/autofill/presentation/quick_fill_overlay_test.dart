@@ -186,4 +186,11 @@ void main() {
     expect(find.text('2FA kodlarını göster'), findsOneWidget);
     expect(api.typed, isEmpty);
   });
+
+  testWidgets('açılışta bildirim alanı metinleri ve kısayol verilir', (
+    tester,
+  ) async {
+    await open(tester, status: VaultOpen(service.newSession()));
+    expect(api.calls, containsAll(['setTrayTexts', 'registerHotkey(6,76)']));
+  });
 }

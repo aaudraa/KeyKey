@@ -327,35 +327,141 @@ void DesktopApiImpl::ClearPieces() {
 
 std::optional<FlutterError> DesktopApiImpl::SetTrayTexts(
     const std::string& open, const std::string& lock, const std::string& quit) {
+  if (!tray_) tray_ = std::make_unique<TrayIcon>(window_);
+  tray_->SetTexts(Utf8ToWide(open), Utf8ToWide(lock), Utf8ToWide(quit));
   return std::nullopt;
 }
 
 std::optional<FlutterError> DesktopApiImpl::SetCloseToTray(bool enabled) {
+  close_to_tray_ = enabled;
   return std::nullopt;
 }
 
-std::optional<FlutterError> DesktopApiImpl::SetRunAtStartup(bool enabled) {
-  return std::nullopt;
-}
+namespace {
 
-ErrorOr<bool> DesktopApiImpl::IsRunAtStartup() { return false; }
+constexpr wchar_t kRunKey[] =
+    LR"(Software\Microsoft\Windows\CurrentVersion\Run)";
+constexpr wchar_t kRunValue[] = L"KeyKey";
 
-ErrorOr<bool> DesktopApiImpl::IsPackaged() {
+bool Packaged() {
   UINT32 length = 0;
   return ::GetCurrentPackageFullName(&length, nullptr) !=
          APPMODEL_ERROR_NO_PACKAGE;
 }
+
+}  // namespace
+
+std::optional<FlutterError> DesktopApiImpl::SetRunAtStartup(bool enabled) {
+  // Paketli uygulama Run anahtarını kullanamaz (tasarım belgesi).
+  if (Packaged()) return std::nullopt;
+  if (!enabled) {
+    const LSTATUS status =
+        ::RegDeleteKeyValueW(HKEY_CURRENT_USER, kRunKey, kRunValue);
+    if (status != ERROR_SUCCESS && status != ERROR_FILE_NOT_FOUND) {
+      return FlutterError("registry", "Run değeri silinemedi");
+    }
+    return std::nullopt;
+  }
+  wchar_t path[MAX_PATH * 2] = {};
+  const DWORD length = ::GetModuleFileNameW(nullptr, path, MAX_PATH * 2);
+  if (length == 0 || length >= MAX_PATH * 2) {
+    return FlutterError("registry", "Uygulama yolu okunamadı");
+  }
+  const std::wstring command =
+      L"\"" + std::wstring(path, length) + L"\" --background";
+  const LSTATUS status = ::RegSetKeyValueW(
+      HKEY_CURRENT_USER, kRunKey, kRunValue, REG_SZ, command.c_str(),
+      static_cast<DWORD>((command.size() + 1) * sizeof(wchar_t)));
+  if (status != ERROR_SUCCESS) {
+    return FlutterError("registry", "Run değeri yazılamadı");
+  }
+  return std::nullopt;
+}
+
+ErrorOr<bool> DesktopApiImpl::IsRunAtStartup() {
+  if (Packaged()) return false;
+  return ::RegGetValueW(HKEY_CURRENT_USER, kRunKey, kRunValue, RRF_RT_REG_SZ,
+                        nullptr, nullptr, nullptr) == ERROR_SUCCESS;
+}
+
+ErrorOr<bool> DesktopApiImpl::IsPackaged() { return Packaged(); }
 
 std::optional<FlutterError> DesktopApiImpl::LaunchInstallerAndExit(
     const std::string& path) {
   return FlutterError("not-implemented");
 }
 
-std::optional<FlutterError> DesktopApiImpl::Quit() { return std::nullopt; }
+std::optional<FlutterError> DesktopApiImpl::Quit() {
+  QuitNow();
+  return std::nullopt;
+}
+
+void DesktopApiImpl::QuitNow() {
+  quitting_ = true;
+  // Kanal yanıtı içinden motoru yıkmamak için kapanış iletiyle sıraya
+  // girer; WM_CLOSE bu kez gizlemez.
+  ::PostMessageW(window_, WM_CLOSE, 0, 0);
+}
+
+void DesktopApiImpl::ShowMain() {
+  if (quick_fill_) {
+    ::SetForegroundWindow(window_);
+    return;
+  }
+  events_.OnShowRequested(Ignore, IgnoreError);
+  ::ShowWindow(window_, ::IsIconic(window_) ? SW_RESTORE : SW_SHOW);
+  ::SetForegroundWindow(window_);
+}
+
+void DesktopApiImpl::OnTrayCommand(TrayIcon::Command command) {
+  switch (command) {
+    case TrayIcon::Command::kOpen:
+      ShowMain();
+      break;
+    case TrayIcon::Command::kLock:
+      events_.OnLockRequested(Ignore, IgnoreError);
+      break;
+    case TrayIcon::Command::kQuit:
+      QuitNow();
+      break;
+  }
+}
 
 std::optional<LRESULT> DesktopApiImpl::OnMessage(UINT message, WPARAM wparam,
                                                  LPARAM lparam) {
+  if (tray_) {
+    if (auto handled = tray_->OnMessage(message, wparam, lparam)) {
+      if (*handled) OnTrayCommand(**handled);
+      return 0;
+    }
+  }
   switch (message) {
+    case kShowRequestMessage:
+      ShowMain();
+      return 0;
+    case WM_CLOSE:
+      // Kullanıcının X'i ya da Alt+F4: ayar açıksa ve simge varsa pencere
+      // gizlenir. Kip açıkken X kipi kapatır.
+      if (quitting_ || !close_to_tray_ || !tray_) break;
+      if (quick_fill_) {
+        events_.OnQuickFillFocusLost(Ignore, IgnoreError);
+        return 0;
+      }
+      ::ShowWindow(window_, SW_HIDE);
+      return 0;
+    case WM_QUERYENDSESSION:
+      // Oturum kapanıyor, bilgisayar kapanıyor ya da kurucu (Restart
+      // Manager) kapatmak istiyor: bekletilmez.
+      quitting_ = true;
+      break;
+    case WM_ENDSESSION:
+      if (wparam) {
+        quitting_ = true;
+        ::DestroyWindow(window_);
+        return 0;
+      }
+      quitting_ = false;
+      break;
     case WM_HOTKEY:
       if (wparam != kHotkeyId) break;
       OnHotkey();

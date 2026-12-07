@@ -975,5 +975,8 @@
   "quickFillWindowChanged": "Pencere değişti, hiçbir şey yazılmadı ya da yarım kaldı. Giriş kutusuna tıklayıp kısayola yeniden bas.",
   "quickFillElevated": "Bu pencere yönetici olarak çalışıyor, KeyKey yazamıyor. Parolayı kopyalayıp yapıştırabilirsin.",
   "quickFillKeysHeld": "Tuşlar bırakılmadı, hiçbir şey yazılmadı. Kısayola yeniden bas.",
-  "quickFillBlocked": "Windows yazmayı engelledi. Kısayola yeniden bas."
+  "quickFillBlocked": "Windows yazmayı engelledi. Kısayola yeniden bas.",
+  "trayOpen": "Aç",
+  "trayLock": "Kilitle",
+  "trayQuit": "Çık"
 }

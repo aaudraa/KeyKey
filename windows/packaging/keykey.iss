@@ -56,6 +56,11 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 ; Derleme artıkları (.exp, .lib) kurulmaz; yayın denetimi aynı listeye bakar.
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Excludes: "*.exp,*.lib,*.pdb"; Flags: ignoreversion recursesubdirs createallsubdirs
 
+[Registry]
+; "Windows açılınca başlat" bu değeri uygulamanın içinden yazar
+; (desktop_api.cpp); kurucu yazmaz, kaldırırken siler.
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "KeyKey"; Flags: uninsdeletevalue dontcreatekey
+
 [Icons]
 Name: "{autoprograms}\KeyKey"; Filename: "{app}\keykey.exe"
 Name: "{autodesktop}\KeyKey"; Filename: "{app}\keykey.exe"; Tasks: desktopicon

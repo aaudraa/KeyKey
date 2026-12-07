@@ -20,7 +20,8 @@
 class FlutterWindow : public Win32Window {
  public:
   // Creates a new FlutterWindow hosting a Flutter view running |project|.
-  explicit FlutterWindow(const flutter::DartProject& project);
+  // |start_hidden|: ilk karede pencere gösterilmez (--background).
+  FlutterWindow(const flutter::DartProject& project, bool start_hidden);
   virtual ~FlutterWindow();
 
  protected:
@@ -41,6 +42,8 @@ class FlutterWindow : public Win32Window {
   std::unique_ptr<keykey::WindowProtection> window_protection_;
   std::unique_ptr<keykey::DesktopApiImpl> desktop_;
   std::unique_ptr<keykey::WindowGeometry> geometry_;
+
+  bool start_hidden_;
 
   // The project to run.
   flutter::DartProject project_;

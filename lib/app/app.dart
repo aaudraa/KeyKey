@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:keykey/app/desktop_scope.dart';
 import 'package:keykey/app/desktop_shortcuts.dart';
 import 'package:keykey/app/router.dart';
 import 'package:keykey/app/theme.dart';
@@ -48,7 +49,7 @@ class KeyKeyApp extends ConsumerWidget {
         ) as Widget;
         // Kısayolla doldurmanın seçim ekranı (Windows).
         if (ref.watch(desktopBridgeProvider) != null) {
-          app = QuickFillOverlay(child: app);
+          app = DesktopScope(child: QuickFillOverlay(child: app));
         }
         // Klavye kısayolları yalnızca masaüstünde.
         return ref.watch(platformCapabilitiesProvider).wideLayout

@@ -6,12 +6,14 @@
 
 #include <atomic>
 #include <functional>
+#include <memory>
 #include <optional>
 #include <string>
 #include <thread>
 #include <vector>
 
 #include "platform_api.g.h"
+#include "tray_icon.h"
 #include "window_geometry.h"
 
 namespace keykey {
@@ -44,6 +46,9 @@ class DesktopApiImpl : public DesktopApi {
   // Üst düzey pencerenin iletileri; işlenen iletinin sonucu döner.
   std::optional<LRESULT> OnMessage(UINT message, WPARAM wparam, LPARAM lparam);
 
+  // İkinci açılış (main.cpp) bu iletiyle var olan pencereyi "Aç"ar.
+  static constexpr UINT kShowRequestMessage = WM_APP + 0x4B;
+
  private:
   static constexpr int kHotkeyId = 0x4B4B;
   // İşçi iş parçacığından ana iş parçacığına: odak değiştirilsin, iş bitti.
@@ -57,6 +62,12 @@ class DesktopApiImpl : public DesktopApi {
   };
 
   void OnHotkey();
+  void OnTrayCommand(TrayIcon::Command command);
+  // "Aç": kasa kilitlenecekse önce Dart'a haber verilir, sonra pencere öne
+  // gelir.
+  void ShowMain();
+  // Süreci gerçekten bitirir: X'in gizlemesi atlanır.
+  void QuitNow();
   void RestoreWindow();
   bool FocusTarget();
   void RunTyping();
@@ -68,6 +79,9 @@ class DesktopApiImpl : public DesktopApi {
   DesktopEventsApi events_;
   WindowGeometry* geometry_;
   bool hotkey_registered_ = false;
+  std::unique_ptr<TrayIcon> tray_;
+  bool close_to_tray_ = false;
+  bool quitting_ = false;
   bool quick_fill_ = false;
   // Kısayola basıldığında öndeki pencere; yazana kadar tutulur.
   HWND target_window_ = nullptr;

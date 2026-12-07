@@ -11,7 +11,8 @@ import 'package:keykey/core/platform/platform_api.g.dart';
 /// kısayol gönderilir, KeyKey o pencereye yazar, pencere kapanınca
 /// kutuların içeriği okunur. Kasaya dokunmaz. Masaüstü oturumu ister; CI
 /// listesinde değil, elle çalıştırılır:
-/// `flutter test -d windows integration_test/quick_fill_test.dart`.
+/// `flutter test -d windows integration_test/quick_fill_test.dart`. Başlangıç
+/// testi kullanıcının Run anahtarına yazar ve eski durumu geri koyar.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -66,4 +67,25 @@ void main() {
     },
     timeout: const Timeout(Duration(minutes: 2)),
   );
+
+  testWidgets('"Windows açılınca başlat" Run değerini yazar ve siler', (
+    tester,
+  ) async {
+    final api = DesktopApi();
+    const key = r'HKCU\Software\Microsoft\Windows\CurrentVersion\Run';
+    Future<ProcessResult> query() =>
+        Process.run('reg', ['query', key, '/v', 'KeyKey']);
+    final before = await api.isRunAtStartup();
+    addTearDown(() => api.setRunAtStartup(before));
+
+    await api.setRunAtStartup(true);
+    expect(await api.isRunAtStartup(), isTrue);
+    final written = await query();
+    expect(written.exitCode, 0);
+    expect(written.stdout as String, contains('keykey.exe" --background'));
+
+    await api.setRunAtStartup(false);
+    expect(await api.isRunAtStartup(), isFalse);
+    expect((await query()).exitCode, isNot(0));
+  });
 }

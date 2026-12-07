@@ -3797,5 +3797,8 @@
   "quickFillWindowChanged": "The window changed, so nothing or only part was typed. Click the sign-in field and press the shortcut again.",
   "quickFillElevated": "This window runs as administrator, so KeyKey can't type into it. You can copy and paste the password instead.",
   "quickFillKeysHeld": "The keys weren't released, so nothing was typed. Press the shortcut again.",
-  "quickFillBlocked": "Windows blocked typing. Press the shortcut again."
+  "quickFillBlocked": "Windows blocked typing. Press the shortcut again.",
+  "trayOpen": "Open",
+  "trayLock": "Lock",
+  "trayQuit": "Quit"
 }
