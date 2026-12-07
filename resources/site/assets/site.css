@@ -199,3 +199,5 @@ img { max-width: 100%; height: auto; }
   .bar { padding: 16px; }
   .home { padding: 0 16px; }
 }
+
+.hero .note { margin: 12px 0 0; font-size: 14px; color: var(--muted); opacity: 0.85; max-width: 52ch; }
