@@ -324,7 +324,7 @@ Proje sahibi bilgisayarda KeyKey'i doldurma olmadığı için kullanamıyor (202
 - [x] Belgeler (güvenlik tasarımı, kılavuz, gizlilik, kullanım koşulları sürüm 7, değişiklik günlüğü); sürüm `1.19.0+27`
 - [x] Taze bir alt ajanla son inceleme ve bulguların düzeltilmesi
 - [x] Proje sahibinin bilgisayarında deneme (2026-12-07: Zen, Steam ve Discord'da kısayolla yazıyor; Discord'un pencere değişince kutuyu bırakması ve Steam'in UI Automation odağını klavyeye geçirmemesi düzeltildi)
-- [x] Kutuyu göremeyen uygulamalar için ikinci basış ve kademeli girişte Enter'ın odaklı kutuya göre yazması ([plan](planlar/2026-12-07-ikinci-basis.md); Discord ve Steam'de denendi, Zen'de Google'ın kademeli girişi denenmedi)
+- [x] Kutuyu göremeyen uygulamalar için ikinci basış ve kademeli girişte Enter'ın odaklı kutuya göre yazması ([plan](planlar/2026-12-07-ikinci-basis.md); Discord, Steam ve Zen'de denendi)
 - [ ] 1.19.0 yayını: GitHub
 - [ ] 1.18.0 ve 1.19.0 Play kapalı testte (proje sahibi)
 
