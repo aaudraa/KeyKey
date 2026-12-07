@@ -7,6 +7,7 @@ import 'package:keykey/core/platform/desktop_bridge.dart';
 import 'package:keykey/core/platform/desktop_settings.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
+import 'package:keykey/features/onboarding/application/terms_controller.dart';
 import 'package:keykey/features/settings/application/update_controller.dart';
 import 'package:sodium/sodium_sumo.dart';
 
@@ -35,9 +36,11 @@ void main() {
   Future<ProviderContainer> containerWith({
     DesktopSettings settings = const DesktopSettings(),
     PlatformCapabilities capabilities = PlatformCapabilities.windows,
+    bool termsAccepted = true,
   }) async {
     final container = ProviderContainer(
       overrides: [
+        initialTermsAcceptedProvider.overrideWithValue(termsAccepted),
         vaultServiceProvider.overrideWithValue(service),
         initialVaultStatusProvider.overrideWithValue(
           VaultOpen(service.newSession()),
@@ -72,6 +75,15 @@ void main() {
     await controller(c).checkIfDue();
     expect(source.latestCalls, 0);
     expect(c.read(updateControllerProvider).available, isNull);
+  });
+
+  test('koşullar (sürüm 7) kabul edilmeden istek atılmaz', () async {
+    final c = await containerWith(termsAccepted: false);
+    await controller(c).checkIfDue();
+    expect(source.latestCalls, 0);
+    await c.read(termsAcceptedProvider.notifier).accept();
+    await controller(c).checkIfDue();
+    expect(source.latestCalls, 1);
   });
 
   test('Store paketinde hiç istek atılmaz', () async {

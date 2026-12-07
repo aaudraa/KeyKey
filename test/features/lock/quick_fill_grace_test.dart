@@ -65,9 +65,14 @@ void main() {
       expect(grace().active, isFalse);
     });
 
-    test('süre bitince yeni start yeniden başlatır', () {
+    test('süre bitince yeni start başlatmaz; kilitten sonra başlatır', () {
+      // Süre zincirlenemez: bittikten sonra açık seçim penceresinden
+      // yapılan doldurma yeni 2 dakika vermez (son inceleme, 2026-12-07).
       grace().start();
       clock.advance(const Duration(minutes: 3));
+      grace().start();
+      expect(grace().active, isFalse);
+      container.read(vaultControllerProvider.notifier).lock();
       grace().start();
       expect(grace().active, isTrue);
     });

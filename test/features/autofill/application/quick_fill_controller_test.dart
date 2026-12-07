@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:drift/native.dart';
@@ -193,6 +194,57 @@ void main() {
           .unlockWithPassword(FakeVaultService.correctPassword);
       await pumpEventQueue();
       expect(container.read(quickFillGraceProvider.notifier).active, isFalse);
+    });
+
+    // Son inceleme (2026-12-07): Esc, kilit ve çift doldurma başlamış bir
+    // doldurmayı geçersiz kılar.
+    test('seçim hatırlanırken Esc: hiçbir şey yazılmaz', () async {
+      await hotkey();
+      final controller = container.read(quickFillControllerProvider.notifier);
+      final fill = controller.fill(item('Steam'), QuickFillAction.both);
+      await controller.cancel();
+      await fill;
+      expect(api.typed, isEmpty);
+      expect(container.read(quickFillControllerProvider), isA<QuickFillIdle>());
+    });
+
+    test('yazarken kilit: geç gelen hata pencereyi yeniden açmaz', () async {
+      api.typeGate = Completer();
+      await hotkey();
+      final fill = container
+          .read(quickFillControllerProvider.notifier)
+          .fill(item('Steam'), QuickFillAction.both);
+      await pumpEventQueue();
+      expect(api.typed, hasLength(1));
+      container.read(vaultControllerProvider.notifier).lock();
+      await pumpEventQueue();
+      expect(api.calls.last, 'exitQuickFill');
+      api.typeGate!.complete(TypeResult.windowChanged);
+      await fill;
+      expect(container.read(quickFillControllerProvider), isA<QuickFillIdle>());
+      expect(api.calls.last, 'exitQuickFill');
+    });
+
+    test('yazma sürerken ikinci doldurma yok sayılır', () async {
+      api.typeGate = Completer();
+      await hotkey();
+      final controller = container.read(quickFillControllerProvider.notifier);
+      final first = controller.fill(item('Steam'), QuickFillAction.both);
+      await pumpEventQueue();
+      await controller.fill(item('Steam'), QuickFillAction.password);
+      expect(api.typed, hasLength(1));
+      api.typeGate!.complete(TypeResult.ok);
+      await first;
+    });
+
+    test('denetim karakterleri yazılmaz (Enter, Tab)', () async {
+      await hotkey();
+      final odd = item('Steam', username: 'furkan\n', password: 'a\tb\r\u007f');
+      await container
+          .read(quickFillControllerProvider.notifier)
+          .fill(odd, QuickFillAction.both);
+      expect(api.typed.single.username, 'furkan');
+      expect(api.typed.single.password, 'ab');
     });
 
     test('pencere değişirse hata gösterilir', () async {

@@ -8,9 +8,9 @@ final quickFillGraceProvider = NotifierProvider<QuickFillGrace, LockInstant?>(
 
 /// Kısayolla kilit açıldıktan (kasa zaten açıksa ilk kısayol
 /// doldurmasından) sonraki 2 dakika: pencere gizli de olsa kasa açık kalır,
-/// iki sayfalı girişler tek onayla geçer. Süre uzamaz; kasa kilitlenince
-/// biter. Win+L, ekran ve uyku yine hemen kilitler (onlar bu süreye
-/// bakmaz). Tasarım: `resources/docs/masaustu-doldurma.md`, "Seçim
+/// iki sayfalı girişler tek onayla geçer. Süre uzamaz ve bir kilit
+/// açılışında bir kez verilir; kasa kilitlenince biter. Win+L, ekran ve
+/// uyku yine hemen kilitler (onlar bu süreye bakmaz). Tasarım: `resources/docs/masaustu-doldurma.md`, "Seçim
 /// penceresi"; proje sahibinin kararı (2026-12-07).
 final class QuickFillGrace extends Notifier<LockInstant?> {
   static const duration = Duration(minutes: 2);
@@ -39,9 +39,11 @@ final class QuickFillGrace extends Notifier<LockInstant?> {
     return duration - (wall > monotonic ? wall : monotonic);
   }
 
-  /// Süre etkinse dokunmaz.
+  /// Kilit açıldıktan sonra yalnızca bir kez başlar: süre etkinse de
+  /// bittiyse de dokunmaz, yoksa doldurmalarla zincirlenip Hello'suz
+  /// uzardı. Kasa kilitlenince ([clear]) yeniden başlayabilir.
   void start() {
-    if (active) return;
+    if (state != null) return;
     state = _clock.read();
   }
 

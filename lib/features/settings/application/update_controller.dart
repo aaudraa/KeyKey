@@ -9,6 +9,7 @@ import 'package:keykey/core/platform/desktop_bridge.dart';
 import 'package:keykey/core/platform/desktop_settings.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
+import 'package:keykey/features/onboarding/application/terms_controller.dart';
 
 /// Güncelleme kaynağı: GitHub'ın son yayını, uygulamanın sürümüyle.
 final updateSourceProvider = FutureProvider<UpdateSource>(
@@ -82,9 +83,12 @@ final class UpdateController extends Notifier<UpdateState> {
   DateTime _now() => ref.read(updateClockProvider)();
 
   /// Ayar açıksa ve son denetimden 24 saat geçtiyse (saat geri alındıysa
-  /// da) denetler. Hata sessizce geçer.
+  /// da) denetler. Kullanım koşulları (bu denetimi anlatan sürüm 7)
+  /// kabul edilmeden ve indirme sürerken denetlemez. Hata sessizce geçer.
   Future<void> checkIfDue() async {
     if (!ref.read(platformCapabilitiesProvider).updateCheck) return;
+    if (!ref.read(termsAcceptedProvider)) return;
+    if (state.progress != null) return;
     final settings = await ref.read(desktopSettingsProvider.future);
     if (!settings.checkUpdates) return;
     final last = settings.lastUpdateCheck;

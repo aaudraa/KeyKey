@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:keykey/core/platform/platform_api.g.dart';
 
 /// C++ köprüsünün sahtesi: çağrıları kaydeder.
@@ -8,6 +10,9 @@ final class FakeDesktopApi implements DesktopApi {
   bool packaged = false;
   bool runAtStartup = false;
   TypeResult typeResult = TypeResult.ok;
+
+  /// Verilirse yazma bu tamamlanana kadar sürer (yazma sırasında kilit).
+  Completer<TypeResult>? typeGate;
 
   @override
   Future<bool> registerHotkey(int modifiers, int virtualKey) async {
@@ -28,7 +33,7 @@ final class FakeDesktopApi implements DesktopApi {
   Future<TypeResult> type(TypeRequest request) async {
     calls.add('type');
     typed.add(request);
-    return typeResult;
+    return await (typeGate?.future ?? Future.value(typeResult));
   }
 
   @override

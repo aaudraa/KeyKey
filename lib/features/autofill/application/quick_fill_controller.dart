@@ -62,6 +62,12 @@ final quickFillControllerProvider =
       QuickFillController.new,
     );
 
+/// Tuş vuruşu olarak yazılacak metin: denetim karakterleri (U+0000-U+001F,
+/// U+007F) atılır. İçe aktarılmış bir kayıttaki satır sonu Enter olur,
+/// formu erken gönderirdi; KeyKey Enter'a basmaz.
+String typeable(String text) =>
+    text.replaceAll(RegExp('[\u0000-\u001F\u007F]'), '');
+
 /// Kısayolla doldurmanın akışı. Tasarım: `resources/docs/
 /// masaustu-doldurma.md`, "Seçim penceresi" ve "Yazma".
 final class QuickFillController extends Notifier<QuickFillState> {
@@ -93,15 +99,24 @@ final class QuickFillController extends Notifier<QuickFillState> {
 
   DesktopApi? get _api => ref.read(desktopBridgeProvider)?.api;
 
+  // Her kısayol ve iptal yeni bir oturum açar; beklerken oturumu değişen
+  // doldurma yarıda kalır (Esc, kilit). Aynı anda tek doldurma.
+  int _session = 0;
+  bool _typing = false;
+
   void _onHotkey(QuickFillTarget target) {
     if (state is! QuickFillIdle) return;
+    _session++;
     state = QuickFillActive(target);
     unawaited(_api?.enterQuickFill());
   }
 
   /// Esc, pencerenin dışına tıklama ya da kilit: hiçbir şey yazılmaz.
+  /// Süren yazmayı da durdurur: C++ tarafı `exitQuickFill`'de bir sonraki
+  /// karakterden önce keser.
   Future<void> cancel() async {
     if (state is QuickFillIdle) return;
+    _session++;
     state = const QuickFillIdle();
     await _api?.exitQuickFill();
   }
@@ -114,34 +129,51 @@ final class QuickFillController extends Notifier<QuickFillState> {
   }) async {
     final current = state;
     final api = _api;
-    if (current is! QuickFillActive || api == null) return;
+    if (current is! QuickFillActive || api == null || _typing) return;
     final steps = stepsFor(item.content, action);
     if (steps.isEmpty) return;
-    // Kasa zaten açıksa süre ilk kısayol doldurmasından başlar.
-    ref.read(quickFillGraceProvider.notifier).start();
-    final vault = ref.read(vaultControllerProvider);
-    final choices = ref.read(quickFillChoicesProvider);
-    if (vault is VaultOpen && choices != null) {
-      await choices.remember(vault.session, current.target.choiceKey, item.id);
+    final session = _session;
+    bool stillCurrent() =>
+        session == _session &&
+        ref.read(vaultControllerProvider) is VaultOpen &&
+        identical(state, current);
+    _typing = true;
+    try {
+      final vault = ref.read(vaultControllerProvider);
+      final choices = ref.read(quickFillChoicesProvider);
+      if (vault is VaultOpen && choices != null) {
+        await choices.remember(
+          vault.session,
+          current.target.choiceKey,
+          item.id,
+        );
+      }
+      if (!stillCurrent()) return;
+      // Kasa zaten açıksa süre ilk kısayol doldurmasından başlar.
+      ref.read(quickFillGraceProvider.notifier).start();
+      final speed =
+          ref.read(desktopSettingsProvider).value?.typingSpeed ??
+          TypingSpeed.fast;
+      final result = await api.type(
+        TypeRequest(
+          steps: steps,
+          username: typeable(item.content.username),
+          password: typeable(item.content.password),
+          text: typeable(otpCode),
+          charDelayMillis: speed.charDelay.inMilliseconds,
+        ),
+      );
+      // Yazarken Esc ya da kilit: geç gelen sonuç pencereyi açmaz.
+      if (!stillCurrent()) return;
+      if (result == TypeResult.ok) {
+        state = const QuickFillIdle();
+        return;
+      }
+      state = QuickFillFailed(current.target, result);
+      await api.enterQuickFill();
+    } finally {
+      _typing = false;
     }
-    final speed =
-        ref.read(desktopSettingsProvider).value?.typingSpeed ??
-        TypingSpeed.fast;
-    final result = await api.type(
-      TypeRequest(
-        steps: steps,
-        username: item.content.username,
-        password: item.content.password,
-        text: otpCode,
-        charDelayMillis: speed.charDelay.inMilliseconds,
-      ),
-    );
-    if (result == TypeResult.ok) {
-      state = const QuickFillIdle();
-      return;
-    }
-    state = QuickFillFailed(current.target, result);
-    await api.enterQuickFill();
   }
 
   /// Bu hedefte son seçilen kayıt. Kasada artık olmayan kimlik depodan
