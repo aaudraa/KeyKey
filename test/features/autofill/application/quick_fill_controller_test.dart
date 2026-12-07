@@ -9,6 +9,7 @@ import 'package:keykey/core/storage/vault_database.dart';
 import 'package:keykey/core/storage/vault_store.dart';
 import 'package:keykey/features/autofill/application/quick_fill_controller.dart';
 import 'package:keykey/features/autofill/data/quick_fill_choices.dart';
+import 'package:keykey/features/lock/application/quick_fill_grace.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/vault/application/logins_controller.dart';
 import 'package:keykey/features/vault/data/login_content.dart';
@@ -159,6 +160,39 @@ void main() {
         QuickFillStep.password,
       ]);
       expect(container.read(quickFillControllerProvider), isA<QuickFillIdle>());
+    });
+
+    test('doldurma 2 dakikalık süreyi başlatır', () async {
+      await hotkey();
+      expect(container.read(quickFillGraceProvider.notifier).active, isFalse);
+      await container
+          .read(quickFillControllerProvider.notifier)
+          .fill(item('Steam'), QuickFillAction.both);
+      expect(container.read(quickFillGraceProvider.notifier).active, isTrue);
+    });
+
+    test('kilitliyken kısayol: kilit açılınca süre başlar', () async {
+      container.read(vaultControllerProvider.notifier).lock();
+      await hotkey();
+      expect(
+        container.read(quickFillControllerProvider),
+        isA<QuickFillActive>(),
+      );
+      expect(container.read(quickFillGraceProvider.notifier).active, isFalse);
+      await container
+          .read(vaultControllerProvider.notifier)
+          .unlockWithPassword(FakeVaultService.correctPassword);
+      await pumpEventQueue();
+      expect(container.read(quickFillGraceProvider.notifier).active, isTrue);
+    });
+
+    test('kısayolsuz kilit açma süreyi başlatmaz', () async {
+      container.read(vaultControllerProvider.notifier).lock();
+      await container
+          .read(vaultControllerProvider.notifier)
+          .unlockWithPassword(FakeVaultService.correctPassword);
+      await pumpEventQueue();
+      expect(container.read(quickFillGraceProvider.notifier).active, isFalse);
     });
 
     test('pencere değişirse hata gösterilir', () async {

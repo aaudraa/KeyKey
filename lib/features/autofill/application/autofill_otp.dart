@@ -43,14 +43,21 @@ Future<String?> linkedOtpCodeForFill({
   required DateTime now,
 }) async {
   if (!(await settings.load()).autofillCopyOtp) return null;
-  final loaded = await otps.loadAll();
+  final linked = linkedTotpItem((await otps.loadAll()).items, loginId);
+  if (linked == null) return null;
+  return OtpGenerator.codeFor(linked.content.parameters, now);
+}
+
+/// Kayda bağlı, çöp kutusunda olmayan en eski TOTP hesabı. HOTP'de kod
+/// üretmek sayacı ilerlettiği için alınmaz. Kısayolla doldurmanın Alt+K'si
+/// bunu ayardan bağımsız kullanır.
+OtpItem? linkedTotpItem(Iterable<OtpItem> items, Uint8List loginId) {
   final linked = [
-    for (final item in loaded.items)
+    for (final item in items)
       if (!item.content.isTrashed &&
           item.content.parameters.isTimeBased &&
           listEquals(item.content.loginId, loginId))
         item,
   ]..sort((a, b) => a.createdAt.compareTo(b.createdAt));
-  if (linked.isEmpty) return null;
-  return OtpGenerator.codeFor(linked.first.content.parameters, now);
+  return linked.firstOrNull;
 }

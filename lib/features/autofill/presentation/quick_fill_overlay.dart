@@ -6,7 +6,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:keykey/app/ui/kk_section.dart';
 import 'package:keykey/app/ui/record_avatar.dart';
 import 'package:keykey/core/platform/platform_api.g.dart';
+import 'package:keykey/features/authenticator/application/otp_clock.dart';
+import 'package:keykey/features/authenticator/application/otp_generator.dart';
+import 'package:keykey/features/authenticator/application/otp_visibility.dart';
+import 'package:keykey/features/authenticator/application/otps_controller.dart';
+import 'package:keykey/features/authenticator/data/otp_repository.dart';
+import 'package:keykey/features/authenticator/presentation/otp_gate.dart';
 import 'package:keykey/features/autofill/application/autofill_matches.dart';
+import 'package:keykey/features/autofill/application/autofill_otp.dart';
 import 'package:keykey/features/autofill/application/quick_fill_controller.dart';
 import 'package:keykey/features/autofill/domain/quick_fill_ranking.dart';
 import 'package:keykey/features/autofill/domain/quick_fill_target.dart';
@@ -36,20 +43,18 @@ class QuickFillOverlay extends ConsumerWidget {
     return Stack(
       children: [
         child,
-        // Yönlendiricinin üstünde Navigator'ın Overlay'i yok; metin kutusu
-        // ve ipuçları için kendi Overlay'i. Girdi bir kez kurulur, bu yüzden
-        // panel durumu kendisi izler.
+        // Yönlendiricinin üstünde Navigator yok; metin kutusu, ipuçları ve
+        // kimlik onayı penceresi (Alt+K) için kendi Navigator'ı. Sayfa bir
+        // kez kurulur, bu yüzden panel durumu kendisi izler.
         Positioned.fill(
-          child: Overlay(
-            initialEntries: [
-              OverlayEntry(
-                builder: (_) => const FocusScope(
-                  key: quickFillPanelKey,
-                  autofocus: true,
-                  child: Material(child: SafeArea(child: _Panel())),
-                ),
+          child: Navigator(
+            onGenerateRoute: (_) => PageRouteBuilder<void>(
+              pageBuilder: (_, _, _) => const FocusScope(
+                key: quickFillPanelKey,
+                autofocus: true,
+                child: Material(child: SafeArea(child: _Panel())),
               ),
-            ],
+            ),
           ),
         ),
       ],
@@ -110,7 +115,24 @@ class _PickerState extends ConsumerState<_Picker> {
   QuickFillController get _controller =>
       ref.read(quickFillControllerProvider.notifier);
 
-  KeyEventResult _onKey(List<LoginItem> visible, KeyEvent event) {
+  /// Alt+K: ek onay açıksa ve bu oturumda verilmediyse önce kimlik onayı.
+  Future<void> _fillOtp(LoginItem item, OtpItem otp) async {
+    if (ref.read(otpCodesVisibleProvider) != true) {
+      await revealOtpCodes(context, ref);
+      if (!mounted || ref.read(otpCodesVisibleProvider) != true) return;
+    }
+    final code = OtpGenerator.codeFor(
+      otp.content.parameters,
+      ref.read(otpClockProvider)(),
+    );
+    await _controller.fill(item, QuickFillAction.otp, otpCode: code);
+  }
+
+  KeyEventResult _onKey(
+    List<LoginItem> visible,
+    OtpItem? Function(LoginItem) otpOf,
+    KeyEvent event,
+  ) {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
@@ -132,6 +154,12 @@ class _PickerState extends ConsumerState<_Picker> {
       );
       return KeyEventResult.handled;
     }
+    if (key == LogicalKeyboardKey.keyK && alt) {
+      final item = current();
+      final otp = item == null ? null : otpOf(item);
+      if (item != null && otp != null) unawaited(_fillOtp(item, otp));
+      return KeyEventResult.handled;
+    }
     final action = switch (key) {
       LogicalKeyboardKey.enter ||
       LogicalKeyboardKey.numpadEnter when !alt => QuickFillAction.both,
@@ -151,6 +179,11 @@ class _PickerState extends ConsumerState<_Picker> {
     final theme = Theme.of(context);
     final logins = ref.watch(loginsControllerProvider);
     final suffixes = ref.watch(publicSuffixListProvider).value;
+    final otps = switch (ref.watch(otpsControllerProvider)) {
+      OtpsLoaded(:final items) => items,
+      _ => const <OtpItem>[],
+    };
+    OtpItem? otpOf(LoginItem item) => linkedTotpItem(otps, item.id);
     final target = widget.target;
 
     if (logins is! LoginsLoaded) {
@@ -197,8 +230,9 @@ class _PickerState extends ConsumerState<_Picker> {
         );
 
         final current = selected < 0 ? null : visible[selected];
+        final currentOtp = current == null ? null : otpOf(current);
         return Focus(
-          onKeyEvent: (_, event) => _onKey(visible, event),
+          onKeyEvent: (_, event) => _onKey(visible, otpOf, event),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
             child: Column(
@@ -299,6 +333,12 @@ class _PickerState extends ConsumerState<_Picker> {
                             ),
                       child: Text('${l10n.quickFillPassword}  Alt+P'),
                     ),
+                    if (current != null && currentOtp != null)
+                      OutlinedButton(
+                        onPressed: () =>
+                            unawaited(_fillOtp(current, currentOtp)),
+                        child: Text('${l10n.quickFillOtp}  Alt+K'),
+                      ),
                   ],
                 ),
               ],

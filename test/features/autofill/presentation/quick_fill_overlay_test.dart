@@ -1,11 +1,16 @@
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keykey/core/platform/desktop_bridge.dart';
 import 'package:keykey/core/platform/platform_api.g.dart';
+import 'package:keykey/features/authenticator/application/otp_generator.dart';
+import 'package:keykey/features/authenticator/data/otp_content.dart';
+import 'package:keykey/features/authenticator/data/otp_parameters.dart';
 import 'package:keykey/features/autofill/presentation/quick_fill_overlay.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
+import 'package:keykey/features/settings/data/app_settings.dart';
 import 'package:keykey/features/vault/data/login_content.dart';
 import 'package:keykey/features/vault/data/login_repository.dart';
 import 'package:sodium/sodium_sumo.dart';
@@ -13,16 +18,14 @@ import 'package:sodium/sodium_sumo.dart';
 import '../../../support/fake_desktop_api.dart';
 import '../../../support/fake_vault_service.dart';
 
-LoginItem item(int id, String name, {String username = 'furkan'}) => LoginItem(
-  id: Uint8List.fromList([id]),
-  content: LoginContent(
-    name: name,
-    username: username,
-    password: 'parola-$name',
-  ),
-  createdAt: DateTime(2026),
-  updatedAt: DateTime(2026),
-);
+LoginItem item(int id, String name, {String username = 'furkan'}) =>
+    FakeLoginRepository.item(
+      LoginContent(name: name, username: username, password: 'parola-$name'),
+      id: id,
+    );
+
+final now = DateTime.utc(2026, 12, 7, 12);
+final totp = OtpParameters.totp(secret: utf8.encode('steam-anahtari'));
 
 void main() {
   late SodiumSumo sodium;
@@ -40,11 +43,19 @@ void main() {
     bridge = DesktopBridge(api, listen: false);
   });
 
-  Future<void> open(WidgetTester tester, {required VaultStatus status}) async {
+  Future<void> open(
+    WidgetTester tester, {
+    required VaultStatus status,
+    FakeOtpRepository? otps,
+    AppSettings settings = AppSettings.defaults,
+  }) async {
     await pumpKeyKey(
       tester,
       status: status,
       service: service,
+      otps: otps,
+      settings: FakeSettingsRepository(settings),
+      clock: () => now,
       logins: FakeLoginRepository(
         items: [
           item(1, 'Discord'),
@@ -118,5 +129,61 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     expect(find.textContaining('yönetici olarak'), findsOneWidget);
+  });
+
+  testWidgets('Alt+K kayda bağlı 2FA kodunu yazar', (tester) async {
+    await open(
+      tester,
+      status: VaultOpen(service.newSession()),
+      otps: FakeOtpRepository(
+        items: [
+          FakeOtpRepository.item(
+            OtpContent(parameters: totp, loginId: item(2, 'Steam').id),
+            id: 9,
+          ),
+        ],
+      ),
+    );
+    expect(find.textContaining('2FA kodu'), findsOneWidget);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+    await tester.pumpAndSettle();
+    expect(api.typed.single.steps, [QuickFillStep.text]);
+    expect(api.typed.single.text, OtpGenerator.codeFor(totp, now));
+  });
+
+  testWidgets('bağlı 2FA yoksa Alt+K düğmesi yok ve bir şey yazmaz', (
+    tester,
+  ) async {
+    await open(tester, status: VaultOpen(service.newSession()));
+    expect(find.textContaining('2FA kodu'), findsNothing);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+    await tester.pumpAndSettle();
+    expect(api.typed, isEmpty);
+  });
+
+  testWidgets('ek onay açıksa Alt+K önce kimlik onayı ister', (tester) async {
+    await open(
+      tester,
+      status: VaultOpen(service.newSession()),
+      settings: AppSettings.defaults.copyWith(otpRequireAuth: true),
+      otps: FakeOtpRepository(
+        items: [
+          FakeOtpRepository.item(
+            OtpContent(parameters: totp, loginId: item(2, 'Steam').id),
+            id: 9,
+          ),
+        ],
+      ),
+    );
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+    await tester.pumpAndSettle();
+    expect(find.text('2FA kodlarını göster'), findsOneWidget);
+    expect(api.typed, isEmpty);
   });
 }

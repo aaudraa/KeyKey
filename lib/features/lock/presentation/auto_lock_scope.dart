@@ -5,8 +5,10 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/core/platform/window_events.dart';
+import 'package:keykey/features/autofill/application/quick_fill_controller.dart';
 import 'package:keykey/features/lock/application/external_activity_gate.dart';
 import 'package:keykey/features/lock/application/lock_clock.dart';
+import 'package:keykey/features/lock/application/quick_fill_grace.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/settings/application/settings_controller.dart';
 import 'package:keykey/features/sync/application/sync_controller.dart';
@@ -50,8 +52,10 @@ class _AutoLockScopeState extends ConsumerState<AutoLockScope>
   LockInstant? _lastActivity;
 
   /// Arka plana geçiş anı ve o anki bekleme süresi. Kasa arka planda
-  /// kilitlenmeden bekliyorsa dolu.
-  ({LockInstant at, Duration delay})? _background;
+  /// kilitlenmeden bekliyorsa dolu. `own`, beklemeyi kısayolun 2 dakikası
+  /// uzattıysa ayarın kendi süresidir: pencere kısayol kipi dışında bu süre
+  /// geçtikten sonra açılırsa kasa kilitlenir.
+  ({LockInstant at, Duration delay, Duration? own})? _background;
 
   LockClock get _clock => ref.read(lockClockProvider);
 
@@ -92,18 +96,29 @@ class _AutoLockScopeState extends ConsumerState<AutoLockScope>
           _background = (
             at: _clock.read(),
             delay: ExternalActivityGate.maxDuration,
+            own: null,
           );
           return;
         }
-        final delay =
+        final own =
             ref.read(settingsControllerProvider)?.backgroundLock.delay ??
             Duration.zero;
+        var delay = own;
+        // Kısayolla doldurmanın 2 dakikası (Windows): kalan süre ayardan
+        // uzunsa kasa o kadar açık kalır.
+        final grace = ref.read(quickFillGraceProvider.notifier);
+        final extended = _desktop && grace.active && grace.remaining > delay;
+        if (extended) delay = grace.remaining;
         if (delay <= Duration.zero ||
             ref.read(vaultControllerProvider) is! VaultOpen) {
           _lock();
           return;
         }
-        _background = (at: _clock.read(), delay: delay);
+        _background = (
+          at: _clock.read(),
+          delay: delay,
+          own: extended ? own : null,
+        );
         _backgroundTimer = Timer(delay, _lock);
       case AppLifecycleState.detached:
         _lock();
@@ -133,9 +148,15 @@ class _AutoLockScopeState extends ConsumerState<AutoLockScope>
     if (background == null) return;
     final clock = _clock;
     final lastActivity = _lastActivity;
+    final own = background.own;
     if (clock.hasPassed(background.at, background.delay) ||
         (lastActivity != null &&
-            clock.hasPassed(lastActivity, widget.idleTimeout))) {
+            clock.hasPassed(lastActivity, widget.idleTimeout)) ||
+        // Süreyi kısayol uzattıysa yalnızca kısayol kipi pencereyi
+        // açabilir; kullanıcı ana pencereyi açtıysa ayar geçerlidir.
+        (own != null &&
+            ref.read(quickFillControllerProvider) is QuickFillIdle &&
+            (own <= Duration.zero || clock.hasPassed(background.at, own)))) {
       _lock();
       return;
     }

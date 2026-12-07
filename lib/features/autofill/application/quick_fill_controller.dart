@@ -8,6 +8,7 @@ import 'package:keykey/core/platform/desktop_settings.dart';
 import 'package:keykey/core/platform/platform_api.g.dart';
 import 'package:keykey/features/autofill/data/quick_fill_choices.dart';
 import 'package:keykey/features/autofill/domain/quick_fill_target.dart';
+import 'package:keykey/features/lock/application/quick_fill_grace.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/vault/data/login_content.dart';
 import 'package:keykey/features/vault/data/login_repository.dart';
@@ -80,6 +81,12 @@ final class QuickFillController extends Notifier<QuickFillState> {
       })
       ..listen(vaultControllerProvider, (previous, next) {
         if (previous is VaultOpen && next is! VaultOpen) unawaited(cancel());
+        // Kilit kısayolun penceresinde açıldı: 2 dakika başlar.
+        if (previous is! VaultOpen &&
+            next is VaultOpen &&
+            state is QuickFillActive) {
+          ref.read(quickFillGraceProvider.notifier).start();
+        }
       });
     return const QuickFillIdle();
   }
@@ -110,6 +117,8 @@ final class QuickFillController extends Notifier<QuickFillState> {
     if (current is! QuickFillActive || api == null) return;
     final steps = stepsFor(item.content, action);
     if (steps.isEmpty) return;
+    // Kasa zaten açıksa süre ilk kısayol doldurmasından başlar.
+    ref.read(quickFillGraceProvider.notifier).start();
     final vault = ref.read(vaultControllerProvider);
     final choices = ref.read(quickFillChoicesProvider);
     if (vault is VaultOpen && choices != null) {
