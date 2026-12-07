@@ -2097,6 +2097,230 @@ size_t PigeonInternalDeepHash(const DriveAuthResult& v) {
   return v.Hash();
 }
 
+// QuickFillTargetInfo
+
+QuickFillTargetInfo::QuickFillTargetInfo(
+  const std::string& exe_name,
+  const std::string& title,
+  bool focus_known,
+  const QuickFillField& field)
+ : exe_name_(exe_name),
+    title_(title),
+    focus_known_(focus_known),
+    field_(field) {}
+
+const std::string& QuickFillTargetInfo::exe_name() const {
+  return exe_name_;
+}
+
+void QuickFillTargetInfo::set_exe_name(std::string_view value_arg) {
+  exe_name_ = value_arg;
+}
+
+
+const std::string& QuickFillTargetInfo::title() const {
+  return title_;
+}
+
+void QuickFillTargetInfo::set_title(std::string_view value_arg) {
+  title_ = value_arg;
+}
+
+
+bool QuickFillTargetInfo::focus_known() const {
+  return focus_known_;
+}
+
+void QuickFillTargetInfo::set_focus_known(bool value_arg) {
+  focus_known_ = value_arg;
+}
+
+
+const QuickFillField& QuickFillTargetInfo::field() const {
+  return field_;
+}
+
+void QuickFillTargetInfo::set_field(const QuickFillField& value_arg) {
+  field_ = value_arg;
+}
+
+
+EncodableList QuickFillTargetInfo::ToEncodableList() const {
+  EncodableList list;
+  list.reserve(4);
+  list.push_back(EncodableValue(exe_name_));
+  list.push_back(EncodableValue(title_));
+  list.push_back(EncodableValue(focus_known_));
+  list.push_back(CustomEncodableValue(field_));
+  return list;
+}
+
+QuickFillTargetInfo QuickFillTargetInfo::FromEncodableList(const EncodableList& list) {
+  QuickFillTargetInfo decoded(
+    std::get<std::string>(list[0]),
+    std::get<std::string>(list[1]),
+    std::get<bool>(list[2]),
+    std::any_cast<const QuickFillField&>(std::get<CustomEncodableValue>(list[3])));
+  return decoded;
+}
+
+bool QuickFillTargetInfo::operator==(const QuickFillTargetInfo& other) const {
+  return PigeonInternalDeepEquals(exe_name_, other.exe_name_) && PigeonInternalDeepEquals(title_, other.title_) && PigeonInternalDeepEquals(focus_known_, other.focus_known_) && PigeonInternalDeepEquals(field_, other.field_);
+}
+
+bool QuickFillTargetInfo::operator!=(const QuickFillTargetInfo& other) const {
+  return !(*this == other);
+}
+
+size_t QuickFillTargetInfo::Hash() const {
+  size_t result = 1;
+  result = result * 31 + PigeonInternalDeepHash(exe_name_);
+  result = result * 31 + PigeonInternalDeepHash(title_);
+  result = result * 31 + PigeonInternalDeepHash(focus_known_);
+  result = result * 31 + PigeonInternalDeepHash(field_);
+  return result;
+}
+
+std::ostream& operator<<(
+  std::ostream& os,
+  const QuickFillTargetInfo& obj) {
+  os << "QuickFillTargetInfo(";
+  os << "exe_name: ";
+  os << PigeonInternalToString(obj.exe_name_);
+  os << ", title: ";
+  os << PigeonInternalToString(obj.title_);
+  os << ", focus_known: ";
+  os << PigeonInternalToString(obj.focus_known_);
+  os << ", field: ";
+  os << PigeonInternalToString(obj.field_);
+  os << ")";
+  return os;
+}
+
+size_t PigeonInternalDeepHash(const QuickFillTargetInfo& v) {
+  return v.Hash();
+}
+
+// TypeRequest
+
+TypeRequest::TypeRequest(
+  const EncodableList& steps,
+  const std::string& username,
+  const std::string& password,
+  const std::string& text,
+  int64_t char_delay_millis)
+ : steps_(steps),
+    username_(username),
+    password_(password),
+    text_(text),
+    char_delay_millis_(char_delay_millis) {}
+
+const EncodableList& TypeRequest::steps() const {
+  return steps_;
+}
+
+void TypeRequest::set_steps(const EncodableList& value_arg) {
+  steps_ = value_arg;
+}
+
+
+const std::string& TypeRequest::username() const {
+  return username_;
+}
+
+void TypeRequest::set_username(std::string_view value_arg) {
+  username_ = value_arg;
+}
+
+
+const std::string& TypeRequest::password() const {
+  return password_;
+}
+
+void TypeRequest::set_password(std::string_view value_arg) {
+  password_ = value_arg;
+}
+
+
+const std::string& TypeRequest::text() const {
+  return text_;
+}
+
+void TypeRequest::set_text(std::string_view value_arg) {
+  text_ = value_arg;
+}
+
+
+int64_t TypeRequest::char_delay_millis() const {
+  return char_delay_millis_;
+}
+
+void TypeRequest::set_char_delay_millis(int64_t value_arg) {
+  char_delay_millis_ = value_arg;
+}
+
+
+EncodableList TypeRequest::ToEncodableList() const {
+  EncodableList list;
+  list.reserve(5);
+  list.push_back(EncodableValue(steps_));
+  list.push_back(EncodableValue(username_));
+  list.push_back(EncodableValue(password_));
+  list.push_back(EncodableValue(text_));
+  list.push_back(EncodableValue(char_delay_millis_));
+  return list;
+}
+
+TypeRequest TypeRequest::FromEncodableList(const EncodableList& list) {
+  TypeRequest decoded(
+    std::get<EncodableList>(list[0]),
+    std::get<std::string>(list[1]),
+    std::get<std::string>(list[2]),
+    std::get<std::string>(list[3]),
+    std::get<int64_t>(list[4]));
+  return decoded;
+}
+
+bool TypeRequest::operator==(const TypeRequest& other) const {
+  return PigeonInternalDeepEquals(steps_, other.steps_) && PigeonInternalDeepEquals(username_, other.username_) && PigeonInternalDeepEquals(password_, other.password_) && PigeonInternalDeepEquals(text_, other.text_) && PigeonInternalDeepEquals(char_delay_millis_, other.char_delay_millis_);
+}
+
+bool TypeRequest::operator!=(const TypeRequest& other) const {
+  return !(*this == other);
+}
+
+size_t TypeRequest::Hash() const {
+  size_t result = 1;
+  result = result * 31 + PigeonInternalDeepHash(steps_);
+  result = result * 31 + PigeonInternalDeepHash(username_);
+  result = result * 31 + PigeonInternalDeepHash(password_);
+  result = result * 31 + PigeonInternalDeepHash(text_);
+  result = result * 31 + PigeonInternalDeepHash(char_delay_millis_);
+  return result;
+}
+
+std::ostream& operator<<(
+  std::ostream& os,
+  const TypeRequest& obj) {
+  os << "TypeRequest(";
+  os << "steps: ";
+  os << PigeonInternalToString(obj.steps_);
+  os << ", username: ";
+  os << PigeonInternalToString(obj.username_);
+  os << ", password: ";
+  os << PigeonInternalToString(obj.password_);
+  os << ", text: ";
+  os << PigeonInternalToString(obj.text_);
+  os << ", char_delay_millis: ";
+  os << PigeonInternalToString(obj.char_delay_millis_);
+  os << ")";
+  return os;
+}
+
+size_t PigeonInternalDeepHash(const TypeRequest& v) {
+  return v.Hash();
+}
+
 
 PigeonInternalCodecSerializer::PigeonInternalCodecSerializer() {}
 
@@ -2130,49 +2354,70 @@ EncodableValue PigeonInternalCodecSerializer::ReadValueOfType(
         return encodable_enum_arg.IsNull() ? EncodableValue() : CustomEncodableValue(static_cast<DriveAuthStatus>(enum_arg_value));
       }
     case 134: {
-        return CustomEncodableValue(BiometricPromptTexts::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+        const auto& encodable_enum_arg = ReadValue(stream);
+        const int64_t enum_arg_value = encodable_enum_arg.IsNull() ? 0 : encodable_enum_arg.LongValue();
+        return encodable_enum_arg.IsNull() ? EncodableValue() : CustomEncodableValue(static_cast<QuickFillField>(enum_arg_value));
       }
     case 135: {
-        return CustomEncodableValue(BiometricWrapResult::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+        const auto& encodable_enum_arg = ReadValue(stream);
+        const int64_t enum_arg_value = encodable_enum_arg.IsNull() ? 0 : encodable_enum_arg.LongValue();
+        return encodable_enum_arg.IsNull() ? EncodableValue() : CustomEncodableValue(static_cast<TypeResult>(enum_arg_value));
       }
     case 136: {
-        return CustomEncodableValue(BiometricUnwrapResult::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+        const auto& encodable_enum_arg = ReadValue(stream);
+        const int64_t enum_arg_value = encodable_enum_arg.IsNull() ? 0 : encodable_enum_arg.LongValue();
+        return encodable_enum_arg.IsNull() ? EncodableValue() : CustomEncodableValue(static_cast<QuickFillStep>(enum_arg_value));
       }
     case 137: {
-        return CustomEncodableValue(AppDomain::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+        return CustomEncodableValue(BiometricPromptTexts::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
       }
     case 138: {
-        return CustomEncodableValue(AutofillSaveValues::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+        return CustomEncodableValue(BiometricWrapResult::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
       }
     case 139: {
-        return CustomEncodableValue(AutofillRequestInfo::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+        return CustomEncodableValue(BiometricUnwrapResult::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
       }
     case 140: {
-        return CustomEncodableValue(CardFillValues::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+        return CustomEncodableValue(AppDomain::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
       }
     case 141: {
-        return CustomEncodableValue(AutofillSetupStatus::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+        return CustomEncodableValue(AutofillSaveValues::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
       }
     case 142: {
-        return CustomEncodableValue(BlockedApp::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+        return CustomEncodableValue(AutofillRequestInfo::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
       }
     case 143: {
-        return CustomEncodableValue(DocumentResult::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+        return CustomEncodableValue(CardFillValues::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
       }
     case 144: {
-        return CustomEncodableValue(FolderPickResult::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+        return CustomEncodableValue(AutofillSetupStatus::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
       }
     case 145: {
-        return CustomEncodableValue(PasskeyKeyPair::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+        return CustomEncodableValue(BlockedApp::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
       }
     case 146: {
-        return CustomEncodableValue(PasskeyRequestInfo::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+        return CustomEncodableValue(DocumentResult::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
       }
     case 147: {
-        return CustomEncodableValue(PasskeyAssertion::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+        return CustomEncodableValue(FolderPickResult::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
       }
     case 148: {
+        return CustomEncodableValue(PasskeyKeyPair::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+      }
+    case 149: {
+        return CustomEncodableValue(PasskeyRequestInfo::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+      }
+    case 150: {
+        return CustomEncodableValue(PasskeyAssertion::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+      }
+    case 151: {
         return CustomEncodableValue(DriveAuthResult::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+      }
+    case 152: {
+        return CustomEncodableValue(QuickFillTargetInfo::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+      }
+    case 153: {
+        return CustomEncodableValue(TypeRequest::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
       }
     default:
       return ::flutter::StandardCodecSerializer::ReadValueOfType(type, stream);
@@ -2208,79 +2453,104 @@ void PigeonInternalCodecSerializer::WriteValue(
       WriteValue(EncodableValue(static_cast<int>(std::any_cast<DriveAuthStatus>(*custom_value))), stream);
       return;
     }
-    if (custom_value->type() == typeid(BiometricPromptTexts)) {
+    if (custom_value->type() == typeid(QuickFillField)) {
       stream->WriteByte(134);
+      WriteValue(EncodableValue(static_cast<int>(std::any_cast<QuickFillField>(*custom_value))), stream);
+      return;
+    }
+    if (custom_value->type() == typeid(TypeResult)) {
+      stream->WriteByte(135);
+      WriteValue(EncodableValue(static_cast<int>(std::any_cast<TypeResult>(*custom_value))), stream);
+      return;
+    }
+    if (custom_value->type() == typeid(QuickFillStep)) {
+      stream->WriteByte(136);
+      WriteValue(EncodableValue(static_cast<int>(std::any_cast<QuickFillStep>(*custom_value))), stream);
+      return;
+    }
+    if (custom_value->type() == typeid(BiometricPromptTexts)) {
+      stream->WriteByte(137);
       WriteValue(EncodableValue(std::any_cast<BiometricPromptTexts>(*custom_value).ToEncodableList()), stream);
       return;
     }
     if (custom_value->type() == typeid(BiometricWrapResult)) {
-      stream->WriteByte(135);
+      stream->WriteByte(138);
       WriteValue(EncodableValue(std::any_cast<BiometricWrapResult>(*custom_value).ToEncodableList()), stream);
       return;
     }
     if (custom_value->type() == typeid(BiometricUnwrapResult)) {
-      stream->WriteByte(136);
+      stream->WriteByte(139);
       WriteValue(EncodableValue(std::any_cast<BiometricUnwrapResult>(*custom_value).ToEncodableList()), stream);
       return;
     }
     if (custom_value->type() == typeid(AppDomain)) {
-      stream->WriteByte(137);
+      stream->WriteByte(140);
       WriteValue(EncodableValue(std::any_cast<AppDomain>(*custom_value).ToEncodableList()), stream);
       return;
     }
     if (custom_value->type() == typeid(AutofillSaveValues)) {
-      stream->WriteByte(138);
+      stream->WriteByte(141);
       WriteValue(EncodableValue(std::any_cast<AutofillSaveValues>(*custom_value).ToEncodableList()), stream);
       return;
     }
     if (custom_value->type() == typeid(AutofillRequestInfo)) {
-      stream->WriteByte(139);
+      stream->WriteByte(142);
       WriteValue(EncodableValue(std::any_cast<AutofillRequestInfo>(*custom_value).ToEncodableList()), stream);
       return;
     }
     if (custom_value->type() == typeid(CardFillValues)) {
-      stream->WriteByte(140);
+      stream->WriteByte(143);
       WriteValue(EncodableValue(std::any_cast<CardFillValues>(*custom_value).ToEncodableList()), stream);
       return;
     }
     if (custom_value->type() == typeid(AutofillSetupStatus)) {
-      stream->WriteByte(141);
+      stream->WriteByte(144);
       WriteValue(EncodableValue(std::any_cast<AutofillSetupStatus>(*custom_value).ToEncodableList()), stream);
       return;
     }
     if (custom_value->type() == typeid(BlockedApp)) {
-      stream->WriteByte(142);
+      stream->WriteByte(145);
       WriteValue(EncodableValue(std::any_cast<BlockedApp>(*custom_value).ToEncodableList()), stream);
       return;
     }
     if (custom_value->type() == typeid(DocumentResult)) {
-      stream->WriteByte(143);
+      stream->WriteByte(146);
       WriteValue(EncodableValue(std::any_cast<DocumentResult>(*custom_value).ToEncodableList()), stream);
       return;
     }
     if (custom_value->type() == typeid(FolderPickResult)) {
-      stream->WriteByte(144);
+      stream->WriteByte(147);
       WriteValue(EncodableValue(std::any_cast<FolderPickResult>(*custom_value).ToEncodableList()), stream);
       return;
     }
     if (custom_value->type() == typeid(PasskeyKeyPair)) {
-      stream->WriteByte(145);
+      stream->WriteByte(148);
       WriteValue(EncodableValue(std::any_cast<PasskeyKeyPair>(*custom_value).ToEncodableList()), stream);
       return;
     }
     if (custom_value->type() == typeid(PasskeyRequestInfo)) {
-      stream->WriteByte(146);
+      stream->WriteByte(149);
       WriteValue(EncodableValue(std::any_cast<PasskeyRequestInfo>(*custom_value).ToEncodableList()), stream);
       return;
     }
     if (custom_value->type() == typeid(PasskeyAssertion)) {
-      stream->WriteByte(147);
+      stream->WriteByte(150);
       WriteValue(EncodableValue(std::any_cast<PasskeyAssertion>(*custom_value).ToEncodableList()), stream);
       return;
     }
     if (custom_value->type() == typeid(DriveAuthResult)) {
-      stream->WriteByte(148);
+      stream->WriteByte(151);
       WriteValue(EncodableValue(std::any_cast<DriveAuthResult>(*custom_value).ToEncodableList()), stream);
+      return;
+    }
+    if (custom_value->type() == typeid(QuickFillTargetInfo)) {
+      stream->WriteByte(152);
+      WriteValue(EncodableValue(std::any_cast<QuickFillTargetInfo>(*custom_value).ToEncodableList()), stream);
+      return;
+    }
+    if (custom_value->type() == typeid(TypeRequest)) {
+      stream->WriteByte(153);
+      WriteValue(EncodableValue(std::any_cast<TypeRequest>(*custom_value).ToEncodableList()), stream);
       return;
     }
   }
@@ -4359,6 +4629,460 @@ void WindowEventsApi::OnSuspend(
   std::function<void(void)>&& on_success,
   std::function<void(const FlutterError&)>&& on_error) {
   const std::string channel_name = "dev.flutter.pigeon.keykey.WindowEventsApi.onSuspend" + message_channel_suffix_;
+  BasicMessageChannel<> channel(binary_messenger_, channel_name, &GetCodec());
+  EncodableValue encoded_api_arguments = EncodableValue();
+  channel.Send(encoded_api_arguments, [channel_name, on_success = std::move(on_success), on_error = std::move(on_error)](const uint8_t* reply, size_t reply_size) {
+    std::unique_ptr<EncodableValue> response = GetCodec().DecodeMessage(reply, reply_size);
+    const auto& encodable_return_value = *response;
+    const auto* list_return_value = std::get_if<EncodableList>(&encodable_return_value);
+    if (list_return_value) {
+      if (list_return_value->size() > 1) {
+        on_error(FlutterError(std::get<std::string>(list_return_value->at(0)), std::get<std::string>(list_return_value->at(1)), list_return_value->at(2)));
+      } else {
+        on_success();
+      }
+    } else {
+      on_error(CreateConnectionError(channel_name));
+    } 
+  });
+}
+
+/// The codec used by DesktopApi.
+const ::flutter::StandardMessageCodec& DesktopApi::GetCodec() {
+  return ::flutter::StandardMessageCodec::GetInstance(&PigeonInternalCodecSerializer::GetInstance());
+}
+
+// Sets up an instance of `DesktopApi` to handle messages through the `binary_messenger`.
+void DesktopApi::SetUp(
+  ::flutter::BinaryMessenger* binary_messenger,
+  DesktopApi* api) {
+  DesktopApi::SetUp(binary_messenger, api, "");
+}
+
+void DesktopApi::SetUp(
+  ::flutter::BinaryMessenger* binary_messenger,
+  DesktopApi* api,
+  const std::string& message_channel_suffix) {
+  const std::string prepended_suffix = message_channel_suffix.length() > 0 ? std::string(".") + message_channel_suffix : "";
+  {
+    BasicMessageChannel<> channel(binary_messenger, "dev.flutter.pigeon.keykey.DesktopApi.registerHotkey" + prepended_suffix, &GetCodec());
+    if (api != nullptr) {
+      channel.SetMessageHandler([api](const EncodableValue& message, const ::flutter::MessageReply<EncodableValue>& reply) {
+        try {
+          const auto& args = std::get<EncodableList>(message);
+          const auto& encodable_modifiers_arg = args.at(0);
+          if (encodable_modifiers_arg.IsNull()) {
+            reply(WrapError("modifiers_arg unexpectedly null."));
+            return;
+          }
+          const int64_t modifiers_arg = encodable_modifiers_arg.LongValue();
+          const auto& encodable_virtual_key_arg = args.at(1);
+          if (encodable_virtual_key_arg.IsNull()) {
+            reply(WrapError("virtual_key_arg unexpectedly null."));
+            return;
+          }
+          const int64_t virtual_key_arg = encodable_virtual_key_arg.LongValue();
+          ErrorOr<bool> output = api->RegisterHotkey(modifiers_arg, virtual_key_arg);
+          if (output.has_error()) {
+            reply(WrapError(output.error()));
+            return;
+          }
+          EncodableList wrapped;
+          wrapped.push_back(EncodableValue(std::move(output).TakeValue()));
+          reply(EncodableValue(std::move(wrapped)));
+        } catch (const std::exception& exception) {
+          reply(WrapError(exception.what()));
+        }
+      });
+    } else {
+      channel.SetMessageHandler(nullptr);
+    }
+  }
+  {
+    BasicMessageChannel<> channel(binary_messenger, "dev.flutter.pigeon.keykey.DesktopApi.unregisterHotkey" + prepended_suffix, &GetCodec());
+    if (api != nullptr) {
+      channel.SetMessageHandler([api](const EncodableValue& message, const ::flutter::MessageReply<EncodableValue>& reply) {
+        try {
+          std::optional<FlutterError> output = api->UnregisterHotkey();
+          if (output.has_value()) {
+            reply(WrapError(output.value()));
+            return;
+          }
+          EncodableList wrapped;
+          wrapped.push_back(EncodableValue());
+          reply(EncodableValue(std::move(wrapped)));
+        } catch (const std::exception& exception) {
+          reply(WrapError(exception.what()));
+        }
+      });
+    } else {
+      channel.SetMessageHandler(nullptr);
+    }
+  }
+  {
+    BasicMessageChannel<> channel(binary_messenger, "dev.flutter.pigeon.keykey.DesktopApi.enterQuickFill" + prepended_suffix, &GetCodec());
+    if (api != nullptr) {
+      channel.SetMessageHandler([api](const EncodableValue& message, const ::flutter::MessageReply<EncodableValue>& reply) {
+        try {
+          std::optional<FlutterError> output = api->EnterQuickFill();
+          if (output.has_value()) {
+            reply(WrapError(output.value()));
+            return;
+          }
+          EncodableList wrapped;
+          wrapped.push_back(EncodableValue());
+          reply(EncodableValue(std::move(wrapped)));
+        } catch (const std::exception& exception) {
+          reply(WrapError(exception.what()));
+        }
+      });
+    } else {
+      channel.SetMessageHandler(nullptr);
+    }
+  }
+  {
+    BasicMessageChannel<> channel(binary_messenger, "dev.flutter.pigeon.keykey.DesktopApi.exitQuickFill" + prepended_suffix, &GetCodec());
+    if (api != nullptr) {
+      channel.SetMessageHandler([api](const EncodableValue& message, const ::flutter::MessageReply<EncodableValue>& reply) {
+        try {
+          std::optional<FlutterError> output = api->ExitQuickFill();
+          if (output.has_value()) {
+            reply(WrapError(output.value()));
+            return;
+          }
+          EncodableList wrapped;
+          wrapped.push_back(EncodableValue());
+          reply(EncodableValue(std::move(wrapped)));
+        } catch (const std::exception& exception) {
+          reply(WrapError(exception.what()));
+        }
+      });
+    } else {
+      channel.SetMessageHandler(nullptr);
+    }
+  }
+  {
+    BasicMessageChannel<> channel(binary_messenger, "dev.flutter.pigeon.keykey.DesktopApi.type" + prepended_suffix, &GetCodec());
+    if (api != nullptr) {
+      channel.SetMessageHandler([api](const EncodableValue& message, const ::flutter::MessageReply<EncodableValue>& reply) {
+        try {
+          const auto& args = std::get<EncodableList>(message);
+          const auto& encodable_request_arg = args.at(0);
+          if (encodable_request_arg.IsNull()) {
+            reply(WrapError("request_arg unexpectedly null."));
+            return;
+          }
+          const auto& request_arg = std::any_cast<const TypeRequest&>(std::get<CustomEncodableValue>(encodable_request_arg));
+          api->Type(request_arg, [reply](ErrorOr<TypeResult>&& output) {
+            if (output.has_error()) {
+              reply(WrapError(output.error()));
+              return;
+            }
+            EncodableList wrapped;
+            wrapped.push_back(CustomEncodableValue(std::move(output).TakeValue()));
+            reply(EncodableValue(std::move(wrapped)));
+          });
+        } catch (const std::exception& exception) {
+          reply(WrapError(exception.what()));
+        }
+      });
+    } else {
+      channel.SetMessageHandler(nullptr);
+    }
+  }
+  {
+    BasicMessageChannel<> channel(binary_messenger, "dev.flutter.pigeon.keykey.DesktopApi.setTrayTexts" + prepended_suffix, &GetCodec());
+    if (api != nullptr) {
+      channel.SetMessageHandler([api](const EncodableValue& message, const ::flutter::MessageReply<EncodableValue>& reply) {
+        try {
+          const auto& args = std::get<EncodableList>(message);
+          const auto& encodable_open_arg = args.at(0);
+          if (encodable_open_arg.IsNull()) {
+            reply(WrapError("open_arg unexpectedly null."));
+            return;
+          }
+          const auto& open_arg = std::get<std::string>(encodable_open_arg);
+          const auto& encodable_lock_arg = args.at(1);
+          if (encodable_lock_arg.IsNull()) {
+            reply(WrapError("lock_arg unexpectedly null."));
+            return;
+          }
+          const auto& lock_arg = std::get<std::string>(encodable_lock_arg);
+          const auto& encodable_quit_arg = args.at(2);
+          if (encodable_quit_arg.IsNull()) {
+            reply(WrapError("quit_arg unexpectedly null."));
+            return;
+          }
+          const auto& quit_arg = std::get<std::string>(encodable_quit_arg);
+          std::optional<FlutterError> output = api->SetTrayTexts(open_arg, lock_arg, quit_arg);
+          if (output.has_value()) {
+            reply(WrapError(output.value()));
+            return;
+          }
+          EncodableList wrapped;
+          wrapped.push_back(EncodableValue());
+          reply(EncodableValue(std::move(wrapped)));
+        } catch (const std::exception& exception) {
+          reply(WrapError(exception.what()));
+        }
+      });
+    } else {
+      channel.SetMessageHandler(nullptr);
+    }
+  }
+  {
+    BasicMessageChannel<> channel(binary_messenger, "dev.flutter.pigeon.keykey.DesktopApi.setCloseToTray" + prepended_suffix, &GetCodec());
+    if (api != nullptr) {
+      channel.SetMessageHandler([api](const EncodableValue& message, const ::flutter::MessageReply<EncodableValue>& reply) {
+        try {
+          const auto& args = std::get<EncodableList>(message);
+          const auto& encodable_enabled_arg = args.at(0);
+          if (encodable_enabled_arg.IsNull()) {
+            reply(WrapError("enabled_arg unexpectedly null."));
+            return;
+          }
+          const auto& enabled_arg = std::get<bool>(encodable_enabled_arg);
+          std::optional<FlutterError> output = api->SetCloseToTray(enabled_arg);
+          if (output.has_value()) {
+            reply(WrapError(output.value()));
+            return;
+          }
+          EncodableList wrapped;
+          wrapped.push_back(EncodableValue());
+          reply(EncodableValue(std::move(wrapped)));
+        } catch (const std::exception& exception) {
+          reply(WrapError(exception.what()));
+        }
+      });
+    } else {
+      channel.SetMessageHandler(nullptr);
+    }
+  }
+  {
+    BasicMessageChannel<> channel(binary_messenger, "dev.flutter.pigeon.keykey.DesktopApi.setRunAtStartup" + prepended_suffix, &GetCodec());
+    if (api != nullptr) {
+      channel.SetMessageHandler([api](const EncodableValue& message, const ::flutter::MessageReply<EncodableValue>& reply) {
+        try {
+          const auto& args = std::get<EncodableList>(message);
+          const auto& encodable_enabled_arg = args.at(0);
+          if (encodable_enabled_arg.IsNull()) {
+            reply(WrapError("enabled_arg unexpectedly null."));
+            return;
+          }
+          const auto& enabled_arg = std::get<bool>(encodable_enabled_arg);
+          std::optional<FlutterError> output = api->SetRunAtStartup(enabled_arg);
+          if (output.has_value()) {
+            reply(WrapError(output.value()));
+            return;
+          }
+          EncodableList wrapped;
+          wrapped.push_back(EncodableValue());
+          reply(EncodableValue(std::move(wrapped)));
+        } catch (const std::exception& exception) {
+          reply(WrapError(exception.what()));
+        }
+      });
+    } else {
+      channel.SetMessageHandler(nullptr);
+    }
+  }
+  {
+    BasicMessageChannel<> channel(binary_messenger, "dev.flutter.pigeon.keykey.DesktopApi.isRunAtStartup" + prepended_suffix, &GetCodec());
+    if (api != nullptr) {
+      channel.SetMessageHandler([api](const EncodableValue& message, const ::flutter::MessageReply<EncodableValue>& reply) {
+        try {
+          ErrorOr<bool> output = api->IsRunAtStartup();
+          if (output.has_error()) {
+            reply(WrapError(output.error()));
+            return;
+          }
+          EncodableList wrapped;
+          wrapped.push_back(EncodableValue(std::move(output).TakeValue()));
+          reply(EncodableValue(std::move(wrapped)));
+        } catch (const std::exception& exception) {
+          reply(WrapError(exception.what()));
+        }
+      });
+    } else {
+      channel.SetMessageHandler(nullptr);
+    }
+  }
+  {
+    BasicMessageChannel<> channel(binary_messenger, "dev.flutter.pigeon.keykey.DesktopApi.isPackaged" + prepended_suffix, &GetCodec());
+    if (api != nullptr) {
+      channel.SetMessageHandler([api](const EncodableValue& message, const ::flutter::MessageReply<EncodableValue>& reply) {
+        try {
+          ErrorOr<bool> output = api->IsPackaged();
+          if (output.has_error()) {
+            reply(WrapError(output.error()));
+            return;
+          }
+          EncodableList wrapped;
+          wrapped.push_back(EncodableValue(std::move(output).TakeValue()));
+          reply(EncodableValue(std::move(wrapped)));
+        } catch (const std::exception& exception) {
+          reply(WrapError(exception.what()));
+        }
+      });
+    } else {
+      channel.SetMessageHandler(nullptr);
+    }
+  }
+  {
+    BasicMessageChannel<> channel(binary_messenger, "dev.flutter.pigeon.keykey.DesktopApi.launchInstallerAndExit" + prepended_suffix, &GetCodec());
+    if (api != nullptr) {
+      channel.SetMessageHandler([api](const EncodableValue& message, const ::flutter::MessageReply<EncodableValue>& reply) {
+        try {
+          const auto& args = std::get<EncodableList>(message);
+          const auto& encodable_path_arg = args.at(0);
+          if (encodable_path_arg.IsNull()) {
+            reply(WrapError("path_arg unexpectedly null."));
+            return;
+          }
+          const auto& path_arg = std::get<std::string>(encodable_path_arg);
+          std::optional<FlutterError> output = api->LaunchInstallerAndExit(path_arg);
+          if (output.has_value()) {
+            reply(WrapError(output.value()));
+            return;
+          }
+          EncodableList wrapped;
+          wrapped.push_back(EncodableValue());
+          reply(EncodableValue(std::move(wrapped)));
+        } catch (const std::exception& exception) {
+          reply(WrapError(exception.what()));
+        }
+      });
+    } else {
+      channel.SetMessageHandler(nullptr);
+    }
+  }
+  {
+    BasicMessageChannel<> channel(binary_messenger, "dev.flutter.pigeon.keykey.DesktopApi.quit" + prepended_suffix, &GetCodec());
+    if (api != nullptr) {
+      channel.SetMessageHandler([api](const EncodableValue& message, const ::flutter::MessageReply<EncodableValue>& reply) {
+        try {
+          std::optional<FlutterError> output = api->Quit();
+          if (output.has_value()) {
+            reply(WrapError(output.value()));
+            return;
+          }
+          EncodableList wrapped;
+          wrapped.push_back(EncodableValue());
+          reply(EncodableValue(std::move(wrapped)));
+        } catch (const std::exception& exception) {
+          reply(WrapError(exception.what()));
+        }
+      });
+    } else {
+      channel.SetMessageHandler(nullptr);
+    }
+  }
+}
+
+EncodableValue DesktopApi::WrapError(std::string_view error_message) {
+  return EncodableValue(EncodableList{
+    EncodableValue(std::string(error_message)),
+    EncodableValue("Error"),
+    EncodableValue()
+  });
+}
+
+EncodableValue DesktopApi::WrapError(const FlutterError& error) {
+  return EncodableValue(EncodableList{
+    EncodableValue(error.code()),
+    EncodableValue(error.message()),
+    error.details()
+  });
+}
+
+// Generated class from Pigeon that represents Flutter messages that can be called from C++.
+DesktopEventsApi::DesktopEventsApi(::flutter::BinaryMessenger* binary_messenger)
+ : binary_messenger_(binary_messenger),
+    message_channel_suffix_("") {}
+
+DesktopEventsApi::DesktopEventsApi(
+  ::flutter::BinaryMessenger* binary_messenger,
+  const std::string& message_channel_suffix)
+ : binary_messenger_(binary_messenger),
+    message_channel_suffix_(message_channel_suffix.length() > 0 ? std::string(".") + message_channel_suffix : "") {}
+
+const ::flutter::StandardMessageCodec& DesktopEventsApi::GetCodec() {
+  return ::flutter::StandardMessageCodec::GetInstance(&PigeonInternalCodecSerializer::GetInstance());
+}
+
+void DesktopEventsApi::OnHotkey(
+  const QuickFillTargetInfo& target_arg,
+  std::function<void(void)>&& on_success,
+  std::function<void(const FlutterError&)>&& on_error) {
+  const std::string channel_name = "dev.flutter.pigeon.keykey.DesktopEventsApi.onHotkey" + message_channel_suffix_;
+  BasicMessageChannel<> channel(binary_messenger_, channel_name, &GetCodec());
+  EncodableValue encoded_api_arguments = EncodableValue(EncodableList{
+    CustomEncodableValue(target_arg),
+  });
+  channel.Send(encoded_api_arguments, [channel_name, on_success = std::move(on_success), on_error = std::move(on_error)](const uint8_t* reply, size_t reply_size) {
+    std::unique_ptr<EncodableValue> response = GetCodec().DecodeMessage(reply, reply_size);
+    const auto& encodable_return_value = *response;
+    const auto* list_return_value = std::get_if<EncodableList>(&encodable_return_value);
+    if (list_return_value) {
+      if (list_return_value->size() > 1) {
+        on_error(FlutterError(std::get<std::string>(list_return_value->at(0)), std::get<std::string>(list_return_value->at(1)), list_return_value->at(2)));
+      } else {
+        on_success();
+      }
+    } else {
+      on_error(CreateConnectionError(channel_name));
+    } 
+  });
+}
+
+void DesktopEventsApi::OnQuickFillFocusLost(
+  std::function<void(void)>&& on_success,
+  std::function<void(const FlutterError&)>&& on_error) {
+  const std::string channel_name = "dev.flutter.pigeon.keykey.DesktopEventsApi.onQuickFillFocusLost" + message_channel_suffix_;
+  BasicMessageChannel<> channel(binary_messenger_, channel_name, &GetCodec());
+  EncodableValue encoded_api_arguments = EncodableValue();
+  channel.Send(encoded_api_arguments, [channel_name, on_success = std::move(on_success), on_error = std::move(on_error)](const uint8_t* reply, size_t reply_size) {
+    std::unique_ptr<EncodableValue> response = GetCodec().DecodeMessage(reply, reply_size);
+    const auto& encodable_return_value = *response;
+    const auto* list_return_value = std::get_if<EncodableList>(&encodable_return_value);
+    if (list_return_value) {
+      if (list_return_value->size() > 1) {
+        on_error(FlutterError(std::get<std::string>(list_return_value->at(0)), std::get<std::string>(list_return_value->at(1)), list_return_value->at(2)));
+      } else {
+        on_success();
+      }
+    } else {
+      on_error(CreateConnectionError(channel_name));
+    } 
+  });
+}
+
+void DesktopEventsApi::OnShowRequested(
+  std::function<void(void)>&& on_success,
+  std::function<void(const FlutterError&)>&& on_error) {
+  const std::string channel_name = "dev.flutter.pigeon.keykey.DesktopEventsApi.onShowRequested" + message_channel_suffix_;
+  BasicMessageChannel<> channel(binary_messenger_, channel_name, &GetCodec());
+  EncodableValue encoded_api_arguments = EncodableValue();
+  channel.Send(encoded_api_arguments, [channel_name, on_success = std::move(on_success), on_error = std::move(on_error)](const uint8_t* reply, size_t reply_size) {
+    std::unique_ptr<EncodableValue> response = GetCodec().DecodeMessage(reply, reply_size);
+    const auto& encodable_return_value = *response;
+    const auto* list_return_value = std::get_if<EncodableList>(&encodable_return_value);
+    if (list_return_value) {
+      if (list_return_value->size() > 1) {
+        on_error(FlutterError(std::get<std::string>(list_return_value->at(0)), std::get<std::string>(list_return_value->at(1)), list_return_value->at(2)));
+      } else {
+        on_success();
+      }
+    } else {
+      on_error(CreateConnectionError(channel_name));
+    } 
+  });
+}
+
+void DesktopEventsApi::OnLockRequested(
+  std::function<void(void)>&& on_success,
+  std::function<void(const FlutterError&)>&& on_error) {
+  const std::string channel_name = "dev.flutter.pigeon.keykey.DesktopEventsApi.onLockRequested" + message_channel_suffix_;
   BasicMessageChannel<> channel(binary_messenger_, channel_name, &GetCodec());
   EncodableValue encoded_api_arguments = EncodableValue();
   channel.Send(encoded_api_arguments, [channel_name, on_success = std::move(on_success), on_error = std::move(on_error)](const uint8_t* reply, size_t reply_size) {

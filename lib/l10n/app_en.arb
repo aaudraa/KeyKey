@@ -1097,7 +1097,7 @@
   "@termsDataTitle": {
     "description": "Terms section title: where data lives."
   },
-  "termsDataBody": "Your passwords, 2FA accounts, cards and notes are kept in the vault on your phone or computer. A backup or export file is only created when you ask for it, and saved where you choose. KeyKey has no account and no server, shows no ads and collects no usage data. It goes online only for features you turn on yourself: the breach check in the password report (your passwords themselves are never sent), sync if you turn it on, and, if you turn it on, verifying an app's website during autofill (nothing from your vault is sent to the site). When you open a link, the page opens in your browser. The developers cannot see, collect or store your data.",
+  "termsDataBody": "Your passwords, 2FA accounts, cards and notes are kept in the vault on your phone or computer. A backup or export file is only created when you ask for it, and saved where you choose. KeyKey has no account and no server, shows no ads and collects no usage data. It goes online only for these: the breach check in the password report (your passwords themselves are never sent), sync if you turn it on, verifying an app's website during autofill if you turn it on (nothing from your vault is sent to the site), and, on Windows when installed with the installer, an update check once a day (only KeyKey's version is sent; you can turn it off in Settings). When you open a link, the page opens in your browser. The developers cannot see, collect or store your data.",
   "@termsDataBody": {
     "description": "Terms section body: where data lives."
   },
@@ -3775,5 +3775,92 @@
   "passkeyNoRequest": "There is no passkey request.",
   "@passkeyNoRequest": {
     "description": "The passkey window was opened without a request."
-  }
+  },
+  "quickFillTitle": "Fill: {target}",
+  "@quickFillTitle": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "quickFillGuessNote": "KeyKey guesses the site from the window title. Check the address bar before filling.",
+  "quickFillSuggested": "Suggested",
+  "quickFillAll": "All items",
+  "quickFillEmpty": "No passwords in your vault.",
+  "quickFillNoMatch": "No items match your search.",
+  "quickFillBoth": "Username and password",
+  "quickFillUsername": "Username",
+  "quickFillPassword": "Password",
+  "quickFillOtp": "2FA code",
+  "quickFillClose": "Close",
+  "quickFillArmed": "KeyKey can't see the sign-in field in this window. Click the field, then press {shortcut} again. Your choice waits for 1 minute.",
+  "@quickFillArmed": {
+    "placeholders": {
+      "shortcut": {
+        "type": "String"
+      }
+    }
+  },
+  "quickFillWindowChanged": "The window changed, so nothing or only part was typed. Click the sign-in field and press the shortcut again.",
+  "quickFillElevated": "This window runs as administrator, so KeyKey can't type into it. You can copy and paste the password instead.",
+  "quickFillKeysHeld": "The keys weren't released, so nothing was typed. Press the shortcut again.",
+  "quickFillBlocked": "Windows blocked typing. Press the shortcut again.",
+  "trayOpen": "Open",
+  "trayLock": "Lock",
+  "trayQuit": "Quit",
+  "desktopQuickFill": "Fill with a shortcut",
+  "desktopQuickFillHelp": "Click a sign-in box and press the shortcut: KeyKey types the username and password of the item you pick into that window. In a browser it guesses the site from the window title; check the address bar. It can't type into windows running as administrator.",
+  "desktopHotkey": "Shortcut",
+  "desktopHotkeyNotRegistered": "Not registered: another program may be using it",
+  "desktopCloseToTray": "Keep running in the notification area when closed",
+  "desktopCloseToTrayHelp": "The window's X doesn't quit KeyKey; it moves it to the notification area and the shortcut keeps working. The notification area icon's menu has Open, Lock and Quit.",
+  "desktopRunAtStartup": "Start with Windows",
+  "desktopRunAtStartupHelp": "KeyKey starts locked in the notification area, without a window.",
+  "desktopSlowTyping": "Type slowly",
+  "desktopSlowTypingHelp": "Waits briefly between letters. For programs that drop letters.",
+  "desktopQuickFillNote": "If the shortcut clashes with another program's own shortcut, KeyKey's wins; change it if that happens.",
+  "hotkeyRecordTitle": "Change shortcut",
+  "hotkeyRecordPrompt": "Press the keys of the new shortcut together.",
+  "hotkeyNotAllowed": "This combination won't work. Use Ctrl, Alt or Win with a letter, digit or F1–F12; Shift alone won't do, and Ctrl with Alt is AltGr on Turkish keyboards.",
+  "hotkeySave": "Save",
+  "hotkeyCancel": "Cancel",
+  "hotkeyRegisterFailed": "Windows couldn't register this shortcut; another program may be using it.",
+  "updateAvailable": "KeyKey {version} is out",
+  "@updateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateWhatsNew": "What's new",
+  "updateInstall": "Install",
+  "updateSkip": "Skip this version",
+  "updateConfirmTitle": "Install KeyKey {version}?",
+  "@updateConfirmTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateConfirmBody": "KeyKey will close and open again. Your vault stays where it is and opens locked.",
+  "updateConfirmInstall": "Install and reopen",
+  "updateCancel": "Cancel",
+  "updateDownloading": "Downloading…",
+  "updateFailed": "Couldn't download or verify the update. Try again.",
+  "settingsCheckUpdates": "Check for updates",
+  "settingsCheckUpdatesHelp": "Once a day KeyKey asks GitHub for its latest version. The only thing sent is KeyKey's version; your vault goes nowhere.",
+  "settingsCheckNow": "Check now",
+  "updateUpToDate": "KeyKey is up to date",
+  "updateFound": "KeyKey {version} is out; you can install it from the home screen",
+  "@updateFound": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCheckFailed": "Couldn't check; check your connection."
 }

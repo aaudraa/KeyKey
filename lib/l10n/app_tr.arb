@@ -344,7 +344,7 @@
   "termsTitle": "Kullanım koşulları",
   "termsIntro": "KeyKey'i kullanmaya başlamadan önce lütfen oku. Kısa tuttuk; her madde KeyKey'in gerçekte nasıl çalıştığını anlatıyor.",
   "termsDataTitle": "Verilerin senin elinde",
-  "termsDataBody": "Parolaların, 2FA hesapların, kartların ve notların telefonundaki ya da bilgisayarındaki kasada durur. Yedek ya da dışa aktarma dosyası yalnızca sen istersen oluşur ve senin seçtiğin yere kaydedilir. KeyKey hesap açtırmaz, sunucusu yoktur, reklam göstermez, kullanım bilgisi toplamaz. İnternete yalnızca senin açtığın özellikler için çıkar: parola raporundaki sızıntı kontrolü (parolalarının kendisi gönderilmez), açarsan senkron ve açarsan otomatik doldurmada uygulamanın sitesinin doğrulanması (siteye kasandan bir şey gitmez). Bir bağlantıyı açtığında sayfa tarayıcında açılır. Geliştiriciler verilerini göremez, toplamaz ve saklamaz.",
+  "termsDataBody": "Parolaların, 2FA hesapların, kartların ve notların telefonundaki ya da bilgisayarındaki kasada durur. Yedek ya da dışa aktarma dosyası yalnızca sen istersen oluşur ve senin seçtiğin yere kaydedilir. KeyKey hesap açtırmaz, sunucusu yoktur, reklam göstermez, kullanım bilgisi toplamaz. İnternete yalnızca şunlar için çıkar: parola raporundaki sızıntı kontrolü (parolalarının kendisi gönderilmez), açarsan senkron, açarsan otomatik doldurmada uygulamanın sitesinin doğrulanması (siteye kasandan bir şey gitmez) ve Windows'ta kurulum dosyasıyla kurduysan günde bir kez güncelleme denetimi (yalnızca KeyKey'in sürümü gider, Ayarlar'dan kapatılabilir). Bir bağlantıyı açtığında sayfa tarayıcında açılır. Geliştiriciler verilerini göremez, toplamaz ve saklamaz.",
   "termsCryptoTitle": "Kasa nasıl korunur",
   "termsCryptoBody": "Kasa, ana parolandan Argon2id ile türetilen bir anahtarla korunur; kayıtlar XChaCha20-Poly1305 ile şifrelenir. Ana parolan hiçbir yere kaydedilmez. Parmak iziyle ya da Windows Hello ile açmayı açarsan kasanın anahtarı, cihazın güvenli donanımında (Android Keystore ya da Windows Hello'nun TPM'deki anahtarı) duran bir anahtarla korunur.",
   "termsSecretsTitle": "Ana parola ve kurtarma anahtarı yalnızca sende",
@@ -953,5 +953,71 @@
   "passkeyInvalid": "Passkey isteği okunamadı.",
   "passkeyRpMismatch": "Bu istek geldiği siteyle eşleşmiyor; güvenlik için reddedildi.",
   "passkeyTooMany": "Bu kayıtta çok fazla passkey var.",
-  "passkeyNoRequest": "Passkey isteği yok."
+  "passkeyNoRequest": "Passkey isteği yok.",
+  "quickFillTitle": "Doldur: {target}",
+  "@quickFillTitle": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "quickFillGuessNote": "KeyKey siteyi pencere başlığından tahmin eder. Doldurmadan önce adres çubuğuna bak.",
+  "quickFillSuggested": "Önerilen",
+  "quickFillAll": "Bütün kayıtlar",
+  "quickFillEmpty": "Kasada parola yok.",
+  "quickFillNoMatch": "Aramayla eşleşen kayıt yok.",
+  "quickFillBoth": "Kullanıcı adı ve parola",
+  "quickFillUsername": "Kullanıcı adı",
+  "quickFillPassword": "Parola",
+  "quickFillOtp": "2FA kodu",
+  "quickFillClose": "Kapat",
+  "quickFillArmed": "KeyKey bu pencerede giriş kutusunu göremiyor. Kutuya tıkla, sonra {shortcut} kısayoluna yeniden bas. Seçimin 1 dakika bekler.",
+  "@quickFillArmed": {
+    "placeholders": {
+      "shortcut": {
+        "type": "String"
+      }
+    }
+  },
+  "quickFillWindowChanged": "Pencere değişti, hiçbir şey yazılmadı ya da yarım kaldı. Giriş kutusuna tıklayıp kısayola yeniden bas.",
+  "quickFillElevated": "Bu pencere yönetici olarak çalışıyor, KeyKey yazamıyor. Parolayı kopyalayıp yapıştırabilirsin.",
+  "quickFillKeysHeld": "Tuşlar bırakılmadı, hiçbir şey yazılmadı. Kısayola yeniden bas.",
+  "quickFillBlocked": "Windows yazmayı engelledi. Kısayola yeniden bas.",
+  "trayOpen": "Aç",
+  "trayLock": "Kilitle",
+  "trayQuit": "Çık",
+  "desktopQuickFill": "Kısayolla doldurma",
+  "desktopQuickFillHelp": "Bir giriş kutusuna tıkla ve kısayola bas: KeyKey seçtiğin kaydın kullanıcı adını ve parolasını o pencereye yazar. Tarayıcıda siteyi pencere başlığından tahmin eder; adres çubuğuna bak. Yönetici olarak çalışan pencerelere yazamaz.",
+  "desktopHotkey": "Kısayol",
+  "desktopHotkeyNotRegistered": "Kayıtlı değil: başka bir program kullanıyor olabilir",
+  "desktopCloseToTray": "Kapatınca bildirim alanında çalış",
+  "desktopCloseToTrayHelp": "Pencerenin X'i KeyKey'i kapatmaz, bildirim alanına alır; kısayol çalışmaya devam eder. Bildirim alanı simgesinin menüsünde Aç, Kilitle ve Çık var.",
+  "desktopRunAtStartup": "Windows açılınca başlat",
+  "desktopRunAtStartupHelp": "KeyKey penceresiz, bildirim alanında kilitli başlar.",
+  "desktopSlowTyping": "Yavaş yaz",
+  "desktopSlowTypingHelp": "Harfler arasında kısa bekler. Harf kaçıran programlar için.",
+  "desktopQuickFillNote": "Kısayol başka bir programın kendi kısayoluyla çakışırsa KeyKey'inki öncelik alır; böyle olursa kısayolu değiştir.",
+  "hotkeyRecordTitle": "Kısayolu değiştir",
+  "hotkeyRecordPrompt": "Yeni kısayolun tuşlarına birlikte bas.",
+  "hotkeyNotAllowed": "Bu bileşim olmaz. Ctrl, Alt ya da Win ile bir harf, rakam ya da F1–F12 gerekir; yalnız Shift olmaz, Ctrl ile Alt birlikte Türkçe klavyede AltGr'dir.",
+  "hotkeySave": "Kaydet",
+  "hotkeyCancel": "Vazgeç",
+  "hotkeyRegisterFailed": "Windows bu kısayolu kaydedemedi, başka bir program kullanıyor olabilir.",
+  "updateAvailable": "KeyKey {version} çıktı",
+  "updateWhatsNew": "Yenilikler",
+  "updateInstall": "Kur",
+  "updateSkip": "Bu sürümü atla",
+  "updateConfirmTitle": "KeyKey {version} kurulsun mu?",
+  "updateConfirmBody": "KeyKey kapanıp yeniden açılacak. Kasan yerinde kalır, açılınca kilitlidir.",
+  "updateConfirmInstall": "Kur ve yeniden aç",
+  "updateCancel": "Vazgeç",
+  "updateDownloading": "İndiriliyor…",
+  "updateFailed": "İndirilemedi ya da doğrulanamadı. Yeniden dene.",
+  "settingsCheckUpdates": "Güncellemeleri denetle",
+  "settingsCheckUpdatesHelp": "Günde bir kez GitHub'a KeyKey'in son sürümünü sorar. Giden tek bilgi KeyKey'in sürümüdür; kasan hiçbir yere gitmez.",
+  "settingsCheckNow": "Şimdi denetle",
+  "updateUpToDate": "KeyKey güncel",
+  "updateFound": "KeyKey {version} çıktı, ana sayfadan kurabilirsin",
+  "updateCheckFailed": "Denetlenemedi, bağlantını kontrol et."
 }

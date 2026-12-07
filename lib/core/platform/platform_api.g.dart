@@ -162,6 +162,42 @@ enum DriveAuthStatus {
   failed,
 }
 
+/// Kısayol anında odaklı kutu (UI Automation, içeriği okunmadan).
+enum QuickFillField {
+  /// Bilinmiyor: kullanıcı adı, Tab ve parola.
+  unknown,
+
+  /// Parola kutusu (kademeli girişin ikinci sayfası): yalnızca parola.
+  password,
+
+  /// Düz kutu, yakınında görünür parola kutusu yok (kademeli girişin ilk
+  /// sayfası): yalnızca kullanıcı adı.
+  usernameOnly,
+
+  /// Düz kutu ve yakınında parola kutusu: kullanıcı adı, Tab ve parola.
+  usernameAndPassword,
+}
+
+/// Yazmanın sonucu.
+enum TypeResult {
+  ok,
+
+  /// Ön pencere kısayoldan sonra değişti; hiçbir şey ya da yarısı yazıldı.
+  windowChanged,
+
+  /// Hedef yönetici olarak çalışıyor; Windows yazdırmaz (UIPI).
+  elevated,
+
+  /// Ctrl, Shift, Alt ya da Win 2 saniye içinde bırakılmadı.
+  keysHeld,
+
+  /// `SendInput` olayların hepsini göndermedi.
+  blocked,
+}
+
+/// Yazılacak parçalar, sırayla.
+enum QuickFillStep { username, tab, password, text }
+
 class BiometricPromptTexts {
   BiometricPromptTexts({required this.title, required this.negativeButton});
 
@@ -1042,6 +1078,136 @@ class DriveAuthResult {
   }
 }
 
+/// Kısayola basıldığında öndeki pencere. Tasarım:
+/// `resources/docs/masaustu-doldurma.md`, "Kısayol ve hedef".
+class QuickFillTargetInfo {
+  QuickFillTargetInfo({
+    required this.exeName,
+    required this.title,
+    required this.focusKnown,
+    required this.field,
+  });
+
+  /// Küçük harfli dosya adı (`steam.exe`).
+  String exeName;
+
+  String title;
+
+  /// Kısayol anında odaklı kutu biliniyor mu (UI Automation). Bilinmiyorsa
+  /// KeyKey körlemesine yazmaz, ikinci basışı bekler.
+  bool focusKnown;
+
+  /// Odaklı kutunun türü; Enter neyi yazacağını buna göre seçer.
+  QuickFillField field;
+
+  List<Object?> _toList() {
+    return <Object?>[exeName, title, focusKnown, field];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static QuickFillTargetInfo decode(Object result) {
+    result as List<Object?>;
+    return QuickFillTargetInfo(
+      exeName: result[0]! as String,
+      title: result[1]! as String,
+      focusKnown: result[2]! as bool,
+      field: result[3]! as QuickFillField,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! QuickFillTargetInfo || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(exeName, other.exeName) &&
+        _deepEquals(title, other.title) &&
+        _deepEquals(focusKnown, other.focusKnown) &&
+        _deepEquals(field, other.field);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'QuickFillTargetInfo(exeName: $exeName, title: $title, focusKnown: $focusKnown, field: $field)';
+  }
+}
+
+class TypeRequest {
+  TypeRequest({
+    required this.steps,
+    required this.username,
+    required this.password,
+    required this.text,
+    required this.charDelayMillis,
+  });
+
+  List<QuickFillStep> steps;
+
+  String username;
+
+  String password;
+
+  /// 2FA kodu gibi tek parça metin.
+  String text;
+
+  int charDelayMillis;
+
+  List<Object?> _toList() {
+    return <Object?>[steps, username, password, text, charDelayMillis];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static TypeRequest decode(Object result) {
+    result as List<Object?>;
+    return TypeRequest(
+      steps: (result[0]! as List<Object?>).cast<QuickFillStep>(),
+      username: result[1]! as String,
+      password: result[2]! as String,
+      text: result[3]! as String,
+      charDelayMillis: result[4]! as int,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! TypeRequest || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(steps, other.steps) &&
+        _deepEquals(username, other.username) &&
+        _deepEquals(password, other.password) &&
+        _deepEquals(text, other.text) &&
+        _deepEquals(charDelayMillis, other.charDelayMillis);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'TypeRequest(steps: $steps, username: $username, password: $password, text: $text, charDelayMillis: $charDelayMillis)';
+  }
+}
+
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -1064,50 +1230,65 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is DriveAuthStatus) {
       buffer.putUint8(133);
       writeValue(buffer, value.index);
-    } else if (value is BiometricPromptTexts) {
+    } else if (value is QuickFillField) {
       buffer.putUint8(134);
-      writeValue(buffer, value.encode());
-    } else if (value is BiometricWrapResult) {
+      writeValue(buffer, value.index);
+    } else if (value is TypeResult) {
       buffer.putUint8(135);
-      writeValue(buffer, value.encode());
-    } else if (value is BiometricUnwrapResult) {
+      writeValue(buffer, value.index);
+    } else if (value is QuickFillStep) {
       buffer.putUint8(136);
-      writeValue(buffer, value.encode());
-    } else if (value is AppDomain) {
+      writeValue(buffer, value.index);
+    } else if (value is BiometricPromptTexts) {
       buffer.putUint8(137);
       writeValue(buffer, value.encode());
-    } else if (value is AutofillSaveValues) {
+    } else if (value is BiometricWrapResult) {
       buffer.putUint8(138);
       writeValue(buffer, value.encode());
-    } else if (value is AutofillRequestInfo) {
+    } else if (value is BiometricUnwrapResult) {
       buffer.putUint8(139);
       writeValue(buffer, value.encode());
-    } else if (value is CardFillValues) {
+    } else if (value is AppDomain) {
       buffer.putUint8(140);
       writeValue(buffer, value.encode());
-    } else if (value is AutofillSetupStatus) {
+    } else if (value is AutofillSaveValues) {
       buffer.putUint8(141);
       writeValue(buffer, value.encode());
-    } else if (value is BlockedApp) {
+    } else if (value is AutofillRequestInfo) {
       buffer.putUint8(142);
       writeValue(buffer, value.encode());
-    } else if (value is DocumentResult) {
+    } else if (value is CardFillValues) {
       buffer.putUint8(143);
       writeValue(buffer, value.encode());
-    } else if (value is FolderPickResult) {
+    } else if (value is AutofillSetupStatus) {
       buffer.putUint8(144);
       writeValue(buffer, value.encode());
-    } else if (value is PasskeyKeyPair) {
+    } else if (value is BlockedApp) {
       buffer.putUint8(145);
       writeValue(buffer, value.encode());
-    } else if (value is PasskeyRequestInfo) {
+    } else if (value is DocumentResult) {
       buffer.putUint8(146);
       writeValue(buffer, value.encode());
-    } else if (value is PasskeyAssertion) {
+    } else if (value is FolderPickResult) {
       buffer.putUint8(147);
       writeValue(buffer, value.encode());
-    } else if (value is DriveAuthResult) {
+    } else if (value is PasskeyKeyPair) {
       buffer.putUint8(148);
+      writeValue(buffer, value.encode());
+    } else if (value is PasskeyRequestInfo) {
+      buffer.putUint8(149);
+      writeValue(buffer, value.encode());
+    } else if (value is PasskeyAssertion) {
+      buffer.putUint8(150);
+      writeValue(buffer, value.encode());
+    } else if (value is DriveAuthResult) {
+      buffer.putUint8(151);
+      writeValue(buffer, value.encode());
+    } else if (value is QuickFillTargetInfo) {
+      buffer.putUint8(152);
+      writeValue(buffer, value.encode());
+    } else if (value is TypeRequest) {
+      buffer.putUint8(153);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -1133,35 +1314,48 @@ class _PigeonCodec extends StandardMessageCodec {
         final value = readValue(buffer) as int?;
         return value == null ? null : DriveAuthStatus.values[value];
       case 134:
-        return BiometricPromptTexts.decode(readValue(buffer)!);
+        final value = readValue(buffer) as int?;
+        return value == null ? null : QuickFillField.values[value];
       case 135:
-        return BiometricWrapResult.decode(readValue(buffer)!);
+        final value = readValue(buffer) as int?;
+        return value == null ? null : TypeResult.values[value];
       case 136:
-        return BiometricUnwrapResult.decode(readValue(buffer)!);
+        final value = readValue(buffer) as int?;
+        return value == null ? null : QuickFillStep.values[value];
       case 137:
-        return AppDomain.decode(readValue(buffer)!);
+        return BiometricPromptTexts.decode(readValue(buffer)!);
       case 138:
-        return AutofillSaveValues.decode(readValue(buffer)!);
+        return BiometricWrapResult.decode(readValue(buffer)!);
       case 139:
-        return AutofillRequestInfo.decode(readValue(buffer)!);
+        return BiometricUnwrapResult.decode(readValue(buffer)!);
       case 140:
-        return CardFillValues.decode(readValue(buffer)!);
+        return AppDomain.decode(readValue(buffer)!);
       case 141:
-        return AutofillSetupStatus.decode(readValue(buffer)!);
+        return AutofillSaveValues.decode(readValue(buffer)!);
       case 142:
-        return BlockedApp.decode(readValue(buffer)!);
+        return AutofillRequestInfo.decode(readValue(buffer)!);
       case 143:
-        return DocumentResult.decode(readValue(buffer)!);
+        return CardFillValues.decode(readValue(buffer)!);
       case 144:
-        return FolderPickResult.decode(readValue(buffer)!);
+        return AutofillSetupStatus.decode(readValue(buffer)!);
       case 145:
-        return PasskeyKeyPair.decode(readValue(buffer)!);
+        return BlockedApp.decode(readValue(buffer)!);
       case 146:
-        return PasskeyRequestInfo.decode(readValue(buffer)!);
+        return DocumentResult.decode(readValue(buffer)!);
       case 147:
-        return PasskeyAssertion.decode(readValue(buffer)!);
+        return FolderPickResult.decode(readValue(buffer)!);
       case 148:
+        return PasskeyKeyPair.decode(readValue(buffer)!);
+      case 149:
+        return PasskeyRequestInfo.decode(readValue(buffer)!);
+      case 150:
+        return PasskeyAssertion.decode(readValue(buffer)!);
+      case 151:
         return DriveAuthResult.decode(readValue(buffer)!);
+      case 152:
+        return QuickFillTargetInfo.decode(readValue(buffer)!);
+      case 153:
+        return TypeRequest.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -2607,6 +2801,376 @@ abstract class WindowEventsApi {
         pigeonVar_channel.setMessageHandler((Object? message) async {
           try {
             api.onSuspend();
+            return wrapResponse(empty: true);
+          } on PlatformException catch (e) {
+            return wrapResponse(error: e);
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
+          }
+        });
+      }
+    }
+  }
+}
+
+/// Windows masaüstü: kısayolla doldurma, bildirim alanı, başlangıç ve
+/// güncelleme. Tasarım: `resources/docs/masaustu-doldurma.md`.
+class DesktopApi {
+  /// Constructor for [DesktopApi]. The [binaryMessenger] named argument is
+  /// available for dependency injection. If it is left null, the default
+  /// BinaryMessenger will be used which routes to the host platform.
+  DesktopApi({
+    BinaryMessenger? binaryMessenger,
+    String messageChannelSuffix = '',
+  }) : pigeonVar_binaryMessenger = binaryMessenger,
+       pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty
+           ? '.$messageChannelSuffix'
+           : '';
+
+  final BinaryMessenger? pigeonVar_binaryMessenger;
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  final String pigeonVar_messageChannelSuffix;
+
+  /// Genel kısayolu kaydeder (varsa eskisinin yerine). Windows kaydetmezse
+  /// (başka program aynı kısayolu kaydetmiş) `false`.
+  Future<bool> registerHotkey(int modifiers, int virtualKey) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.keykey.DesktopApi.registerHotkey$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[modifiers, virtualKey],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as bool;
+  }
+
+  Future<void> unregisterHotkey() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.keykey.DesktopApi.unregisterHotkey$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  /// Pencere küçük, ortada ve en üstte açılır; önceki durumu saklanır.
+  Future<void> enterQuickFill() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.keykey.DesktopApi.enterQuickFill$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  /// Pencere kip öncesi durumuna döner.
+  Future<void> exitQuickFill() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.keykey.DesktopApi.exitQuickFill$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  /// Kipten çıkar, hedefi öne getirir ve yazar.
+  Future<TypeResult> type(TypeRequest request) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.keykey.DesktopApi.type$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[request],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as TypeResult;
+  }
+
+  /// Bildirim alanı menüsünün metinleri.
+  Future<void> setTrayTexts(String open, String lock, String quit) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.keykey.DesktopApi.setTrayTexts$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[open, lock, quit],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  /// X pencereyi kapatmak yerine gizler.
+  Future<void> setCloseToTray(bool enabled) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.keykey.DesktopApi.setCloseToTray$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[enabled],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  Future<void> setRunAtStartup(bool enabled) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.keykey.DesktopApi.setRunAtStartup$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[enabled],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  Future<bool> isRunAtStartup() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.keykey.DesktopApi.isRunAtStartup$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as bool;
+  }
+
+  /// Microsoft Store (MSIX) paketinden mi çalışıyor.
+  Future<bool> isPackaged() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.keykey.DesktopApi.isPackaged$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as bool;
+  }
+
+  /// Kurucuyu sessiz başlatır ve uygulamayı kapatır.
+  Future<void> launchInstallerAndExit(String path) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.keykey.DesktopApi.launchInstallerAndExit$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[path],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  /// Uygulamayı gerçekten kapatır (bildirim alanında kalmaz).
+  Future<void> quit() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.keykey.DesktopApi.quit$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+}
+
+abstract class DesktopEventsApi {
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  void onHotkey(QuickFillTargetInfo target);
+
+  /// Kip açıkken odak başka bir programa geçti.
+  void onQuickFillFocusLost();
+
+  /// Bildirim alanından "Aç" ya da ikinci açılış: pencere gösterilmek üzere.
+  void onShowRequested();
+
+  /// Bildirim alanından "Kilitle".
+  void onLockRequested();
+
+  static void setUp(
+    DesktopEventsApi? api, {
+    BinaryMessenger? binaryMessenger,
+    String messageChannelSuffix = '',
+  }) {
+    messageChannelSuffix = messageChannelSuffix.isNotEmpty
+        ? '.$messageChannelSuffix'
+        : '';
+    {
+      final pigeonVar_channel = BasicMessageChannel<Object?>(
+        'dev.flutter.pigeon.keykey.DesktopEventsApi.onHotkey$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
+      if (api == null) {
+        pigeonVar_channel.setMessageHandler(null);
+      } else {
+        pigeonVar_channel.setMessageHandler((Object? message) async {
+          final List<Object?> args = message! as List<Object?>;
+          final QuickFillTargetInfo arg_target =
+              args[0]! as QuickFillTargetInfo;
+          try {
+            api.onHotkey(arg_target);
+            return wrapResponse(empty: true);
+          } on PlatformException catch (e) {
+            return wrapResponse(error: e);
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
+          }
+        });
+      }
+    }
+    {
+      final pigeonVar_channel = BasicMessageChannel<Object?>(
+        'dev.flutter.pigeon.keykey.DesktopEventsApi.onQuickFillFocusLost$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
+      if (api == null) {
+        pigeonVar_channel.setMessageHandler(null);
+      } else {
+        pigeonVar_channel.setMessageHandler((Object? message) async {
+          try {
+            api.onQuickFillFocusLost();
+            return wrapResponse(empty: true);
+          } on PlatformException catch (e) {
+            return wrapResponse(error: e);
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
+          }
+        });
+      }
+    }
+    {
+      final pigeonVar_channel = BasicMessageChannel<Object?>(
+        'dev.flutter.pigeon.keykey.DesktopEventsApi.onShowRequested$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
+      if (api == null) {
+        pigeonVar_channel.setMessageHandler(null);
+      } else {
+        pigeonVar_channel.setMessageHandler((Object? message) async {
+          try {
+            api.onShowRequested();
+            return wrapResponse(empty: true);
+          } on PlatformException catch (e) {
+            return wrapResponse(error: e);
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
+          }
+        });
+      }
+    }
+    {
+      final pigeonVar_channel = BasicMessageChannel<Object?>(
+        'dev.flutter.pigeon.keykey.DesktopEventsApi.onLockRequested$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
+      if (api == null) {
+        pigeonVar_channel.setMessageHandler(null);
+      } else {
+        pigeonVar_channel.setMessageHandler((Object? message) async {
+          try {
+            api.onLockRequested();
             return wrapResponse(empty: true);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);

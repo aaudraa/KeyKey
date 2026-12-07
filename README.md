@@ -46,7 +46,7 @@
 | **Kilit** | Ana parola, parmak izi ya da Windows Hello ile açma, kurtarma anahtarı; otomatik kilitlenme ve arka planda kilitlenme süresi |
 | **Yedek ve aktarım** | Şifreli yedek, otomatik yedek ve geri yükleme; Bitwarden, Chrome, Firefox ve KeePassXC'den içe aktarma, KeePass dosyalarını (`.kdbx`) doğrudan açma; başka bir parola yöneticisine geçmek için şifresiz dışa aktarma (CSV ya da JSON) |
 | **Senkron** | Kendi Google Drive'ın ya da WebDAV sunucun üzerinden telefonlar ve bilgisayarlar arasında uçtan uca şifreli eşitleme; yeni cihazı senkrondan kurma, başka kasası olan cihazı katma; bir cihazı listeden kaldırma ya da senkronu bütün cihazlarda kapatma, istenirse kaybolan cihazın verilerini uzaktan silme |
-| **Windows** | Aynı kasa bilgisayarda: Windows'un kendi görünümünde menü, liste ve ayrıntı yan yana; Windows Hello, pano geçmişine girmeyen kopyalama, ekran görüntüsü engeli, klavye kısayolları, panodan QR okuma (otomatik doldurma yok) |
+| **Windows** | Aynı kasa bilgisayarda: Windows'un kendi görünümünde menü, liste ve ayrıntı yan yana; Windows Hello, pano geçmişine girmeyen kopyalama, ekran görüntüsü engeli, klavye kısayolları, panodan QR okuma; tarayıcıda ve programlarda kısayolla doldurma (Ctrl+Shift+L), bildirim alanı, uygulama içinden güncelleme |
 | **Görünüm** | Yüzen cam menü; açık, koyu ya da sistem teması; Türkçe ve İngilizce |
 
 ## Kurulum
@@ -55,8 +55,8 @@
 
 **Windows 11:**
 
-- **[Microsoft Store](https://apps.microsoft.com/detail/9N6RL9152D21)** (önerilen): Microsoft imzalar, güncellemeler kendiliğinden gelir.
-- **GitHub kurucusu:** [yayınlar](https://github.com/aaudraa/KeyKey/releases/latest) sayfasındaki `KeyKey-<sürüm>-windows-x64-kurulum.exe`. Yönetici izni istemez. İmzasız olduğu için Windows SmartScreen uyarır: **Ek bilgi** → **Yine de çalıştır**. Önce dosyayı yayın notundaki SHA-256 özetiyle karşılaştır: `Get-FileHash .\KeyKey-<sürüm>-windows-x64-kurulum.exe`.
+- **GitHub kurucusu** (önerilen): [yayınlar](https://github.com/aaudraa/KeyKey/releases/latest) sayfasındaki `KeyKey-<sürüm>-windows-x64-kurulum.exe`. Yönetici izni istemez. İmzasız olduğu için Windows SmartScreen uyarır: **Ek bilgi** → **Yine de çalıştır**. Önce dosyayı yayın notundaki SHA-256 özetiyle karşılaştır: `Get-FileHash .\KeyKey-<sürüm>-windows-x64-kurulum.exe`. 1.19.0'dan itibaren yeni sürümleri uygulamanın içinden kurar.
+- **[Microsoft Store](https://apps.microsoft.com/detail/9N6RL9152D21):** Microsoft imzalar; Store sürümü şimdilik güncellenmiyor.
 
 <img src="resources/microsoft-store/ekran-goruntuleri/01-kasa-tr.png" width="760" alt="Windows'ta KeyKey: solda menü, ortada kasa, sağda seçilen kaydın ayrıntısı">
 

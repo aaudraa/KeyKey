@@ -2,6 +2,20 @@
 
 KeyKey'deki kullanıcıya görünen değişiklikler. Sürüm numaraları [anlamsal sürümlemeye](https://semver.org/lang/tr/) uyar. Yayımlanmamış değişiklikler "Yayımlanmamış" başlığı altında birikir; yayında başlık sürümün adını alır ([yayın](docs/yayin.md)).
 
+## 1.19.0
+
+### Yeni
+
+- **Windows'ta kısayolla doldurma:** tarayıcıda ya da Steam, Discord gibi bir programda giriş kutusuna tıkla ve **Ctrl+Shift+L**'ye bas. KeyKey küçük bir pencerede o program ya da site için önerdiği kayıtları gösterir; **Enter** kullanıcı adını ve parolayı yazar, **Alt+U** yalnızca kullanıcı adını, **Alt+P** yalnızca parolayı, **Alt+K** kayda bağlı 2FA kodunu yazar. Parola panoya girmez. Önce e-posta, sonra parola isteyen girişlerde Enter tıkladığın kutuya bakar: e-posta sayfasında yalnızca kullanıcı adını, parola sayfasında yalnızca parolayı yazar. KeyKey bir programda giriş kutusunu göremezse körlemesine yazmaz: kutuya tıklayıp kısayola yeniden basmanı ister, seçimin 1 dakika bekler. Tarayıcıda site pencere başlığından tahmin edilir; pencere bunu açıkça yazar. Kilidi kısayolla açtıysan 2 dakika boyunca yeniden onay istenmez.
+- **Bildirim alanı:** Windows'ta pencerenin X'i artık KeyKey'i kapatmaz, saatin yanındaki simgelere alır; kısayol çalışmaya devam eder. Simgenin menüsünde Aç, Kilitle ve Çık var. İstersen **Windows açılınca başlat**'ı açarsın.
+- **Windows'ta güncelleme:** kurulum dosyasıyla kurulan KeyKey yeni sürümü kendisi bulur; ana sayfadaki şeritte **Kur**'a basınca indirir, doğrular, kurar ve yeniden açılır. Ayarlar → Hakkında'dan kapatılabilir.
+- Ayarlar → Otomatik doldurma Windows'ta da var: kısayol, bildirim alanı, başlangıç ve yavaş yazma.
+
+### Değişenler
+
+- **Kullanım koşulları (sürüm 7):** Windows'taki güncelleme denetimi eklendi; koşullar bir kez yeniden sorulur.
+- Microsoft Store sürümü şimdilik güncellenmiyor; Windows'ta yeni sürümler GitHub'daki kurucuyla gelir.
+
 ## 1.18.0
 
 ### Yeni

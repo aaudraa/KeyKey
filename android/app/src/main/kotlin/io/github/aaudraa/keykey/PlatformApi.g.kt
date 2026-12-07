@@ -294,6 +294,66 @@ enum class DriveAuthStatus(val raw: Int) {
   }
 }
 
+/** Kısayol anında odaklı kutu (UI Automation, içeriği okunmadan). */
+enum class QuickFillField(val raw: Int) {
+  /** Bilinmiyor: kullanıcı adı, Tab ve parola. */
+  UNKNOWN(0),
+  /** Parola kutusu (kademeli girişin ikinci sayfası): yalnızca parola. */
+  PASSWORD(1),
+  /**
+   * Düz kutu, yakınında görünür parola kutusu yok (kademeli girişin ilk
+   * sayfası): yalnızca kullanıcı adı.
+   */
+  USERNAME_ONLY(2),
+  /** Düz kutu ve yakınında parola kutusu: kullanıcı adı, Tab ve parola. */
+  USERNAME_AND_PASSWORD(3);
+
+  companion object {
+    private val pigeonValues = values()
+
+    fun ofRaw(raw: Int): QuickFillField? {
+      return pigeonValues.getOrNull(raw)
+    }
+  }
+}
+
+/** Yazmanın sonucu. */
+enum class TypeResult(val raw: Int) {
+  OK(0),
+  /** Ön pencere kısayoldan sonra değişti; hiçbir şey ya da yarısı yazıldı. */
+  WINDOW_CHANGED(1),
+  /** Hedef yönetici olarak çalışıyor; Windows yazdırmaz (UIPI). */
+  ELEVATED(2),
+  /** Ctrl, Shift, Alt ya da Win 2 saniye içinde bırakılmadı. */
+  KEYS_HELD(3),
+  /** `SendInput` olayların hepsini göndermedi. */
+  BLOCKED(4);
+
+  companion object {
+    private val pigeonValues = values()
+
+    fun ofRaw(raw: Int): TypeResult? {
+      return pigeonValues.getOrNull(raw)
+    }
+  }
+}
+
+/** Yazılacak parçalar, sırayla. */
+enum class QuickFillStep(val raw: Int) {
+  USERNAME(0),
+  TAB(1),
+  PASSWORD(2),
+  TEXT(3);
+
+  companion object {
+    private val pigeonValues = values()
+
+    fun ofRaw(raw: Int): QuickFillStep? {
+      return pigeonValues.getOrNull(raw)
+    }
+  }
+}
+
 /** Generated class from Pigeon that represents data sent in messages. */
 data class BiometricPromptTexts (
   val title: String,
@@ -1091,6 +1151,120 @@ data class DriveAuthResult (
     return "DriveAuthResult(status=$status, token=$token)"
   }
 }
+
+/**
+ * Kısayola basıldığında öndeki pencere. Tasarım:
+ * `resources/docs/masaustu-doldurma.md`, "Kısayol ve hedef".
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class QuickFillTargetInfo (
+  /** Küçük harfli dosya adı (`steam.exe`). */
+  val exeName: String,
+  val title: String,
+  /**
+   * Kısayol anında odaklı kutu biliniyor mu (UI Automation). Bilinmiyorsa
+   * KeyKey körlemesine yazmaz, ikinci basışı bekler.
+   */
+  val focusKnown: Boolean,
+  /** Odaklı kutunun türü; Enter neyi yazacağını buna göre seçer. */
+  val field: QuickFillField
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): QuickFillTargetInfo {
+      val exeName = pigeonVar_list[0] as String
+      val title = pigeonVar_list[1] as String
+      val focusKnown = pigeonVar_list[2] as Boolean
+      val field = pigeonVar_list[3] as QuickFillField
+      return QuickFillTargetInfo(exeName, title, focusKnown, field)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      exeName,
+      title,
+      focusKnown,
+      field,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as QuickFillTargetInfo
+    return PlatformApiPigeonUtils.deepEquals(this.exeName, other.exeName) && PlatformApiPigeonUtils.deepEquals(this.title, other.title) && PlatformApiPigeonUtils.deepEquals(this.focusKnown, other.focusKnown) && PlatformApiPigeonUtils.deepEquals(this.field, other.field)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.exeName)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.title)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.focusKnown)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.field)
+    return result
+  }
+  override fun toString(): String {
+    return "QuickFillTargetInfo(exeName=$exeName, title=$title, focusKnown=$focusKnown, field=$field)"
+  }
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class TypeRequest (
+  val steps: List<QuickFillStep>,
+  val username: String,
+  val password: String,
+  /** 2FA kodu gibi tek parça metin. */
+  val text: String,
+  val charDelayMillis: Long
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): TypeRequest {
+      val steps = pigeonVar_list[0] as List<QuickFillStep>
+      val username = pigeonVar_list[1] as String
+      val password = pigeonVar_list[2] as String
+      val text = pigeonVar_list[3] as String
+      val charDelayMillis = pigeonVar_list[4] as Long
+      return TypeRequest(steps, username, password, text, charDelayMillis)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      steps,
+      username,
+      password,
+      text,
+      charDelayMillis,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as TypeRequest
+    return PlatformApiPigeonUtils.deepEquals(this.steps, other.steps) && PlatformApiPigeonUtils.deepEquals(this.username, other.username) && PlatformApiPigeonUtils.deepEquals(this.password, other.password) && PlatformApiPigeonUtils.deepEquals(this.text, other.text) && PlatformApiPigeonUtils.deepEquals(this.charDelayMillis, other.charDelayMillis)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.steps)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.username)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.password)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.text)
+    result = 31 * result + PlatformApiPigeonUtils.deepHash(this.charDelayMillis)
+    return result
+  }
+  override fun toString(): String {
+    return "TypeRequest(steps=$steps, username=$username, password=$password, text=$text, charDelayMillis=$charDelayMillis)"
+  }
+}
 private open class PlatformApiPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
@@ -1120,78 +1294,103 @@ private open class PlatformApiPigeonCodec : StandardMessageCodec() {
         }
       }
       134.toByte() -> {
-        (readValue(buffer) as? List<Any?>)?.let {
-          BiometricPromptTexts.fromList(it)
+        (readValue(buffer) as Long?)?.let {
+          QuickFillField.ofRaw(it.toInt())
         }
       }
       135.toByte() -> {
-        (readValue(buffer) as? List<Any?>)?.let {
-          BiometricWrapResult.fromList(it)
+        (readValue(buffer) as Long?)?.let {
+          TypeResult.ofRaw(it.toInt())
         }
       }
       136.toByte() -> {
-        (readValue(buffer) as? List<Any?>)?.let {
-          BiometricUnwrapResult.fromList(it)
+        (readValue(buffer) as Long?)?.let {
+          QuickFillStep.ofRaw(it.toInt())
         }
       }
       137.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          AppDomain.fromList(it)
+          BiometricPromptTexts.fromList(it)
         }
       }
       138.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          AutofillSaveValues.fromList(it)
+          BiometricWrapResult.fromList(it)
         }
       }
       139.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          AutofillRequestInfo.fromList(it)
+          BiometricUnwrapResult.fromList(it)
         }
       }
       140.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          CardFillValues.fromList(it)
+          AppDomain.fromList(it)
         }
       }
       141.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          AutofillSetupStatus.fromList(it)
+          AutofillSaveValues.fromList(it)
         }
       }
       142.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          BlockedApp.fromList(it)
+          AutofillRequestInfo.fromList(it)
         }
       }
       143.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          DocumentResult.fromList(it)
+          CardFillValues.fromList(it)
         }
       }
       144.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          FolderPickResult.fromList(it)
+          AutofillSetupStatus.fromList(it)
         }
       }
       145.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          PasskeyKeyPair.fromList(it)
+          BlockedApp.fromList(it)
         }
       }
       146.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          PasskeyRequestInfo.fromList(it)
+          DocumentResult.fromList(it)
         }
       }
       147.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          PasskeyAssertion.fromList(it)
+          FolderPickResult.fromList(it)
         }
       }
       148.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
+          PasskeyKeyPair.fromList(it)
+        }
+      }
+      149.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          PasskeyRequestInfo.fromList(it)
+        }
+      }
+      150.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          PasskeyAssertion.fromList(it)
+        }
+      }
+      151.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
           DriveAuthResult.fromList(it)
+        }
+      }
+      152.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          QuickFillTargetInfo.fromList(it)
+        }
+      }
+      153.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          TypeRequest.fromList(it)
         }
       }
       else -> super.readValueOfType(type, buffer)
@@ -1219,64 +1418,84 @@ private open class PlatformApiPigeonCodec : StandardMessageCodec() {
         stream.write(133)
         writeValue(stream, value.raw.toLong())
       }
-      is BiometricPromptTexts -> {
+      is QuickFillField -> {
         stream.write(134)
-        writeValue(stream, value.toList())
+        writeValue(stream, value.raw.toLong())
       }
-      is BiometricWrapResult -> {
+      is TypeResult -> {
         stream.write(135)
-        writeValue(stream, value.toList())
+        writeValue(stream, value.raw.toLong())
       }
-      is BiometricUnwrapResult -> {
+      is QuickFillStep -> {
         stream.write(136)
-        writeValue(stream, value.toList())
+        writeValue(stream, value.raw.toLong())
       }
-      is AppDomain -> {
+      is BiometricPromptTexts -> {
         stream.write(137)
         writeValue(stream, value.toList())
       }
-      is AutofillSaveValues -> {
+      is BiometricWrapResult -> {
         stream.write(138)
         writeValue(stream, value.toList())
       }
-      is AutofillRequestInfo -> {
+      is BiometricUnwrapResult -> {
         stream.write(139)
         writeValue(stream, value.toList())
       }
-      is CardFillValues -> {
+      is AppDomain -> {
         stream.write(140)
         writeValue(stream, value.toList())
       }
-      is AutofillSetupStatus -> {
+      is AutofillSaveValues -> {
         stream.write(141)
         writeValue(stream, value.toList())
       }
-      is BlockedApp -> {
+      is AutofillRequestInfo -> {
         stream.write(142)
         writeValue(stream, value.toList())
       }
-      is DocumentResult -> {
+      is CardFillValues -> {
         stream.write(143)
         writeValue(stream, value.toList())
       }
-      is FolderPickResult -> {
+      is AutofillSetupStatus -> {
         stream.write(144)
         writeValue(stream, value.toList())
       }
-      is PasskeyKeyPair -> {
+      is BlockedApp -> {
         stream.write(145)
         writeValue(stream, value.toList())
       }
-      is PasskeyRequestInfo -> {
+      is DocumentResult -> {
         stream.write(146)
         writeValue(stream, value.toList())
       }
-      is PasskeyAssertion -> {
+      is FolderPickResult -> {
         stream.write(147)
         writeValue(stream, value.toList())
       }
-      is DriveAuthResult -> {
+      is PasskeyKeyPair -> {
         stream.write(148)
+        writeValue(stream, value.toList())
+      }
+      is PasskeyRequestInfo -> {
+        stream.write(149)
+        writeValue(stream, value.toList())
+      }
+      is PasskeyAssertion -> {
+        stream.write(150)
+        writeValue(stream, value.toList())
+      }
+      is DriveAuthResult -> {
+        stream.write(151)
+        writeValue(stream, value.toList())
+      }
+      is QuickFillTargetInfo -> {
+        stream.write(152)
+        writeValue(stream, value.toList())
+      }
+      is TypeRequest -> {
+        stream.write(153)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -2682,6 +2901,343 @@ class WindowEventsApi(private val binaryMessenger: BinaryMessenger, private val 
     val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
     return suspendCancellableCoroutine { continuation ->
       val channelName = "dev.flutter.pigeon.keykey.WindowEventsApi.onSuspend$separatedMessageChannelSuffix"
+      val channel = BasicMessageChannel<Any?>(binaryMessenger, channelName, codec)
+      channel.send(null) {
+        if (it is List<*>) {
+          if (it.size > 1) {
+            continuation.resumeWithException(FlutterError(it[0] as String, it[1] as String, it[2] as String?))
+          } else {
+            continuation.resume(Unit)
+          }
+        } else {
+          continuation.resumeWithException(PlatformApiPigeonUtils.createConnectionError(channelName))
+        } 
+      }
+    }
+  }
+}
+/**
+ * Windows masaüstü: kısayolla doldurma, bildirim alanı, başlangıç ve
+ * güncelleme. Tasarım: `resources/docs/masaustu-doldurma.md`.
+ *
+ * Generated interface from Pigeon that represents a handler of messages from Flutter.
+ */
+interface DesktopApi {
+  /**
+   * Genel kısayolu kaydeder (varsa eskisinin yerine). Windows kaydetmezse
+   * (başka program aynı kısayolu kaydetmiş) `false`.
+   */
+  fun registerHotkey(modifiers: Long, virtualKey: Long): Boolean
+  fun unregisterHotkey()
+  /** Pencere küçük, ortada ve en üstte açılır; önceki durumu saklanır. */
+  fun enterQuickFill()
+  /** Pencere kip öncesi durumuna döner. */
+  fun exitQuickFill()
+  /** Kipten çıkar, hedefi öne getirir ve yazar. */
+  suspend fun type(request: TypeRequest): TypeResult
+  /** Bildirim alanı menüsünün metinleri. */
+  fun setTrayTexts(open: String, lock: String, quit: String)
+  /** X pencereyi kapatmak yerine gizler. */
+  fun setCloseToTray(enabled: Boolean)
+  fun setRunAtStartup(enabled: Boolean)
+  fun isRunAtStartup(): Boolean
+  /** Microsoft Store (MSIX) paketinden mi çalışıyor. */
+  fun isPackaged(): Boolean
+  /** Kurucuyu sessiz başlatır ve uygulamayı kapatır. */
+  fun launchInstallerAndExit(path: String)
+  /** Uygulamayı gerçekten kapatır (bildirim alanında kalmaz). */
+  fun quit()
+
+  companion object {
+    /** The codec used by DesktopApi. */
+    val codec: MessageCodec<Any?> by lazy {
+      PlatformApiPigeonCodec()
+    }
+    /** Sets up an instance of `DesktopApi` to handle messages through the `binaryMessenger`. */
+    @JvmOverloads
+    fun setUp(binaryMessenger: BinaryMessenger, api: DesktopApi?, messageChannelSuffix: String = "") {
+      val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.keykey.DesktopApi.registerHotkey$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val modifiersArg = args[0] as Long
+            val virtualKeyArg = args[1] as Long
+            val wrapped: List<Any?> = try {
+              listOf(api.registerHotkey(modifiersArg, virtualKeyArg))
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.keykey.DesktopApi.unregisterHotkey$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              api.unregisterHotkey()
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.keykey.DesktopApi.enterQuickFill$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              api.enterQuickFill()
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.keykey.DesktopApi.exitQuickFill$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              api.exitQuickFill()
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.keykey.DesktopApi.type$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val requestArg = args[0] as TypeRequest
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.type(requestArg))
+              } catch (exception: Throwable) {
+                PlatformApiPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.keykey.DesktopApi.setTrayTexts$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val openArg = args[0] as String
+            val lockArg = args[1] as String
+            val quitArg = args[2] as String
+            val wrapped: List<Any?> = try {
+              api.setTrayTexts(openArg, lockArg, quitArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.keykey.DesktopApi.setCloseToTray$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val enabledArg = args[0] as Boolean
+            val wrapped: List<Any?> = try {
+              api.setCloseToTray(enabledArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.keykey.DesktopApi.setRunAtStartup$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val enabledArg = args[0] as Boolean
+            val wrapped: List<Any?> = try {
+              api.setRunAtStartup(enabledArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.keykey.DesktopApi.isRunAtStartup$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.isRunAtStartup())
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.keykey.DesktopApi.isPackaged$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.isPackaged())
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.keykey.DesktopApi.launchInstallerAndExit$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val pathArg = args[0] as String
+            val wrapped: List<Any?> = try {
+              api.launchInstallerAndExit(pathArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.keykey.DesktopApi.quit$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              api.quit()
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+    }
+  }
+}
+/** Generated class from Pigeon that represents Flutter messages that can be called from Kotlin. */
+class DesktopEventsApi(private val binaryMessenger: BinaryMessenger, private val messageChannelSuffix: String = "") {
+  companion object {
+    /** The codec used by DesktopEventsApi. */
+    val codec: MessageCodec<Any?> by lazy {
+      PlatformApiPigeonCodec()
+    }
+  }
+  suspend fun onHotkey(targetArg: QuickFillTargetInfo)
+{
+    val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+    return suspendCancellableCoroutine { continuation ->
+      val channelName = "dev.flutter.pigeon.keykey.DesktopEventsApi.onHotkey$separatedMessageChannelSuffix"
+      val channel = BasicMessageChannel<Any?>(binaryMessenger, channelName, codec)
+      channel.send(listOf(targetArg)) {
+        if (it is List<*>) {
+          if (it.size > 1) {
+            continuation.resumeWithException(FlutterError(it[0] as String, it[1] as String, it[2] as String?))
+          } else {
+            continuation.resume(Unit)
+          }
+        } else {
+          continuation.resumeWithException(PlatformApiPigeonUtils.createConnectionError(channelName))
+        } 
+      }
+    }
+  }
+  /** Kip açıkken odak başka bir programa geçti. */
+  suspend fun onQuickFillFocusLost()
+{
+    val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+    return suspendCancellableCoroutine { continuation ->
+      val channelName = "dev.flutter.pigeon.keykey.DesktopEventsApi.onQuickFillFocusLost$separatedMessageChannelSuffix"
+      val channel = BasicMessageChannel<Any?>(binaryMessenger, channelName, codec)
+      channel.send(null) {
+        if (it is List<*>) {
+          if (it.size > 1) {
+            continuation.resumeWithException(FlutterError(it[0] as String, it[1] as String, it[2] as String?))
+          } else {
+            continuation.resume(Unit)
+          }
+        } else {
+          continuation.resumeWithException(PlatformApiPigeonUtils.createConnectionError(channelName))
+        } 
+      }
+    }
+  }
+  /** Bildirim alanından "Aç" ya da ikinci açılış: pencere gösterilmek üzere. */
+  suspend fun onShowRequested()
+{
+    val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+    return suspendCancellableCoroutine { continuation ->
+      val channelName = "dev.flutter.pigeon.keykey.DesktopEventsApi.onShowRequested$separatedMessageChannelSuffix"
+      val channel = BasicMessageChannel<Any?>(binaryMessenger, channelName, codec)
+      channel.send(null) {
+        if (it is List<*>) {
+          if (it.size > 1) {
+            continuation.resumeWithException(FlutterError(it[0] as String, it[1] as String, it[2] as String?))
+          } else {
+            continuation.resume(Unit)
+          }
+        } else {
+          continuation.resumeWithException(PlatformApiPigeonUtils.createConnectionError(channelName))
+        } 
+      }
+    }
+  }
+  /** Bildirim alanından "Kilitle". */
+  suspend fun onLockRequested()
+{
+    val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+    return suspendCancellableCoroutine { continuation ->
+      val channelName = "dev.flutter.pigeon.keykey.DesktopEventsApi.onLockRequested$separatedMessageChannelSuffix"
       val channel = BasicMessageChannel<Any?>(binaryMessenger, channelName, codec)
       channel.send(null) {
         if (it is List<*>) {

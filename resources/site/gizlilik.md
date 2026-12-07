@@ -7,9 +7,9 @@ other: /privacy/
 
 # Gizlilik bildirimi
 
-**Son güncelleme:** 2026-11-30 · English: [Privacy policy](privacy.md)
+**Son güncelleme:** 2026-12-07 · English: [Privacy policy](privacy.md)
 
-KeyKey hiçbir veri toplamaz. Hesap ve KeyKey'in bir sunucusu yoktur; kasan telefonunda ya da bilgisayarında, şifreli durur. KeyKey internete yalnızca senin açtığın özellikler için çıkar: parola raporundaki [sızıntı kontrolü](#sızıntı-kontrolü), açarsan [senkron](#senkron) ve açarsan otomatik doldurmada [uygulamanın sitesinin doğrulanması](#uygulamanın-sitesini-doğrulama). Sızıntı kontrolünde ve site doğrulamasında parolaların ve kasan cihazdan çıkmaz; senkronda kasanın yalnızca ana parolanla şifrelenmiş bir kopyası senin seçtiğin yere (Google Drive ya da kendi sunucun) gider. Ağ kodu beş dosyadadır ve başka bir yerde ağ kodu olmadığını her derlemede bir test denetler; [kaynak koddan](https://github.com/aaudraa/KeyKey) herkes doğrulayabilir.
+KeyKey hiçbir veri toplamaz. Hesap ve KeyKey'in bir sunucusu yoktur; kasan telefonunda ya da bilgisayarında, şifreli durur. KeyKey internete yalnızca şunlar için çıkar: parola raporundaki [sızıntı kontrolü](#sızıntı-kontrolü), açarsan [senkron](#senkron), açarsan otomatik doldurmada [uygulamanın sitesinin doğrulanması](#uygulamanın-sitesini-doğrulama) ve Windows'ta kurulum dosyasıyla kurduysan [güncelleme denetimi](#windowsta). Sızıntı kontrolünde ve site doğrulamasında parolaların ve kasan cihazdan çıkmaz; senkronda kasanın yalnızca ana parolanla şifrelenmiş bir kopyası senin seçtiğin yere (Google Drive ya da kendi sunucun) gider. Ağ kodu altı dosyadadır ve başka bir yerde ağ kodu olmadığını her derlemede bir test denetler; [kaynak koddan](https://github.com/aaudraa/KeyKey) herkes doğrulayabilir.
 
 ## Toplanmayanlar
 
@@ -107,7 +107,10 @@ Yedek, dışa ve içe aktarma dosyaları yalnızca Android'in ya da Windows'un d
 KeyKey'in Windows sürümü de veri toplamaz; yukarıdaki her şey geçerlidir. Farklar:
 
 - **Nerede durur:** kasa ve ayarlar Windows kullanıcı klasöründe, `%APPDATA%\aaudraa\KeyKey\`. Microsoft Store sürümü, bu Windows kullanıcısında daha önce GitHub sürümü kullanılmadıysa Windows'un uygulamaya ayırdığı klasörü, kullanıldıysa aynı klasörü kullanır. Tema ve koşul dosyalarının yanında pencere boyutu ve konumu da ayrı küçük bir dosyada, yalnızca sayılar olarak durur.
-- **İzin:** Windows'ta izin sorulmaz; KeyKey masaüstü uygulamalarının standart yetkisiyle çalışır. Kamera ve otomatik doldurma Windows sürümünde yok; ekrandaki bir QR kodu panodaki görselden okunur. QR okununca KeyKey panoyu temizler (bu arada başka bir şey kopyalamadıysan). Windows'un pano geçmişi (Win+V) açıksa kesilen görsel orada kalır; oradan sen silersin. Ekran Alıntısı Aracı kestiğin görüntüyü ayrıca Resimler klasörüne kaydedebilir.
+- **İzin:** Windows'ta izin sorulmaz; KeyKey masaüstü uygulamalarının standart yetkisiyle çalışır. Kamera ve Android'deki otomatik doldurma Windows sürümünde yok (yerine kısayolla doldurma var); ekrandaki bir QR kodu panodaki görselden okunur. QR okununca KeyKey panoyu temizler (bu arada başka bir şey kopyalamadıysan). Windows'un pano geçmişi (Win+V) açıksa kesilen görsel orada kalır; oradan sen silersin. Ekran Alıntısı Aracı kestiğin görüntüyü ayrıca Resimler klasörüne kaydedebilir.
+- **Kısayolla doldurma:** kısayola bastığında KeyKey öndeki pencerenin program dosyasının adını (`steam.exe` gibi) ve başlığını okur, öneri için kullanır. Bunlar hiçbir yere gitmez. Son seçtiğin kayıt, o program ya da tahmin edilen site için bu bilgisayarda, kasanın cihaza özel şifreli bölümünde hatırlanır (en çok 200 tane); kayıt silinince unutulur. Kullanıcı adı ve parola tuş vuruşu olarak yazılır, panoya girmez.
+- **Güncelleme denetimi:** GitHub'daki kurucuyla kurduysan KeyKey açılıştan bir dakika sonra ve günde bir kez GitHub'a son sürümünü sorar (`api.github.com`). Giden tek bilgi KeyKey'in sürüm numarasıdır; GitHub her istekte olduğu gibi IP adresini görür. Yeni sürümü kurmayı seçersen kurucu GitHub'dan indirilir. Ayarlar → Hakkında → **Güncellemeleri denetle** ile kapatılır. Microsoft Store sürümünde bu denetim yok.
+- **Bildirim alanı ve başlangıç:** "Windows açılınca başlat"ı açarsan Windows'un başlangıç listesine (`HKCU\...\Run`) KeyKey'in yolu yazılır; kapatınca ve kaldırınca silinir.
 - **Kaldırmak:** Microsoft Store sürümünü kaldırınca, Windows'un ona ayırdığı klasörü kullanıyorsa verisi de silinir. GitHub'daki kurucuyla kurduysan kaldırıcı yalnızca programı siler; kasa klasörü yanlışlıkla silinmesin diye kalır, istersen kendin silersin.
 
 ## Bağlantılar

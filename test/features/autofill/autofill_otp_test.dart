@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:keykey/features/authenticator/application/otp_generator.dart';
 import 'package:keykey/features/authenticator/data/otp_content.dart';
 import 'package:keykey/features/authenticator/data/otp_parameters.dart';
+import 'package:keykey/features/authenticator/data/otp_repository.dart';
 import 'package:keykey/features/autofill/application/autofill_otp.dart';
 import 'package:keykey/features/settings/data/app_settings.dart';
 import 'package:keykey/features/vault/data/login_content.dart';
@@ -78,5 +79,27 @@ void main() {
       ]),
       isNull,
     );
+  });
+
+  group('linkedTotpItem (kısayolla doldurma, ayardan bağımsız)', () {
+    List<OtpItem> items(List<OtpContent> contents) => [
+      for (final (index, content) in contents.indexed)
+        FakeOtpRepository.item(content, id: index),
+    ];
+
+    test('en eski bağlı TOTP seçilir, HOTP ve çöp kutusu atlanır', () {
+      final list = items([
+        OtpContent(parameters: hotp, loginId: loginId),
+        OtpContent(parameters: totp2, loginId: loginId, trashedAt: now),
+        OtpContent(parameters: totp, loginId: loginId),
+        OtpContent(parameters: totp2, loginId: otherId),
+      ]);
+      expect(linkedTotpItem(list, loginId)?.content.parameters, totp);
+    });
+
+    test('bağlı TOTP yoksa null', () {
+      final list = items([OtpContent(parameters: hotp, loginId: loginId)]);
+      expect(linkedTotpItem(list, loginId), isNull);
+    });
   });
 }

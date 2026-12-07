@@ -292,7 +292,9 @@ void main() {
       }
     });
 
-    testWidgets('Windows: otomatik doldurma bölümü yok', (tester) async {
+    testWidgets('Windows: otomatik doldurma bölümü kısayolla doldurmanın', (
+      tester,
+    ) async {
       await pumpKeyKey(
         tester,
         status: VaultOpen(service.newSession()),
@@ -308,12 +310,14 @@ void main() {
       expect(sectionTitles(tester), [
         'Kilit',
         'Gizlilik',
+        'Otomatik doldurma',
         'Yedek',
         'Senkron',
         'İçe ve dışa aktar',
         'Görünüm',
         'Hakkında',
       ]);
+      expect(find.text('Kısayolla doldurma'), findsOneWidget);
     });
 
     testWidgets('parmak izi satırında açıklama satırda değil, (i) ile '

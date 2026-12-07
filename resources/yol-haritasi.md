@@ -313,9 +313,22 @@ Proje sahibinin 2026-12-06'da bulduğu iki sorun: TikTok mesajlarında "KeyKey i
 
 ### Faz 7 — Windows'ta tarayıcı doldurma
 
-Proje sahibi bilgisayarda KeyKey'i doldurma olmadığı için kullanamıyor (2026-12-07). Aynı gün kararlar: Windows'ta süreçler GitHub'daki kurulum dosyasıyla yürür, Microsoft Store şimdilik bekletilir (hesap ve sayfa durur, yeni sürüm gönderilmez); sitede Store'un yanında kurulum dosyasının bağlantısı var. Kurulum dosyasıyla güncelleme bugün elle: yeni kurucu eskisinin üstüne kurar, kasa yerinde kalır. Takip: faz issue'su.
+Proje sahibi bilgisayarda KeyKey'i doldurma olmadığı için kullanamıyor (2026-12-07). Aynı gün kararlar: Windows'ta süreçler GitHub'daki kurulum dosyasıyla yürür, Microsoft Store şimdilik bekletilir (hesap ve sayfa durur, yeni sürüm gönderilmez); sitede Store'un yanında kurulum dosyasının bağlantısı var. Kurulum dosyasıyla güncelleme 1.18.0'a kadar elle (yeni kurucu eskisinin üstüne kurar, kasa yerinde kalır); 1.19.0'dan itibaren uygulamanın içinden. Takip: #36.
 
-- [ ] Tasarım ve onay (tarayıcı eklentisi ya da genel kısayol; uygulama içi güncelleme denetimi)
+- [x] Tasarım ve onay ([masaüstü doldurma](docs/masaustu-doldurma.md), 2026-12-07): genel kısayol şimdi (A yolu), Zen eklentisi sonraki faz; uygulama içi güncelleme; kısayolla açılan kilitten sonra 2 dakika (proje sahibinin kararı)
+- [x] Plan ([2026-12-07](planlar/2026-12-07-faz-7-masaustu-doldurma.md))
+- [x] Kısayol, hedef pencere ve yazma (C++, `SendInput`, yönetici penceresi denetimi); gerçek kısayolla Windows entegrasyon testi
+- [x] Seçim ekranı: öneri sıralaması, son seçim, Alt+U/P/K, 2 dakika
+- [x] Bildirim alanı, X'in gizlemesi, Windows açılınca başlat; Ayarlar → Otomatik doldurma (Windows)
+- [x] Güncelleme denetimi, indirme ve doğrulama, kurucuyu başlatıp yeniden açılma (bu bilgisayarda elle denendi)
+- [x] Belgeler (güvenlik tasarımı, kılavuz, gizlilik, kullanım koşulları sürüm 7, değişiklik günlüğü); sürüm `1.19.0+27`
+- [x] Taze bir alt ajanla son inceleme ve bulguların düzeltilmesi
+- [x] Proje sahibinin bilgisayarında deneme (2026-12-07: Zen, Steam ve Discord'da kısayolla yazıyor; Discord'un pencere değişince kutuyu bırakması ve Steam'in UI Automation odağını klavyeye geçirmemesi düzeltildi)
+- [x] Kutuyu göremeyen uygulamalar için ikinci basış ve kademeli girişte Enter'ın odaklı kutuya göre yazması ([plan](planlar/2026-12-07-ikinci-basis.md); Discord, Steam ve Zen'de denendi)
+- [ ] 1.19.0 yayını: GitHub
+- [ ] 1.18.0 ve 1.19.0 Play kapalı testte (proje sahibi)
+
+**Bitti sayılması için:** Zen'de, Steam'de ve Discord'da kısayolla giriş yapılabiliyor; yönetici penceresinde KeyKey yazmadığını söylüyor; X'ten sonra kısayol çalışıyor; kurulum dosyası sürümü bir sonraki sürümü uygulamanın içinden kuruyor; kontroller ve CI yeşil.
 
 ## Riskler
 

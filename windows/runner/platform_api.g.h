@@ -63,6 +63,8 @@ template<class T> class ErrorOr {
   friend class DriveAuthApi;
   friend class WindowApi;
   friend class WindowEventsApi;
+  friend class DesktopApi;
+  friend class DesktopEventsApi;
   ErrorOr() = default;
   T TakeValue() && { return std::get<T>(std::move(v_)); }
 
@@ -123,6 +125,40 @@ enum class DriveAuthStatus {
   kFailed = 4
 };
 
+// Kısayol anında odaklı kutu (UI Automation, içeriği okunmadan).
+enum class QuickFillField {
+  // Bilinmiyor: kullanıcı adı, Tab ve parola.
+  kUnknown = 0,
+  // Parola kutusu (kademeli girişin ikinci sayfası): yalnızca parola.
+  kPassword = 1,
+  // Düz kutu, yakınında görünür parola kutusu yok (kademeli girişin ilk
+  // sayfası): yalnızca kullanıcı adı.
+  kUsernameOnly = 2,
+  // Düz kutu ve yakınında parola kutusu: kullanıcı adı, Tab ve parola.
+  kUsernameAndPassword = 3
+};
+
+// Yazmanın sonucu.
+enum class TypeResult {
+  kOk = 0,
+  // Ön pencere kısayoldan sonra değişti; hiçbir şey ya da yarısı yazıldı.
+  kWindowChanged = 1,
+  // Hedef yönetici olarak çalışıyor; Windows yazdırmaz (UIPI).
+  kElevated = 2,
+  // Ctrl, Shift, Alt ya da Win 2 saniye içinde bırakılmadı.
+  kKeysHeld = 3,
+  // `SendInput` olayların hepsini göndermedi.
+  kBlocked = 4
+};
+
+// Yazılacak parçalar, sırayla.
+enum class QuickFillStep {
+  kUsername = 0,
+  kTab = 1,
+  kPassword = 2,
+  kText = 3
+};
+
 
 // Generated class from Pigeon that represents data sent in messages.
 class BiometricPromptTexts {
@@ -161,6 +197,8 @@ class BiometricPromptTexts {
   friend class DriveAuthApi;
   friend class WindowApi;
   friend class WindowEventsApi;
+  friend class DesktopApi;
+  friend class DesktopEventsApi;
   friend class PigeonInternalCodecSerializer;
   std::string title_;
   std::string negative_button_;
@@ -213,6 +251,8 @@ class BiometricWrapResult {
   friend class DriveAuthApi;
   friend class WindowApi;
   friend class WindowEventsApi;
+  friend class DesktopApi;
+  friend class DesktopEventsApi;
   friend class PigeonInternalCodecSerializer;
   BiometricStatus status_;
   std::optional<std::vector<uint8_t>> iv_;
@@ -261,6 +301,8 @@ class BiometricUnwrapResult {
   friend class DriveAuthApi;
   friend class WindowApi;
   friend class WindowEventsApi;
+  friend class DesktopApi;
+  friend class DesktopEventsApi;
   friend class PigeonInternalCodecSerializer;
   BiometricStatus status_;
   std::optional<std::vector<uint8_t>> plain_text_;
@@ -308,6 +350,8 @@ class AppDomain {
   friend class DriveAuthApi;
   friend class WindowApi;
   friend class WindowEventsApi;
+  friend class DesktopApi;
+  friend class DesktopEventsApi;
   friend class PigeonInternalCodecSerializer;
   std::string host_;
   bool verified_;
@@ -354,6 +398,8 @@ class AutofillSaveValues {
   friend class DriveAuthApi;
   friend class WindowApi;
   friend class WindowEventsApi;
+  friend class DesktopApi;
+  friend class DesktopEventsApi;
   friend class PigeonInternalCodecSerializer;
   std::string username_;
   std::string password_;
@@ -467,6 +513,8 @@ class AutofillRequestInfo {
   friend class DriveAuthApi;
   friend class WindowApi;
   friend class WindowEventsApi;
+  friend class DesktopApi;
+  friend class DesktopEventsApi;
   friend class PigeonInternalCodecSerializer;
   std::string package_name_;
   std::optional<std::string> app_label_;
@@ -542,6 +590,8 @@ class CardFillValues {
   friend class DriveAuthApi;
   friend class WindowApi;
   friend class WindowEventsApi;
+  friend class DesktopApi;
+  friend class DesktopEventsApi;
   friend class PigeonInternalCodecSerializer;
   std::string number_;
   std::string cardholder_;
@@ -609,6 +659,8 @@ class AutofillSetupStatus {
   friend class DriveAuthApi;
   friend class WindowApi;
   friend class WindowEventsApi;
+  friend class DesktopApi;
+  friend class DesktopEventsApi;
   friend class PigeonInternalCodecSerializer;
   bool supported_;
   bool enabled_;
@@ -661,6 +713,8 @@ class BlockedApp {
   friend class DriveAuthApi;
   friend class WindowApi;
   friend class WindowEventsApi;
+  friend class DesktopApi;
+  friend class DesktopEventsApi;
   friend class PigeonInternalCodecSerializer;
   std::string package_name_;
   std::optional<std::string> label_;
@@ -711,6 +765,8 @@ class DocumentResult {
   friend class DriveAuthApi;
   friend class WindowApi;
   friend class WindowEventsApi;
+  friend class DesktopApi;
+  friend class DesktopEventsApi;
   friend class PigeonInternalCodecSerializer;
   DocumentStatus status_;
   std::optional<std::vector<uint8_t>> bytes_;
@@ -766,6 +822,8 @@ class FolderPickResult {
   friend class DriveAuthApi;
   friend class WindowApi;
   friend class WindowEventsApi;
+  friend class DesktopApi;
+  friend class DesktopEventsApi;
   friend class PigeonInternalCodecSerializer;
   FolderPickStatus status_;
   std::optional<std::string> uri_;
@@ -817,6 +875,8 @@ class PasskeyKeyPair {
   friend class DriveAuthApi;
   friend class WindowApi;
   friend class WindowEventsApi;
+  friend class DesktopApi;
+  friend class DesktopEventsApi;
   friend class PigeonInternalCodecSerializer;
   std::vector<uint8_t> private_key_;
   std::vector<uint8_t> x_;
@@ -898,6 +958,8 @@ class PasskeyRequestInfo {
   friend class DriveAuthApi;
   friend class WindowApi;
   friend class WindowEventsApi;
+  friend class DesktopApi;
+  friend class DesktopEventsApi;
   friend class PigeonInternalCodecSerializer;
   std::string kind_;
   std::string request_json_;
@@ -958,6 +1020,8 @@ class PasskeyAssertion {
   friend class DriveAuthApi;
   friend class WindowApi;
   friend class WindowEventsApi;
+  friend class DesktopApi;
+  friend class DesktopEventsApi;
   friend class PigeonInternalCodecSerializer;
   std::string credential_id_;
   std::string user_name_;
@@ -1009,9 +1073,134 @@ class DriveAuthResult {
   friend class DriveAuthApi;
   friend class WindowApi;
   friend class WindowEventsApi;
+  friend class DesktopApi;
+  friend class DesktopEventsApi;
   friend class PigeonInternalCodecSerializer;
   DriveAuthStatus status_;
   std::optional<std::string> token_;
+};
+
+
+// Kısayola basıldığında öndeki pencere. Tasarım:
+// `resources/docs/masaustu-doldurma.md`, "Kısayol ve hedef".
+//
+// Generated class from Pigeon that represents data sent in messages.
+class QuickFillTargetInfo {
+ public:
+  // Constructs an object setting all fields.
+  explicit QuickFillTargetInfo(
+    const std::string& exe_name,
+    const std::string& title,
+    bool focus_known,
+    const QuickFillField& field);
+
+  // Küçük harfli dosya adı (`steam.exe`).
+  const std::string& exe_name() const;
+  void set_exe_name(std::string_view value_arg);
+
+  const std::string& title() const;
+  void set_title(std::string_view value_arg);
+
+  // Kısayol anında odaklı kutu biliniyor mu (UI Automation). Bilinmiyorsa
+  // KeyKey körlemesine yazmaz, ikinci basışı bekler.
+  bool focus_known() const;
+  void set_focus_known(bool value_arg);
+
+  // Odaklı kutunun türü; Enter neyi yazacağını buna göre seçer.
+  const QuickFillField& field() const;
+  void set_field(const QuickFillField& value_arg);
+
+  bool operator==(const QuickFillTargetInfo& other) const;
+  bool operator!=(const QuickFillTargetInfo& other) const;
+  /// Returns a hash code value for the object. This method is supported for the benefit of hash tables.
+  size_t Hash() const;
+  /// Stream output operator for formatted string representation.
+  friend std::ostream& operator<<(std::ostream& os, const QuickFillTargetInfo& obj);
+ private:
+  static QuickFillTargetInfo FromEncodableList(const ::flutter::EncodableList& list);
+  ::flutter::EncodableList ToEncodableList() const;
+  friend class BiometricApi;
+  friend class ClipboardApi;
+  friend class ImportCryptoApi;
+  friend class AutofillApi;
+  friend class AppPackagesApi;
+  friend class WebLinkApi;
+  friend class AutofillSetupApi;
+  friend class DocumentApi;
+  friend class BackupFolderApi;
+  friend class PasskeyCryptoApi;
+  friend class PasskeyApi;
+  friend class DriveAuthApi;
+  friend class WindowApi;
+  friend class WindowEventsApi;
+  friend class DesktopApi;
+  friend class DesktopEventsApi;
+  friend class PigeonInternalCodecSerializer;
+  std::string exe_name_;
+  std::string title_;
+  bool focus_known_;
+  QuickFillField field_;
+};
+
+
+// Generated class from Pigeon that represents data sent in messages.
+class TypeRequest {
+ public:
+  // Constructs an object setting all fields.
+  explicit TypeRequest(
+    const ::flutter::EncodableList& steps,
+    const std::string& username,
+    const std::string& password,
+    const std::string& text,
+    int64_t char_delay_millis);
+
+  const ::flutter::EncodableList& steps() const;
+  void set_steps(const ::flutter::EncodableList& value_arg);
+
+  const std::string& username() const;
+  void set_username(std::string_view value_arg);
+
+  const std::string& password() const;
+  void set_password(std::string_view value_arg);
+
+  // 2FA kodu gibi tek parça metin.
+  const std::string& text() const;
+  void set_text(std::string_view value_arg);
+
+  int64_t char_delay_millis() const;
+  void set_char_delay_millis(int64_t value_arg);
+
+  bool operator==(const TypeRequest& other) const;
+  bool operator!=(const TypeRequest& other) const;
+  /// Returns a hash code value for the object. This method is supported for the benefit of hash tables.
+  size_t Hash() const;
+  /// Stream output operator for formatted string representation.
+  friend std::ostream& operator<<(std::ostream& os, const TypeRequest& obj);
+ private:
+  static TypeRequest FromEncodableList(const ::flutter::EncodableList& list);
+  ::flutter::EncodableList ToEncodableList() const;
+  friend class BiometricApi;
+  friend class ClipboardApi;
+  friend class ImportCryptoApi;
+  friend class AutofillApi;
+  friend class AppPackagesApi;
+  friend class WebLinkApi;
+  friend class AutofillSetupApi;
+  friend class DocumentApi;
+  friend class BackupFolderApi;
+  friend class PasskeyCryptoApi;
+  friend class PasskeyApi;
+  friend class DriveAuthApi;
+  friend class WindowApi;
+  friend class WindowEventsApi;
+  friend class DesktopApi;
+  friend class DesktopEventsApi;
+  friend class PigeonInternalCodecSerializer;
+  ::flutter::EncodableList steps_;
+  std::string username_;
+  std::string password_;
+  std::string text_;
+  int64_t char_delay_millis_;
 };
 
 
@@ -1576,6 +1765,89 @@ class WindowEventsApi {
     std::function<void(const FlutterError&)>&& on_error);
   // Bilgisayar uykuya geçiyor.
   void OnSuspend(
+    std::function<void(void)>&& on_success,
+    std::function<void(const FlutterError&)>&& on_error);
+ private:
+  ::flutter::BinaryMessenger* binary_messenger_;
+  std::string message_channel_suffix_;
+};
+
+// Windows masaüstü: kısayolla doldurma, bildirim alanı, başlangıç ve
+// güncelleme. Tasarım: `resources/docs/masaustu-doldurma.md`.
+//
+// Generated interface from Pigeon that represents a handler of messages from Flutter.
+class DesktopApi {
+ public:
+  DesktopApi(const DesktopApi&) = delete;
+  DesktopApi& operator=(const DesktopApi&) = delete;
+  virtual ~DesktopApi() {}
+  // Genel kısayolu kaydeder (varsa eskisinin yerine). Windows kaydetmezse
+  // (başka program aynı kısayolu kaydetmiş) `false`.
+  virtual ErrorOr<bool> RegisterHotkey(
+    int64_t modifiers,
+    int64_t virtual_key) = 0;
+  virtual std::optional<FlutterError> UnregisterHotkey() = 0;
+  // Pencere küçük, ortada ve en üstte açılır; önceki durumu saklanır.
+  virtual std::optional<FlutterError> EnterQuickFill() = 0;
+  // Pencere kip öncesi durumuna döner.
+  virtual std::optional<FlutterError> ExitQuickFill() = 0;
+  // Kipten çıkar, hedefi öne getirir ve yazar.
+  virtual void Type(
+    const TypeRequest& request,
+    std::function<void(ErrorOr<TypeResult> reply)> result) = 0;
+  // Bildirim alanı menüsünün metinleri.
+  virtual std::optional<FlutterError> SetTrayTexts(
+    const std::string& open,
+    const std::string& lock,
+    const std::string& quit) = 0;
+  // X pencereyi kapatmak yerine gizler.
+  virtual std::optional<FlutterError> SetCloseToTray(bool enabled) = 0;
+  virtual std::optional<FlutterError> SetRunAtStartup(bool enabled) = 0;
+  virtual ErrorOr<bool> IsRunAtStartup() = 0;
+  // Microsoft Store (MSIX) paketinden mi çalışıyor.
+  virtual ErrorOr<bool> IsPackaged() = 0;
+  // Kurucuyu sessiz başlatır ve uygulamayı kapatır.
+  virtual std::optional<FlutterError> LaunchInstallerAndExit(const std::string& path) = 0;
+  // Uygulamayı gerçekten kapatır (bildirim alanında kalmaz).
+  virtual std::optional<FlutterError> Quit() = 0;
+
+  // The codec used by DesktopApi.
+  static const ::flutter::StandardMessageCodec& GetCodec();
+  // Sets up an instance of `DesktopApi` to handle messages through the `binary_messenger`.
+  static void SetUp(
+    ::flutter::BinaryMessenger* binary_messenger,
+    DesktopApi* api);
+  static void SetUp(
+    ::flutter::BinaryMessenger* binary_messenger,
+    DesktopApi* api,
+    const std::string& message_channel_suffix);
+  static ::flutter::EncodableValue WrapError(std::string_view error_message);
+  static ::flutter::EncodableValue WrapError(const FlutterError& error);
+ protected:
+  DesktopApi() = default;
+};
+// Generated class from Pigeon that represents Flutter messages that can be called from C++.
+class DesktopEventsApi {
+ public:
+  DesktopEventsApi(::flutter::BinaryMessenger* binary_messenger);
+  DesktopEventsApi(
+    ::flutter::BinaryMessenger* binary_messenger,
+    const std::string& message_channel_suffix);
+  static const ::flutter::StandardMessageCodec& GetCodec();
+  void OnHotkey(
+    const QuickFillTargetInfo& target,
+    std::function<void(void)>&& on_success,
+    std::function<void(const FlutterError&)>&& on_error);
+  // Kip açıkken odak başka bir programa geçti.
+  void OnQuickFillFocusLost(
+    std::function<void(void)>&& on_success,
+    std::function<void(const FlutterError&)>&& on_error);
+  // Bildirim alanından "Aç" ya da ikinci açılış: pencere gösterilmek üzere.
+  void OnShowRequested(
+    std::function<void(void)>&& on_success,
+    std::function<void(const FlutterError&)>&& on_error);
+  // Bildirim alanından "Kilitle".
+  void OnLockRequested(
     std::function<void(void)>&& on_success,
     std::function<void(const FlutterError&)>&& on_error);
  private:
