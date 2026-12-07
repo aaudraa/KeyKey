@@ -278,6 +278,7 @@ Başlıklar cümle düzeninde yazılır, yani yalnızca ilk harf büyüktür. En
 #### Metin kutuları
 
 - Yüzey 2 dolgu, köşe 16, alt çizgi yok.
+- Formda kutunun çevresine ikinci bir kart çizilmez; kutu kendi dolgusuyla durur. Kart yalnızca metin kutusu olmayan içerik içindir (2FA'nın gelişmiş ayarları, bağlı uygulama ve bağlı giriş satırları).
 - Etiket kutunun içinde durur, yazmaya başlayınca yukarı kayar.
 - Odaklanınca 2 px mürekkep renginde çerçeve belirir. Hata yazısı altta, hata renginde.
 - Gizli alanlarda gösterme ve parola üretme düğmeleri sağda durur (bugünkü gibi).
