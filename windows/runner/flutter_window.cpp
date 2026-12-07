@@ -63,7 +63,8 @@ void FlutterWindow::RegisterPlatformApis() {
   window_protection_ =
       std::make_unique<keykey::WindowProtection>(GetHandle(), messenger);
   keykey::WindowApi::SetUp(messenger, window_protection_.get());
-  desktop_ = std::make_unique<keykey::DesktopApiImpl>(GetHandle(), messenger);
+  desktop_ = std::make_unique<keykey::DesktopApiImpl>(GetHandle(), messenger,
+                                                      geometry_.get());
   keykey::DesktopApi::SetUp(messenger, desktop_.get());
 }
 

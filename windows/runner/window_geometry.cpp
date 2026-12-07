@@ -88,7 +88,7 @@ void WindowGeometry::Restore() {
 }
 
 void WindowGeometry::Remember() {
-  if (::IsIconic(window_) || ::IsZoomed(window_)) return;
+  if (suspended_ || ::IsIconic(window_) || ::IsZoomed(window_)) return;
   RECT rect;
   if (::GetWindowRect(window_, &rect)) normal_ = rect;
 }

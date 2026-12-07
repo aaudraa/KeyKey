@@ -3,6 +3,7 @@
 #include <appmodel.h>
 
 #include <algorithm>
+#include <any>
 #include <cwctype>
 
 #include "utf8.h"
@@ -42,14 +43,79 @@ std::wstring ProcessFileName(DWORD process_id) {
   return name;
 }
 
+// Sürecin bütünlük düzeyi (SECURITY_MANDATORY_*_RID); okunamazsa 0.
+DWORD IntegrityLevel(HANDLE process) {
+  HANDLE token = nullptr;
+  if (!::OpenProcessToken(process, TOKEN_QUERY, &token)) return 0;
+  DWORD size = 0;
+  ::GetTokenInformation(token, TokenIntegrityLevel, nullptr, 0, &size);
+  std::vector<BYTE> buffer(size);
+  DWORD level = 0;
+  if (size > 0 && ::GetTokenInformation(token, TokenIntegrityLevel,
+                                        buffer.data(), size, &size)) {
+    auto* label = reinterpret_cast<TOKEN_MANDATORY_LABEL*>(buffer.data());
+    const DWORD count = *::GetSidSubAuthorityCount(label->Label.Sid);
+    level = *::GetSidSubAuthority(label->Label.Sid, count - 1);
+  }
+  ::CloseHandle(token);
+  return level;
+}
+
+// Hedef KeyKey'den yüksek bütünlükte (yönetici) çalışıyor mu. Windows
+// bu durumda SendInput'u sessizce düşürür ve dönüş değeri bunu göstermez.
+bool IsMoreTrusted(DWORD process_id) {
+  HANDLE process =
+      ::OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, process_id);
+  // Açılamayan süreç korunan bir süreçtir; yazılmaz.
+  if (process == nullptr) return true;
+  const DWORD target = IntegrityLevel(process);
+  ::CloseHandle(process);
+  return target > IntegrityLevel(::GetCurrentProcess());
+}
+
+bool ModifiersHeld() {
+  for (int key : {VK_CONTROL, VK_SHIFT, VK_MENU, VK_LWIN, VK_RWIN}) {
+    if (::GetAsyncKeyState(key) & 0x8000) return true;
+  }
+  return false;
+}
+
+std::optional<QuickFillStep> StepOf(const flutter::EncodableValue& value) {
+  if (const auto* custom = std::get_if<flutter::CustomEncodableValue>(&value)) {
+    const std::any& any = *custom;
+    if (const auto* step = std::any_cast<QuickFillStep>(&any)) return *step;
+  }
+  if (const auto* index = std::get_if<int32_t>(&value)) {
+    return static_cast<QuickFillStep>(*index);
+  }
+  return std::nullopt;
+}
+
+void ZeroWide(std::wstring& text) {
+  if (!text.empty()) {
+    ::SecureZeroMemory(text.data(), text.size() * sizeof(wchar_t));
+  }
+  text.clear();
+}
+
 }  // namespace
 
 DesktopApiImpl::DesktopApiImpl(HWND window,
-                               flutter::BinaryMessenger* messenger)
-    : window_(window), events_(messenger) {}
+                               flutter::BinaryMessenger* messenger,
+                               WindowGeometry* geometry)
+    : window_(window), events_(messenger), geometry_(geometry) {
+  focus_done_ = ::CreateEventW(nullptr, FALSE, FALSE, nullptr);
+}
 
 DesktopApiImpl::~DesktopApiImpl() {
   if (hotkey_registered_) ::UnregisterHotKey(window_, kHotkeyId);
+  if (worker_.joinable()) {
+    focus_ok_ = false;
+    ::SetEvent(focus_done_);
+    worker_.join();
+  }
+  ClearPieces();
+  if (focus_done_) ::CloseHandle(focus_done_);
 }
 
 ErrorOr<bool> DesktopApiImpl::RegisterHotkey(int64_t modifiers,
@@ -72,19 +138,191 @@ std::optional<FlutterError> DesktopApiImpl::UnregisterHotkey() {
 }
 
 std::optional<FlutterError> DesktopApiImpl::EnterQuickFill() {
+  if (quick_fill_) return std::nullopt;
+  placement_.length = sizeof(WINDOWPLACEMENT);
+  ::GetWindowPlacement(window_, &placement_);
+  was_visible_ = ::IsWindowVisible(window_) != FALSE;
   quick_fill_ = true;
+  if (geometry_) geometry_->SetSuspended(true);
+
+  // İmlecin bulunduğu ekranın ortası; en küçük pencere boyutuna uyar.
+  POINT cursor{};
+  ::GetCursorPos(&cursor);
+  MONITORINFO monitor{sizeof(MONITORINFO)};
+  ::GetMonitorInfoW(::MonitorFromPoint(cursor, MONITOR_DEFAULTTONEAREST),
+                    &monitor);
+  const UINT dpi = ::GetDpiForWindow(window_);
+  RECT frame{0, 0, ::MulDiv(460, dpi, 96), ::MulDiv(600, dpi, 96)};
+  ::AdjustWindowRectExForDpi(
+      &frame, static_cast<DWORD>(::GetWindowLongW(window_, GWL_STYLE)), FALSE,
+      static_cast<DWORD>(::GetWindowLongW(window_, GWL_EXSTYLE)), dpi);
+  const int width = frame.right - frame.left;
+  const int height = frame.bottom - frame.top;
+  const RECT& work = monitor.rcWork;
+  const int x = work.left + (work.right - work.left - width) / 2;
+  const int y = work.top + (work.bottom - work.top - height) / 2;
+  if (::IsIconic(window_) || ::IsZoomed(window_)) {
+    ::ShowWindow(window_, SW_RESTORE);
+  }
+  ::SetWindowPos(window_, HWND_TOPMOST, x, y, width, height, SWP_SHOWWINDOW);
+  ::SetForegroundWindow(window_);
   return std::nullopt;
 }
 
 std::optional<FlutterError> DesktopApiImpl::ExitQuickFill() {
-  quick_fill_ = false;
+  RestoreWindow();
   return std::nullopt;
+}
+
+void DesktopApiImpl::RestoreWindow() {
+  if (!quick_fill_) return;
+  quick_fill_ = false;
+  ::SetWindowPos(window_, HWND_NOTOPMOST, 0, 0, 0, 0,
+                 SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+  WINDOWPLACEMENT placement = placement_;
+  if (!was_visible_) {
+    placement.showCmd = SW_HIDE;
+  } else if (placement.showCmd == SW_SHOWMINIMIZED) {
+    placement.showCmd = SW_SHOWMINNOACTIVE;
+  }
+  ::SetWindowPlacement(window_, &placement);
+  if (geometry_) geometry_->SetSuspended(false);
 }
 
 void DesktopApiImpl::Type(
     const TypeRequest& request,
     std::function<void(ErrorOr<TypeResult> reply)> result) {
-  result(FlutterError("not-implemented"));
+  if (type_reply_ || target_window_ == nullptr) {
+    result(TypeResult::kBlocked);
+    return;
+  }
+  if (IsMoreTrusted(target_process_)) {
+    result(TypeResult::kElevated);
+    return;
+  }
+  for (const auto& value : request.steps()) {
+    const auto step = StepOf(value);
+    if (!step) continue;
+    switch (*step) {
+      case QuickFillStep::kTab:
+        pieces_.push_back({true, std::wstring()});
+        break;
+      case QuickFillStep::kUsername:
+        pieces_.push_back({false, Utf8ToWide(request.username())});
+        break;
+      case QuickFillStep::kPassword:
+        pieces_.push_back({false, Utf8ToWide(request.password())});
+        break;
+      case QuickFillStep::kText:
+        pieces_.push_back({false, Utf8ToWide(request.text())});
+        break;
+    }
+  }
+  char_delay_ms_ = static_cast<DWORD>(
+      std::clamp<int64_t>(request.char_delay_millis(), 0, 200));
+  type_reply_ = std::move(result);
+  if (worker_.joinable()) worker_.join();
+  worker_ = std::thread([this] { RunTyping(); });
+}
+
+bool DesktopApiImpl::TargetIsForeground() const {
+  HWND foreground = ::GetForegroundWindow();
+  if (foreground != target_window_) return false;
+  DWORD process_id = 0;
+  ::GetWindowThreadProcessId(foreground, &process_id);
+  return process_id == target_process_;
+}
+
+// Ana iş parçacığında: KeyKey çekilir, hedef öne gelir.
+bool DesktopApiImpl::FocusTarget() {
+  RestoreWindow();
+  if (!::IsWindow(target_window_)) return false;
+  if (!::SetForegroundWindow(target_window_)) {
+    const DWORD self = ::GetCurrentThreadId();
+    const DWORD other = ::GetWindowThreadProcessId(target_window_, nullptr);
+    ::AttachThreadInput(self, other, TRUE);
+    ::SetForegroundWindow(target_window_);
+    ::AttachThreadInput(self, other, FALSE);
+  }
+  return true;
+}
+
+// İşçi iş parçacığı. Sıra tasarımdaki gibi: önce tuşların bırakılması
+// (odak değişmeden: tek başına bırakılan Alt hedefin menüsünü açardı),
+// sonra odak, sonra karakter karakter yazma.
+void DesktopApiImpl::RunTyping() {
+  TypeResult result = TypeResult::kOk;
+  const ULONGLONG deadline = ::GetTickCount64() + 2000;
+  while (ModifiersHeld() && ::GetTickCount64() < deadline) ::Sleep(10);
+  if (ModifiersHeld()) {
+    result = TypeResult::kKeysHeld;
+  } else {
+    ::PostMessageW(window_, kFocusTargetMessage, 0, 0);
+    ::WaitForSingleObject(focus_done_, 2000);
+    if (!focus_ok_) {
+      result = TypeResult::kWindowChanged;
+    } else {
+      const ULONGLONG focus_deadline = ::GetTickCount64() + 300;
+      while (!TargetIsForeground() && ::GetTickCount64() < focus_deadline) {
+        ::Sleep(10);
+      }
+    }
+  }
+  if (result == TypeResult::kOk) {
+    for (const auto& piece : pieces_) {
+      std::vector<INPUT> inputs;
+      if (piece.tab) {
+        INPUT down{};
+        down.type = INPUT_KEYBOARD;
+        down.ki.wVk = VK_TAB;
+        INPUT up = down;
+        up.ki.dwFlags = KEYEVENTF_KEYUP;
+        inputs = {down, up};
+      } else {
+        for (wchar_t unit : piece.text) {
+          INPUT down{};
+          down.type = INPUT_KEYBOARD;
+          down.ki.wScan = unit;
+          down.ki.dwFlags = KEYEVENTF_UNICODE;
+          INPUT up = down;
+          up.ki.dwFlags = KEYEVENTF_UNICODE | KEYEVENTF_KEYUP;
+          inputs.push_back(down);
+          inputs.push_back(up);
+        }
+      }
+      // Her karakter (iniş ve çıkış) ayrı gönderilir; arada ön pencere
+      // denetlenir.
+      for (size_t i = 0; i < inputs.size(); i += 2) {
+        if (!TargetIsForeground()) {
+          result = TypeResult::kWindowChanged;
+          break;
+        }
+        if (::SendInput(2, &inputs[i], sizeof(INPUT)) != 2) {
+          result = TypeResult::kBlocked;
+          break;
+        }
+        if (char_delay_ms_ > 0) ::Sleep(char_delay_ms_);
+      }
+      ::SecureZeroMemory(inputs.data(), inputs.size() * sizeof(INPUT));
+      if (result != TypeResult::kOk) break;
+    }
+  }
+  ::PostMessageW(window_, kTypeDoneMessage, static_cast<WPARAM>(result), 0);
+}
+
+void DesktopApiImpl::FinishTyping(TypeResult result) {
+  if (worker_.joinable()) worker_.join();
+  ClearPieces();
+  target_window_ = nullptr;
+  target_process_ = 0;
+  auto reply = std::move(type_reply_);
+  type_reply_ = nullptr;
+  if (reply) reply(result);
+}
+
+void DesktopApiImpl::ClearPieces() {
+  for (auto& piece : pieces_) ZeroWide(piece.text);
+  pieces_.clear();
 }
 
 std::optional<FlutterError> DesktopApiImpl::SetTrayTexts(
@@ -117,9 +355,35 @@ std::optional<FlutterError> DesktopApiImpl::Quit() { return std::nullopt; }
 
 std::optional<LRESULT> DesktopApiImpl::OnMessage(UINT message, WPARAM wparam,
                                                  LPARAM lparam) {
-  if (message == WM_HOTKEY && wparam == kHotkeyId) {
-    OnHotkey();
-    return 0;
+  switch (message) {
+    case WM_HOTKEY:
+      if (wparam != kHotkeyId) break;
+      OnHotkey();
+      return 0;
+    case kFocusTargetMessage:
+      focus_ok_ = FocusTarget();
+      ::SetEvent(focus_done_);
+      return 0;
+    case kTypeDoneMessage:
+      FinishTyping(static_cast<TypeResult>(wparam));
+      return 0;
+    case WM_ACTIVATE:
+      // Kip açıkken odak başka bir programa geçtiyse kip kapanır. KeyKey'in
+      // kendi pencereleri ve Windows Hello penceresi kipi kapatmaz.
+      if (quick_fill_ && !type_reply_ && LOWORD(wparam) == WA_INACTIVE) {
+        HWND next = reinterpret_cast<HWND>(lparam);
+        DWORD process_id = 0;
+        if (next) ::GetWindowThreadProcessId(next, &process_id);
+        wchar_t name[64] = {};
+        if (next) ::GetClassNameW(next, name, 64);
+        const bool ours = process_id == ::GetCurrentProcessId();
+        const bool hello =
+            std::wstring(name) == L"Credential Dialog Xaml Host";
+        if (next != nullptr && !ours && !hello) {
+          events_.OnQuickFillFocusLost(Ignore, IgnoreError);
+        }
+      }
+      break;
   }
   return std::nullopt;
 }

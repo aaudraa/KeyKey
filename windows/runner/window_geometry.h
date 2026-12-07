@@ -32,12 +32,16 @@ class WindowGeometry {
   // Dosya içeriğini çözer; biçim ya da boyut tutmazsa boş.
   static std::optional<RECT> Parse(const std::string& text);
 
+  // Hızlı doldurma kipinde pencerenin geçici boyutu kaydedilmez.
+  void SetSuspended(bool suspended) { suspended_ = suspended; }
+
  private:
   void Remember();
   void Save() const;
 
   HWND window_;
   std::optional<RECT> normal_;
+  bool suspended_ = false;
 };
 
 }  // namespace keykey
