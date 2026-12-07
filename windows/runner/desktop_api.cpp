@@ -569,6 +569,8 @@ void DesktopApiImpl::OnHotkey() {
     ::SetForegroundWindow(window_);
     return;
   }
+  // Yazma sürerken hedef değişmez (işçi onu okuyor); kısayol yok sayılır.
+  if (type_reply_) return;
   HWND foreground = ::GetForegroundWindow();
   if (foreground == nullptr || IsShellWindow(foreground)) return;
   DWORD process_id = 0;
