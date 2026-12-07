@@ -2,6 +2,8 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:keykey/core/platform/platform_api.g.dart';
+import 'package:keykey/features/autofill/domain/browser_frame.dart';
 import 'package:keykey/features/autofill/domain/public_suffix_list.dart';
 import 'package:keykey/features/autofill/domain/quick_fill_ranking.dart';
 import 'package:keykey/features/autofill/domain/quick_fill_target.dart';
@@ -123,6 +125,30 @@ void main() {
         suffixes: psl,
       );
       expect(names(r.suggested), ['Valve']);
+    });
+
+    test('Zen eklentisiyle yalnızca adresi eşleşenler, ada bakılmaz', () {
+      final target = QuickFillTarget.forFrame(
+        BrowserFrame(
+          connection: 1,
+          tabId: 1,
+          frameId: 0,
+          origin: WebOrigin.parse('https://gist.github.com')!,
+        ),
+        QuickFillField.password,
+      );
+      final r = rankLogins(
+        target: target,
+        items: [
+          login('GitHub', ['https://github.com/login']),
+          // Adı benzese de adresi yok ya da başka sitenin: önerilmez.
+          login('GitHub yedek'),
+          login('Com Bank', ['https://combank.example']),
+        ],
+        suffixes: psl,
+      );
+      expect(names(r.suggested), ['GitHub']);
+      expect(names(r.others), ['Com Bank', 'GitHub yedek']);
     });
 
     test('İ/ı farkı eşleşmeyi bozmaz, kısa sözcükler eşleşme üretmez', () {

@@ -35,6 +35,15 @@ import '../test/support/fake_vault_service.dart';
 const _key =
     r'HKCU\Software\Mozilla\NativeMessagingHosts\io.github.aaudraa.keykey';
 
+/// Yalnızca web-ext'in açtığı Zen: hata ayıklama sunucusuyla ve %TEMP%
+/// altındaki profille. Kullanıcının kendi Zen'ine dokunmaz.
+const _killTestZen = r'''
+Get-CimInstance Win32_Process -Filter "Name='zen.exe'" |
+  Where-Object { $_.CommandLine -like '*-start-debugger-server*' -and
+                 $_.CommandLine -like '*\AppData\Local\Temp\*' } |
+  ForEach-Object { taskkill /T /F /PID $_.ProcessId }
+''';
+
 const _page = '''
 <!doctype html>
 <meta charset="utf-8">
@@ -90,6 +99,9 @@ void main() {
       // Yalnızca bu testin açtığı web-ext ve onun Zen'i.
       await Process.run('taskkill', ['/T', '/F', '/PID', '${webExt!.pid}']);
     }
+    // web-ext Zen'i ayrık başlatır; geçici profilli Zen komut satırından
+    // tanınır (hata ayıklama sunucusu ve %TEMP% altındaki profil).
+    await Process.run('powershell', ['-NoProfile', '-Command', _killTestZen]);
     await server.close(force: true);
     if (previous == null) {
       await Process.run('reg', ['delete', _key, '/f']);
