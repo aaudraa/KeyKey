@@ -63,12 +63,15 @@ void FlutterWindow::RegisterPlatformApis() {
   window_protection_ =
       std::make_unique<keykey::WindowProtection>(GetHandle(), messenger);
   keykey::WindowApi::SetUp(messenger, window_protection_.get());
+  desktop_ = std::make_unique<keykey::DesktopApiImpl>(GetHandle(), messenger);
+  keykey::DesktopApi::SetUp(messenger, desktop_.get());
 }
 
 void FlutterWindow::OnDestroy() {
   // Kapanırken pano hâlâ bizim kopyamızı taşıyorsa silinir.
   if (clipboard_) clipboard_->ClearIfOurs();
   window_protection_ = nullptr;
+  desktop_ = nullptr;
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
   }
@@ -94,6 +97,12 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
   }
   // Kilit olayları (oturum kilidi, ekran, uyku) yalnızca izlenir.
   if (window_protection_) window_protection_->OnMessage(message, wparam, lparam);
+  // Kısayol, hızlı doldurma kipi, bildirim alanı.
+  if (desktop_) {
+    if (auto result = desktop_->OnMessage(message, wparam, lparam)) {
+      return *result;
+    }
+  }
   // Windows Hello işinin sonucu Flutter'ın iş parçacığına döner.
   if (biometric_ && biometric_->OnMessage(message, lparam)) return 0;
 

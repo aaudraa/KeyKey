@@ -4,6 +4,7 @@ import 'package:keykey/core/network/google_desktop_auth.dart';
 import 'package:keykey/core/platform/app_packages.dart';
 import 'package:keykey/core/platform/backup_folders.dart';
 import 'package:keykey/core/platform/desktop_backup_folders.dart';
+import 'package:keykey/core/platform/desktop_bridge.dart';
 import 'package:keykey/core/platform/desktop_document_files.dart';
 import 'package:keykey/core/platform/desktop_drive_auth.dart';
 import 'package:keykey/core/platform/document_files.dart';
@@ -54,6 +55,7 @@ final class PlatformServices {
     required this.kdbxKdf,
     required this.exportFiles,
     required this.qrImages,
+    this.desktop,
   });
 
   final PlatformCapabilities capabilities;
@@ -70,6 +72,9 @@ final class PlatformServices {
   final KdbxKdf kdbxKdf;
   final ExportFilePicker exportFiles;
   final QrImageReader qrImages;
+
+  /// Windows masaüstü köprüsü; Android'de `null`.
+  final DesktopBridge? desktop;
 }
 
 /// Uygulamanın çalıştığı platformunki.
@@ -123,6 +128,7 @@ PlatformServices windowsPlatformServices() => PlatformServices(
     readClipboardImage: readClipboardImagePng,
     clearClipboardImage: ClipboardApi().clearReadImage,
   ),
+  desktop: DesktopBridge(DesktopApi()),
 );
 
 /// Masaüstü Google istemcisi; derlemede `--dart-define` ile verilir, depoda

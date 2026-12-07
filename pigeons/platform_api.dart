@@ -582,3 +582,105 @@ abstract class WindowEventsApi {
   /// Bilgisayar uykuya geçiyor.
   void onSuspend();
 }
+
+/// Kısayola basıldığında öndeki pencere. Tasarım:
+/// `resources/docs/masaustu-doldurma.md`, "Kısayol ve hedef".
+class QuickFillTargetInfo {
+  QuickFillTargetInfo({required this.exeName, required this.title});
+
+  /// Küçük harfli dosya adı (`steam.exe`).
+  String exeName;
+  String title;
+}
+
+/// Yazmanın sonucu.
+enum TypeResult {
+  ok,
+
+  /// Ön pencere kısayoldan sonra değişti; hiçbir şey ya da yarısı yazıldı.
+  windowChanged,
+
+  /// Hedef yönetici olarak çalışıyor; Windows yazdırmaz (UIPI).
+  elevated,
+
+  /// Ctrl, Shift, Alt ya da Win 2 saniye içinde bırakılmadı.
+  keysHeld,
+
+  /// `SendInput` olayların hepsini göndermedi.
+  blocked,
+}
+
+/// Yazılacak parçalar, sırayla.
+enum QuickFillStep { username, tab, password, text }
+
+class TypeRequest {
+  TypeRequest({
+    required this.steps,
+    required this.username,
+    required this.password,
+    required this.text,
+    required this.charDelayMillis,
+  });
+
+  List<QuickFillStep> steps;
+  String username;
+  String password;
+
+  /// 2FA kodu gibi tek parça metin.
+  String text;
+  int charDelayMillis;
+}
+
+/// Windows masaüstü: kısayolla doldurma, bildirim alanı, başlangıç ve
+/// güncelleme. Tasarım: `resources/docs/masaustu-doldurma.md`.
+@HostApi()
+abstract class DesktopApi {
+  /// Genel kısayolu kaydeder (varsa eskisinin yerine). Windows kaydetmezse
+  /// (başka program aynı kısayolu kaydetmiş) `false`.
+  bool registerHotkey(int modifiers, int virtualKey);
+
+  void unregisterHotkey();
+
+  /// Pencere küçük, ortada ve en üstte açılır; önceki durumu saklanır.
+  void enterQuickFill();
+
+  /// Pencere kip öncesi durumuna döner.
+  void exitQuickFill();
+
+  /// Kipten çıkar, hedefi öne getirir ve yazar.
+  @async
+  TypeResult type(TypeRequest request);
+
+  /// Bildirim alanı menüsünün metinleri.
+  void setTrayTexts(String open, String lock, String quit);
+
+  /// X pencereyi kapatmak yerine gizler.
+  void setCloseToTray(bool enabled);
+
+  void setRunAtStartup(bool enabled);
+
+  bool isRunAtStartup();
+
+  /// Microsoft Store (MSIX) paketinden mi çalışıyor.
+  bool isPackaged();
+
+  /// Kurucuyu sessiz başlatır ve uygulamayı kapatır.
+  void launchInstallerAndExit(String path);
+
+  /// Uygulamayı gerçekten kapatır (bildirim alanında kalmaz).
+  void quit();
+}
+
+@FlutterApi()
+abstract class DesktopEventsApi {
+  void onHotkey(QuickFillTargetInfo target);
+
+  /// Kip açıkken odak başka bir programa geçti.
+  void onQuickFillFocusLost();
+
+  /// Bildirim alanından "Aç" ya da ikinci açılış: pencere gösterilmek üzere.
+  void onShowRequested();
+
+  /// Bildirim alanından "Kilitle".
+  void onLockRequested();
+}

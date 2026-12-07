@@ -8,6 +8,8 @@ import 'package:keykey/core/backup/backup_codec.dart';
 import 'package:keykey/core/crypto/crypto_exceptions.dart';
 import 'package:keykey/core/platform/app_packages.dart';
 import 'package:keykey/core/platform/backup_folders.dart';
+import 'package:keykey/core/platform/desktop_bridge.dart';
+import 'package:keykey/core/platform/desktop_settings.dart';
 import 'package:keykey/core/platform/document_files.dart';
 import 'package:keykey/core/platform/drive_auth.dart';
 import 'package:keykey/core/platform/export_file_picker.dart';
@@ -24,6 +26,7 @@ import 'package:keykey/core/vault/vault_service.dart';
 import 'package:keykey/features/authenticator/application/otps_controller.dart';
 import 'package:keykey/features/authenticator/data/import/platform_aes_gcm.dart';
 import 'package:keykey/features/authenticator/data/otp_repository.dart';
+import 'package:keykey/features/autofill/data/quick_fill_choices.dart';
 import 'package:keykey/features/backup/application/auto_backup_controller.dart';
 import 'package:keykey/features/backup/application/backup_service.dart';
 import 'package:keykey/features/backup/application/restore_service.dart';
@@ -115,6 +118,7 @@ Future<List<Override>> bootstrap() async {
   );
 
   final store = VaultStore(database);
+  final desktop = platform.desktop;
   final service = VaultService(
     sodium: sodium,
     store: store,
@@ -145,6 +149,15 @@ Future<List<Override>> bootstrap() async {
     appPackagesProvider.overrideWithValue(platform.appPackages),
     webLinksProvider.overrideWithValue(platform.webLinks),
     windowEventsProvider.overrideWithValue(platform.windowEvents),
+    if (desktop != null) ...[
+      desktopBridgeProvider.overrideWithValue(desktop),
+      desktopSettingsStoreProvider.overrideWithValue(
+        DesktopSettingsStore(File('${directory.path}/desktop_settings.json')),
+      ),
+      quickFillChoicesProvider.overrideWithValue(
+        QuickFillChoices(store, sodium),
+      ),
+    ],
     windowFrameProvider.overrideWithValue(platform.windowFrame),
     backupServiceProvider.overrideWithValue(
       BackupService(sodium: sodium, store: store),

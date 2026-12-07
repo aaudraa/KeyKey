@@ -11,6 +11,7 @@ add_executable(${BINARY_NAME} WIN32
   "app_packages_api.cpp"
   "biometric_api.cpp"
   "clipboard_api.cpp"
+  "desktop_api.cpp"
   "platform_api.g.cpp"
   "web_link_api.cpp"
   "window_geometry.cpp"
