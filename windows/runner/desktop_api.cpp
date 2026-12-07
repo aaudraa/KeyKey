@@ -279,8 +279,11 @@ void DesktopApiImpl::RunTyping() {
       while (!TargetIsForeground() && ::GetTickCount64() < focus_deadline) {
         ::Sleep(10);
       }
-      // Pencere odağı gidince kutuyu bırakan uygulamalar (Discord) için.
-      if (!cancel_typing_ && TargetIsForeground()) focus_.Restore();
+      // Pencere odağı gidince kutuyu bırakan uygulamalar (Discord, Steam)
+      // için.
+      if (!cancel_typing_ && TargetIsForeground()) {
+        focus_.Restore(target_window_);
+      }
     }
   }
   if (result == TypeResult::kOk) {

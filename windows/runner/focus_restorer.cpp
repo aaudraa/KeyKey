@@ -96,11 +96,47 @@ void FocusRestorer::CaptureOnThisThread(DWORD process_id) {
   if (SUCCEEDED(init)) ::CoUninitialize();
 }
 
-void FocusRestorer::Restore() {
+bool FocusRestorer::ClickElement(HWND target) {
+  RECT rect{};
+  if (FAILED(element_->get_CurrentBoundingRectangle(&rect)) ||
+      rect.right - rect.left < 4 || rect.bottom - rect.top < 4) {
+    return false;
+  }
+  const POINT center{rect.left + (rect.right - rect.left) / 2,
+                     rect.top + (rect.bottom - rect.top) / 2};
+  // Nokta hedef pencerenin içinde ve üstünde başka pencere yok.
+  const HWND at = ::WindowFromPoint(center);
+  if (at == nullptr ||
+      ::GetAncestor(at, GA_ROOT) != ::GetAncestor(target, GA_ROOT)) {
+    return false;
+  }
+  POINT previous{};
+  ::GetCursorPos(&previous);
+  if (!::SetCursorPos(center.x, center.y)) return false;
+  // Düğmeleri yer değiştirmiş farede birincil düğme sağdadır.
+  const bool swapped = ::GetSystemMetrics(SM_SWAPBUTTON) != 0;
+  INPUT inputs[2] = {};
+  inputs[0].type = INPUT_MOUSE;
+  inputs[0].mi.dwFlags =
+      swapped ? MOUSEEVENTF_RIGHTDOWN : MOUSEEVENTF_LEFTDOWN;
+  inputs[1].type = INPUT_MOUSE;
+  inputs[1].mi.dwFlags = swapped ? MOUSEEVENTF_RIGHTUP : MOUSEEVENTF_LEFTUP;
+  const bool sent = ::SendInput(2, inputs, sizeof(INPUT)) == 2;
+  ::Sleep(kRetryMs);
+  ::SetCursorPos(previous.x, previous.y);
+  return sent;
+}
+
+void FocusRestorer::Restore(HWND target) {
   const HRESULT init = ::CoInitializeEx(nullptr, COINIT_MULTITHREADED);
   {
     std::lock_guard<std::mutex> lock(mutex_);
-    if (element_ && automation_ && SUCCEEDED(element_->SetFocus())) {
+    // Yazı kutusuna tıklanır: Steam gibi sayfayı ekran dışında çizen
+    // uygulamalarda UI Automation odağı klavyeye taşımaz.
+    if (element_ && ControlType(element_.Get()) == UIA_EditControlTypeId &&
+        ClickElement(target)) {
+      ::Sleep(kSettleMs);
+    } else if (element_ && automation_ && SUCCEEDED(element_->SetFocus())) {
       // Odak sayfaya ulaşana kadar beklenir; yoksa ilk harfler düşer.
       const ULONGLONG deadline = ::GetTickCount64() + kFocusWaitMs;
       while (::GetTickCount64() < deadline) {
