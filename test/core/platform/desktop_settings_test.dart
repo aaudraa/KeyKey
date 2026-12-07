@@ -14,6 +14,7 @@ void main() {
     expect(s.checkUpdates, isTrue);
     expect(s.lastUpdateCheck, isNull);
     expect(s.skippedVersion, isNull);
+    expect(s.lock, DesktopLock.idle15);
   });
 
   test('JSON gidip gelir', () {
@@ -26,8 +27,10 @@ void main() {
       typingSpeed: TypingSpeed.slow,
       lastUpdateCheck: DateTime.utc(2026, 12, 7, 10),
       skippedVersion: '1.19.0',
+      lock: DesktopLock.onHide,
     );
     final back = DesktopSettings.fromJson(s.toJson());
+    expect(back.lock, DesktopLock.onHide);
     expect(back.hotkey, s.hotkey);
     expect(back.closeToTray, isFalse);
     expect(back.typingSpeed, TypingSpeed.slow);
@@ -41,7 +44,9 @@ void main() {
       'quickFill': 3,
       'typingSpeed': 'uçarak',
       'lastUpdateCheck': 'dün',
+      'lock': 'hiç',
     });
+    expect(s.lock, DesktopLock.idle15);
     expect(s.hotkey, Hotkey.defaults);
     expect(s.quickFill, isTrue);
     expect(s.typingSpeed, TypingSpeed.fast);

@@ -1801,6 +1801,25 @@
   "backgroundLockImmediately": "Immediately",
   "backgroundLockSeconds30": "30 seconds",
   "backgroundLockMinute1": "1 minute",
+  "desktopLockTitle": "Auto-lock",
+  "desktopLockIdle": "After {minutes} minutes of computer inactivity",
+  "@desktopLockIdle": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "desktopLockIdleShort": "{minutes} min idle",
+  "@desktopLockIdleShort": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "desktopLockOnHide": "When KeyKey is hidden",
+  "desktopLockHelp": "The vault stays open while you use your computer; it locks when the mouse and keyboard aren't touched for this long. Win+L, the screen turning off and sleep always lock it at once. If you leave without locking your computer, someone who sits down within this time finds the vault open. With \"When KeyKey is hidden\", the vault locks when you close the window (the Lock in background setting below).",
   "settingsPlainKeyboard": "Normal keyboard in non-secret fields",
   "settingsPlainKeyboardHelp": "Item names, websites, folders and search get capital letters, address keys and the keyboard's suggestions. What you type there may enter the keyboard's dictionary and its cloud. Passwords, usernames, notes and card details always open a keyboard without learning.",
   "autofillFor": "For {target}",

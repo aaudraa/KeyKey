@@ -697,6 +697,10 @@ abstract class DesktopApi {
 
   /// Uygulamayı gerçekten kapatır (bildirim alanında kalmaz).
   void quit();
+
+  /// Bilgisayarda son klavye ya da fare girdisinden beri geçen süre
+  /// (`GetLastInputInfo`), milisaniye. Boşta kilidi bunu sorar.
+  int idleMilliseconds();
 }
 
 @FlutterApi()

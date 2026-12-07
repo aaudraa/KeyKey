@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:keykey/core/platform/desktop_bridge.dart';
+import 'package:keykey/core/platform/desktop_settings.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/core/platform/window_events.dart';
 import 'package:keykey/features/autofill/application/quick_fill_controller.dart';
@@ -89,6 +91,9 @@ class _AutoLockScopeState extends ConsumerState<AutoLockScope>
       case AppLifecycleState.hidden || AppLifecycleState.paused:
         // Dönerken de paused'dan hidden'a geçilir; bekleme zaten kurulu.
         if (_background != null) return;
+        // Windows'ta boşta kilidi: gizlemek kilitlemez, bilgisayarın boşta
+        // kalması kilitler (_syncTimer).
+        if (_systemIdleLimit != null) return;
         // KeyKey'in açtığı bir dosya seçicisi sürüyorsa kilit, seçicinin
         // kendi süre sınırına bırakılır. O sınırın zamanlayıcısı telefon
         // uyurken durur; an kaydedilir ki dönüşte iki saatle denetlensin.
@@ -177,10 +182,35 @@ class _AutoLockScopeState extends ConsumerState<AutoLockScope>
 
   bool get _desktop => ref.read(platformCapabilitiesProvider).desktopLockRules;
 
+  /// Windows'ta bilgisayar bu kadar boşta kalınca kilitlenir; `null` ise
+  /// telefondaki kurallar geçerlidir. Masaüstü ayarları yüklenmeden ya da
+  /// köprü yoksa (testler) `null`: sıkı olan kural.
+  Duration? get _systemIdleLimit {
+    if (!_desktop || ref.read(desktopBridgeProvider) == null) return null;
+    return ref.read(desktopSettingsProvider).value?.lock.idleLimit;
+  }
+
+  /// Boşta kilidinin yoklama aralığı: kilit en geç süre + bu kadar gecikir.
+  static const _idlePoll = Duration(seconds: 30);
+
+  Future<void> _checkSystemIdle() async {
+    final limit = _systemIdleLimit;
+    final bridge = ref.read(desktopBridgeProvider);
+    if (limit == null || bridge == null) return;
+    final idle = Duration(milliseconds: await bridge.api.idleMilliseconds());
+    if (!mounted || idle < limit) return;
+    ref.read(vaultControllerProvider.notifier).lock();
+  }
+
   void _syncTimer(VaultStatus status) {
     _idleTimer?.cancel();
     _lastActivity = _clock.read();
+    final systemIdle = _systemIdleLimit != null;
     _idleTimer = switch (status) {
+      VaultOpen() || VaultRecovering() when systemIdle => Timer.periodic(
+        _idlePoll,
+        (_) => unawaited(_checkSystemIdle()),
+      ),
       VaultOpen() || VaultRecovering() => Timer(
         widget.idleTimeout,
         () => ref.read(vaultControllerProvider.notifier).lock(),
@@ -195,6 +225,11 @@ class _AutoLockScopeState extends ConsumerState<AutoLockScope>
     // Bekleme süresi arka plana geçerken hazır olsun: ayarlar kasa açılır
     // açılmaz yüklenir.
     ref.listen(settingsControllerProvider, (_, _) {});
+    // Kilit ayarı değişince ya da yüklenince zamanlayıcı yeniden kurulur.
+    ref.listen(
+      desktopSettingsProvider.select((s) => s.value?.lock),
+      (_, _) => _restart(),
+    );
     return Listener(
       behavior: HitTestBehavior.translucent,
       onPointerDown: (_) => _restart(),

@@ -1810,6 +1810,9 @@ class DesktopApi {
   virtual std::optional<FlutterError> LaunchInstallerAndExit(const std::string& path) = 0;
   // Uygulamayı gerçekten kapatır (bildirim alanında kalmaz).
   virtual std::optional<FlutterError> Quit() = 0;
+  // Bilgisayarda son klavye ya da fare girdisinden beri geçen süre
+  // (`GetLastInputInfo`), milisaniye. Boşta kilidi bunu sorar.
+  virtual ErrorOr<int64_t> IdleMilliseconds() = 0;
 
   // The codec used by DesktopApi.
   static const ::flutter::StandardMessageCodec& GetCodec();

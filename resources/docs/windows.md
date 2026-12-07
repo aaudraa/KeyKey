@@ -152,9 +152,10 @@ Dosya seçme, kaydetme ve klasör seçme `file_selector`'ın Windows uygulaması
 
 - Kasa durumları, hatalı parola beklemesi ve "Arka planda kilitlenme" ayarı Android'deki gibi.
 - **Windows oturumu kilitlenince** (Win+L, `WTS_SESSION_LOCK`), **ekran kapanınca** (`GUID_CONSOLE_DISPLAY_STATE`) ve **bilgisayar uykuya geçince** (`RegisterSuspendResumeNotification`) kasa her ayarda hemen kilitlenir. Bu bilgisayar gibi Modern Standby kullanan makinelerde kapak kapanınca uyku olayı gelmeyebilir; ekran ve oturum olayları bunu karşılar (Doğrulanacaklar 6).
+- **Otomatik kilit (1.20.0):** varsayılan "Bilgisayar 15 dakika boşta kalınca": gizlemek ve küçültmek kilitlemez, bilgisayarda klavye ve fareye 15 dakika dokunulmazsa (`GetLastInputInfo`) kilitlenir; 5, 30, 60 dakika da seçilebilir ([güvenlik tasarımı](guvenlik-tasarimi.md#otomatik-kilit)). "KeyKey gizlenince" seçilirse aşağıdaki iki kural geçerlidir.
 - **Pencere simge durumuna küçültülünce** (`hidden`) "Arka planda kilitlenme" ayarı uygulanır (varsayılan: hemen).
 - **Odak kaybı** (`inactive`: başka pencereye geçmek) kilitlemez; parolayı kopyalayıp tarayıcıya yapıştırmak bunu gerektirir.
-- **Dokunmama kilidi:** KeyKey penceresinde 5 dakika fare ya da klavye hareketi olmazsa kilitlenir.
+- **Dokunmama kilidi** ("KeyKey gizlenince" kipinde): KeyKey penceresinde 5 dakika fare ya da klavye hareketi olmazsa kilitlenir.
 - Pencere kapanınca uygulama kapanır (`detached`), kasa kapanır.
 - Bekleme süresinin saatleri: duvar saati ve Android'deki `CLOCK_BOOTTIME`'ın yerine uykuda da ilerleyen `GetTickCount64`.
 - **Tek örnek:** İkinci kez açılırsa yeni süreç açık olan pencereyi öne getirip kapanır (adlı mutex); aynı veritabanını iki süreç kullanmaz.

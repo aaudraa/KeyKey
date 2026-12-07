@@ -2947,6 +2947,11 @@ interface DesktopApi {
   fun launchInstallerAndExit(path: String)
   /** Uygulamayı gerçekten kapatır (bildirim alanında kalmaz). */
   fun quit()
+  /**
+   * Bilgisayarda son klavye ya da fare girdisinden beri geçen süre
+   * (`GetLastInputInfo`), milisaniye. Boşta kilidi bunu sorar.
+   */
+  fun idleMilliseconds(): Long
 
   companion object {
     /** The codec used by DesktopApi. */
@@ -3153,6 +3158,21 @@ interface DesktopApi {
             val wrapped: List<Any?> = try {
               api.quit()
               listOf(null)
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.keykey.DesktopApi.idleMilliseconds$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.idleMilliseconds())
             } catch (exception: Throwable) {
               PlatformApiPigeonUtils.wrapError(exception)
             }

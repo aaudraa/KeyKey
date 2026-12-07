@@ -73,9 +73,26 @@ void main() {
     expect(find.text('Windows açılınca başlat'), findsOneWidget);
   });
 
+  testWidgets(
+    'otomatik kilit: varsayılan 15 dakika, "gizlenince" eski ayarı açar',
+    (tester) async {
+      final container = await open(tester);
+      expect(find.text('Otomatik kilit'), findsOneWidget);
+      expect(find.text('15 dk boşta'), findsOneWidget);
+      expect(find.text('Arka planda kilitlenme'), findsNothing);
+      await tester.tap(find.text('Otomatik kilit'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('KeyKey gizlenince'));
+      await tester.pumpAndSettle();
+      expect(settingsOf(container).lock, DesktopLock.onHide);
+      expect(find.text('Arka planda kilitlenme'), findsOneWidget);
+    },
+  );
+
   testWidgets("Android'de bölüm yok", (tester) async {
     await open(tester, capabilities: PlatformCapabilities.android);
     expect(find.text('Kısayolla doldurma'), findsNothing);
+    expect(find.text('Otomatik kilit'), findsNothing);
   });
 
   testWidgets('Store paketinde "Windows açılınca başlat" yok', (tester) async {

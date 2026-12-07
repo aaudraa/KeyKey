@@ -505,6 +505,25 @@
   "backgroundLockImmediately": "Hemen",
   "backgroundLockSeconds30": "30 saniye",
   "backgroundLockMinute1": "1 dakika",
+  "desktopLockTitle": "Otomatik kilit",
+  "desktopLockIdle": "Bilgisayar {minutes} dakika boşta kalınca",
+  "@desktopLockIdle": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "desktopLockIdleShort": "{minutes} dk boşta",
+  "@desktopLockIdleShort": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "desktopLockOnHide": "KeyKey gizlenince",
+  "desktopLockHelp": "Bilgisayarı kullandığın sürece kasa açık kalır; fareye ve klavyeye bu süre hiç dokunulmazsa kilitlenir. Win+L, ekranın kapanması ve uyku her ayarda hemen kilitler. Bilgisayarı kilitlemeden kalkarsan bu sürede başına geçen biri kasayı açık bulur. \"KeyKey gizlenince\" seçilirse kasa pencereyi kapatınca kilitlenir (aşağıdaki Arka planda kilitlenme ayarı).",
   "settingsPlainKeyboard": "Gizli olmayan kutularda normal klavye",
   "settingsPlainKeyboardHelp": "Kayıt adı, site, klasör ve aramada büyük harf, adres tuşları ve klavyenin önerileri gelir. Bu kutulara yazılanlar klavyenin sözlüğüne ve klavye bulutuna girebilir. Parola, kullanıcı adı, notlar ve kart bilgileri her zaman öğrenmesiz klavyeyle açılır.",
   "autofillFor": "{target} için",

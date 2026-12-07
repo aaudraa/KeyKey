@@ -3063,6 +3063,26 @@ class DesktopApi {
       isNullValid: true,
     );
   }
+
+  /// Bilgisayarda son klavye ya da fare girdisinden beri geçen süre
+  /// (`GetLastInputInfo`), milisaniye. Boşta kilidi bunu sorar.
+  Future<int> idleMilliseconds() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.keykey.DesktopApi.idleMilliseconds$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as int;
+  }
 }
 
 abstract class DesktopEventsApi {

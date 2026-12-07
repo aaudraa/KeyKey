@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keykey/core/platform/desktop_bridge.dart';
+import 'package:keykey/core/platform/desktop_settings.dart';
 import 'package:keykey/core/platform/platform_api.g.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/features/autofill/application/quick_fill_controller.dart';
@@ -124,6 +125,12 @@ void main() {
           ),
           lockClockProvider.overrideWithValue(clock),
           desktopBridgeProvider.overrideWithValue(bridge),
+          // 2 dakika yalnızca "KeyKey gizlenince" kipinde anlamlı.
+          desktopSettingsProvider.overrideWith(
+            () => FixedDesktopSettings(
+              const DesktopSettings().copyWith(lock: DesktopLock.onHide),
+            ),
+          ),
         ],
       );
       return ProviderScope.containerOf(
