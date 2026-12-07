@@ -178,6 +178,7 @@ std::optional<FlutterError> DesktopApiImpl::ExitQuickFill() {
   } else {
     target_window_ = nullptr;
     target_process_ = 0;
+    focus_.Clear();
   }
   RestoreWindow();
   return std::nullopt;
@@ -278,6 +279,8 @@ void DesktopApiImpl::RunTyping() {
       while (!TargetIsForeground() && ::GetTickCount64() < focus_deadline) {
         ::Sleep(10);
       }
+      // Pencere odağı gidince kutuyu bırakan uygulamalar (Discord) için.
+      if (!cancel_typing_ && TargetIsForeground()) focus_.Restore();
     }
   }
   if (result == TypeResult::kOk) {
@@ -325,6 +328,7 @@ void DesktopApiImpl::RunTyping() {
 void DesktopApiImpl::FinishTyping(TypeResult result) {
   if (worker_.joinable()) worker_.join();
   ClearPieces();
+  focus_.Clear();
   target_window_ = nullptr;
   target_process_ = 0;
   auto reply = std::move(type_reply_);
@@ -580,6 +584,8 @@ void DesktopApiImpl::OnHotkey() {
   ::GetWindowTextW(foreground, title, 512);
   target_window_ = foreground;
   target_process_ = process_id;
+  // KeyKey öne gelmeden: o an odaklı öğe (pencere değişince kaybolabilir).
+  focus_.Capture(process_id);
   events_.OnHotkey(QuickFillTargetInfo(WideToUtf8(ProcessFileName(process_id)),
                                        WideToUtf8(title)),
                    Ignore, IgnoreError);

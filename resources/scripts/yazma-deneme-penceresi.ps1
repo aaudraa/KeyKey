@@ -7,10 +7,13 @@
 #
 # Otomatik (integration_test/quick_fill_test.dart): -Kisayol ile pencere
 # açılınca ilk kutu odaklanır ve Ctrl+Shift+L gönderilir; -Sure saniye
-# sonra pencere kapanır.
+# sonra pencere kapanır. -OdakBirak ile pencere odağı gidince kutu odağı
+# bırakır ve geri gelince odak bir düğmeye gider (Discord'un giriş ekranı
+# gibi).
 param(
   [switch]$Kisayol,
-  [int]$Sure = 0
+  [int]$Sure = 0,
+  [switch]$OdakBirak
 )
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 Add-Type -AssemblyName System.Windows.Forms
@@ -25,6 +28,12 @@ $pass = New-Object System.Windows.Forms.TextBox
 $pass.Left = 20; $pass.Top = 60; $pass.Width = 360
 $form.Controls.Add($user)
 $form.Controls.Add($pass)
+if ($OdakBirak) {
+  $button = New-Object System.Windows.Forms.Button
+  $button.Left = 20; $button.Top = 100; $button.Text = 'OK'
+  $form.Controls.Add($button)
+  $form.Add_Deactivate({ $form.ActiveControl = $button })
+}
 $form.Add_Shown({
   $form.Activate()
   $user.Focus()

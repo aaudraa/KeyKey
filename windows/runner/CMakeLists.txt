@@ -12,6 +12,7 @@ add_executable(${BINARY_NAME} WIN32
   "biometric_api.cpp"
   "clipboard_api.cpp"
   "desktop_api.cpp"
+  "focus_restorer.cpp"
   "tray_icon.cpp"
   "platform_api.g.cpp"
   "web_link_api.cpp"

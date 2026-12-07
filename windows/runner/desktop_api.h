@@ -12,6 +12,7 @@
 #include <thread>
 #include <vector>
 
+#include "focus_restorer.h"
 #include "platform_api.g.h"
 #include "tray_icon.h"
 #include "window_geometry.h"
@@ -86,6 +87,8 @@ class DesktopApiImpl : public DesktopApi {
   // Kısayola basıldığında öndeki pencere; yazana kadar tutulur.
   HWND target_window_ = nullptr;
   DWORD target_process_ = 0;
+  // Hedefte o an odaklı öğe; yazmadan önce odak ona geri verilir.
+  FocusRestorer focus_;
 
   // Kip öncesi pencere durumu.
   WINDOWPLACEMENT placement_{sizeof(WINDOWPLACEMENT)};

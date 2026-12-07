@@ -112,6 +112,51 @@ void main() {
     expect(text, isNot(contains(password)));
   }, timeout: const Timeout(Duration(minutes: 2)));
 
+  testWidgets(
+    'pencere odağı gidince kutuyu bırakan uygulamada (Discord gibi) odak '
+    'geri verilir ve yazılır',
+    (tester) async {
+      final api = DesktopApi();
+      final bridge = DesktopBridge(api);
+      expect(await api.registerHotkey(0x2 | 0x4, 0x4C), isTrue);
+      addTearDown(api.unregisterHotkey);
+
+      final target = bridge.hotkeys.first.timeout(const Duration(seconds: 20));
+      final window = await Process.start('powershell', [
+        '-NoProfile',
+        '-ExecutionPolicy',
+        'Bypass',
+        '-File',
+        'resources/scripts/yazma-deneme-penceresi.ps1',
+        '-Kisayol',
+        '-OdakBirak',
+        '-Sure',
+        '8',
+      ]);
+      final output = window.stdout
+          .transform(utf8.decoder)
+          .join()
+          .timeout(const Duration(seconds: 40));
+      await target;
+
+      // Seçim penceresi öne gelir: deneme penceresi kutuyu bırakır.
+      await api.enterQuickFill();
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      final result = await api.type(
+        TypeRequest(
+          steps: [QuickFillStep.username],
+          username: 'furkan',
+          password: '',
+          text: '',
+          charDelayMillis: 0,
+        ),
+      );
+      expect(result, TypeResult.ok);
+      expect(await output, contains('kullanici=[furkan]'));
+    },
+    timeout: const Timeout(Duration(minutes: 2)),
+  );
+
   testWidgets('"Windows açılınca başlat" Run değerini yazar ve siler', (
     tester,
   ) async {
