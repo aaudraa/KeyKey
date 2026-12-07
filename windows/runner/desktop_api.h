@@ -98,6 +98,8 @@ class DesktopApiImpl : public DesktopApi {
   std::thread worker_;
   HANDLE focus_done_ = nullptr;
   std::atomic<bool> focus_ok_{false};
+  // Esc ya da kilit (ExitQuickFill): işçi bir sonraki karakterden önce durur.
+  std::atomic<bool> cancel_typing_{false};
 };
 
 }  // namespace keykey

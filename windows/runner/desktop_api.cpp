@@ -171,6 +171,14 @@ std::optional<FlutterError> DesktopApiImpl::EnterQuickFill() {
 }
 
 std::optional<FlutterError> DesktopApiImpl::ExitQuickFill() {
+  // Süren yazma kesilir; yazma yoksa hedef unutulur (sonra gelen bir Type
+  // eski hedefe yazmasın).
+  if (type_reply_) {
+    cancel_typing_ = true;
+  } else {
+    target_window_ = nullptr;
+    target_process_ = 0;
+  }
   RestoreWindow();
   return std::nullopt;
 }
@@ -222,6 +230,7 @@ void DesktopApiImpl::Type(
   char_delay_ms_ = static_cast<DWORD>(
       std::clamp<int64_t>(request.char_delay_millis(), 0, 200));
   type_reply_ = std::move(result);
+  cancel_typing_ = false;
   if (worker_.joinable()) worker_.join();
   worker_ = std::thread([this] { RunTyping(); });
 }
@@ -255,7 +264,9 @@ void DesktopApiImpl::RunTyping() {
   TypeResult result = TypeResult::kOk;
   const ULONGLONG deadline = ::GetTickCount64() + 2000;
   while (ModifiersHeld() && ::GetTickCount64() < deadline) ::Sleep(10);
-  if (ModifiersHeld()) {
+  if (cancel_typing_) {
+    result = TypeResult::kWindowChanged;
+  } else if (ModifiersHeld()) {
     result = TypeResult::kKeysHeld;
   } else {
     ::PostMessageW(window_, kFocusTargetMessage, 0, 0);
@@ -294,7 +305,7 @@ void DesktopApiImpl::RunTyping() {
       // Her karakter (iniş ve çıkış) ayrı gönderilir; arada ön pencere
       // denetlenir.
       for (size_t i = 0; i < inputs.size(); i += 2) {
-        if (!TargetIsForeground()) {
+        if (cancel_typing_ || !TargetIsForeground()) {
           result = TypeResult::kWindowChanged;
           break;
         }

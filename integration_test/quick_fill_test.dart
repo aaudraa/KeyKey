@@ -68,6 +68,50 @@ void main() {
     timeout: const Timeout(Duration(minutes: 2)),
   );
 
+  testWidgets('Esc ya da kilit (exitQuickFill) süren yazmayı keser', (
+    tester,
+  ) async {
+    final api = DesktopApi();
+    final bridge = DesktopBridge(api);
+    expect(await api.registerHotkey(0x2 | 0x4, 0x4C), isTrue);
+    addTearDown(api.unregisterHotkey);
+
+    final target = bridge.hotkeys.first.timeout(const Duration(seconds: 20));
+    final window = await Process.start('powershell', [
+      '-NoProfile',
+      '-ExecutionPolicy',
+      'Bypass',
+      '-File',
+      'resources/scripts/yazma-deneme-penceresi.ps1',
+      '-Kisayol',
+      '-Sure',
+      '10',
+    ]);
+    final output = window.stdout
+        .transform(utf8.decoder)
+        .join()
+        .timeout(const Duration(seconds: 40));
+    await target;
+
+    await api.enterQuickFill();
+    const password = 'abcdefghijklmnopqrstuvwxyz0123';
+    final typing = api.type(
+      TypeRequest(
+        steps: [QuickFillStep.password],
+        username: '',
+        password: password,
+        text: '',
+        charDelayMillis: 150,
+      ),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 1500));
+    await api.exitQuickFill();
+    expect(await typing, isNot(TypeResult.ok));
+
+    final text = await output;
+    expect(text, isNot(contains(password)));
+  }, timeout: const Timeout(Duration(minutes: 2)));
+
   testWidgets('"Windows açılınca başlat" Run değerini yazar ve siler', (
     tester,
   ) async {
