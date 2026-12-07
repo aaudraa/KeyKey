@@ -338,9 +338,10 @@ Proje sahibi (2026-12-07): eklenti şimdilik yalnızca Zen için, Chrome sonra; 
 - [x] Tasarım ve plan (2026-12-07, proje sahibi uyurken; kararlar gerekçeleriyle belgede)
 - [x] Bilgisayarda kilit: bilgisayar 15 dakika boşta kalınca (ayarlanabilir)
 - [x] Yerel köprü (`keykey-tarayici.exe`) ve boru sunucusu; Windows entegrasyon testi
-- [ ] Dart köprüsü: öneri, doldurma, seçim penceresi, kısayolda eklenti
-- [ ] Eklenti: öneri listesi, doldurma, köken denetimi
-- [ ] Ayarlar, kurulum, belgeler, uçtan uca deneme, son inceleme
+- [x] Dart köprüsü: öneri, doldurma, seçim penceresi, kısayolda eklenti
+- [x] Eklenti: öneri listesi, doldurma, köken denetimi
+- [x] Ayarlar, kurulum, belgeler; uçtan uca deneme geçici profilli gerçek Zen'de (2026-12-08: bağlantı, öneri, köken reddi, doldurma)
+- [ ] Son inceleme
 - [ ] Eklentinin Mozilla imzası (proje sahibinin hesabı)
 - [ ] Proje sahibinin bilgisayarında deneme
 

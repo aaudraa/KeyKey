@@ -93,8 +93,9 @@ void main() {
       });
   });
 
-  tearDownAll(() async {
-    if (zen == null) return;
+  /// Temizlik testin içinde: integration_test sonucu son testten hemen
+  /// sonra bildirir, süren bir tearDownAll yarıda kesilir.
+  Future<void> cleanUp() async {
     if (webExt != null) {
       // Yalnızca bu testin açtığı web-ext ve onun Zen'i.
       await Process.run('taskkill', ['/T', '/F', '/PID', '${webExt!.pid}']);
@@ -108,7 +109,7 @@ void main() {
     } else {
       await Process.run('reg', ['add', _key, '/ve', '/d', previous!, '/f']);
     }
-  });
+  }
 
   testWidgets(
     'eklenti bağlanır, öneri ister ve kayıt sayfaya dolar',
@@ -147,6 +148,7 @@ void main() {
         ],
       );
       addTearDown(container.dispose);
+      addTearDown(() => tester.runAsync(cleanUp));
       container
         ..listen(browserBridgeProvider, (_, _) {})
         ..listen(quickFillControllerProvider, (_, _) {})
