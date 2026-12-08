@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:keykey/core/crypto/vault_header.dart';
 import 'package:keykey/core/platform/browser_link.dart';
 import 'package:keykey/core/platform/desktop_bridge.dart';
 import 'package:keykey/core/platform/desktop_settings.dart';
@@ -129,6 +130,12 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 20));
   }
 
+  /// Eklenti bağlanınca (hello) site listesi yazılmaya başlar.
+  Future<void> extensionConnected() async {
+    link.onMessage(1, jsonEncode({'v': 1, 'type': 'hello', 'version': '1'}));
+    await indexWritten();
+  }
+
   Future<Map<String, Object?>> ask(Map<String, Object?> message) async {
     api.sent.clear();
     link.onMessage(1, jsonEncode({'v': 1, ...message}));
@@ -179,6 +186,7 @@ void main() {
 
   test('site listesi kapalıyken kilitliyken yalnızca "locked", kayıt adı '
       'yok', () async {
+    await extensionConnected();
     await container
         .read(desktopSettingsProvider.notifier)
         .change((s) => s.copyWith(lockedSuggestions: false));
@@ -189,10 +197,40 @@ void main() {
     expect(reply, {'v': 1, 'id': 7, 'type': 'suggestions', 'state': 'locked'});
   });
 
+  test('eklenti hiç bağlanmadıysa site listesi yazılmaz', () async {
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    expect(indexFile.existsSync(), isFalse);
+    await extensionConnected();
+    expect(
+      container.read(desktopSettingsProvider).value!.extensionSeen,
+      isTrue,
+    );
+  });
+
+  test('kasa uzaktan silinince site listesi de silinir', () async {
+    await extensionConnected();
+    await container.read(vaultControllerProvider.notifier).erase();
+    await indexWritten(exists: false);
+  });
+
+  test('kasa yedekle değişince eski kasanın listesi silinir', () async {
+    await extensionConnected();
+    final open = container.read(vaultControllerProvider) as VaultOpen;
+    final h = open.session.header;
+    final other = VaultHeader(
+      vaultId: Uint8List.fromList(h.vaultId.map((b) => b ^ 0xFF).toList()),
+      kdf: h.kdf,
+      passwordSlot: h.passwordSlot,
+      recoverySlot: h.recoverySlot,
+    );
+    container.read(vaultControllerProvider.notifier).lockReplaced(other);
+    await indexWritten(exists: false);
+  });
+
   // Proje sahibi (2026-12-08): kilitliyken de o sitedeki üyelik
   // görünsün; parola için kasa açılsın.
   test('kilitliyken site listesinden eşleşenler gelir, parola yok', () async {
-    await indexWritten();
+    await extensionConnected();
     container.read(vaultControllerProvider.notifier).lock();
     await pumpEventQueue();
     final reply = await ask(suggest('https://github.com'));
@@ -205,7 +243,7 @@ void main() {
   test(
     "kilitliyken listeden seçilen kayıt Hello'dan sonra doldurulur",
     () async {
-      await indexWritten();
+      await extensionConnected();
       container.read(vaultControllerProvider.notifier).lock();
       await pumpEventQueue();
       service
@@ -242,7 +280,7 @@ void main() {
   test(
     'kilitliyken listeden seçilen kayıt: Hello yoksa pencere açılır',
     () async {
-      await indexWritten();
+      await extensionConnected();
       container.read(vaultControllerProvider.notifier).lock();
       await pumpEventQueue();
       final reply = await ask(suggest('https://github.com'));
@@ -273,7 +311,7 @@ void main() {
   test(
     'Zen önde değilse kilitliyken listeden gelen istek Hello sormaz',
     () async {
-      await indexWritten();
+      await extensionConnected();
       container.read(vaultControllerProvider.notifier).lock();
       await pumpEventQueue();
       service

@@ -117,6 +117,14 @@ final class BrowserBridge extends Notifier<BrowserBridgeState> {
         _failPending();
       })
       ..listen(vaultControllerProvider, (previous, next) {
+        // Kasa silindi (uzaktan silme) ya da yerine başkası geldi (geri
+        // yükleme, senkrona katılma): eski kasanın site listesi kalmaz.
+        if (next is VaultNotSetUp ||
+            (next is VaultLocked &&
+                _indexVault != null &&
+                !listEquals(_indexVault, next.header.vaultId))) {
+          _chain(_deleteIndex);
+        }
         final open = next is VaultOpen;
         if ((previous is VaultOpen) == open) return;
         if (!open) _tokens.clear();
@@ -130,7 +138,7 @@ final class BrowserBridge extends Notifier<BrowserBridgeState> {
         desktopSettingsProvider.select((s) => s.value?.lockedSuggestions),
         (_, on) {
           if (on == false) {
-            _writeChain = _writeChain.then((_) => _deleteIndex());
+            _chain(_deleteIndex);
           } else if (on == true) {
             _scheduleIndexWrite();
           }
@@ -140,6 +148,9 @@ final class BrowserBridge extends Notifier<BrowserBridgeState> {
       link.api.start().then((ok) {
         if (!ref.mounted) return;
         state = state.copyWith(available: ok);
+        // Açılışta: köprü yoksa (Store paketi), ayar kapalıysa ya da liste
+        // bu kasanın değilse eski liste silinir.
+        _chain(_cleanIndexAtStart);
         if (ok) _scheduleIndexWrite();
       }, onError: (Object _) {}),
     );
@@ -153,7 +164,13 @@ final class BrowserBridge extends Notifier<BrowserBridgeState> {
   LockedSiteIndex? get _lockedIndex {
     if (!state.available) return null;
     final settings = ref.read(desktopSettingsProvider).value;
-    if (settings == null || !settings.lockedSuggestions) return null;
+    // Eklenti hiç bağlanmadıysa liste yazılmaz: işe yaramadan diskte
+    // durmasın.
+    if (settings == null ||
+        !settings.lockedSuggestions ||
+        !settings.extensionSeen) {
+      return null;
+    }
     final file = ref.read(lockedSiteIndexFileProvider);
     final api = ref.read(desktopBridgeProvider)?.api;
     if (file == null || api == null) return null;
@@ -163,8 +180,32 @@ final class BrowserBridge extends Notifier<BrowserBridgeState> {
   /// Yazmalar sırayla: eski bir liste yenisinin üstüne yazılmasın.
   Future<void> _writeChain = Future.value();
 
-  void _scheduleIndexWrite() {
-    _writeChain = _writeChain.then((_) => _writeIndex());
+  /// Son yazılan listenin kasası; kasa değişince liste silinir.
+  Uint8List? _indexVault;
+
+  void _scheduleIndexWrite() => _chain(_writeIndex);
+
+  /// Bir adım hata verse de sonrakiler (ör. ayar kapanınca silme) çalışır.
+  void _chain(Future<void> Function() step) {
+    _writeChain = _writeChain
+        .then((_) => step())
+        .catchError((Object _) {}, test: (_) => true);
+  }
+
+  Future<void> _cleanIndexAtStart() async {
+    if (!ref.mounted) return;
+    final index = _lockedIndex;
+    if (index == null) {
+      await _deleteIndex();
+      return;
+    }
+    final vault = ref.read(vaultControllerProvider);
+    if (vault is VaultLocked &&
+        await index.read(vault.header.vaultId) == null) {
+      await _deleteIndex();
+    } else if (vault is VaultNotSetUp) {
+      await _deleteIndex();
+    }
   }
 
   Future<void> _writeIndex() async {
@@ -175,12 +216,14 @@ final class BrowserBridge extends Notifier<BrowserBridgeState> {
       final logins = ref.read(loginsControllerProvider);
       if (vault is! VaultOpen || logins is! LoginsLoaded) return;
       await index.write(vault.session.header.vaultId, logins.items);
+      _indexVault = vault.session.header.vaultId;
     } on Exception {
       // Liste yazılamazsa kilitliyken yalnızca "kilitli" satırı çıkar.
     }
   }
 
   Future<void> _deleteIndex() async {
+    _indexVault = null;
     final file = ref.read(lockedSiteIndexFileProvider);
     final api = ref.read(desktopBridgeProvider)?.api;
     if (file == null || api == null) return;
@@ -222,6 +265,7 @@ final class BrowserBridge extends Notifier<BrowserBridgeState> {
           extensionVersion: () =>
               version is String && version.length <= 32 ? version : null,
         );
+        await _rememberExtension();
       case 'suggest' when id is int:
         await _suggest(connection, id, decoded);
       case 'fill':
@@ -329,14 +373,14 @@ final class BrowserBridge extends Notifier<BrowserBridgeState> {
       // Kilitliyken site listesinden seçildi: önce Hello; yoksa ya da
       // geçilmezse seçim penceresi ana parolayı bekler.
       final unlocked = await _unlockInPlace();
-      if (!ref.mounted) return;
-      if (unlocked != true) {
+      if (!ref.mounted || unlocked == _InPlace.busy) return;
+      if (unlocked != _InPlace.unlocked) {
         ref
             .read(quickFillControllerProvider.notifier)
             .openForFrame(
               frame,
               fieldFromMessage(json['field']),
-              biometricTried: unlocked == false,
+              biometricTried: unlocked == _InPlace.failed,
             );
         return;
       }
@@ -370,11 +414,11 @@ final class BrowserBridge extends Notifier<BrowserBridgeState> {
       // kilit açılınca liste kendini yeniler (proje sahibi, 2026-12-08).
       // Hello yoksa ya da geçilmezse ana parola için pencere açılır.
       switch (await _unlockInPlace()) {
-        case null:
+        case _InPlace.unavailable:
           break;
-        case true:
+        case _InPlace.unlocked || _InPlace.busy:
           return;
-        case false:
+        case _InPlace.failed:
           biometricTried = true;
       }
       if (!ref.mounted) return;
@@ -384,18 +428,32 @@ final class BrowserBridge extends Notifier<BrowserBridgeState> {
         .openForFrame(frame, field, biometricTried: biometricTried);
   }
 
-  /// Hello'yu pencere açmadan sorar. Hello kullanılamıyorsa `null`, kilit
-  /// açıldıysa `true`, iptal ya da hata `false`. Açılan kasa kısayolun 2
-  /// dakikasıyla açık kalır; pencere gizli olduğundan sonra ayarına göre
-  /// kilitlenir (AutoLockScope).
-  Future<bool?> _unlockInPlace() async {
-    if (_unlocking) return false;
-    final vault = ref.read(vaultControllerProvider.notifier);
-    if (!await vault.isBiometricUsable()) return null;
-    if (!ref.mounted || ref.read(vaultControllerProvider) is! VaultLocked) {
-      return ref.mounted && ref.read(vaultControllerProvider) is VaultOpen;
-    }
+  /// Hello'yu pencere açmadan sorar. Açılan kasa kısayolun 2 dakikasıyla
+  /// açık kalır; pencere gizli olduğundan sonra ayarına göre kilitlenir
+  /// (AutoLockScope). Başka bir istek Hello'yu zaten sorduysa `busy`:
+  /// ikinci Hello ya da pencere açılmaz.
+  Future<_InPlace> _unlockInPlace() async {
+    if (_unlocking) return _InPlace.busy;
     _unlocking = true;
+    try {
+      return await _askHello();
+    } finally {
+      _unlocking = false;
+    }
+  }
+
+  Future<_InPlace> _askHello() async {
+    final vault = ref.read(vaultControllerProvider.notifier);
+    if (!await vault.isBiometricUsable()) return _InPlace.unavailable;
+    if (!ref.mounted) return _InPlace.busy;
+    switch (ref.read(vaultControllerProvider)) {
+      case VaultOpen():
+        return _InPlace.unlocked;
+      case VaultLocked():
+        break;
+      default:
+        return _InPlace.busy;
+    }
     final grace = ref.read(quickFillGraceProvider.notifier)..start();
     try {
       final l10n = lookupAppLocalizations(
@@ -410,19 +468,28 @@ final class BrowserBridge extends Notifier<BrowserBridgeState> {
           negativeButton: l10n.biometricUseMasterPassword,
         ),
       );
-      if (outcome is BiometricSuccess) return true;
+      if (outcome is BiometricSuccess) return _InPlace.unlocked;
     } on Exception {
       // Hello hatası: ana parola yolu.
-    } finally {
-      _unlocking = false;
     }
     if (ref.mounted && ref.read(vaultControllerProvider) is! VaultOpen) {
       grace.clear();
     }
-    return false;
+    return _InPlace.failed;
   }
 
   bool _unlocking = false;
+
+  /// Eklentinin bu bilgisayarda en az bir kez bağlandığı kaydedilir;
+  /// kilitliyken site listesi ancak ondan sonra yazılır.
+  Future<void> _rememberExtension() async {
+    final settings = ref.read(desktopSettingsProvider).value;
+    if (settings == null || settings.extensionSeen) return;
+    await ref
+        .read(desktopSettingsProvider.notifier)
+        .change((s) => s.copyWith(extensionSeen: true));
+    if (ref.mounted) _scheduleIndexWrite();
+  }
 
   /// Kısayol Zen'deyken: odaklı kutusu olan çerçeve. Eklenti yoksa ya da
   /// [contextTimeout] içinde yanıt gelmezse `null` (tuşla yazılır).
@@ -576,3 +643,6 @@ final class BrowserBridge extends Notifier<BrowserBridgeState> {
     _pending.clear();
   }
 }
+
+/// Hello'nun pencere açmadan sorulmasının sonucu.
+enum _InPlace { unavailable, unlocked, failed, busy }

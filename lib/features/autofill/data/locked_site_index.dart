@@ -61,8 +61,13 @@ final class LockedSiteIndex {
       return;
     }
     final temp = File('${file.path}.tmp');
-    await temp.writeAsBytes(sealed, flush: true);
-    await temp.rename(file.path);
+    try {
+      await temp.writeAsBytes(sealed, flush: true);
+      await temp.rename(file.path);
+    } on FileSystemException {
+      // Yazılamadıysa eski liste kalmasın: silinmiş bir kaydı göstermesin.
+      await delete();
+    }
   }
 
   /// [vaultId] kasasının listesi; dosya yoksa, açılamıyorsa ya da başka
