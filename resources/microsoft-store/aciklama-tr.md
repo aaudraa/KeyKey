@@ -22,6 +22,12 @@ PAROLALAR
 • İsteğe bağlı sızıntı kontrolü (Have I Been Pwned): parolanın kendisi değil, özetinin ilk 5 karakteri gider
 • Banka kartları ve güvenli notlar
 
+HER PROGRAMDA DOLDURMA
+• Tarayıcıda ya da Steam, Discord gibi bir programda giriş kutusuna tıkla, Ctrl+Shift+L'ye bas: KeyKey o site ya da program için kayıtlarını önerir
+• Enter kullanıcı adını ve parolayı yazar; Alt+K kayda bağlı 2FA kodunu yazar. Parola panoya girmez
+• Önce e-posta, sonra parola isteyen girişlerde doğru kutuya doğru bilgiyi yazar
+• Pencereyi kapatınca KeyKey saatin yanındaki simgelere iner, kısayol çalışmaya devam eder
+
 2FA KODLARI
 • TOTP, HOTP ve Steam Guard kodları
 • Ekrandaki QR kodunu Win+Shift+S ile seç, panodan ekle; ya da görsel dosyasından
@@ -31,7 +37,8 @@ WINDOWS'TA GÜVENLİK
 • Windows Hello ile açma
 • Kopyalanan parola pano geçmişine ve bulut panosuna girmez, 30 saniye sonra silinir
 • KeyKey penceresi ekran görüntüsünde ve ekran paylaşımında görünmez
-• Windows kilitlenince, ekran kapanınca ve uykuda kasa kilitlenir
+• KeyKey gizlenince ya da seçtiğin süre (5-60 dakika) sonra kasa kendiliğinden kilitlenir; Windows Hello yalnızca KeyKey'i kullanmak istediğinde sorulur
+• Windows kilitlenince, ekran kapanınca ve uykuda kasa hemen kilitlenir
 
 KULLANIM
 • Geniş pencerede liste ve ayrıntı yan yana
@@ -40,7 +47,7 @@ KULLANIM
 • Bitwarden, KeePass (.kdbx), KeePassXC, Chrome ve Firefox'tan içe aktarma; ayrılmak istersen dışa aktarma
 • Türkçe ve İngilizce, açık ve koyu tema
 
-Kasadaki veriler XChaCha20-Poly1305 ile şifrelenir, ana parola Argon2id ile güçlendirilir (libsodium). Kaynak kodu açık (GPL-3.0). Otomatik doldurma ve passkey yalnızca Android sürümünde.
+Kasadaki veriler XChaCha20-Poly1305 ile şifrelenir, ana parola Argon2id ile güçlendirilir (libsodium). Kaynak kodu açık (GPL-3.0). Passkey yalnızca Android sürümünde.
 
 KeyKey kendi güvenlik denetiminden geçti, ama bağımsız bir denetimden geçmedi. Kasanın şifreli yedeğini düzenli al.
 ```
@@ -49,7 +56,8 @@ KeyKey kendi güvenlik denetiminden geçti, ama bağımsız bir denetimden geçm
 
 - Hesapsız, sunucusuz parola yöneticisi ve 2FA
 - Android'deki KeyKey'le uçtan uca şifreli senkron (Google Drive ya da WebDAV)
-- Windows Hello ile açma
+- Ctrl+Shift+L ile her programda ve tarayıcıda kullanıcı adı, parola ve 2FA kodu doldurma
+- Windows Hello ile açma; gizlenince ya da seçtiğin süre sonra kendiliğinden kilit
 - Pano geçmişine girmeyen, 30 saniyede silinen kopyalama
 - Ekran görüntüsünde ve paylaşımda görünmeyen pencere
 - Ekrandaki QR kodundan 2FA ekleme
@@ -64,6 +72,17 @@ parola yöneticisi, 2FA, iki adımlı doğrulama, şifre, TOTP, Windows Hello, a
 ## Kısa açıklama (en çok 1000 karakter)
 
 Hesapsız parola yöneticisi ve 2FA. Telefonundaki KeyKey'le isteğe bağlı, uçtan uca şifreli senkron.
+
+## Bu sürümdeki yenilikler (en çok 1500 karakter)
+
+Partner Center → Mağaza listelemeleri → Türkçe → "Bu sürümdeki yenilikler". Her gönderimde güncellenir; 1.21.1 için (Store'daki son sürüm 1.17.0'dı):
+
+```text
+• Her programda doldurma: giriş kutusuna tıkla, Ctrl+Shift+L'ye bas. KeyKey o site ya da program için kayıtlarını önerir; Enter kullanıcı adını ve parolayı, Alt+K 2FA kodunu yazar.
+• Bildirim alanı: pencereyi kapatınca KeyKey saatin yanındaki simgelere iner, kısayol çalışmaya devam eder.
+• Otomatik kilit: KeyKey gizlenince ya da seçtiğin süre sonra sessizce kilitlenir; Windows Hello yalnızca KeyKey'i kullanmak istediğinde sorulur. Ayarlar → Kilit'teki (i) seçenekleri anlatır.
+• Hata düzeltmeleri ve iyileştirmeler.
+```
 
 ## Telif hakkı
 

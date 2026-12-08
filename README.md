@@ -56,7 +56,7 @@
 **Windows 11:**
 
 - **GitHub kurucusu** (önerilen): [yayınlar](https://github.com/aaudraa/KeyKey/releases/latest) sayfasındaki `KeyKey-<sürüm>-windows-x64-kurulum.exe`. Yönetici izni istemez. İmzasız olduğu için Windows SmartScreen uyarır: **Ek bilgi** → **Yine de çalıştır**. Önce dosyayı yayın notundaki SHA-256 özetiyle karşılaştır: `Get-FileHash .\KeyKey-<sürüm>-windows-x64-kurulum.exe`. 1.19.0'dan itibaren yeni sürümleri uygulamanın içinden kurar.
-- **[Microsoft Store](https://apps.microsoft.com/detail/9N6RL9152D21):** Microsoft imzalar; Store sürümü şimdilik güncellenmiyor.
+- **[Microsoft Store](https://apps.microsoft.com/detail/9N6RL9152D21):** Microsoft imzalar ve günceller; SmartScreen uyarısı yok. Yeni sürümler Store'a Microsoft'un incelemesinden sonra, GitHub'dan birkaç gün geç gelir. Zen eklentisi, Windows açılınca başlatma ve uygulama içi güncelleme yalnızca GitHub kurucusunda.
 
 <img src="resources/microsoft-store/ekran-goruntuleri/01-kasa-tr.png" width="760" alt="Windows'ta KeyKey: solda menü, ortada kasa, sağda seçilen kaydın ayrıntısı">
 
