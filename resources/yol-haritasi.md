@@ -10,7 +10,7 @@ KeyKey, Android için hesapsız, sunucusuz ve açık kaynak bir parola yönetici
 |---|---|---|---|---|
 | 1 | Google Play | M | `faz/1-google-play` | Kod `main`'de; kapalı test sürüyor (2026-12-04'ten beri), sonra üretim başvurusu |
 | 2 | Google Drive senkronu | L | `faz/2-google-drive` | Bitti, `main`'de |
-| 3 | Windows sürümü | XL | `faz/3-windows` | [Microsoft Store'da yayında](https://apps.microsoft.com/detail/9N6RL9152D21) (2026-12-03), `main`'de; Store sürümüyle telefon denemesi kaldı |
+| 3 | Windows sürümü | XL | `faz/3-windows` | Bitti: [Microsoft Store'da yayında](https://apps.microsoft.com/detail/9N6RL9152D21) (2026-12-03), `main`'de; Store sürümüyle telefon arasında Drive denemesi geçti (2026-12-08) |
 | 4 | Yeni tasarım | XL | `faz/4-yeni-tasarim` | Bitti: `1.16.0` Play kapalı testinde ve Microsoft Store'da (2026-12-05), `main`'de |
 | 5 | Senkronu durdurma ve ayarlar | M | `faz/5-senkron-durdurma` | Bitti: `1.17.0` GitHub'da ve Play kapalı testinde (2026-12-06) |
 | 6 | Otomatik doldurma isabeti | M | `faz/6-doldurma-isabeti` | Bitti: `1.18.0` GitHub'da (2026-12-07), Play kapalı teste yüklenecek |
@@ -255,7 +255,7 @@ Telefondaki kasanın bilgisayarda da açılması ve iki yönlü eşitlenmesi (Fa
 - [x] Android ve Windows arasında gerçek Drive denemesi, MSIX kurulum denemesi, Store ekran görüntüleri, son inceleme, Ekran Okuyucusu denetimi (2026-12-01)
 - [x] Partner Center hesabı ve Store'a gönderme (proje sahibi): 2026-12-01'de gönderildi, sertifikadan geçti, 2026-12-03'ten beri [Store'da yayında](https://apps.microsoft.com/detail/9N6RL9152D21) (Store kimliği `9N6RL9152D21`)
 - [x] 2026-12-04: Store'daki 1.15.0 Google Drive'a bağlanamıyordu (GitHub sırlarının başında görünmez BOM); 1.15.1 düzeltiyor, zincir artık sırları denetliyor; 1.15.1 aynı gün Store'a gönderildi, sertifikada
-- [ ] Store'dan kurulan sürüm (şu an 1.16.0) ile proje sahibinin telefonu arasında Drive denemesi
+- [x] Store'dan kurulan sürüm ile proje sahibinin telefonu arasında Drive denemesi (2026-12-08, proje sahibi)
 
 ### Faz 4 — Yeni tasarım
 
