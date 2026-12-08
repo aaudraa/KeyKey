@@ -1,12 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keykey/core/platform/desktop_bridge.dart';
 import 'package:keykey/core/platform/desktop_settings.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/core/platform/window_events.dart';
 import 'package:keykey/features/lock/application/lock_clock.dart';
+import 'package:keykey/features/lock/application/quick_fill_grace.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 
 import 'package:sodium/sodium_sumo.dart';
@@ -194,4 +196,54 @@ void main() {
       expect(find.text(lockedTitle), findsOneWidget);
     },
   );
+
+  // Zen eklentisinin "KeyKey kilitli" satırı Hello'yu pencereyi açmadan
+  // ister: kasa pencere gizliyken açılır. Kilit süresi o an kurulmalı,
+  // yoksa kasa bir sonraki gizlemeye kadar açık kalırdı.
+  testWidgets('pencere gizliyken açılan kasa 2 dakika sonra kilitleniyor', (
+    tester,
+  ) async {
+    await pumpOpen(tester, lock: DesktopLock.onHide);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    bridge.onWindowHidden();
+    await tester.pumpAndSettle();
+    expect(find.text(lockedTitle), findsOneWidget);
+
+    api.windowShown = false;
+    final container = ProviderScope.containerOf(
+      tester.element(find.text(lockedTitle)),
+    );
+    container.read(quickFillGraceProvider.notifier).start();
+    await container
+        .read(vaultControllerProvider.notifier)
+        .unlockWithPassword(FakeVaultService.correctPassword);
+    await tester.pump();
+    await tester.pump(const Duration(minutes: 1, seconds: 50));
+    expect(container.read(vaultControllerProvider), isA<VaultOpen>());
+    await tester.pump(const Duration(seconds: 11));
+    await tester.pumpAndSettle();
+    expect(container.read(vaultControllerProvider), isA<VaultLocked>());
+  });
+
+  testWidgets('pencere görünürken açılan kasa gizlenmeden kilitlenmiyor', (
+    tester,
+  ) async {
+    await pumpOpen(tester, lock: DesktopLock.onHide);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    bridge.onWindowHidden();
+    await tester.pumpAndSettle();
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.text(lockedTitle)),
+    );
+    await container
+        .read(vaultControllerProvider.notifier)
+        .unlockWithPassword(FakeVaultService.correctPassword);
+    api.idle = const Duration(seconds: 3);
+    await tester.pump(const Duration(minutes: 5));
+    await tester.pumpAndSettle();
+    expect(container.read(vaultControllerProvider), isA<VaultOpen>());
+  });
 }

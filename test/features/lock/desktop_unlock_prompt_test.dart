@@ -6,6 +6,8 @@ import 'package:keykey/core/platform/desktop_settings.dart';
 import 'package:keykey/core/platform/platform_api.g.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/core/vault/biometric_bridge.dart';
+import 'package:keykey/features/autofill/application/quick_fill_controller.dart';
+import 'package:keykey/features/autofill/domain/browser_frame.dart';
 import 'package:keykey/features/lock/application/lock_clock.dart';
 import 'package:keykey/features/lock/application/unlock_prompt.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
@@ -112,5 +114,32 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
     expect(service.biometricPrompts, 1);
+  });
+
+  // Zen eklentisi Hello'yu pencere açmadan sordu ve iptal edildi: ana
+  // parola için açılan pencere Hello'yu yeniden sormaz.
+  testWidgets('eklentiden Hello iptal edilince pencere yeniden sormaz', (
+    tester,
+  ) async {
+    await pump(tester, status: VaultOpen(service.newSession()));
+    await lockNow(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(Scaffold).first),
+    );
+    container
+        .read(quickFillControllerProvider.notifier)
+        .openForFrame(
+          BrowserFrame(
+            connection: 1,
+            tabId: 3,
+            frameId: 0,
+            origin: WebOrigin.parse('https://github.com')!,
+          ),
+          QuickFillField.password,
+          biometricTried: true,
+        );
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    expect(service.biometricPrompts, 0);
   });
 }

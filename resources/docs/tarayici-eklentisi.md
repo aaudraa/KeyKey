@@ -51,6 +51,8 @@ Değişiklik (proje sahibi, 2026-12-08; 1.21.0): 46 dakika boşta kalınca gelen
 
 Değişiklik (proje sahibi, 2026-12-08; 1.21.1): süre seçenekleri artık bilgisayarın boşta süresini değil gizlendikten sonra geçen süreyi sayar: "15 dakika" seçiliyse KeyKey tepsiye girince 15 dakika sonra kilitlenir, bilgisayar kullanılsa da. Kendiliğinden kilitte Windows Hello ekrana çıkmaz, kullanıcı KeyKey'i kullanmak isteyince sorulur.
 
+Değişiklik (proje sahibi, 2026-12-08; 1.21.3): "kilitliyken bile o sitedeki üyeliğim direkt çıksın, başka parolalar için şifre sorsun". Kilitliyken kayıt göstermek ve doldurmak yapılmadı: kasa kilitliyken adlar da şifreli, bunun için site ve kullanıcı adlarının diskte şifresiz durması gerekirdi (bilgisayara erişen herkes hangi sitelerde hangi adla üye olunduğunu okurdu) ve kilitliyken doldurmak kilidi anlamsız kılardı. Onun yerine kilit tek dokunuşa indi: "açmak için tıkla" yalnızca Hello'yu sorar, KeyKey'in penceresi açılmaz, liste yerinde yenilenir. Aynı gün bulunan hatalar: kısayol penceresi her zaman üstte olduğu için Hello onun arkasında kalıyordu (Hello da artık her zaman üstte); ana parolayla açılınca arkadaki Hello açık kalıyordu (eklenti yolunda pencere Hello'yu artık yeniden sormuyor).
+
 ## Kullanıcının gördüğü
 
 ### Öneri listesiyle (asıl yol)
@@ -68,7 +70,7 @@ Değişiklik (proje sahibi, 2026-12-08; 1.21.1): süre seçenekleri artık bilgi
 ```
 
 3. Bir kayda tıklar (ya da ok tuşlarıyla seçip Enter'a basar); kutular dolar. Esc ya da sayfanın başka bir yerine tıklamak listeyi kapatır.
-4. Kasa kilitliyse liste tek satırdır: "KeyKey kilitli · açmak için tıkla". Tıklayınca KeyKey'in kilit ekranı öne gelir; kilit açılınca liste kayıtlarla yenilenir.
+4. Kasa kilitliyse liste tek satırdır: "KeyKey kilitli · açmak için tıkla". Tıklayınca KeyKey'in penceresi açılmaz, yalnızca Windows Hello Zen'in önünde çıkar; kilit açılınca liste aynı yerde kayıtlarla yenilenir. Hello kurulu değilse ya da geçilmezse KeyKey'in küçük penceresi ana parolayı sorar (Hello'yu yeniden sormaz).
 5. Sitenin kaydı yoksa liste tek satırdır: "KeyKey ile doldur". Kayıt adı ya da kullanıcı adı listede yalnızca adresi eşleşen kayıtlar için görünür.
 6. "Başka bir kayıt seç" ve "KeyKey ile doldur" KeyKey'in seçim penceresini (Faz 7) bu site için açar: başlıkta alan adı, önerilenler eşleşen kayıtlar, geri kalanı aramayla. Eşleşmeyen bir kayıt seçilirse "bu kayıt bu siteye ait değil" uyarısı ve ayrıca onay gelir. Doldurma yine eklentiyle yapılır.
 7. Kısayol Zen'de de çalışır (aynı seçim penceresi) ama gerekmez; Steam, Discord gibi programlar için durur.
@@ -90,7 +92,7 @@ Değişiklik (proje sahibi, 2026-12-08; 1.21.1): süre seçenekleri artık bilgi
 - **Tıklama tuzağına karşı:** kap üst katmanda değilse, başka bir üst katman öğesi (popover, kipli pencere, tam ekran) varsa, kendisi ya da ataları gizliyse, kendisi tam opak değilse ya da `filter`, `transform`, `clip-path`, `mask`, `mix-blend-mode` taşıyorsa (bunlar satır içinde `!important` ile sabitlenir, sayfa ezmeye çalışırsa yakalanır) ya da ortasında üstte başka bir öğe varsa tıklama yok sayılır; listenin açılmasından sonraki ilk 300 ms'deki tıklamalar da sayılmaz. Tıklama yalnızca çerçevenin kendi `isTrusted` olayından gelir.
 - **Doldurma:** tıklanan satırın geçici anahtarı eklentiyle KeyKey'e `fill` olarak gider. KeyKey anahtarı, kökeni ve kaydın hâlâ o kökenle eşleştiğini denetler; parolayı yalnızca o sekmenin o çerçevesine gönderir. Kalanı kısayol yolundaki gibidir (5. adım). Kayıt, Faz 7'deki gibi son seçim olarak hatırlanır.
 - **Başka bir kayıt:** "Başka bir kayıt seç" ve "KeyKey ile doldur" KeyKey'e `choose` isteği gönderir (köken, sekme ve çerçeve). KeyKey seçim penceresini kısayoldaki gibi açar ve hedefi bu çerçeve yapar; seçimden sonra [Akış](#akış)'ın 4. adımından devam edilir. Bu istek de yalnızca listedeki gerçek bir tıklamayla gider.
-- **Kilit:** "açmak için tıkla" da `choose` gönderir: seçim penceresi o site için açılır, kasa kilitli olduğu için önce kilit ekranı görünür, kilit açılınca seçim gelir (uygulamada ayrı bir `aç` isteği gerekmedi; tek yol daha az kod ve kullanıcı için aynı sonuç). Kilit açılınca ya da kapanınca KeyKey eklentiye `vault` bildirir; açık liste yeniden sorar.
+- **Kilit:** "açmak için tıkla" da `choose` gönderir. Kasa kilitliyse KeyKey Hello'yu pencere açmadan sorar; geçilirse kasa açılır ve kısayolun 2 dakikası başlar, pencere gizli olduğu için süre sonunda ayarına göre kilitlenir (`AutoLockScope`, C++ `isWindowShown`). Hello yoksa ya da geçilmezse seçim penceresi o site için açılır ve kilit ekranı ana parolayı bekler. Kilit açılınca ya da kapanınca KeyKey eklentiye `vault` bildirir; açık liste yeniden sorar.
 
 ### Parçalar
 

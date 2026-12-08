@@ -41,6 +41,7 @@ class DesktopApiImpl : public DesktopApi {
   std::optional<FlutterError> SetRunAtStartup(bool enabled) override;
   ErrorOr<bool> IsRunAtStartup() override;
   ErrorOr<bool> IsPackaged() override;
+  ErrorOr<bool> IsWindowShown() override;
   ErrorOr<int64_t> IdleMilliseconds() override;
   std::optional<FlutterError> LaunchInstallerAndExit(
       const std::string& path) override;

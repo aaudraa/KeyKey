@@ -203,12 +203,16 @@ BiometricStatus StatusOf(KeyCredentialStatus status) {
 }
 
 // Win32 uygulamalarında Hello penceresi KeyKey'in arkasında açılabiliyor;
-// açılınca öne getirilir (KeePassXC de böyle yapıyor).
+// açılınca öne getirilir (KeePassXC de böyle yapıyor). Kısayolla doldurmanın
+// penceresi her zaman üstte durur: Hello da her zaman üstte yapılır, yoksa
+// öne gelse de o pencerenin arkasında kalıp görünmezdi (1.21.2'ye kadar).
 void BringHelloDialogForward(std::shared_ptr<std::atomic<bool>> done) {
   std::thread([done] {
     for (int i = 0; i < 50 && !*done; ++i) {
       if (HWND dialog =
               FindWindowW(L"Credential Dialog Xaml Host", nullptr)) {
+        SetWindowPos(dialog, HWND_TOPMOST, 0, 0, 0, 0,
+                     SWP_NOMOVE | SWP_NOSIZE);
         SetForegroundWindow(dialog);
         return;
       }

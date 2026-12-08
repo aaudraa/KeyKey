@@ -2943,6 +2943,12 @@ interface DesktopApi {
   fun isRunAtStartup(): Boolean
   /** Microsoft Store (MSIX) paketinden mi çalışıyor. */
   fun isPackaged(): Boolean
+  /**
+   * KeyKey'in penceresi ekranda mı (gizli ya da simge durumunda değil).
+   * Kasa pencere gizliyken açılırsa (Zen eklentisinden Hello) kilit süresi
+   * buna göre kurulur.
+   */
+  fun isWindowShown(): Boolean
   /** Kurucuyu sessiz başlatır ve uygulamayı kapatır. */
   fun launchInstallerAndExit(path: String)
   /** Uygulamayı gerçekten kapatır (bildirim alanında kalmaz). */
@@ -3124,6 +3130,21 @@ interface DesktopApi {
           channel.setMessageHandler { _, reply ->
             val wrapped: List<Any?> = try {
               listOf(api.isPackaged())
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.keykey.DesktopApi.isWindowShown$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.isWindowShown())
             } catch (exception: Throwable) {
               PlatformApiPigeonUtils.wrapError(exception)
             }

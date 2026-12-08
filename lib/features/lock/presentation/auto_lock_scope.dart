@@ -188,6 +188,24 @@ class _AutoLockScopeState extends ConsumerState<AutoLockScope>
     }
   }
 
+  /// Kasa pencere gizliyken açıldıysa (Zen eklentisinden Windows Hello)
+  /// gizlemenin kilit süresi şimdi kurulur; yoksa kasa bir sonraki
+  /// gizlemeye kadar açık kalırdı.
+  Future<void> _scheduleIfHidden() async {
+    if (!_desktop || _background != null) return;
+    final api = ref.read(desktopBridgeProvider)?.api;
+    if (api == null) return;
+    final bool shown;
+    try {
+      shown = await api.isWindowShown();
+    } on Exception {
+      return;
+    }
+    if (!mounted || shown || _background != null) return;
+    if (ref.read(vaultControllerProvider) is! VaultOpen) return;
+    _onHidden();
+  }
+
   void _restart() => _syncTimer(ref.read(vaultControllerProvider));
 
   /// Bilgisayarda donanım klavyesinden her tuş kullanım sayılır; tuş
@@ -248,7 +266,12 @@ class _AutoLockScopeState extends ConsumerState<AutoLockScope>
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(vaultControllerProvider, (_, status) => _syncTimer(status));
+    ref.listen(vaultControllerProvider, (previous, status) {
+      _syncTimer(status);
+      if (previous is! VaultOpen && status is VaultOpen) {
+        unawaited(_scheduleIfHidden());
+      }
+    });
     // Bekleme süresi arka plana geçerken hazır olsun: ayarlar kasa açılır
     // açılmaz yüklenir.
     ref.listen(settingsControllerProvider, (_, _) {});

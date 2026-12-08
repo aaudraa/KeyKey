@@ -692,6 +692,11 @@ abstract class DesktopApi {
   /// Microsoft Store (MSIX) paketinden mi çalışıyor.
   bool isPackaged();
 
+  /// KeyKey'in penceresi ekranda mı (gizli ya da simge durumunda değil).
+  /// Kasa pencere gizliyken açılırsa (Zen eklentisinden Hello) kilit süresi
+  /// buna göre kurulur.
+  bool isWindowShown();
+
   /// Kurucuyu sessiz başlatır ve uygulamayı kapatır.
   void launchInstallerAndExit(String path);
 
