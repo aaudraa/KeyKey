@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:keykey/core/platform/desktop_settings.dart';
 import 'package:keykey/core/platform/platform_api.g.dart';
@@ -65,6 +66,17 @@ final class FakeDesktopApi implements DesktopApi {
 
   @override
   Future<bool> isWindowShown() async => windowShown;
+
+  /// DPAPI'nin sahtesi: baytları ters çevirir; [failProtect] ise `null`.
+  bool failProtect = false;
+
+  @override
+  Future<Uint8List?> protectForUser(Uint8List data) async =>
+      failProtect ? null : Uint8List.fromList(data.reversed.toList());
+
+  @override
+  Future<Uint8List?> unprotectForUser(Uint8List data) async =>
+      Uint8List.fromList(data.reversed.toList());
 
   @override
   Future<void> launchInstallerAndExit(String path) async =>

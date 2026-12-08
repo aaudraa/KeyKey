@@ -42,6 +42,10 @@ class DesktopApiImpl : public DesktopApi {
   ErrorOr<bool> IsRunAtStartup() override;
   ErrorOr<bool> IsPackaged() override;
   ErrorOr<bool> IsWindowShown() override;
+  ErrorOr<std::optional<std::vector<uint8_t>>> ProtectForUser(
+      const std::vector<uint8_t>& data) override;
+  ErrorOr<std::optional<std::vector<uint8_t>>> UnprotectForUser(
+      const std::vector<uint8_t>& data) override;
   ErrorOr<int64_t> IdleMilliseconds() override;
   std::optional<FlutterError> LaunchInstallerAndExit(
       const std::string& path) override;

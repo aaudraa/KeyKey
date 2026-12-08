@@ -75,13 +75,14 @@ Password manager and 2FA with no account. Optional end-to-end encrypted sync wit
 
 ## What's new in this version (up to 1500 characters)
 
-Partner Center → Store listings → English → "What's new in this version". Updated with every submission; for 1.21.1 (the Store's last version was 1.17.0):
+Partner Center → Store listings → English → "What's new in this version". Updated with every submission; for 1.22.0 (last submitted to the Store: 1.21.1):
 
 ```text
 • Fill in any app: click a sign-in field and press Ctrl+Shift+L. KeyKey suggests your entries for that site or app; Enter types the username and password, Alt+K the 2FA code.
 • Notification area: closing the window sends KeyKey next to the clock, and the shortcut keeps working.
+• New lock option "When the computer locks": the vault stays open while your Windows session is unlocked, and the shortcut fills without asking. Win+L, the screen turning off and sleep lock it.
+• Windows Hello no longer hides behind KeyKey's small window; it always comes to the front.
 • Auto-lock: KeyKey locks quietly when hidden or after the time you choose; Windows Hello is asked only when you want to use KeyKey. The (i) in Settings → Lock explains the options.
-• Bug fixes and improvements.
 ```
 
 ## Copyright

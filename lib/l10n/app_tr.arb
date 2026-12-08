@@ -1052,6 +1052,8 @@
   },
   "zenExtensionNotConnected": "Bağlı değil · kurmak için dokun",
   "zenExtensionHelp": "Zen'de bir giriş kutusuna tıklayınca KeyKey o sitenin kayıtlarını kutunun altında önerir; birine tıklayınca kutular dolar. Liste yalnızca adresi eşleşen kayıtları gösterir, parola yalnızca tıkladığın kayıt için ve yalnızca o sayfaya gider.\n\nKurmak için bu satıra dokun: KeyKey'in GitHub'daki son yayını açılır. Oradaki keykey-zen-….xpi dosyasına Zen'de tıkla ve \"Ekle\"ye bas. KeyKey açıkken eklenti kendiliğinden bağlanır.",
+  "lockedSuggestions": "Kilitliyken siteleri göster",
+  "lockedSuggestionsHelp": "Açıkken KeyKey kilitliyken de Zen'deki listede o sitedeki kayıtlarının adını ve kullanıcı adını gösterir. Birine tıklayınca Windows Hello sorulur ve o kayıt doldurulur; parolalar kasada kalır, kasa açılmadan hiçbir yere gitmez.\n\nBunun için kayıtlarının site adresi, adı ve kullanıcı adı ayrı bir dosyada, Windows'un senin hesabına bağlı şifrelemesiyle saklanır. Diskin çalınırsa ya da bilgisayardaki başka bir Windows kullanıcısı bakarsa Windows parolan olmadan açılamaz. Ama senin hesabında çalışan bir program, örneğin yanlışlıkla kurduğun zararlı bir yazılım, KeyKey kilitliyken de bu listeyi okuyabilir: hangi sitelere hangi kullanıcı adıyla üye olduğunu öğrenir, parolalarını göremez.\n\nKapatırsan liste hemen silinir ve kilitliyken listede yalnızca \"KeyKey kilitli\" satırı çıkar.",
   "desktopSlowTypingHelp": "Harfler arasında kısa bekler. Harf kaçıran programlar için.",
   "desktopQuickFillNote": "Kısayol başka bir programın kendi kısayoluyla çakışırsa KeyKey'inki öncelik alır; böyle olursa kısayolu değiştir.",
   "hotkeyRecordTitle": "Kısayolu değiştir",

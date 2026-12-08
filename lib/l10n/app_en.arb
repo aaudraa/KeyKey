@@ -3874,6 +3874,8 @@
   },
   "zenExtensionNotConnected": "Not connected · tap to install",
   "zenExtensionHelp": "Click a sign-in field in Zen and KeyKey suggests that site's items right below it; click one to fill. The list only shows items whose website matches, and the password goes only to the page you clicked, only for the item you picked.\n\nTo install, tap this row: KeyKey's latest GitHub release opens. Click the keykey-zen-….xpi file there in Zen and choose \"Add\". The extension connects by itself while KeyKey is open.",
+  "lockedSuggestions": "Show sites while locked",
+  "lockedSuggestionsHelp": "When on, KeyKey shows the names and usernames of your records for that site in Zen's list even while locked. Click one and Windows Hello is asked, then that record is filled; passwords stay in the vault and go nowhere until it's unlocked.\n\nTo do this, your records' site addresses, names and usernames are kept in a separate file, encrypted with Windows' encryption tied to your account. If your disk is stolen or another Windows user on this computer looks, it can't be opened without your Windows password. But a program running in your account, such as malware you installed by mistake, can read this list even while KeyKey is locked: it learns which sites you use and with which usernames, not your passwords.\n\nIf you turn it off, the list is deleted right away and only the \"KeyKey is locked\" row appears while locked.",
   "desktopSlowTypingHelp": "Waits briefly between letters. For programs that drop letters.",
   "desktopQuickFillNote": "If the shortcut clashes with another program's own shortcut, KeyKey's wins; change it if that happens.",
   "hotkeyRecordTitle": "Change shortcut",

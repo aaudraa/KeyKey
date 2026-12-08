@@ -27,6 +27,7 @@ import 'package:keykey/core/vault/vault_service.dart';
 import 'package:keykey/features/authenticator/application/otps_controller.dart';
 import 'package:keykey/features/authenticator/data/import/platform_aes_gcm.dart';
 import 'package:keykey/features/authenticator/data/otp_repository.dart';
+import 'package:keykey/features/autofill/data/locked_site_index.dart';
 import 'package:keykey/features/autofill/data/quick_fill_choices.dart';
 import 'package:keykey/features/backup/application/auto_backup_controller.dart';
 import 'package:keykey/features/backup/application/backup_service.dart';
@@ -162,6 +163,9 @@ Future<List<Override>> bootstrap() async {
       ),
       quickFillChoicesProvider.overrideWithValue(
         QuickFillChoices(store, sodium),
+      ),
+      lockedSiteIndexFileProvider.overrideWithValue(
+        File('${directory.path}/kilitli_oneriler.bin'),
       ),
     ],
     windowFrameProvider.overrideWithValue(platform.windowFrame),

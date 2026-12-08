@@ -53,6 +53,8 @@ Değişiklik (proje sahibi, 2026-12-08; 1.21.1): süre seçenekleri artık bilgi
 
 Değişiklik (proje sahibi, 2026-12-08; 1.21.3): "kilitliyken bile o sitedeki üyeliğim direkt çıksın, başka parolalar için şifre sorsun". Kilitliyken kayıt göstermek ve doldurmak yapılmadı: kasa kilitliyken adlar da şifreli, bunun için site ve kullanıcı adlarının diskte şifresiz durması gerekirdi (bilgisayara erişen herkes hangi sitelerde hangi adla üye olunduğunu okurdu) ve kilitliyken doldurmak kilidi anlamsız kılardı. Onun yerine kilit tek dokunuşa indi: "açmak için tıkla" yalnızca Hello'yu sorar, KeyKey'in penceresi açılmaz, liste yerinde yenilenir. Aynı gün bulunan hatalar: kısayol penceresi her zaman üstte olduğu için Hello onun arkasında kalıyordu (Hello da artık her zaman üstte); ana parolayla açılınca arkadaki Hello açık kalıyordu (eklenti yolunda pencere Hello'yu artık yeniden sormuyor).
 
+Değişiklik (proje sahibi, 2026-12-08; 1.22.0): bedelleri anlatıldıktan sonra proje sahibi ikisini de seçti. (1) Otomatik kilit'te "Bilgisayar kilitlenince": Windows oturumu açıkken kasa açık kalır, öneriler hiç sormadan çıkar. (2) "Kilitliyken siteleri göster" (varsayılan açık): kayıtların site, ad ve kullanıcı adları Windows'un kullanıcıya bağlı şifrelemesiyle (DPAPI) ayrıca saklanır; kilitliyken liste bunlardan eşleşenleri gösterir, seçilince Hello sorulur ve kayıt kasadan doldurulur. Bedeli: aynı Windows kullanıcısının programları bu listeyi okuyabilir ([güvenlik tasarımı](guvenlik-tasarimi.md#kilitliyken-öneriler-1220)).
+
 ## Kullanıcının gördüğü
 
 ### Öneri listesiyle (asıl yol)

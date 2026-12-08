@@ -8,10 +8,13 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/widgets.dart' show basicLocaleListResolution;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:keykey/core/platform/browser_link.dart';
+import 'package:keykey/core/platform/desktop_bridge.dart';
+import 'package:keykey/core/platform/desktop_settings.dart';
 import 'package:keykey/core/platform/platform_api.g.dart';
 import 'package:keykey/core/vault/biometric_bridge.dart';
 import 'package:keykey/features/autofill/application/autofill_matches.dart';
 import 'package:keykey/features/autofill/application/quick_fill_controller.dart';
+import 'package:keykey/features/autofill/data/locked_site_index.dart';
 import 'package:keykey/features/autofill/domain/browser_frame.dart';
 import 'package:keykey/features/autofill/domain/login_matcher.dart';
 import 'package:keykey/features/autofill/domain/public_suffix_list.dart';
@@ -118,16 +121,71 @@ final class BrowserBridge extends Notifier<BrowserBridgeState> {
         if ((previous is VaultOpen) == open) return;
         if (!open) _tokens.clear();
         _broadcast({'type': 'vault', 'state': open ? 'open' : 'locked'});
-      });
+      })
+      // Kilitliyken öneriler: kayıtlar her yüklenişte ve değişince yazılır.
+      ..listen(loginsControllerProvider, (_, next) {
+        if (next is LoginsLoaded) _scheduleIndexWrite();
+      })
+      ..listen(
+        desktopSettingsProvider.select((s) => s.value?.lockedSuggestions),
+        (_, on) {
+          if (on == false) {
+            _writeChain = _writeChain.then((_) => _deleteIndex());
+          } else if (on == true) {
+            _scheduleIndexWrite();
+          }
+        },
+      );
     unawaited(
       link.api.start().then((ok) {
-        if (ref.mounted) state = state.copyWith(available: ok);
+        if (!ref.mounted) return;
+        state = state.copyWith(available: ok);
+        if (ok) _scheduleIndexWrite();
       }, onError: (Object _) {}),
     );
     return const BrowserBridgeState();
   }
 
   BrowserLink? get _link => ref.read(browserLinkProvider);
+
+  /// Kilitliyken öneri listesi: köprü çalışıyorsa (Store paketinde
+  /// çalışmaz) ve ayar açıksa.
+  LockedSiteIndex? get _lockedIndex {
+    if (!state.available) return null;
+    final settings = ref.read(desktopSettingsProvider).value;
+    if (settings == null || !settings.lockedSuggestions) return null;
+    final file = ref.read(lockedSiteIndexFileProvider);
+    final api = ref.read(desktopBridgeProvider)?.api;
+    if (file == null || api == null) return null;
+    return LockedSiteIndex(file, api);
+  }
+
+  /// Yazmalar sırayla: eski bir liste yenisinin üstüne yazılmasın.
+  Future<void> _writeChain = Future.value();
+
+  void _scheduleIndexWrite() {
+    _writeChain = _writeChain.then((_) => _writeIndex());
+  }
+
+  Future<void> _writeIndex() async {
+    try {
+      final index = _lockedIndex;
+      if (index == null || !ref.mounted) return;
+      final vault = ref.read(vaultControllerProvider);
+      final logins = ref.read(loginsControllerProvider);
+      if (vault is! VaultOpen || logins is! LoginsLoaded) return;
+      await index.write(vault.session.header.vaultId, logins.items);
+    } on Exception {
+      // Liste yazılamazsa kilitliyken yalnızca "kilitli" satırı çıkar.
+    }
+  }
+
+  Future<void> _deleteIndex() async {
+    final file = ref.read(lockedSiteIndexFileProvider);
+    final api = ref.read(desktopBridgeProvider)?.api;
+    if (file == null || api == null) return;
+    await LockedSiteIndex(file, api).delete();
+  }
 
   void _onConnection((int, bool) event) {
     final (connection, open) = event;
@@ -198,11 +256,38 @@ final class BrowserBridge extends Notifier<BrowserBridgeState> {
     }
     final vault = ref.read(vaultControllerProvider);
     if (vault is! VaultOpen) {
-      _send(connection, {'id': id, 'type': 'suggestions', 'state': 'locked'});
+      // Kilitliyken: izin verildiyse site listesinden eşleşenler (ad ve
+      // kullanıcı adı); seçilince kasa Hello ile açılıp doldurulur.
+      final indexed = vault is VaultLocked
+          ? await _lockedMatches(vault.header.vaultId, origin)
+          : null;
+      if (!ref.mounted) return;
+      _send(connection, {
+        'id': id,
+        'type': 'suggestions',
+        'state': 'locked',
+        if (indexed != null && indexed.isNotEmpty)
+          'items': _issue(connection, origin, indexed),
+      });
       return;
     }
     final matches = await _matches(origin);
     if (matches == null || !ref.mounted) return;
+    _send(connection, {
+      'id': id,
+      'type': 'suggestions',
+      'state': 'open',
+      'items': _issue(connection, origin, matches),
+    });
+  }
+
+  /// [matches] için geçici anahtarlar: liste yalnızca anahtarı, adı ve
+  /// kullanıcı adını görür.
+  List<Map<String, Object?>> _issue(
+    int connection,
+    WebOrigin origin,
+    List<LoginItem> matches,
+  ) {
     final clock = ref.read(lockClockProvider);
     final now = clock.read();
     _tokens.removeWhere((_, t) => clock.hasPassed(t.issued, tokenLifetime));
@@ -219,12 +304,7 @@ final class BrowserBridge extends Notifier<BrowserBridgeState> {
         'username': item.content.username,
       });
     }
-    _send(connection, {
-      'id': id,
-      'type': 'suggestions',
-      'state': 'open',
-      'items': items,
-    });
+    return items;
   }
 
   /// Listeden tıklanan kayıt: anahtar, köken ve eşleşme yeniden denetlenir.
@@ -239,17 +319,34 @@ final class BrowserBridge extends Notifier<BrowserBridgeState> {
         ref.read(lockClockProvider).hasPassed(entry.issued, tokenLifetime)) {
       return;
     }
+    // Tıklama Zen'de olduysa Zen öndedir; değilse istek kullanıcıdan
+    // gelmemiştir (güvenlik bölümü, "Kimler bağlanabilir"). Kilitliyken
+    // Hello'dan önce bakılır: Hello kapanınca odak Zen'e dönmeyebilir.
+    final link = _link;
+    if (link == null || !await link.api.isForeground(connection)) return;
+    if (!ref.mounted) return;
+    if (ref.read(vaultControllerProvider) is VaultLocked) {
+      // Kilitliyken site listesinden seçildi: önce Hello; yoksa ya da
+      // geçilmezse seçim penceresi ana parolayı bekler.
+      final unlocked = await _unlockInPlace();
+      if (!ref.mounted) return;
+      if (unlocked != true) {
+        ref
+            .read(quickFillControllerProvider.notifier)
+            .openForFrame(
+              frame,
+              fieldFromMessage(json['field']),
+              biometricTried: unlocked == false,
+            );
+        return;
+      }
+    }
     final matches = await _matches(frame.origin);
     if (!ref.mounted) return;
     final item = matches
         ?.where((m) => listEquals(m.id, entry.itemId))
         .firstOrNull;
     if (item == null) return;
-    // Tıklama Zen'de olduysa Zen öndedir; değilse istek kullanıcıdan
-    // gelmemiştir (güvenlik bölümü, "Kimler bağlanabilir").
-    final link = _link;
-    if (link == null || !await link.api.isForeground(connection)) return;
-    if (!ref.mounted) return;
     final content = item.content;
     final result = await fill(frame, content, [
       if (content.username.isNotEmpty) QuickFillStep.username,
@@ -370,6 +467,27 @@ final class BrowserBridge extends Notifier<BrowserBridgeState> {
   Future<List<LoginItem>?> _matches(WebOrigin origin) async {
     final items = await _loadedLogins();
     if (items == null || !ref.mounted) return null;
+    return await _rank(items, origin);
+  }
+
+  /// Kilitliyken site listesinden [origin] ile eşleşenler; liste kapalıysa,
+  /// yoksa ya da başka kasanınsa `null`.
+  Future<List<LoginItem>?> _lockedMatches(
+    Uint8List vaultId,
+    WebOrigin origin,
+  ) async {
+    final index = _lockedIndex;
+    if (index == null) return null;
+    final items = await index.read(vaultId);
+    if (items == null || !ref.mounted) return null;
+    return await _rank(items, origin);
+  }
+
+  /// [origin] ile eşleşenler; önce tam alan adı, sonra aynı site.
+  Future<List<LoginItem>?> _rank(
+    Iterable<LoginItem> items,
+    WebOrigin origin,
+  ) async {
     final PublicSuffixList suffixes;
     try {
       suffixes = await ref.read(publicSuffixListProvider.future);

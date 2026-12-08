@@ -3047,6 +3047,50 @@ class DesktopApi {
     return pigeonVar_replyValue! as bool;
   }
 
+  /// Windows'un kullanıcıya bağlı şifrelemesi (DPAPI): kilitliyken Zen'e
+  /// önerilecek site listesi. Yalnızca bu Windows kullanıcısı açabilir;
+  /// bu kullanıcının programları sormadan açabilir. Hata: `null`.
+  Future<Uint8List?> protectForUser(Uint8List data) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.keykey.DesktopApi.protectForUser$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[data],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+    return pigeonVar_replyValue as Uint8List?;
+  }
+
+  /// [protectForUser]'ın tersi; başka kullanıcının ya da bozuk veri: `null`.
+  Future<Uint8List?> unprotectForUser(Uint8List data) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.keykey.DesktopApi.unprotectForUser$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[data],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+    return pigeonVar_replyValue as Uint8List?;
+  }
+
   /// Kurucuyu sessiz başlatır ve uygulamayı kapatır.
   Future<void> launchInstallerAndExit(String path) async {
     final pigeonVar_channelName =

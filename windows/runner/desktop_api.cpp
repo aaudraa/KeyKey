@@ -1,6 +1,7 @@
 #include "desktop_api.h"
 
 #include <appmodel.h>
+#include <dpapi.h>
 
 #include <algorithm>
 #include <any>
@@ -409,6 +410,45 @@ ErrorOr<bool> DesktopApiImpl::IsPackaged() { return Packaged(); }
 
 ErrorOr<bool> DesktopApiImpl::IsWindowShown() {
   return ::IsWindowVisible(window_) && !::IsIconic(window_);
+}
+
+namespace {
+
+// Site listesine özgü ek anahtar: başka bir programın DPAPI verisiyle
+// karışmaz.
+constexpr char kSiteIndexEntropy[] = "KeyKey kilitli oneriler v1";
+
+std::optional<std::vector<uint8_t>> RunDpapi(const std::vector<uint8_t>& data,
+                                             bool protect) {
+  DATA_BLOB input{static_cast<DWORD>(data.size()),
+                  const_cast<BYTE*>(data.data())};
+  DATA_BLOB entropy{static_cast<DWORD>(sizeof(kSiteIndexEntropy) - 1),
+                    reinterpret_cast<BYTE*>(
+                        const_cast<char*>(kSiteIndexEntropy))};
+  DATA_BLOB output{};
+  const BOOL ok =
+      protect ? ::CryptProtectData(&input, L"KeyKey", &entropy, nullptr,
+                                   nullptr, CRYPTPROTECT_UI_FORBIDDEN, &output)
+              : ::CryptUnprotectData(&input, nullptr, &entropy, nullptr,
+                                     nullptr, CRYPTPROTECT_UI_FORBIDDEN,
+                                     &output);
+  if (!ok) return std::nullopt;
+  std::vector<uint8_t> result(output.pbData, output.pbData + output.cbData);
+  ::SecureZeroMemory(output.pbData, output.cbData);
+  ::LocalFree(output.pbData);
+  return result;
+}
+
+}  // namespace
+
+ErrorOr<std::optional<std::vector<uint8_t>>> DesktopApiImpl::ProtectForUser(
+    const std::vector<uint8_t>& data) {
+  return RunDpapi(data, true);
+}
+
+ErrorOr<std::optional<std::vector<uint8_t>>> DesktopApiImpl::UnprotectForUser(
+    const std::vector<uint8_t>& data) {
+  return RunDpapi(data, false);
 }
 
 ErrorOr<int64_t> DesktopApiImpl::IdleMilliseconds() {

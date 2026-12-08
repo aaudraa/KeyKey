@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keykey/core/platform/browser_link.dart';
 import 'package:keykey/core/platform/desktop_bridge.dart';
+import 'package:keykey/core/platform/desktop_settings.dart';
 import 'package:keykey/core/platform/platform_api.g.dart';
 import 'package:keykey/core/storage/vault_database.dart';
 import 'package:keykey/core/storage/vault_store.dart';
@@ -15,6 +16,7 @@ import 'package:keykey/core/vault/biometric_bridge.dart';
 import 'package:keykey/features/autofill/application/autofill_matches.dart';
 import 'package:keykey/features/autofill/application/browser_bridge.dart';
 import 'package:keykey/features/autofill/application/quick_fill_controller.dart';
+import 'package:keykey/features/autofill/data/locked_site_index.dart';
 import 'package:keykey/features/autofill/data/quick_fill_choices.dart';
 import 'package:keykey/features/autofill/domain/public_suffix_list.dart';
 import 'package:keykey/features/lock/application/lock_clock.dart';
@@ -53,6 +55,7 @@ void main() {
   late FakeDesktopApi desktop;
   late FakeLockClock clock;
   late ProviderContainer container;
+  late File indexFile;
 
   setUpAll(() async {
     sodium = await SodiumSumoInit.init();
@@ -65,6 +68,19 @@ void main() {
     link = BrowserLink(api, listen: false);
     desktop = FakeDesktopApi();
     clock = FakeLockClock();
+    final temp = Directory.systemTemp.createTempSync('kilitli');
+    addTearDown(() async {
+      // Liste yazımı testten uzun sürebilir: bitmesi beklenir.
+      for (var i = 0; i < 50; i++) {
+        try {
+          temp.deleteSync(recursive: true);
+          return;
+        } on FileSystemException {
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+        }
+      }
+    });
+    indexFile = File('${temp.path}/kilitli_oneriler.bin');
     final database = VaultDatabase(NativeDatabase.memory());
     addTearDown(database.close);
     container = ProviderContainer(
@@ -91,6 +107,7 @@ void main() {
           QuickFillChoices(VaultStore(database), sodium),
         ),
         lockClockProvider.overrideWithValue(clock),
+        lockedSiteIndexFileProvider.overrideWithValue(indexFile),
       ],
     );
     addTearDown(container.dispose);
@@ -103,10 +120,23 @@ void main() {
     api.sent.clear();
   });
 
+  /// Liste dosyası gerçek diskte yazılır; olay kuyruğu onu beklemez.
+  Future<void> indexWritten({bool exists = true}) async {
+    for (var i = 0; i < 100 && indexFile.existsSync() != exists; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+    expect(indexFile.existsSync(), exists);
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+  }
+
   Future<Map<String, Object?>> ask(Map<String, Object?> message) async {
     api.sent.clear();
     link.onMessage(1, jsonEncode({'v': 1, ...message}));
     await pumpEventQueue();
+    // Kilitliyken yanıt site listesini diskten okur: olay kuyruğu bekler.
+    for (var i = 0; i < 200 && api.sent.isEmpty; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
     return api.sent.last.$2;
   }
 
@@ -147,12 +177,129 @@ void main() {
     expect(reply['items'], isEmpty);
   });
 
-  test('kasa kilitliyken yalnızca "locked", kayıt adı yok', () async {
+  test('site listesi kapalıyken kilitliyken yalnızca "locked", kayıt adı '
+      'yok', () async {
+    await container
+        .read(desktopSettingsProvider.notifier)
+        .change((s) => s.copyWith(lockedSuggestions: false));
+    await indexWritten(exists: false);
     container.read(vaultControllerProvider.notifier).lock();
     await pumpEventQueue();
     final reply = await ask(suggest('https://github.com'));
     expect(reply, {'v': 1, 'id': 7, 'type': 'suggestions', 'state': 'locked'});
   });
+
+  // Proje sahibi (2026-12-08): kilitliyken de o sitedeki üyelik
+  // görünsün; parola için kasa açılsın.
+  test('kilitliyken site listesinden eşleşenler gelir, parola yok', () async {
+    await indexWritten();
+    container.read(vaultControllerProvider.notifier).lock();
+    await pumpEventQueue();
+    final reply = await ask(suggest('https://github.com'));
+    expect(reply['state'], 'locked');
+    final items = (reply['items']! as List).cast<Map<String, Object?>>();
+    expect(items.map((i) => i['name']), ['GitHub', 'GitHub iş']);
+    expect(jsonEncode(reply), isNot(contains('parola')));
+  });
+
+  test(
+    "kilitliyken listeden seçilen kayıt Hello'dan sonra doldurulur",
+    () async {
+      await indexWritten();
+      container.read(vaultControllerProvider.notifier).lock();
+      await pumpEventQueue();
+      service
+        ..biometricSupportValue = BiometricSupport.available
+        ..biometricEnabled = true
+        ..nextBiometric = const BiometricSuccess(null);
+      final reply = await ask(suggest('https://github.com'));
+      final token =
+          ((reply['items']! as List).first as Map<String, Object?>)['token'];
+      api.sent.clear();
+      link.onMessage(
+        1,
+        jsonEncode({
+          'v': 1,
+          'id': 8,
+          'type': 'fill',
+          'token': token,
+          'origin': 'https://github.com',
+          'tabId': 3,
+          'frameId': 0,
+        }),
+      );
+      await pumpEventQueue(times: 200);
+      expect(service.biometricPrompts, 1);
+      final fillNow = api.sent
+          .map((m) => m.$2)
+          .firstWhere((m) => m['type'] == 'fillNow');
+      expect(fillNow['username'], 'furkan');
+      expect(fillNow['password'], 'parola-GitHub');
+      expect(desktop.calls, isNot(contains('enterQuickFill')));
+    },
+  );
+
+  test(
+    'kilitliyken listeden seçilen kayıt: Hello yoksa pencere açılır',
+    () async {
+      await indexWritten();
+      container.read(vaultControllerProvider.notifier).lock();
+      await pumpEventQueue();
+      final reply = await ask(suggest('https://github.com'));
+      final token =
+          ((reply['items']! as List).first as Map<String, Object?>)['token'];
+      api.sent.clear();
+      link.onMessage(
+        1,
+        jsonEncode({
+          'v': 1,
+          'id': 8,
+          'type': 'fill',
+          'token': token,
+          'origin': 'https://github.com',
+          'tabId': 3,
+          'frameId': 0,
+        }),
+      );
+      await pumpEventQueue(times: 200);
+      expect(
+        container.read(quickFillControllerProvider),
+        isA<QuickFillActive>(),
+      );
+      expect(api.sent.map((m) => m.$2['type']), isNot(contains('fillNow')));
+    },
+  );
+
+  test(
+    'Zen önde değilse kilitliyken listeden gelen istek Hello sormaz',
+    () async {
+      await indexWritten();
+      container.read(vaultControllerProvider.notifier).lock();
+      await pumpEventQueue();
+      service
+        ..biometricSupportValue = BiometricSupport.available
+        ..biometricEnabled = true
+        ..nextBiometric = const BiometricSuccess(null);
+      final reply = await ask(suggest('https://github.com'));
+      final token =
+          ((reply['items']! as List).first as Map<String, Object?>)['token'];
+      api.foreground = false;
+      link.onMessage(
+        1,
+        jsonEncode({
+          'v': 1,
+          'type': 'fill',
+          'token': token,
+          'origin': 'https://github.com',
+          'tabId': 3,
+          'frameId': 0,
+        }),
+      );
+      await pumpEventQueue(times: 200);
+      expect(service.biometricPrompts, 0);
+      expect(container.read(vaultControllerProvider), isA<VaultLocked>());
+    },
+  );
 
   test('desteklenmeyen köken: liste beklemeden kapanır', () async {
     final reply = await ask(suggest('https://example.com.'));

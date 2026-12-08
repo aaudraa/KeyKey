@@ -29,6 +29,22 @@ test('eşleşme yoksa tek satır: "KeyKey ile doldur"', () => {
 
 test('kilitliyken tek satır, kayıt adı yok', () => {
   assert.deepEqual(rowsFor({ state: 'locked' }), [{ kind: 'choose', label: 'locked' }]);
+  assert.deepEqual(rowsFor({ state: 'locked', items: [] }), [
+    { kind: 'choose', label: 'locked' },
+  ]);
+});
+
+test('kilitliyken site listesinden kayıtlar, ayraç ve "kilitli" satırı', () => {
+  const rows = rowsFor({
+    state: 'locked',
+    items: [{ token: 'a', name: 'GitHub', username: 'furkan' }],
+  });
+  assert.deepEqual(
+    rows.map((r) => r.kind),
+    ['item', 'separator', 'choose'],
+  );
+  assert.equal(rows[0].token, 'a');
+  assert.equal(rows[2].label, 'locked');
 });
 
 test('şifresiz sayfada ya da KeyKey kapalıyken liste yok', () => {

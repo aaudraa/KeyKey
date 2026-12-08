@@ -105,6 +105,7 @@ final class DesktopSettings {
     this.lastUpdateCheck,
     this.skippedVersion,
     this.lock = DesktopLock.onHide,
+    this.lockedSuggestions = true,
   });
 
   /// Bozuk ya da eksik alan varsayılanını alır; dosya gizli değildir,
@@ -140,6 +141,10 @@ final class DesktopSettings {
       lastUpdateCheck: checked is String ? DateTime.tryParse(checked) : null,
       skippedVersion: skipped is String ? skipped : null,
       lock: lock ?? d.lock,
+      lockedSuggestions: flag(
+        'lockedSuggestions',
+        fallback: d.lockedSuggestions,
+      ),
     );
   }
 
@@ -159,6 +164,11 @@ final class DesktopSettings {
   /// 16); şifreleme bundan etkilenmez.
   final DesktopLock lock;
 
+  /// Kasa kilitliyken de Zen'e önerilecek site listesi (site, ad, kullanıcı
+  /// adı; parola yok) Windows'un kullanıcıya bağlı şifrelemesiyle
+  /// saklanır (`LockedSiteIndex`). Kapatılınca liste silinir.
+  final bool lockedSuggestions;
+
   DesktopSettings copyWith({
     Hotkey? hotkey,
     bool? quickFill,
@@ -169,6 +179,7 @@ final class DesktopSettings {
     DateTime? lastUpdateCheck,
     String? skippedVersion,
     DesktopLock? lock,
+    bool? lockedSuggestions,
   }) => DesktopSettings(
     hotkey: hotkey ?? this.hotkey,
     quickFill: quickFill ?? this.quickFill,
@@ -179,6 +190,7 @@ final class DesktopSettings {
     lastUpdateCheck: lastUpdateCheck ?? this.lastUpdateCheck,
     skippedVersion: skippedVersion ?? this.skippedVersion,
     lock: lock ?? this.lock,
+    lockedSuggestions: lockedSuggestions ?? this.lockedSuggestions,
   );
 
   Map<String, Object?> toJson() => {
@@ -191,6 +203,7 @@ final class DesktopSettings {
     'lastUpdateCheck': lastUpdateCheck?.toUtc().toIso8601String(),
     'skippedVersion': skippedVersion,
     'lock': lock.name,
+    'lockedSuggestions': lockedSuggestions,
   };
 }
 
