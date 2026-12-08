@@ -17,6 +17,8 @@
 #include <winrt/Windows.Security.Cryptography.h>
 #include <winrt/Windows.Storage.Streams.h>
 
+#include "window_messages.h"
+
 namespace keykey {
 
 namespace {
@@ -28,7 +30,7 @@ using winrt::Windows::Security::Credentials::KeyCredentialStatus;
 using winrt::Windows::Security::Cryptography::CryptographicBuffer;
 
 // Sonucu Flutter'ın iş parçacığına taşıyan pencere iletisi.
-constexpr UINT kBiometricDoneMessage = WM_APP + 0x4B4;
+constexpr UINT kBiometricDoneMessage = window_message::kBiometricDone;
 
 // Hello anahtarının adı. deleteKey kasa kimliğini bilmediği için ad sabit;
 // kasa kimliği imzalanan veriye girer (bkz. Challenge).

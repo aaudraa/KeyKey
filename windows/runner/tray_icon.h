@@ -6,6 +6,8 @@
 #include <optional>
 #include <string>
 
+#include "window_messages.h"
+
 namespace keykey {
 
 // Bildirim alanındaki KeyKey simgesi: sağ tık menüsü "Aç", "Kilitle",
@@ -29,7 +31,7 @@ class TrayIcon {
                                                   LPARAM lparam);
 
  private:
-  static constexpr UINT kCallbackMessage = WM_APP + 0x4B7;
+  static constexpr UINT kCallbackMessage = window_message::kTrayCallback;
   static constexpr UINT kIconId = 1;
 
   void Add();

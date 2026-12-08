@@ -16,6 +16,7 @@
 #include "platform_api.g.h"
 #include "tray_icon.h"
 #include "window_geometry.h"
+#include "window_messages.h"
 
 namespace keykey {
 
@@ -49,13 +50,13 @@ class DesktopApiImpl : public DesktopApi {
   std::optional<LRESULT> OnMessage(UINT message, WPARAM wparam, LPARAM lparam);
 
   // İkinci açılış (main.cpp) bu iletiyle var olan pencereyi "Aç"ar.
-  static constexpr UINT kShowRequestMessage = WM_APP + 0x4B;
+  static constexpr UINT kShowRequestMessage = window_message::kShowRequest;
 
  private:
   static constexpr int kHotkeyId = 0x4B4B;
   // İşçi iş parçacığından ana iş parçacığına: odak değiştirilsin, iş bitti.
-  static constexpr UINT kFocusTargetMessage = WM_APP + 0x4B5;
-  static constexpr UINT kTypeDoneMessage = WM_APP + 0x4B6;
+  static constexpr UINT kFocusTargetMessage = window_message::kFocusTarget;
+  static constexpr UINT kTypeDoneMessage = window_message::kTypeDone;
 
   // Yazılacak bir parça: metin ya da Tab.
   struct Piece {

@@ -71,6 +71,7 @@ void main() {
   final reports = StreamController<Map<String, String>>.broadcast();
   Process? webExt;
   String? previous;
+  String? previousManifest;
 
   setUpAll(() async {
     if (zen == null) return;
@@ -80,6 +81,12 @@ void main() {
         .firstMatch('${query.stdout}')
         ?.group(1)
         ?.trim();
+    // Test kopyası köprü kaydını (JSON) kendi derlemesine yönlendirir; kurulu
+    // KeyKey'in kaydı test bitince aynen geri yazılır.
+    final manifest = previous == null ? null : File(previous!);
+    if (manifest != null && manifest.existsSync()) {
+      previousManifest = manifest.readAsStringSync();
+    }
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0)
       ..listen((request) {
         if (request.uri.path == '/report') {
@@ -108,6 +115,9 @@ void main() {
       await Process.run('reg', ['delete', _key, '/f']);
     } else {
       await Process.run('reg', ['add', _key, '/ve', '/d', previous!, '/f']);
+      if (previousManifest != null) {
+        File(previous!).writeAsStringSync(previousManifest!);
+      }
     }
   }
 
@@ -161,6 +171,25 @@ void main() {
           .map((m) => jsonDecode(m.$2) as Map<String, Object?>)
           .firstWhere((m) => m['type'] == 'hello');
       await tester.runAsync(() async {
+        // Kurulu KeyKey açıkken boru adı onda: test kopyası boruyu açamaz,
+        // köprü kurulu KeyKey'e bağlanıp reddedilir ve test boşuna bekler.
+        final others = await Process.run('powershell', [
+          '-NoProfile',
+          '-Command',
+          [
+            '(Get-Process keykey -ErrorAction SilentlyContinue |',
+            'Where-Object { \$_.Id -ne $pid }).Count',
+          ].join(' '),
+        ]);
+        expect(
+          '${others.stdout}'.trim(),
+          anyOf('', '0'),
+          reason: 'Başka bir KeyKey açık: bildirim alanından Çık ile kapat.',
+        );
+        // Gerçek uygulama gibi bildirim alanı simgesi açık: simgenin
+        // iletileri köprünün iletileriyle çakışmamalı (1.21.1'e kadar aynı
+        // numaradaydılar ve simge köprünün olaylarını yutuyordu).
+        await DesktopApi().setTrayTexts('Aç', 'Kilitle', 'Çık');
         // Boru sunucusu ve köprü kaydı.
         for (var i = 0; i < 50; i++) {
           if (container.read(browserBridgeProvider).available) break;

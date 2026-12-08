@@ -16,6 +16,7 @@
 #include <vector>
 
 #include "platform_api.g.h"
+#include "window_messages.h"
 
 namespace keykey {
 
@@ -38,7 +39,7 @@ class BrowserPipeServer : public BrowserApi {
   std::optional<LRESULT> OnMessage(UINT message, WPARAM wparam, LPARAM lparam);
 
  private:
-  static constexpr UINT kInboxMessage = WM_APP + 0x4B7;
+  static constexpr UINT kInboxMessage = window_message::kBrowserInbox;
 
   struct Connection {
     int64_t id = 0;
