@@ -25,11 +25,17 @@ enum DesktopLock {
   idle5(Duration(minutes: 5)),
   idle15(Duration(minutes: 15)),
   idle30(Duration(minutes: 30)),
-  idle60(Duration(minutes: 60));
+  idle60(Duration(minutes: 60)),
+
+  /// Yalnızca Windows oturumu kilitlenince (Win+L), ekran kapanınca ya da
+  /// uykuda; gizlemek ve boşta kalmak kilitlemez. Chrome'un kendi parola
+  /// yöneticisi gibi (proje sahibi, 2026-12-08).
+  untilSystemLock(null);
 
   new(this.idleLimit);
 
-  /// Bilgisayar bu kadar boşta kalınca kilitlenir; `null` ise [onHide].
+  /// Bilgisayar bu kadar boşta kalınca kilitlenir; `null` ise [onHide] ya
+  /// da [untilSystemLock].
   final Duration? idleLimit;
 }
 

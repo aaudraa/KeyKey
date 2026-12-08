@@ -246,4 +246,37 @@ void main() {
     await tester.pumpAndSettle();
     expect(container.read(vaultControllerProvider), isA<VaultOpen>());
   });
+
+  // Proje sahibi (2026-12-08): "Bilgisayar kilitlenince" Windows oturumu
+  // açık kaldıkça kasayı açık tutar; Win+L, ekran ve uyku kilitler.
+  group('"Bilgisayar kilitlenince"', () {
+    testWidgets('gizleyince kilitlenmiyor', (tester) async {
+      await pumpOpen(tester, lock: DesktopLock.untilSystemLock);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      bridge.onWindowHidden();
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      await tester.pump(const Duration(hours: 3));
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(find.text(vaultText), findsOneWidget);
+    });
+
+    testWidgets('pencere açıkken bilgisayar boşta kalınca kilitlenmiyor', (
+      tester,
+    ) async {
+      await pumpOpen(tester, lock: DesktopLock.untilSystemLock);
+      api.idle = const Duration(hours: 3);
+      await tester.pump(const Duration(hours: 3));
+      await tester.pumpAndSettle();
+      expect(find.text(vaultText), findsOneWidget);
+    });
+
+    testWidgets('Win+L kilitliyor', (tester) async {
+      await pumpOpen(tester, lock: DesktopLock.untilSystemLock);
+      events.emit(WindowEvent.values.first);
+      await tester.pumpAndSettle();
+      expect(find.text(lockedTitle), findsOneWidget);
+    });
+  });
 }
