@@ -2,21 +2,26 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
+import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/widgets.dart' show basicLocaleListResolution;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:keykey/core/platform/browser_link.dart';
 import 'package:keykey/core/platform/platform_api.g.dart';
+import 'package:keykey/core/vault/biometric_bridge.dart';
 import 'package:keykey/features/autofill/application/autofill_matches.dart';
 import 'package:keykey/features/autofill/application/quick_fill_controller.dart';
 import 'package:keykey/features/autofill/domain/browser_frame.dart';
 import 'package:keykey/features/autofill/domain/login_matcher.dart';
 import 'package:keykey/features/autofill/domain/public_suffix_list.dart';
 import 'package:keykey/features/lock/application/lock_clock.dart';
+import 'package:keykey/features/lock/application/quick_fill_grace.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/vault/application/logins_controller.dart';
 import 'package:keykey/features/vault/data/login_content.dart';
 import 'package:keykey/features/vault/data/login_repository.dart';
+import 'package:keykey/l10n/generated/app_localizations.dart';
 
 /// Eklentiyle bağlantıların durumu: Ayarlar "bağlı" gösterir.
 final class BrowserBridgeState {
@@ -164,7 +169,7 @@ final class BrowserBridge extends Notifier<BrowserBridgeState> {
       case 'fill':
         await _fillFromList(connection, decoded);
       case 'choose':
-        _choose(connection, decoded);
+        await _choose(connection, decoded);
       case 'context' || 'filled' when id is int:
         _pending.remove(id)?.complete(decoded);
     }
@@ -258,13 +263,69 @@ final class BrowserBridge extends Notifier<BrowserBridgeState> {
 
   /// "Başka bir kayıt seç", "KeyKey ile doldur" ve "açmak için tıkla":
   /// seçim penceresi bu çerçeve için açılır (kilitliyse önce kilit).
-  void _choose(int connection, Map<String, Object?> json) {
+  Future<void> _choose(int connection, Map<String, Object?> json) async {
     final frame = BrowserFrame.fromMessage(connection, json);
     if (frame == null) return;
+    final field = fieldFromMessage(json['field']);
+    var biometricTried = false;
+    if (ref.read(vaultControllerProvider) is VaultLocked) {
+      // Kilitliyken yalnızca Windows Hello: KeyKey'in penceresi açılmaz,
+      // kilit açılınca liste kendini yeniler (proje sahibi, 2026-12-08).
+      // Hello yoksa ya da geçilmezse ana parola için pencere açılır.
+      switch (await _unlockInPlace()) {
+        case null:
+          break;
+        case true:
+          return;
+        case false:
+          biometricTried = true;
+      }
+      if (!ref.mounted) return;
+    }
     ref
         .read(quickFillControllerProvider.notifier)
-        .openForFrame(frame, fieldFromMessage(json['field']));
+        .openForFrame(frame, field, biometricTried: biometricTried);
   }
+
+  /// Hello'yu pencere açmadan sorar. Hello kullanılamıyorsa `null`, kilit
+  /// açıldıysa `true`, iptal ya da hata `false`. Açılan kasa kısayolun 2
+  /// dakikasıyla açık kalır; pencere gizli olduğundan sonra ayarına göre
+  /// kilitlenir (AutoLockScope).
+  Future<bool?> _unlockInPlace() async {
+    if (_unlocking) return false;
+    final vault = ref.read(vaultControllerProvider.notifier);
+    if (!await vault.isBiometricUsable()) return null;
+    if (!ref.mounted || ref.read(vaultControllerProvider) is! VaultLocked) {
+      return ref.mounted && ref.read(vaultControllerProvider) is VaultOpen;
+    }
+    _unlocking = true;
+    final grace = ref.read(quickFillGraceProvider.notifier)..start();
+    try {
+      final l10n = lookupAppLocalizations(
+        basicLocaleListResolution(
+          PlatformDispatcher.instance.locales,
+          AppLocalizations.supportedLocales,
+        ),
+      );
+      final outcome = await vault.unlockWithBiometric(
+        BiometricTexts(
+          title: l10n.biometricUnlockTitle,
+          negativeButton: l10n.biometricUseMasterPassword,
+        ),
+      );
+      if (outcome is BiometricSuccess) return true;
+    } on Exception {
+      // Hello hatası: ana parola yolu.
+    } finally {
+      _unlocking = false;
+    }
+    if (ref.mounted && ref.read(vaultControllerProvider) is! VaultOpen) {
+      grace.clear();
+    }
+    return false;
+  }
+
+  bool _unlocking = false;
 
   /// Kısayol Zen'deyken: odaklı kutusu olan çerçeve. Eklenti yoksa ya da
   /// [contextTimeout] içinde yanıt gelmezse `null` (tuşla yazılır).

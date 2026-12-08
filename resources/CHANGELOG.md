@@ -2,6 +2,17 @@
 
 KeyKey'deki kullanıcıya görünen değişiklikler. Sürüm numaraları [anlamsal sürümlemeye](https://semver.org/lang/tr/) uyar. Yayımlanmamış değişiklikler "Yayımlanmamış" başlığı altında birikir; yayında başlık sürümün adını alır ([yayın](docs/yayin.md)).
 
+## 1.21.3
+
+### Değişenler
+
+- **Zen'de kilit tek dokunuş:** Kasa kilitliyken giriş kutusunun altındaki "KeyKey kilitli · açmak için tıkla" artık KeyKey'in penceresini açmaz; yalnızca Windows Hello çıkar. Onaylayınca liste aynı yerde o sitenin kayıtlarıyla dolar, birine tıklayınca doldurulur. Kasa ondan sonra 2 dakika açık kalır, sonra ayarına göre kendiliğinden kilitlenir. Hello kurulu değilse KeyKey'in küçük penceresi ana parolayı sorar.
+
+### Düzeltilenler
+
+- **Windows Hello KeyKey'in küçük penceresinin arkasında kalıyordu:** Kısayolla ya da eklentiden açılan seçim penceresi her zaman üstte durduğu için Hello onun arkasında açılıyor, görünmüyordu. Hello artık her şeyin önünde çıkar.
+- **Ana parolayla açınca Hello açık kalıyordu:** Eklentiden açılan pencere, Hello'yu az önce sorduysa yeniden sormaz; ana parolayı bekler.
+
 ## 1.21.2
 
 ### Düzeltilenler

@@ -172,19 +172,33 @@ final class QuickFillController extends Notifier<QuickFillState> {
     _open(focus == null ? target : target.withFrame(focus.frame, focus.field));
   }
 
-  void _open(QuickFillTarget target) {
+  void _open(QuickFillTarget target, {bool biometricTried = false}) {
+    _biometricJustTried = biometricTried;
     state = QuickFillActive(target);
     unawaited(_api?.enterQuickFill());
   }
 
   /// Eklentinin listesinden "Başka bir kayıt seç", "KeyKey ile doldur" ya
   /// da "açmak için tıkla": seçim penceresi bu çerçeve için açılır.
-  void openForFrame(BrowserFrame frame, QuickFillField field) {
+  /// [biometricTried]: Hello pencere açılmadan hemen önce soruldu ve
+  /// geçilmedi; kilit ekranı onu yeniden sormaz, ana parolayı bekler.
+  void openForFrame(
+    BrowserFrame frame,
+    QuickFillField field, {
+    bool biometricTried = false,
+  }) {
     if (state is QuickFillActive || state is QuickFillArmed) return;
     _armedTimer?.cancel();
     _session++;
-    _open(QuickFillTarget.forFrame(frame, field));
+    _open(
+      QuickFillTarget.forFrame(frame, field),
+      biometricTried: biometricTried,
+    );
   }
+
+  /// Bu pencere açılmadan hemen önce Hello soruldu (bkz. [openForFrame]).
+  bool get biometricJustTried => _biometricJustTried;
+  bool _biometricJustTried = false;
 
   /// Eklentinin listesinden doldurulan kayıt, o sitenin son seçimi olur.
   Future<void> rememberWebChoice(WebOrigin origin, Uint8List itemId) async {

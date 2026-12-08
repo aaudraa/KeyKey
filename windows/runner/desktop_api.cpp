@@ -407,6 +407,10 @@ ErrorOr<bool> DesktopApiImpl::IsRunAtStartup() {
 
 ErrorOr<bool> DesktopApiImpl::IsPackaged() { return Packaged(); }
 
+ErrorOr<bool> DesktopApiImpl::IsWindowShown() {
+  return ::IsWindowVisible(window_) && !::IsIconic(window_);
+}
+
 ErrorOr<int64_t> DesktopApiImpl::IdleMilliseconds() {
   LASTINPUTINFO info{};
   info.cbSize = sizeof(info);

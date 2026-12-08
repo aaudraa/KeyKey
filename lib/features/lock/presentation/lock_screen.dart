@@ -128,6 +128,11 @@ class _LockScreenState extends ConsumerState<LockScreen> {
   /// Windows: kullanıcı KeyKey'i kullanmak istiyor; Hello açıksa sorulur.
   void _promptOnArrival() {
     if (!_biometricReady) return;
+    // Zen eklentisi Hello'yu az önce sordu ve geçilmedi: ana parola.
+    if (_biometricJustTried) {
+      _showKeyboard();
+      return;
+    }
     _arrivalPrompt?.cancel();
     _arrivalPrompt = Timer(arrivalPromptDelay, () {
       if (mounted) unawaited(_unlockWithBiometric());
@@ -170,7 +175,8 @@ class _LockScreenState extends ConsumerState<LockScreen> {
       // (proje sahibi, 2026-12-08).
       final startup = ref.read(startupUnlockPromptProvider.notifier).take();
       inFront =
-          ref.read(quickFillControllerProvider) is QuickFillActive ||
+          (ref.read(quickFillControllerProvider) is QuickFillActive &&
+              !_biometricJustTried) ||
           (inFront && startup);
     }
     if (inFront) {
@@ -179,6 +185,9 @@ class _LockScreenState extends ConsumerState<LockScreen> {
       _showKeyboard();
     }
   }
+
+  bool get _biometricJustTried =>
+      ref.read(quickFillControllerProvider.notifier).biometricJustTried;
 
   BiometricWords _words(AppLocalizations l10n) => BiometricWords(
     l10n,

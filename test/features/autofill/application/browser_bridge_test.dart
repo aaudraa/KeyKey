@@ -11,12 +11,14 @@ import 'package:keykey/core/platform/desktop_bridge.dart';
 import 'package:keykey/core/platform/platform_api.g.dart';
 import 'package:keykey/core/storage/vault_database.dart';
 import 'package:keykey/core/storage/vault_store.dart';
+import 'package:keykey/core/vault/biometric_bridge.dart';
 import 'package:keykey/features/autofill/application/autofill_matches.dart';
 import 'package:keykey/features/autofill/application/browser_bridge.dart';
 import 'package:keykey/features/autofill/application/quick_fill_controller.dart';
 import 'package:keykey/features/autofill/data/quick_fill_choices.dart';
 import 'package:keykey/features/autofill/domain/public_suffix_list.dart';
 import 'package:keykey/features/lock/application/lock_clock.dart';
+import 'package:keykey/features/lock/application/quick_fill_grace.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/vault/application/logins_controller.dart';
 import 'package:keykey/features/vault/data/login_content.dart';
@@ -294,6 +296,72 @@ void main() {
     );
     await pumpEventQueue();
     expect(api.sent, isEmpty);
+  });
+
+  Future<void> chooseLocked() async {
+    container.read(vaultControllerProvider.notifier).lock();
+    await pumpEventQueue(times: 200);
+    desktop.calls.clear();
+    api.sent.clear();
+    link.onMessage(
+      1,
+      jsonEncode({
+        'v': 1,
+        'id': 9,
+        'type': 'choose',
+        'origin': 'https://github.com',
+        'tabId': 3,
+        'frameId': 0,
+        'field': 'password',
+      }),
+    );
+    await pumpEventQueue(times: 200);
+  }
+
+  // Proje sahibi (2026-12-08): kilitliyken eklentiden KeyKey penceresi
+  // açılmasın, yalnızca Hello sorulsun; liste kilit açılınca kendini yeniler.
+  test(
+    'kilitliyken "açmak için tıkla" yalnızca Hello ister, pencere açılmaz',
+    () async {
+      service
+        ..biometricSupportValue = BiometricSupport.available
+        ..biometricEnabled = true
+        ..nextBiometric = const BiometricSuccess(null);
+      await chooseLocked();
+      expect(service.biometricPrompts, 1);
+      expect(container.read(vaultControllerProvider), isA<VaultOpen>());
+      expect(container.read(quickFillControllerProvider), isA<QuickFillIdle>());
+      expect(desktop.calls, isNot(contains('enterQuickFill')));
+      expect(
+        api.sent.map((m) => m.$2),
+        contains(equals({'v': 1, 'type': 'vault', 'state': 'open'})),
+      );
+      // Pencere gizliyken açılan kasa kısayolun 2 dakikasıyla açık kalır.
+      expect(container.read(quickFillGraceProvider.notifier).active, isTrue);
+    },
+  );
+
+  test('Hello iptal edilirse ana parola için seçim penceresi açılır, Hello '
+      'yeniden sorulmaz', () async {
+    service
+      ..biometricSupportValue = BiometricSupport.available
+      ..biometricEnabled = true
+      ..nextBiometric = const BiometricCancelled();
+    await chooseLocked();
+    expect(service.biometricPrompts, 1);
+    expect(container.read(quickFillControllerProvider), isA<QuickFillActive>());
+    expect(desktop.calls, contains('enterQuickFill'));
+    final quickFill = container.read(quickFillControllerProvider.notifier);
+    expect(quickFill.biometricJustTried, isTrue);
+    expect(container.read(quickFillGraceProvider.notifier).active, isFalse);
+  });
+
+  test('Hello kurulu değilse seçim penceresi açılır', () async {
+    await chooseLocked();
+    expect(service.biometricPrompts, 0);
+    expect(container.read(quickFillControllerProvider), isA<QuickFillActive>());
+    final quickFill = container.read(quickFillControllerProvider.notifier);
+    expect(quickFill.biometricJustTried, isFalse);
   });
 
   test('"Başka bir kayıt seç" seçim penceresini bu site için açar', () async {

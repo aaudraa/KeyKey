@@ -10,6 +10,9 @@ final class FakeDesktopApi implements DesktopApi {
   bool registerResult = true;
   bool packaged = false;
   bool runAtStartup = false;
+
+  /// KeyKey'in penceresi ekranda mı (`isWindowShown`).
+  bool windowShown = true;
   TypeResult typeResult = TypeResult.ok;
 
   /// Bilgisayarın boşta kaldığı süre (`idleMilliseconds`).
@@ -59,6 +62,9 @@ final class FakeDesktopApi implements DesktopApi {
 
   @override
   Future<bool> isPackaged() async => packaged;
+
+  @override
+  Future<bool> isWindowShown() async => windowShown;
 
   @override
   Future<void> launchInstallerAndExit(String path) async =>

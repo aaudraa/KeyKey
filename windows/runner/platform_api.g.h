@@ -1842,6 +1842,10 @@ class DesktopApi {
   virtual ErrorOr<bool> IsRunAtStartup() = 0;
   // Microsoft Store (MSIX) paketinden mi çalışıyor.
   virtual ErrorOr<bool> IsPackaged() = 0;
+  // KeyKey'in penceresi ekranda mı (gizli ya da simge durumunda değil).
+  // Kasa pencere gizliyken açılırsa (Zen eklentisinden Hello) kilit süresi
+  // buna göre kurulur.
+  virtual ErrorOr<bool> IsWindowShown() = 0;
   // Kurucuyu sessiz başlatır ve uygulamayı kapatır.
   virtual std::optional<FlutterError> LaunchInstallerAndExit(const std::string& path) = 0;
   // Uygulamayı gerçekten kapatır (bildirim alanında kalmaz).

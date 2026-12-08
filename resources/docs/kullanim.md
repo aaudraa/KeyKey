@@ -312,7 +312,7 @@ Zen kullanıyorsan eklentiyle kısayola bile gerek kalmaz:
 
 1. KeyKey'de Ayarlar → Otomatik doldurma → **Zen eklentisi**'ne dokun. KeyKey'in GitHub'daki son yayını açılır; oradaki `keykey-zen-….xpi` dosyasına Zen'de tıkla ve **Ekle**'ye bas. KeyKey açıkken eklenti kendiliğinden bağlanır; satır "Bağlı" yazar.
 2. Zen'de bir giriş kutusuna tıkla. O sitenin kayıtları kutunun hemen altında çıkar; birine tıkla, kullanıcı adı ve parola dolar. Oklarla seçip Enter'a da basabilirsin; Esc listeyi kapatır.
-3. Kasa kilitliyse liste "KeyKey kilitli · açmak için tıkla" der. Sitenin kaydı yoksa "KeyKey ile doldur", istediğin kayıt listede değilse "Başka bir kayıt seç" KeyKey'in penceresini o site için açar. Siteye ait olmayan bir kayıt seçersen KeyKey önce uyarır: sahte bir site olabilir, adres çubuğuna bak.
+3. Kasa kilitliyse liste "KeyKey kilitli · açmak için tıkla" der. Tıklayınca yalnızca Windows Hello çıkar; onaylayınca liste o sitenin kayıtlarıyla dolar, KeyKey'in penceresi açılmaz. Kasa ondan sonra 2 dakika açık kalır (ya da Otomatik kilit'te seçtiğin süre kadar), sonra kendiliğinden kilitlenir. Hello kurulu değilse KeyKey'in küçük penceresi ana parolayı sorar. Kilitliyken kayıtların adları da şifreli olduğu için liste onları kilit açılmadan gösteremez. Sitenin kaydı yoksa "KeyKey ile doldur", istediğin kayıt listede değilse "Başka bir kayıt seç" KeyKey'in penceresini o site için açar. Siteye ait olmayan bir kayıt seçersen KeyKey önce uyarır: sahte bir site olabilir, adres çubuğuna bak.
 
 Liste yalnızca adresi eşleşen kayıtları gösterir; sahte bir sitede kayıtlarının adı görünmez. Eklenti kuruluyken Ctrl+Shift+L de siteyi pencere başlığından tahmin etmez, eklentiden öğrenir. Eklenti yalnızca GitHub'daki kurucuyla kurulan KeyKey'le çalışır.
 
