@@ -13,10 +13,13 @@ import 'package:keykey/app/ui/kk_bars.dart';
 import 'package:keykey/app/ui/kk_glass.dart';
 import 'package:keykey/app/ui/kk_motion.dart';
 import 'package:keykey/app/ui/kk_shake.dart';
+import 'package:keykey/core/platform/desktop_bridge.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/core/vault/biometric_bridge.dart';
 import 'package:keykey/core/vault/vault_service.dart';
+import 'package:keykey/features/autofill/application/quick_fill_controller.dart';
 import 'package:keykey/features/lock/application/lock_notice.dart';
+import 'package:keykey/features/lock/application/unlock_prompt.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/lock/presentation/biometric_words.dart';
 import 'package:keykey/features/lock/presentation/lock_dial.dart';
@@ -69,6 +72,11 @@ class _LockScreenState extends ConsumerState<LockScreen> {
   bool _biometricPending = false;
   bool _biometricReady = false;
 
+  /// Windows: pencere açılınca ya da kısayolla doldurma başlayınca Hello
+  /// istenir; isteğin pencere öne geldikten sonra açılması için kısa bekleme.
+  Timer? _arrivalPrompt;
+  StreamSubscription<void>? _showRequested;
+
   /// Parola kutusu odaklansın mı (klavye açılır). Telefonda parmak izi
   /// hazırsa önce onun penceresi gelir; klavye açılıp hemen kapanınca
   /// pencerenin yarısı bir an kararıyordu (proje sahibi, 2026-12-04).
@@ -100,6 +108,30 @@ class _LockScreenState extends ConsumerState<LockScreen> {
     _password.addListener(_onTyped);
     unawaited(_loadWait());
     unawaited(_loadBiometric());
+    if (_desktop) {
+      // Bildirim alanından "Aç", ikinci açılış ya da simge durumundan geri
+      // açma (C++).
+      _showRequested = ref
+          .read(desktopBridgeProvider)
+          ?.showRequested
+          .listen((_) => _promptOnArrival());
+      ref.listenManual(quickFillControllerProvider, (previous, next) {
+        if (previous is! QuickFillActive && next is QuickFillActive) {
+          _promptOnArrival();
+        }
+      });
+    }
+  }
+
+  bool get _desktop => ref.read(platformCapabilitiesProvider).desktopLockRules;
+
+  /// Windows: kullanıcı KeyKey'i kullanmak istiyor; Hello açıksa sorulur.
+  void _promptOnArrival() {
+    if (!_biometricReady) return;
+    _arrivalPrompt?.cancel();
+    _arrivalPrompt = Timer(arrivalPromptDelay, () {
+      if (mounted) unawaited(_unlockWithBiometric());
+    });
   }
 
   void _onTyped() {
@@ -130,7 +162,18 @@ class _LockScreenState extends ConsumerState<LockScreen> {
     }
     setState(() => _biometricReady = true);
     final lifecycle = WidgetsBinding.instance.lifecycleState;
-    if (lifecycle == null || lifecycle == AppLifecycleState.resumed) {
+    var inFront = lifecycle == null || lifecycle == AppLifecycleState.resumed;
+    if (_desktop) {
+      // Windows: kasa kendiliğinden kilitlendiğinde (boşta, gizleyince,
+      // Win+L) Hello ekrana çıkmaz; kullanıcı KeyKey'i kullanmak isteyince
+      // sorulur: açılışta, pencere açılınca, kısayolla doldururken
+      // (proje sahibi, 2026-12-08).
+      final startup = ref.read(startupUnlockPromptProvider.notifier).take();
+      inFront =
+          ref.read(quickFillControllerProvider) is QuickFillActive ||
+          (inFront && startup);
+    }
+    if (inFront) {
       await _unlockWithBiometric();
     } else {
       _showKeyboard();
@@ -189,6 +232,8 @@ class _LockScreenState extends ConsumerState<LockScreen> {
 
   @override
   void dispose() {
+    _arrivalPrompt?.cancel();
+    unawaited(_showRequested?.cancel());
     _countdown.dispose();
     _shake.dispose();
     _password

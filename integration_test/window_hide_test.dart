@@ -32,7 +32,7 @@ Add-Type -Namespace W -Name U -MemberDefinition @"
     expect(result.exitCode, 0, reason: '${result.stderr}');
   }
 
-  testWidgets('X ile bildirim alanına gizlemek ve küçültmek bildirilir', (
+  testWidgets('X ile gizlemek, küçültmek ve geri açmak bildirilir', (
     tester,
   ) async {
     final api = DesktopApi();
@@ -58,6 +58,12 @@ Add-Type -Namespace W -Name U -MemberDefinition @"
     hidden = bridge.windowHidden.first.timeout(const Duration(seconds: 10));
     await win32('[void][W.U]::ShowWindow([IntPtr]$handle, 6)');
     await hidden;
+    // Simge durumundan geri açmak "pencere açıldı" der: kilitliyse Hello
+    // burada sorulur, kendiliğinden kilitlenince sorulmaz.
+    final shown = bridge.showRequested.first.timeout(
+      const Duration(seconds: 10),
+    );
     await win32('[void][W.U]::ShowWindow([IntPtr]$handle, 9)');
+    await shown;
   });
 }

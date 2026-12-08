@@ -49,6 +49,8 @@ Bedeli: bilgisayar kilitsiz bırakılırsa 15 dakika boyunca başına geçen bir
 
 Değişiklik (proje sahibi, 2026-12-08; 1.21.0): 46 dakika boşta kalınca gelen Hello'dan sonra proje sahibi kilidin kullanıma bağlanmasını istedi: KeyKey gizlenince kilitlensin, Hello yalnızca pencere açılınca ya da kısayolla doldururken sorulsun. Varsayılan "KeyKey gizlenince" oldu; boşta kilidi seçenek olarak kaldı. İki ayarın (i) düğmesi seçenekleri ve bedellerini anlatır. Ayar dosyasında `lock` alanı olmayanlar (1.20.0'da ayarı hiç değiştirmeyenler) yeni varsayılanı alır.
 
+Değişiklik (proje sahibi, 2026-12-08; 1.21.1): süre seçenekleri artık bilgisayarın boşta süresini değil gizlendikten sonra geçen süreyi sayar: "15 dakika" seçiliyse KeyKey tepsiye girince 15 dakika sonra kilitlenir, bilgisayar kullanılsa da. Kendiliğinden kilitte Windows Hello ekrana çıkmaz, kullanıcı KeyKey'i kullanmak isteyince sorulur.
+
 ## Kullanıcının gördüğü
 
 ### Öneri listesiyle (asıl yol)

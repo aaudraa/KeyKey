@@ -542,7 +542,15 @@ std::optional<LRESULT> DesktopApiImpl::OnMessage(UINT message, WPARAM wparam,
       // Küçültme: motor bunu bildirir, ama gizlemeyle aynı yoldan da
       // bildirilir ki kilit motorun pencere sayımına bağlı kalmasın.
       if (wparam == SIZE_MINIMIZED) {
+        minimized_ = true;
         events_.OnWindowHidden(Ignore, IgnoreError);
+      } else if (minimized_ &&
+                 (wparam == SIZE_RESTORED || wparam == SIZE_MAXIMIZED)) {
+        // Simge durumundan geri açıldı: kullanıcı KeyKey'i kullanmak
+        // istiyor, kilitliyse Hello sorulur. Kısayol kipinin kendi geri
+        // açması sayılmaz (kip kendi isteğini açar).
+        minimized_ = false;
+        if (!quick_fill_) events_.OnShowRequested(Ignore, IgnoreError);
       }
       break;
     case WM_QUERYENDSESSION:
