@@ -78,20 +78,37 @@ void main() {
   });
 
   testWidgets(
-    'otomatik kilit: varsayılan 15 dakika, "gizlenince" eski ayarı açar',
+    'otomatik kilit: varsayılan "gizlenince", süre seçilince arka plan '
+    'ayarı gizlenir',
     (tester) async {
       final container = await open(tester);
       expect(find.text('Otomatik kilit'), findsOneWidget);
-      expect(find.text('15 dk boşta'), findsOneWidget);
-      expect(find.text('Arka planda kilitlenme'), findsNothing);
+      expect(find.text('KeyKey gizlenince'), findsOneWidget);
+      expect(find.text('Arka planda kilitlenme'), findsOneWidget);
       await tester.tap(find.text('Otomatik kilit'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('KeyKey gizlenince'));
+      // Seçenekler: önerilen ilk sırada, süreler kısadan uzuna.
+      expect(find.text('KeyKey gizlenince (önerilen)'), findsOneWidget);
+      await tester.tap(find.text('Bilgisayar 15 dakika boşta kalınca'));
       await tester.pumpAndSettle();
-      expect(settingsOf(container).lock, DesktopLock.onHide);
-      expect(find.text('Arka planda kilitlenme'), findsOneWidget);
+      expect(settingsOf(container).lock, DesktopLock.idle15);
+      expect(find.text('15 dk boşta'), findsOneWidget);
+      expect(find.text('Arka planda kilitlenme'), findsNothing);
     },
   );
+
+  testWidgets('otomatik kilidin (i) düğmesi iki seçeneği anlatır', (
+    tester,
+  ) async {
+    await open(tester);
+    final row = find.widgetWithText(ListTile, 'Otomatik kilit');
+    await tester.tap(
+      find.descendant(of: row, matching: find.byIcon(Icons.info_outline)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Ctrl+Shift+L ile'), findsOneWidget);
+    expect(find.textContaining('bir sonraki kullanımda'), findsOneWidget);
+  });
 
   testWidgets("Android'de bölüm yok", (tester) async {
     await open(tester, capabilities: PlatformCapabilities.android);

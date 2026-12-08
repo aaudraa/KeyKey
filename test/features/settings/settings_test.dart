@@ -690,7 +690,7 @@ void main() {
         ),
         (
           PlatformCapabilities.windows,
-          "KeyKey'i simge durumuna küçültüp",
+          'KeyKey gizlendikten sonra',
           'Başka bir uygulamaya geçip',
         ),
       ]) {

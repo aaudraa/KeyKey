@@ -18,8 +18,9 @@ enum TypingSpeed {
 /// Windows'ta otomatik kilit. Tasarım: `resources/docs/
 /// tarayici-eklentisi.md`, "Bilgisayarda kilit".
 enum DesktopLock {
-  /// Telefondaki kurallar: gizlenince "Arka planda kilitlenme" ayarı ve
-  /// KeyKey penceresine 5 dakika dokunulmazsa.
+  /// Varsayılan. Telefondaki kurallar: gizlenince "Arka planda kilitlenme"
+  /// ayarı ve KeyKey penceresine 5 dakika dokunulmazsa. Kısayolla
+  /// doldurmanın 2 dakikası geçerlidir.
   onHide(null),
   idle5(Duration(minutes: 5)),
   idle15(Duration(minutes: 15)),
@@ -97,7 +98,7 @@ final class DesktopSettings {
     this.checkUpdates = true,
     this.lastUpdateCheck,
     this.skippedVersion,
-    this.lock = DesktopLock.idle15,
+    this.lock = DesktopLock.onHide,
   });
 
   /// Bozuk ya da eksik alan varsayılanını alır; dosya gizli değildir,

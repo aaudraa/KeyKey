@@ -47,6 +47,8 @@ Karar (benim, pratikliğe göre; 1Password'ün masaüstü varsayılanına benzer
 
 Bedeli: bilgisayar kilitsiz bırakılırsa 15 dakika boyunca başına geçen biri KeyKey'i açık bulur, kayıtları görebilir ve doldurabilir. Windows'u kilitlemeden kalkmak zaten oturumdaki her şeyi açık bırakır; KeyKey bu sınırı Windows'un kilidine bağlar.
 
+Değişiklik (proje sahibi, 2026-12-08; 1.21.0): 46 dakika boşta kalınca gelen Hello'dan sonra proje sahibi kilidin kullanıma bağlanmasını istedi: KeyKey gizlenince kilitlensin, Hello yalnızca pencere açılınca ya da kısayolla doldururken sorulsun. Varsayılan "KeyKey gizlenince" oldu; boşta kilidi seçenek olarak kaldı. İki ayarın (i) düğmesi seçenekleri ve bedellerini anlatır. Ayar dosyasında `lock` alanı olmayanlar (1.20.0'da ayarı hiç değiştirmeyenler) yeni varsayılanı alır.
+
 ## Kullanıcının gördüğü
 
 ### Öneri listesiyle (asıl yol)
