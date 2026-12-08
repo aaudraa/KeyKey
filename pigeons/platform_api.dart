@@ -715,6 +715,13 @@ abstract class DesktopEventsApi {
 
   /// Bildirim alanından "Kilitle".
   void onLockRequested();
+
+  /// KeyKey penceresi gizlendi: X ile bildirim alanına, küçültülerek ya da
+  /// kısayol kipi bitip pencere eski gizli hâline dönerek. Flutter'ın
+  /// motoru `SW_HIDE`'ı `hidden` olarak bildirmez (yalnızca `inactive`);
+  /// arka plan kilidi bu olaya da bağlıdır. Aynı gizleme için yaşam
+  /// döngüsü de `hidden` diyebilir; Dart ikisini tek sayar.
+  void onWindowHidden();
 }
 
 /// Zen eklentisi: yerel köprünün borusu. C++ yalnızca aktarır ve bağlananı

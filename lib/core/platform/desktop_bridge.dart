@@ -17,11 +17,15 @@ final class DesktopBridge implements DesktopEventsApi {
   final _focusLost = StreamController<void>.broadcast();
   final _showRequested = StreamController<void>.broadcast();
   final _lockRequested = StreamController<void>.broadcast();
+  final _windowHidden = StreamController<void>.broadcast();
 
   Stream<QuickFillTarget> get hotkeys => _hotkeys.stream;
   Stream<void> get focusLost => _focusLost.stream;
   Stream<void> get showRequested => _showRequested.stream;
   Stream<void> get lockRequested => _lockRequested.stream;
+
+  /// Pencere gizlendi (X, küçültme, kısayol kipinin bitişi).
+  Stream<void> get windowHidden => _windowHidden.stream;
 
   @override
   void onHotkey(QuickFillTargetInfo target) => _hotkeys.add(
@@ -42,6 +46,9 @@ final class DesktopBridge implements DesktopEventsApi {
 
   @override
   void onLockRequested() => _lockRequested.add(null);
+
+  @override
+  void onWindowHidden() => _windowHidden.add(null);
 }
 
 /// `bootstrap` Windows'ta kurar; Android'de `null`.

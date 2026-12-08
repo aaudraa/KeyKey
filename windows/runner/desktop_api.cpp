@@ -197,6 +197,8 @@ void DesktopApiImpl::RestoreWindow() {
   }
   ::SetWindowPlacement(window_, &placement);
   if (geometry_) geometry_->SetSuspended(false);
+  // Simge durumuna dönüş WM_SIZE'da bildirilir.
+  if (!was_visible_) events_.OnWindowHidden(Ignore, IgnoreError);
 }
 
 void DesktopApiImpl::Type(
@@ -532,7 +534,17 @@ std::optional<LRESULT> DesktopApiImpl::OnMessage(UINT message, WPARAM wparam,
         return 0;
       }
       ::ShowWindow(window_, SW_HIDE);
+      // Flutter'ın motoru SW_HIDE'ı `hidden` olarak bildirmez; arka plan
+      // kilidi bu olaya bağlıdır.
+      events_.OnWindowHidden(Ignore, IgnoreError);
       return 0;
+    case WM_SIZE:
+      // Küçültme: motor bunu bildirir, ama gizlemeyle aynı yoldan da
+      // bildirilir ki kilit motorun pencere sayımına bağlı kalmasın.
+      if (wparam == SIZE_MINIMIZED) {
+        events_.OnWindowHidden(Ignore, IgnoreError);
+      }
+      break;
     case WM_QUERYENDSESSION:
       // Oturum kapanıyor, bilgisayar kapanıyor ya da kurucu (Restart
       // Manager) kapatmak istiyor: bekletilmez.

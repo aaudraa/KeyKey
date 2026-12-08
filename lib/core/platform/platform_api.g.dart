@@ -3099,6 +3099,13 @@ abstract class DesktopEventsApi {
   /// Bildirim alanından "Kilitle".
   void onLockRequested();
 
+  /// KeyKey penceresi gizlendi: X ile bildirim alanına, küçültülerek ya da
+  /// kısayol kipi bitip pencere eski gizli hâline dönerek. Flutter'ın
+  /// motoru `SW_HIDE`'ı `hidden` olarak bildirmez (yalnızca `inactive`);
+  /// arka plan kilidi bu olaya da bağlıdır. Aynı gizleme için yaşam
+  /// döngüsü de `hidden` diyebilir; Dart ikisini tek sayar.
+  void onWindowHidden();
+
   static void setUp(
     DesktopEventsApi? api, {
     BinaryMessenger? binaryMessenger,
@@ -3191,6 +3198,29 @@ abstract class DesktopEventsApi {
         pigeonVar_channel.setMessageHandler((Object? message) async {
           try {
             api.onLockRequested();
+            return wrapResponse(empty: true);
+          } on PlatformException catch (e) {
+            return wrapResponse(error: e);
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
+          }
+        });
+      }
+    }
+    {
+      final pigeonVar_channel = BasicMessageChannel<Object?>(
+        'dev.flutter.pigeon.keykey.DesktopEventsApi.onWindowHidden$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
+      if (api == null) {
+        pigeonVar_channel.setMessageHandler(null);
+      } else {
+        pigeonVar_channel.setMessageHandler((Object? message) async {
+          try {
+            api.onWindowHidden();
             return wrapResponse(empty: true);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);

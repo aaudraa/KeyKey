@@ -3272,6 +3272,32 @@ class DesktopEventsApi(private val binaryMessenger: BinaryMessenger, private val
       }
     }
   }
+  /**
+   * KeyKey penceresi gizlendi: X ile bildirim alanına, küçültülerek ya da
+   * kısayol kipi bitip pencere eski gizli hâline dönerek. Flutter'ın
+   * motoru `SW_HIDE`'ı `hidden` olarak bildirmez (yalnızca `inactive`);
+   * arka plan kilidi bu olaya da bağlıdır. Aynı gizleme için yaşam
+   * döngüsü de `hidden` diyebilir; Dart ikisini tek sayar.
+   */
+  suspend fun onWindowHidden()
+{
+    val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+    return suspendCancellableCoroutine { continuation ->
+      val channelName = "dev.flutter.pigeon.keykey.DesktopEventsApi.onWindowHidden$separatedMessageChannelSuffix"
+      val channel = BasicMessageChannel<Any?>(binaryMessenger, channelName, codec)
+      channel.send(null) {
+        if (it is List<*>) {
+          if (it.size > 1) {
+            continuation.resumeWithException(FlutterError(it[0] as String, it[1] as String, it[2] as String?))
+          } else {
+            continuation.resume(Unit)
+          }
+        } else {
+          continuation.resumeWithException(PlatformApiPigeonUtils.createConnectionError(channelName))
+        } 
+      }
+    }
+  }
 }
 /**
  * Zen eklentisi: yerel köprünün borusu. C++ yalnızca aktarır ve bağlananı
