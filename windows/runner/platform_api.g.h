@@ -1889,6 +1889,14 @@ class DesktopEventsApi {
   void OnLockRequested(
     std::function<void(void)>&& on_success,
     std::function<void(const FlutterError&)>&& on_error);
+  // KeyKey penceresi gizlendi: X ile bildirim alanına, küçültülerek ya da
+  // kısayol kipi bitip pencere eski gizli hâline dönerek. Flutter'ın
+  // motoru `SW_HIDE`'ı `hidden` olarak bildirmez (yalnızca `inactive`);
+  // arka plan kilidi bu olaya da bağlıdır. Aynı gizleme için yaşam
+  // döngüsü de `hidden` diyebilir; Dart ikisini tek sayar.
+  void OnWindowHidden(
+    std::function<void(void)>&& on_success,
+    std::function<void(const FlutterError&)>&& on_error);
  private:
   ::flutter::BinaryMessenger* binary_messenger_;
   std::string message_channel_suffix_;

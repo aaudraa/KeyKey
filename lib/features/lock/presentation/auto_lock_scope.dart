@@ -49,6 +49,7 @@ class _AutoLockScopeState extends ConsumerState<AutoLockScope>
   Timer? _idleTimer;
   Timer? _backgroundTimer;
   StreamSubscription<WindowEvent>? _windowEvents;
+  StreamSubscription<void>? _windowHidden;
 
   /// Son dokunma ya da yazma; dönüşte dokunmama süresi buna göre denetlenir.
   LockInstant? _lastActivity;
@@ -72,6 +73,12 @@ class _AutoLockScopeState extends ConsumerState<AutoLockScope>
         .read(windowEventsProvider)
         .events
         .listen((_) => _lock());
+    // Windows: X pencereyi bildirim alanına gizler; Flutter'ın motoru bunu
+    // `hidden` olarak bildirmez, C++ ayrıca haber verir.
+    _windowHidden = ref
+        .read(desktopBridgeProvider)
+        ?.windowHidden
+        .listen((_) => _onHidden());
     _syncTimer(ref.read(vaultControllerProvider));
   }
 
@@ -80,6 +87,7 @@ class _AutoLockScopeState extends ConsumerState<AutoLockScope>
     _idleTimer?.cancel();
     _backgroundTimer?.cancel();
     unawaited(_windowEvents?.cancel());
+    unawaited(_windowHidden?.cancel());
     HardwareKeyboard.instance.removeHandler(_onKey);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
@@ -89,42 +97,7 @@ class _AutoLockScopeState extends ConsumerState<AutoLockScope>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     switch (state) {
       case AppLifecycleState.hidden || AppLifecycleState.paused:
-        // Dönerken de paused'dan hidden'a geçilir; bekleme zaten kurulu.
-        if (_background != null) return;
-        // Windows'ta boşta kilidi: gizlemek kilitlemez, bilgisayarın boşta
-        // kalması kilitler (_syncTimer).
-        if (_systemIdleLimit != null) return;
-        // KeyKey'in açtığı bir dosya seçicisi sürüyorsa kilit, seçicinin
-        // kendi süre sınırına bırakılır. O sınırın zamanlayıcısı telefon
-        // uyurken durur; an kaydedilir ki dönüşte iki saatle denetlensin.
-        if (ref.read(externalActivityGateProvider)) {
-          _background = (
-            at: _clock.read(),
-            delay: ExternalActivityGate.maxDuration,
-            own: null,
-          );
-          return;
-        }
-        final own =
-            ref.read(settingsControllerProvider)?.backgroundLock.delay ??
-            Duration.zero;
-        var delay = own;
-        // Kısayolla doldurmanın 2 dakikası (Windows): kalan süre ayardan
-        // uzunsa kasa o kadar açık kalır.
-        final grace = ref.read(quickFillGraceProvider.notifier);
-        final extended = _desktop && grace.active && grace.remaining > delay;
-        if (extended) delay = grace.remaining;
-        if (delay <= Duration.zero ||
-            ref.read(vaultControllerProvider) is! VaultOpen) {
-          _lock();
-          return;
-        }
-        _background = (
-          at: _clock.read(),
-          delay: delay,
-          own: extended ? own : null,
-        );
-        _backgroundTimer = Timer(delay, _lock);
+        _onHidden();
       case AppLifecycleState.detached:
         _lock();
       case AppLifecycleState.resumed:
@@ -134,6 +107,43 @@ class _AutoLockScopeState extends ConsumerState<AutoLockScope>
       case AppLifecycleState.inactive:
         break;
     }
+  }
+
+  /// Uygulama arka plana geçti ya da pencere gizlendi. Aynı gizleme hem
+  /// yaşam döngüsünden hem C++'tan gelebilir; ikincisi bir şey yapmaz.
+  void _onHidden() {
+    // Dönerken de paused'dan hidden'a geçilir; bekleme zaten kurulu.
+    if (_background != null) return;
+    // Windows'ta boşta kilidi: gizlemek kilitlemez, bilgisayarın boşta
+    // kalması kilitler (_syncTimer).
+    if (_hideKeepsOpen) return;
+    // KeyKey'in açtığı bir dosya seçicisi sürüyorsa kilit, seçicinin
+    // kendi süre sınırına bırakılır. O sınırın zamanlayıcısı telefon
+    // uyurken durur; an kaydedilir ki dönüşte iki saatle denetlensin.
+    if (ref.read(externalActivityGateProvider)) {
+      _background = (
+        at: _clock.read(),
+        delay: ExternalActivityGate.maxDuration,
+        own: null,
+      );
+      return;
+    }
+    final own =
+        ref.read(settingsControllerProvider)?.backgroundLock.delay ??
+        Duration.zero;
+    var delay = own;
+    // Kısayolla doldurmanın 2 dakikası (Windows): kalan süre ayardan
+    // uzunsa kasa o kadar açık kalır.
+    final grace = ref.read(quickFillGraceProvider.notifier);
+    final extended = _desktop && grace.active && grace.remaining > delay;
+    if (extended) delay = grace.remaining;
+    if (delay <= Duration.zero ||
+        ref.read(vaultControllerProvider) is! VaultOpen) {
+      _lock();
+      return;
+    }
+    _background = (at: _clock.read(), delay: delay, own: extended ? own : null);
+    _backgroundTimer = Timer(delay, _lock);
   }
 
   void _lock() {
@@ -155,7 +165,10 @@ class _AutoLockScopeState extends ConsumerState<AutoLockScope>
     final lastActivity = _lastActivity;
     final own = background.own;
     if (clock.hasPassed(background.at, background.delay) ||
-        (lastActivity != null &&
+        // Bilgisayarın boşta süresi ölçülüyorsa (Windows) o yoklama karar
+        // verir; KeyKey'e dokunulmaması bilgisayarın boşta olması değildir.
+        (_systemIdleLimit == null &&
+            lastActivity != null &&
             clock.hasPassed(lastActivity, widget.idleTimeout)) ||
         // Süreyi kısayol uzattıysa yalnızca kısayol kipi pencereyi
         // açabilir; kullanıcı ana pencereyi açtıysa ayar geçerlidir.
@@ -182,13 +195,26 @@ class _AutoLockScopeState extends ConsumerState<AutoLockScope>
 
   bool get _desktop => ref.read(platformCapabilitiesProvider).desktopLockRules;
 
-  /// Windows'ta bilgisayar bu kadar boşta kalınca kilitlenir; `null` ise
-  /// telefondaki kurallar geçerlidir. Masaüstü ayarları yüklenmeden ya da
-  /// köprü yoksa (testler) `null`: sıkı olan kural.
-  Duration? get _systemIdleLimit {
+  /// Windows'un otomatik kilit ayarı; telefonda, köprü yoksa (testler) ya
+  /// da ayarlar henüz yüklenmediyse `null`.
+  DesktopLock? get _desktopLock {
     if (!_desktop || ref.read(desktopBridgeProvider) == null) return null;
-    return ref.read(desktopSettingsProvider).value?.lock.idleLimit;
+    return ref.read(desktopSettingsProvider).value?.lock;
   }
+
+  /// Windows'ta kasa açıkken bilgisayar (yalnızca KeyKey değil) bu kadar
+  /// boşta kalınca kilitlenir: boşta kipinde ayarın süresi, "KeyKey
+  /// gizlenince" kipinde pencere açıkken [AutoLockScope.idleTimeout].
+  /// `null` ise KeyKey'e dokunulmayan süre sayılır (telefon; ayarlar
+  /// yüklenmeden sıkı olan kural).
+  Duration? get _systemIdleLimit {
+    final lock = _desktopLock;
+    if (lock == null) return null;
+    return lock.idleLimit ?? widget.idleTimeout;
+  }
+
+  /// Boşta kipinde gizlemek kilitlemez.
+  bool get _hideKeepsOpen => _desktopLock?.idleLimit != null;
 
   /// Boşta kilidinin yoklama aralığı: kilit en geç süre + bu kadar gecikir.
   static const _idlePoll = Duration(seconds: 30);

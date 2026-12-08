@@ -34,6 +34,7 @@ void main() {
   late FakeVaultService service;
   late FakeDesktopApi api;
   late _FakeWindowEvents events;
+  late DesktopBridge bridge;
 
   setUpAll(() async {
     sodium = await SodiumSumoInit.init();
@@ -43,6 +44,7 @@ void main() {
     service = FakeVaultService(sodium);
     api = FakeDesktopApi();
     events = _FakeWindowEvents();
+    bridge = DesktopBridge(api, listen: false);
   });
 
   Future<void> pumpOpen(
@@ -59,9 +61,7 @@ void main() {
         ),
         windowEventsProvider.overrideWithValue(events),
         lockClockProvider.overrideWithValue(FakeLockClock()),
-        desktopBridgeProvider.overrideWithValue(
-          DesktopBridge(api, listen: false),
-        ),
+        desktopBridgeProvider.overrideWithValue(bridge),
         desktopSettingsProvider.overrideWith(
           () => FixedDesktopSettings(
             const DesktopSettings().copyWith(lock: lock),
@@ -128,4 +128,49 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(lockedTitle), findsOneWidget);
   });
+
+  // Windows'ta X pencereyi tepsiye gizler (SW_HIDE); Flutter'ın motoru bunu
+  // `hidden` değil yalnızca `inactive` olarak bildirir (2026-12-08, gerçek
+  // Windows'ta ölçüldü). Gizlemeyi C++ ayrıca bildirir.
+  testWidgets('"KeyKey gizlenince": X ile tepsiye gizleyince kilitleniyor', (
+    tester,
+  ) async {
+    await pumpOpen(tester, lock: DesktopLock.onHide);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    bridge.onWindowHidden();
+    await tester.pumpAndSettle();
+    expect(find.text(lockedTitle), findsOneWidget);
+  });
+
+  testWidgets('boşta kipinde X ile gizlemek kilitlemiyor', (tester) async {
+    await pumpOpen(tester);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    bridge.onWindowHidden();
+    await tester.pumpAndSettle();
+    expect(find.text(vaultText), findsOneWidget);
+  });
+
+  testWidgets(
+    '"KeyKey gizlenince": pencere açıkken bilgisayar kullanılıyorsa açık',
+    (tester) async {
+      await pumpOpen(tester, lock: DesktopLock.onHide);
+      // KeyKey penceresine 20 dakika dokunulmadı ama bilgisayar kullanılıyor.
+      api.idle = const Duration(seconds: 3);
+      await tester.pump(const Duration(minutes: 20));
+      await tester.pumpAndSettle();
+      expect(find.text(vaultText), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    '"KeyKey gizlenince": pencere açıkken bilgisayar 5 dakika boşta kalınca '
+    'kilitleniyor',
+    (tester) async {
+      await pumpOpen(tester, lock: DesktopLock.onHide);
+      api.idle = const Duration(minutes: 5, seconds: 1);
+      await tester.pump(const Duration(seconds: 31));
+      await tester.pumpAndSettle();
+      expect(find.text(lockedTitle), findsOneWidget);
+    },
+  );
 }

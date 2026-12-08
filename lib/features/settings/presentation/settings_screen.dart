@@ -216,7 +216,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     bool short = false,
   }) {
     final minutes = lock.idleLimit?.inMinutes;
-    if (minutes == null) return l10n.desktopLockOnHide;
+    if (minutes == null) {
+      return short ? l10n.desktopLockOnHideShort : l10n.desktopLockOnHide;
+    }
     return short
         ? l10n.desktopLockIdleShort(minutes)
         : l10n.desktopLockIdle(minutes);
@@ -227,7 +229,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final chosen = await _choose<DesktopLock>(
       title: l10n.desktopLockTitle,
       note: l10n.desktopLockHelp,
-      options: DesktopLock.values.reversed.toList(),
+      options: DesktopLock.values,
       current: current,
       label: (lock) => _desktopLockName(l10n, lock),
     );
@@ -420,6 +422,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             Text(
                               _desktopLockName(l10n, desktopLock, short: true),
                             ),
+                            KkInfoButton(
+                              title: l10n.desktopLockTitle,
+                              info: l10n.desktopLockHelp,
+                            ),
                             const Icon(Icons.chevron_right_rounded),
                           ],
                         ),
@@ -439,6 +445,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 settings?.backgroundLock ??
                                     BackgroundLock.immediately,
                               ),
+                            ),
+                            KkInfoButton(
+                              title: l10n.settingsBackgroundLock,
+                              info: capabilities.desktopLockRules
+                                  ? l10n.settingsBackgroundLockHelpWindows
+                                  : l10n.settingsBackgroundLockHelp,
                             ),
                             const Icon(Icons.chevron_right_rounded),
                           ],

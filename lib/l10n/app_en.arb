@@ -1794,7 +1794,7 @@
   },
   "settingsBackgroundLock": "Lock in background",
   "settingsBackgroundLockHelp": "If you switch to another app and come back before this time runs out, the vault stays open. Anyone who picks up the phone during that time also finds it open. Locking after 5 minutes without a touch still applies.",
-  "settingsBackgroundLockHelpWindows": "If you minimize KeyKey and come back before this time runs out, the vault stays open. Switching to another window does not lock it. Anyone who sits down at your computer during that time also finds it open. Locking after 5 minutes without mouse or keyboard activity still applies.",
+  "settingsBackgroundLockHelpWindows": "How long the vault stays open after KeyKey is hidden. With \"Immediately\" it locks the moment you minimize or close it. With 30 seconds or 1 minute, coming back to KeyKey before that time runs out doesn't ask for Windows Hello; once it runs out, the vault locks. Anyone who sits down at your computer during that time also finds it open. Switching to another window doesn't lock it. While KeyKey's window stays open, the vault still locks if the computer is idle (mouse and keyboard untouched) for 5 minutes.",
   "@settingsBackgroundLockHelpWindows": {
     "description": "Windows: help under the background lock choice; on Windows only minimizing counts as the background."
   },
@@ -1818,8 +1818,9 @@
       }
     }
   },
-  "desktopLockOnHide": "When KeyKey is hidden",
-  "desktopLockHelp": "The vault stays open while you use your computer; it locks when the mouse and keyboard aren't touched for this long. Win+L, the screen turning off and sleep always lock it at once. If you leave without locking your computer, someone who sits down within this time finds the vault open. With \"When KeyKey is hidden\", the vault locks when you close the window (the Lock in background setting below).",
+  "desktopLockOnHideShort": "When hidden",
+  "desktopLockOnHide": "When KeyKey is hidden (recommended)",
+  "desktopLockHelp": "When KeyKey is hidden (recommended): the vault locks when you minimize KeyKey to the taskbar or close its window. Windows Hello (or your master password) is asked when you open the window again, fill a password with Ctrl+Shift+L or click a KeyKey suggestion in the browser. After a shortcut fill the vault stays open for 2 more minutes, so filling the username, password and 2FA code one after another asks only once. The \"Lock in background\" setting below decides how long after hiding it locks. While the window stays open, it also locks after 5 minutes of computer inactivity.\n\nAfter 5, 15, 30 or 60 minutes of computer inactivity: the vault stays open even when KeyKey is hidden. Windows Hello isn't asked while you use your computer. If the mouse and keyboard aren't touched at all for the time you chose, the vault locks and Windows Hello is asked once the next time you use it. It asks less often, but if you leave without locking your computer, someone who sits down within that time finds the vault open.\n\nWith both settings, Win+L, the screen turning off and sleep lock the vault at once.",
   "settingsPlainKeyboard": "Normal keyboard in non-secret fields",
   "settingsPlainKeyboardHelp": "Item names, websites, folders and search get capital letters, address keys and the keyboard's suggestions. What you type there may enter the keyboard's dictionary and its cloud. Passwords, usernames, notes and card details always open a keyboard without learning.",
   "autofillFor": "For {target}",
