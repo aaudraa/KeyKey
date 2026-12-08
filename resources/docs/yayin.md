@@ -32,10 +32,20 @@ Betik Git Bash'te, ayrı bir pencerede çalıştırılır: `cd /c/KeyKey && bash
 - Sürüm adında `-` olan etiketler (`v1.14.0-beta.1` gibi) ön sürüm sayılır.
 - Değişiklikler [değişiklik günlüğüne](../CHANGELOG.md) "Yayımlanmamış" başlığı altında yazılır; yayında başlık sürümün adını alır.
 
+### "Yenilikler" metinlerinin biçimi
+
+Proje sahibi (2026-12-08), Store'un 1.22.0 metni için: "bu tip yenilik açıklamaları iyi, bütün platformlarda böyle hazırla". Play (`changelogs/<derleme numarası>.txt`), Microsoft Store ([`microsoft-store/`](../microsoft-store/)) ve GitHub yayın notunun baş kısmı aynı biçimde yazılır:
+
+- Her değişiklik bir madde: kısa konu, iki nokta, sonra kullanıcının ne kazandığı ve nasıl kullanacağı (tuş, menü yolu: "Ayarlar → Kilit"). Senli, sıcak dil; teknik terim yok.
+- Düzeltme, görünen sonucuyla anlatılır ("Windows Hello artık küçük pencerenin arkasında kalmıyor, her zaman en önde çıkıyor"), "hata düzeltildi" diye değil.
+- O platformun aldığı son sürümden bu yana olan her şey (Store 1.17.0'dan 1.21.1'e geçerken aradaki her şey yazıldı).
+- "Hata düzeltmeleri ve iyileştirmeler" gibi dolgu satırı yok. Türkçe ve İngilizce aynı maddeler.
+- Örnek: `• Yeni kilit seçeneği "Bilgisayar kilitlenince": Windows oturumun açıkken kasa da açık kalır, kısayol hiç sormadan doldurur. Win+L, ekranın kapanması ve uyku kilitler.`
+
 ## Sürüm çıkarmak
 
 1. `pubspec.yaml`'daki `version` satırını güncelle ve değişiklik günlüğündeki "Yayımlanmamış" başlığını sürümün adıyla değiştir (`## 1.14.0`). Etiket, bu satırdaki sürümün başına `v` eklenmiş hâli olmalı: `version: 1.14.0+21` için `v1.14.0`. Uyuşmazsa iş akışı durur.
-2. Play'in "Bu sürümdeki yenilikler" metnini iki dilde yaz: `fastlane/metadata/android/{en-US,tr-TR}/changelogs/<derleme numarası>.txt` (en çok 500 karakter). Yoksa CI'daki `check-fastlane.py` durur.
+2. Play'in "Bu sürümdeki yenilikler" metnini [yukarıdaki biçimde](#yenilikler-metinlerinin-biçimi) iki dilde yaz: `fastlane/metadata/android/{en-US,tr-TR}/changelogs/<derleme numarası>.txt` (en çok 500 karakter). Yoksa CI'daki `check-fastlane.py` durur.
 3. Değişikliği `main`'e birleştir.
 4. Etiketi at ve gönder: `git tag v1.14.0 && git push origin v1.14.0`.
 5. İş akışını GitHub'da onayla (Actions → çalışma → "Review deployments").
