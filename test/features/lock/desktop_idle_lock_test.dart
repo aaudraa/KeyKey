@@ -72,34 +72,54 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('gizlenince kilitlenmiyor, bilgisayar kullanılıyorsa açık', (
-    tester,
-  ) async {
+  // Proje sahibi (2026-12-08): "15 dakika" seçiliyse KeyKey tepsiye
+  // girince 15 dakika sonra kilitlenir, bilgisayar kullanılsa da.
+  testWidgets('tepsiye girince 15 dakika sonra kilitleniyor, bilgisayar '
+      'kullanılsa da', (tester) async {
     await pumpOpen(tester);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
-    // KeyKey penceresine 20 dakika dokunulmadı ama bilgisayar kullanılıyor.
+    bridge.onWindowHidden();
     api.idle = const Duration(seconds: 3);
-    await tester.pump(const Duration(minutes: 20));
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await tester.pump(const Duration(minutes: 14, seconds: 50));
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pumpAndSettle();
     expect(find.text(vaultText), findsOneWidget);
-  });
 
-  testWidgets('bilgisayar 15 dakika boşta kalınca kilitleniyor', (
-    tester,
-  ) async {
-    await pumpOpen(tester);
-    api.idle = const Duration(minutes: 14, seconds: 50);
-    await tester.pump(const Duration(seconds: 31));
-    await tester.pumpAndSettle();
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    bridge.onWindowHidden();
+    // Yeniden gizleyince süre baştan başlar.
+    await tester.pump(const Duration(minutes: 14, seconds: 50));
     expect(find.text(vaultText), findsOneWidget);
-    api.idle = const Duration(minutes: 15, seconds: 1);
-    await tester.pump(const Duration(seconds: 31));
+    await tester.pump(const Duration(seconds: 11));
     await tester.pumpAndSettle();
     expect(find.text(lockedTitle), findsOneWidget);
   });
+
+  testWidgets('süre dolduktan sonra açılırsa kilitli', (tester) async {
+    await pumpOpen(tester, lock: DesktopLock.idle5);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    await tester.pump(const Duration(minutes: 5, seconds: 1));
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(find.text(lockedTitle), findsOneWidget);
+  });
+
+  testWidgets(
+    'pencere açıkken bilgisayar 15 dakika boşta kalınca kilitleniyor',
+    (tester) async {
+      await pumpOpen(tester);
+      api.idle = const Duration(minutes: 14, seconds: 50);
+      await tester.pump(const Duration(seconds: 31));
+      await tester.pumpAndSettle();
+      expect(find.text(vaultText), findsOneWidget);
+      api.idle = const Duration(minutes: 15, seconds: 1);
+      await tester.pump(const Duration(seconds: 31));
+      await tester.pumpAndSettle();
+      expect(find.text(lockedTitle), findsOneWidget);
+    },
+  );
 
   testWidgets('5 dakikalık ayar', (tester) async {
     await pumpOpen(tester, lock: DesktopLock.idle5);
@@ -142,10 +162,11 @@ void main() {
     expect(find.text(lockedTitle), findsOneWidget);
   });
 
-  testWidgets('boşta kipinde X ile gizlemek kilitlemiyor', (tester) async {
+  testWidgets('süre kipinde X ile gizlemek hemen kilitlemiyor', (tester) async {
     await pumpOpen(tester);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     bridge.onWindowHidden();
+    await tester.pump(const Duration(minutes: 1));
     await tester.pumpAndSettle();
     expect(find.text(vaultText), findsOneWidget);
   });

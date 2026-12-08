@@ -8,7 +8,7 @@ KeyKey'deki kullanıcıya görünen değişiklikler. Sürüm numaraları [anlams
 
 ### Değişenler
 
-- **Bilgisayarda kilit:** KeyKey yine görev çubuğuna küçültünce ya da kapatınca kilitlenir. Windows Hello yalnızca pencereyi açınca, Ctrl+Shift+L'ye basınca ya da tarayıcıda bir KeyKey önerisine tıklayınca sorulur; kısayolla doldurduktan sonra 2 dakika yeniden sorulmaz. Bilgisayar boşta kalınca kilitlenmeyi tercih edersen Ayarlar → Kilit → Otomatik kilit'ten seçebilirsin. "Otomatik kilit" ve "Arka planda kilitlenme" ayarlarının yanındaki (i) her seçeneğin ne yaptığını anlatır.
+- **Bilgisayarda kilit:** KeyKey yine görev çubuğuna küçültünce ya da kapatınca kilitlenir. Windows Hello yalnızca pencereyi açınca, Ctrl+Shift+L'ye basınca ya da tarayıcıda bir KeyKey önerisine tıklayınca sorulur; kısayolla doldurduktan sonra 2 dakika yeniden sorulmaz. Kasanın gizledikten sonra bir süre açık kalmasını istersen Ayarlar → Kilit → Otomatik kilit'ten 5, 15, 30 ya da 60 dakika seçebilirsin: sayaç KeyKey'i küçültünce ya da kapatınca başlar, süre dolunca kasa kendiliğinden kilitlenir, bilgisayarı kullanıyor olsan da. "Otomatik kilit" ve "Arka planda kilitlenme" ayarlarının yanındaki (i) her seçeneğin ne yaptığını anlatır.
 - **Windows Hello yalnızca KeyKey'i kullanmak istediğinde:** KeyKey kendiliğinden kilitlendiğinde Hello artık ekrana çıkmaz. KeyKey'i açtığında, pencereyi geri getirdiğinde ya da kısayolla doldururken sorulur.
 
 ### Düzeltilenler

@@ -89,10 +89,10 @@ void main() {
       await tester.pumpAndSettle();
       // Seçenekler: önerilen ilk sırada, süreler kısadan uzuna.
       expect(find.text('KeyKey gizlenince (önerilen)'), findsOneWidget);
-      await tester.tap(find.text('Bilgisayar 15 dakika boşta kalınca'));
+      await tester.tap(find.text('Gizlendikten 15 dakika sonra'));
       await tester.pumpAndSettle();
       expect(settingsOf(container).lock, DesktopLock.idle15);
-      expect(find.text('15 dk boşta'), findsOneWidget);
+      expect(find.text('15 dk sonra'), findsOneWidget);
       expect(find.text('Arka planda kilitlenme'), findsNothing);
     },
   );
@@ -107,7 +107,10 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.textContaining('Ctrl+Shift+L ile'), findsOneWidget);
-    expect(find.textContaining('bir sonraki kullanımda'), findsOneWidget);
+    expect(
+      find.textContaining('bilgisayarı kullanıyor olsan da'),
+      findsOneWidget,
+    );
   });
 
   testWidgets("Android'de bölüm yok", (tester) async {

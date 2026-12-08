@@ -117,9 +117,6 @@ class _AutoLockScopeState extends ConsumerState<AutoLockScope>
   void _onHidden() {
     // Dönerken de paused'dan hidden'a geçilir; bekleme zaten kurulu.
     if (_background != null) return;
-    // Windows'ta boşta kilidi: gizlemek kilitlemez, bilgisayarın boşta
-    // kalması kilitler (_syncTimer).
-    if (_hideKeepsOpen) return;
     // KeyKey'in açtığı bir dosya seçicisi sürüyorsa kilit, seçicinin
     // kendi süre sınırına bırakılır. O sınırın zamanlayıcısı telefon
     // uyurken durur; an kaydedilir ki dönüşte iki saatle denetlensin.
@@ -131,7 +128,11 @@ class _AutoLockScopeState extends ConsumerState<AutoLockScope>
       );
       return;
     }
+    // Windows'ta süre seçiliyse (5-60 dakika) kasa gizlendikten o kadar
+    // sonra kilitlenir, bilgisayar kullanılsa da (proje sahibi,
+    // 2026-12-08); "KeyKey gizlenince"de "Arka planda kilitlenme" ayarı.
     final own =
+        _desktopLock?.idleLimit ??
         ref.read(settingsControllerProvider)?.backgroundLock.delay ??
         Duration.zero;
     var delay = own;
@@ -205,9 +206,9 @@ class _AutoLockScopeState extends ConsumerState<AutoLockScope>
     return ref.read(desktopSettingsProvider).value?.lock;
   }
 
-  /// Windows'ta kasa açıkken bilgisayar (yalnızca KeyKey değil) bu kadar
-  /// boşta kalınca kilitlenir: boşta kipinde ayarın süresi, "KeyKey
-  /// gizlenince" kipinde pencere açıkken [AutoLockScope.idleTimeout].
+  /// Windows'ta pencere açıkken bilgisayar (yalnızca KeyKey değil) bu kadar
+  /// boşta kalınca kilitlenir: süre kipinde ayarın süresi, "KeyKey
+  /// gizlenince" kipinde [AutoLockScope.idleTimeout].
   /// `null` ise KeyKey'e dokunulmayan süre sayılır (telefon; ayarlar
   /// yüklenmeden sıkı olan kural).
   Duration? get _systemIdleLimit {
@@ -215,9 +216,6 @@ class _AutoLockScopeState extends ConsumerState<AutoLockScope>
     if (lock == null) return null;
     return lock.idleLimit ?? widget.idleTimeout;
   }
-
-  /// Boşta kipinde gizlemek kilitlemez.
-  bool get _hideKeepsOpen => _desktopLock?.idleLimit != null;
 
   /// Boşta kilidinin yoklama aralığı: kilit en geç süre + bu kadar gecikir.
   static const _idlePoll = Duration(seconds: 30);
