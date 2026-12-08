@@ -8,7 +8,7 @@ KeyKey, Android için hesapsız, sunucusuz ve açık kaynak bir parola yönetici
 
 | Faz | Konu | Büyüklük | Branch | Durum |
 |---|---|---|---|---|
-| 1 | Google Play | M | `faz/1-google-play` | Kod `main`'de; kapalı test sürüyor (2026-12-04'ten beri), sonra üretim başvurusu |
+| 1 | Google Play | M | `faz/1-google-play` | Kod `main`'de; 14 günlük kapalı test 2026-12-08'de başladı (proje sahibi), 2026-12-22 civarı biter; sonra üretim başvurusu |
 | 2 | Google Drive senkronu | L | `faz/2-google-drive` | Bitti, `main`'de |
 | 3 | Windows sürümü | XL | `faz/3-windows` | Bitti: [Microsoft Store'da yayında](https://apps.microsoft.com/detail/9N6RL9152D21) (2026-12-03), `main`'de; Store sürümüyle telefon arasında Drive denemesi geçti (2026-12-08) |
 | 4 | Yeni tasarım | XL | `faz/4-yeni-tasarim` | Bitti: `1.16.0` Play kapalı testinde ve Microsoft Store'da (2026-12-05), `main`'de |
