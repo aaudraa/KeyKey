@@ -316,6 +316,10 @@ Zen kullanıyorsan eklentiyle kısayola bile gerek kalmaz:
 
 Liste yalnızca adresi eşleşen kayıtları gösterir; sahte bir sitede kayıtlarının adı görünmez. Eklenti kuruluyken Ctrl+Shift+L de siteyi pencere başlığından tahmin etmez, eklentiden öğrenir. Eklenti yalnızca GitHub'daki kurucuyla kurulan KeyKey'le çalışır.
 
+**Zen'in kendi parola yöneticisini kapat.** Açık kalırsa giriş kutusunda Zen'in listesi KeyKey'inkinin üstüne çıkar ve Zen girdiğin parolaları kendisi kaydetmeyi önerir. Zen'in adres çubuğuna `about:preferences#privacy` yaz, **Parolalar** bölümünde "Site parolalarını kaydetmeyi sor" ve "Kullanıcı adlarını ve parolaları otomatik doldur" kutularının işaretini kaldır. Zen'de kayıtlı parolaların varsa önce Zen'den CSV olarak dışa aktar ve KeyKey'de Ayarlar → İçe aktar → Firefox ile al; sonra CSV dosyasını sil, içinde parolalar şifresiz durur.
+
+**Satır "Bağlı değil" diyorsa:** KeyKey'in açık olduğundan emin ol (bildirim alanında durması yeter), sonra Zen'i kapatıp yeniden aç. 1.21.1 ve öncesinde bildirim alanı simgesi eklentinin bağlantısını engelliyordu; 1.21.2'ye güncelle.
+
 **Bildirim alanı.** Pencerenin X'i KeyKey'i kapatmaz, bildirim alanına (saatin yanındaki simgeler) alır; kısayol çalışmaya devam eder. Simgeye sağ tıkla: **Aç**, **Kilitle**, **Çık**. Bunu Ayarlar → Otomatik doldurma → **Kapatınca bildirim alanında çalış** ile kapatabilirsin. **Windows açılınca başlat**'ı açarsan KeyKey bilgisayar açılınca penceresiz, kilitli başlar.
 
 **Pano.** Kopyaladığın parola Windows'un pano geçmişine (Win+V) ve bulut panosuna girmez, 30 saniye sonra silinir.

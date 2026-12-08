@@ -2,6 +2,12 @@
 
 KeyKey'deki kullanıcıya görünen değişiklikler. Sürüm numaraları [anlamsal sürümlemeye](https://semver.org/lang/tr/) uyar. Yayımlanmamış değişiklikler "Yayımlanmamış" başlığı altında birikir; yayında başlık sürümün adını alır ([yayın](docs/yayin.md)).
 
+## 1.21.2
+
+### Düzeltilenler
+
+- **Zen eklentisi bağlanamıyordu:** KeyKey'in bildirim alanı simgesi ile Zen köprüsü Windows'ta aynı ileti numarasını kullanıyordu; simge köprünün iletilerini kendi tıklaması sanıp yutuyordu. Bu yüzden eklenti kurulu ve izinleri verilmiş olsa da KeyKey "Bağlı değil" diyordu ve giriş kutularının altında öneri çıkmıyordu. Artık her iletinin kendi numarası var; iki numara çakışırsa derleme kırılır.
+
 ## 1.21.1
 
 1.21.0 yayımlanmadı; değişiklikleri bu sürümde.

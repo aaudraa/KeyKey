@@ -150,7 +150,7 @@ KeyKey bilinmeyen ya da bozuk mesajı yok sayar. Listeden gelen `fill` ancak ön
 - Eklentinin kutu seçimi, öneri listesinin ne zaman açıldığı, tıklama tuzağı denetimi ve listenin satırları: `node --test extension/test/*.test.js`, bağımlılıksız küçük bir DOM taklidiyle (CI'da "Kod kalitesi"). Mozilla'nın denetimi: `web-ext lint`, uyarılar hata sayılır (yayın zincirinde).
 - Dart köprüsü (öneri, anahtarlar, köken, kilit, kısayol, öne gelme): `test/features/autofill/application/browser_bridge_test.dart`; seçim penceresinin uyarıları: `quick_fill_overlay_test.dart`.
 - Köprü ve boru: Windows entegrasyon testi, köprüyü bir test eklentisi gibi başlatıp mesaj gönderir.
-- Uçtan uca: Zen'de **ayrı, tek kullanımlık bir profil** ve geçici eklentiyle (`web-ext run`); proje sahibinin profili kullanılmaz.
+- Uçtan uca: Zen'de **ayrı, tek kullanımlık bir profil** ve geçici eklentiyle (`web-ext run`); proje sahibinin profili kullanılmaz. Gerçek uygulamadaki gibi bildirim alanı simgesi açıkken koşar: 1.21.1'e kadar simgenin iletisi köprünün iletisiyle aynı numaradaydı ve simge köprünün olaylarını yutuyordu, test simgesiz koştuğu için bunu görmedi. Pencere iletilerinin numaraları `windows/runner/window_messages.h`'de toplu durur; çakışma derlemede yakalanır.
 - Proje sahibinin bilgisayarında: imzalı eklentiyle Zen'de gerçek siteler (GitHub, Google'ın kademeli girişi, Discord'un web sürümü).
 
 ## Paketleme ve imza
