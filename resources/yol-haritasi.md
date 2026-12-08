@@ -15,7 +15,7 @@ KeyKey, Android için hesapsız, sunucusuz ve açık kaynak bir parola yönetici
 | 5 | Senkronu durdurma ve ayarlar | M | `faz/5-senkron-durdurma` | Bitti: `1.17.0` GitHub'da ve Play kapalı testinde (2026-12-06) |
 | 6 | Otomatik doldurma isabeti | M | `faz/6-doldurma-isabeti` | Bitti: `1.18.0` GitHub'da (2026-12-07), Play kapalı teste yüklenecek |
 | 7 | Windows'ta tarayıcı doldurma | XL | `faz/7-masaustu-doldurma` | Bitti: `1.19.0` GitHub'da (2026-12-08), Play kapalı teste yüklenecek |
-| 8 | Zen eklentisi | L | `faz/8-zen-eklentisi` | Sürüyor |
+| 8 | Zen eklentisi | L | `faz/8-zen-eklentisi` | Bitti: `1.22.0` GitHub'da (2026-12-08), Mozilla imzalı eklentiyle; Store'a gönderildi |
 
 Büyüklük göreli iş miktarını gösterir, takvim sözü değildir. Dal adları faz başlayınca kesinleşir. İlerlemeyi [milestone'lardan](https://github.com/aaudraa/KeyKey/milestones) da izleyebilirsin.
 
@@ -344,8 +344,12 @@ Proje sahibi (2026-12-07): eklenti şimdilik yalnızca Zen için, Chrome sonra; 
 - [x] Eklenti: öneri listesi, doldurma, köken denetimi
 - [x] Ayarlar, kurulum, belgeler; uçtan uca deneme geçici profilli gerçek Zen'de (2026-12-08: bağlantı, öneri, köken reddi, doldurma)
 - [x] Son inceleme (2026-12-08; bulgular düzeltildi: liste çerçevesi gölge kökte ve üst katmanda, tıklama tuzağı, ok tuşları, imza)
-- [ ] Eklentinin Mozilla imzası (proje sahibinin hesabı)
-- [ ] Proje sahibinin bilgisayarında deneme
+- [x] Eklentinin Mozilla imzası (proje sahibinin hesabı; yayın zinciri imzalatıyor)
+- [x] Bağlanmama hatası: bildirim alanı ile boru iletilerinin kimliği çakışıyordu (`window_messages.h`; 1.21.2)
+- [x] Kilitliyken: pencere açmadan yalnızca Hello, Hello her zaman önde (1.21.3, 1.22.0'a girdi)
+- [x] Proje sahibinin kararı (2026-12-08, bedelleri anlatıldıktan sonra "İkisi de"): kilitliyken o sitedeki kayıtlar (DPAPI ile şifreli site listesi, seçince Hello) ve "Bilgisayar kilitlenince" kilidi; bağımsız gözden geçirme bulguları düzeltildi (1.22.0)
+- [x] Kurucu güncellemeyi tanır: "1.21.2 → 1.22.0", Güncelle, açık KeyKey'i kendisi kapatır (proje sahibi; 1.22.0)
+- [x] Proje sahibinin bilgisayarında deneme (2026-12-08: bağlantı, kilitliyken liste, Hello, kurucuyla güncelleme)
 
 **Bitti sayılması için:** Zen'de giriş kutusuna tıklayınca sitenin kayıtları kutunun altında çıkıyor ve tıklayınca doluyor; sahte sitede kayıt adı görünmüyor; eklenti yokken kısayol Faz 7'deki gibi çalışıyor; bilgisayarda kullanırken Windows Hello tekrar tekrar sorulmuyor; kontroller ve CI yeşil.
 
