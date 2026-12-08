@@ -8,14 +8,14 @@ KeyKey, Android için hesapsız, sunucusuz ve açık kaynak bir parola yönetici
 
 | Faz | Konu | Büyüklük | Branch | Durum |
 |---|---|---|---|---|
-| 1 | Google Play | M | `faz/1-google-play` | Kod `main`'de; kapalı test sürüyor (2026-12-04'ten beri), sonra üretim başvurusu |
+| 1 | Google Play | M | `faz/1-google-play` | Kod `main`'de; 14 günlük kapalı test 2026-12-08'de başladı (proje sahibi), 2026-12-22 civarı biter; sonra üretim başvurusu |
 | 2 | Google Drive senkronu | L | `faz/2-google-drive` | Bitti, `main`'de |
-| 3 | Windows sürümü | XL | `faz/3-windows` | [Microsoft Store'da yayında](https://apps.microsoft.com/detail/9N6RL9152D21) (2026-12-03), `main`'de; Store sürümüyle telefon denemesi kaldı |
+| 3 | Windows sürümü | XL | `faz/3-windows` | Bitti: [Microsoft Store'da yayında](https://apps.microsoft.com/detail/9N6RL9152D21) (2026-12-03), `main`'de; Store sürümüyle telefon arasında Drive denemesi geçti (2026-12-08) |
 | 4 | Yeni tasarım | XL | `faz/4-yeni-tasarim` | Bitti: `1.16.0` Play kapalı testinde ve Microsoft Store'da (2026-12-05), `main`'de |
 | 5 | Senkronu durdurma ve ayarlar | M | `faz/5-senkron-durdurma` | Bitti: `1.17.0` GitHub'da ve Play kapalı testinde (2026-12-06) |
 | 6 | Otomatik doldurma isabeti | M | `faz/6-doldurma-isabeti` | Bitti: `1.18.0` GitHub'da (2026-12-07), Play kapalı teste yüklenecek |
 | 7 | Windows'ta tarayıcı doldurma | XL | `faz/7-masaustu-doldurma` | Bitti: `1.19.0` GitHub'da (2026-12-08), Play kapalı teste yüklenecek |
-| 8 | Zen eklentisi | L | `faz/8-zen-eklentisi` | Sürüyor |
+| 8 | Zen eklentisi | L | `faz/8-zen-eklentisi` | Bitti: `1.22.0` GitHub'da (2026-12-08), Mozilla imzalı eklentiyle; Store'a gönderildi |
 
 Büyüklük göreli iş miktarını gösterir, takvim sözü değildir. Dal adları faz başlayınca kesinleşir. İlerlemeyi [milestone'lardan](https://github.com/aaudraa/KeyKey/milestones) da izleyebilirsin.
 
@@ -255,7 +255,7 @@ Telefondaki kasanın bilgisayarda da açılması ve iki yönlü eşitlenmesi (Fa
 - [x] Android ve Windows arasında gerçek Drive denemesi, MSIX kurulum denemesi, Store ekran görüntüleri, son inceleme, Ekran Okuyucusu denetimi (2026-12-01)
 - [x] Partner Center hesabı ve Store'a gönderme (proje sahibi): 2026-12-01'de gönderildi, sertifikadan geçti, 2026-12-03'ten beri [Store'da yayında](https://apps.microsoft.com/detail/9N6RL9152D21) (Store kimliği `9N6RL9152D21`)
 - [x] 2026-12-04: Store'daki 1.15.0 Google Drive'a bağlanamıyordu (GitHub sırlarının başında görünmez BOM); 1.15.1 düzeltiyor, zincir artık sırları denetliyor; 1.15.1 aynı gün Store'a gönderildi, sertifikada
-- [ ] Store'dan kurulan sürüm (şu an 1.16.0) ile proje sahibinin telefonu arasında Drive denemesi
+- [x] Store'dan kurulan sürüm ile proje sahibinin telefonu arasında Drive denemesi (2026-12-08, proje sahibi)
 
 ### Faz 4 — Yeni tasarım
 
@@ -344,8 +344,12 @@ Proje sahibi (2026-12-07): eklenti şimdilik yalnızca Zen için, Chrome sonra; 
 - [x] Eklenti: öneri listesi, doldurma, köken denetimi
 - [x] Ayarlar, kurulum, belgeler; uçtan uca deneme geçici profilli gerçek Zen'de (2026-12-08: bağlantı, öneri, köken reddi, doldurma)
 - [x] Son inceleme (2026-12-08; bulgular düzeltildi: liste çerçevesi gölge kökte ve üst katmanda, tıklama tuzağı, ok tuşları, imza)
-- [ ] Eklentinin Mozilla imzası (proje sahibinin hesabı)
-- [ ] Proje sahibinin bilgisayarında deneme
+- [x] Eklentinin Mozilla imzası (proje sahibinin hesabı; yayın zinciri imzalatıyor)
+- [x] Bağlanmama hatası: bildirim alanı ile boru iletilerinin kimliği çakışıyordu (`window_messages.h`; 1.21.2)
+- [x] Kilitliyken: pencere açmadan yalnızca Hello, Hello her zaman önde (1.21.3, 1.22.0'a girdi)
+- [x] Proje sahibinin kararı (2026-12-08, bedelleri anlatıldıktan sonra "İkisi de"): kilitliyken o sitedeki kayıtlar (DPAPI ile şifreli site listesi, seçince Hello) ve "Bilgisayar kilitlenince" kilidi; bağımsız gözden geçirme bulguları düzeltildi (1.22.0)
+- [x] Kurucu güncellemeyi tanır: "1.21.2 → 1.22.0", Güncelle, açık KeyKey'i kendisi kapatır (proje sahibi; 1.22.0)
+- [x] Proje sahibinin bilgisayarında deneme (2026-12-08: bağlantı, kilitliyken liste, Hello, kurucuyla güncelleme)
 
 **Bitti sayılması için:** Zen'de giriş kutusuna tıklayınca sitenin kayıtları kutunun altında çıkıyor ve tıklayınca doluyor; sahte sitede kayıt adı görünmüyor; eklenti yokken kısayol Faz 7'deki gibi çalışıyor; bilgisayarda kullanırken Windows Hello tekrar tekrar sorulmuyor; kontroller ve CI yeşil.
 
