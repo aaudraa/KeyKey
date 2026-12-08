@@ -3232,7 +3232,11 @@ class DesktopEventsApi(private val binaryMessenger: BinaryMessenger, private val
       }
     }
   }
-  /** Bildirim alanından "Aç" ya da ikinci açılış: pencere gösterilmek üzere. */
+  /**
+   * Kullanıcı pencereyi açtı: bildirim alanından "Aç", ikinci açılış ya
+   * da simge durumundan geri açma. Kasa kilitliyse Hello burada sorulur;
+   * kendiliğinden kilitlenince sorulmaz.
+   */
   suspend fun onShowRequested()
 {
     val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""

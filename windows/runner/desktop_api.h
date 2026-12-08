@@ -94,6 +94,9 @@ class DesktopApiImpl : public DesktopApi {
   // Kip öncesi pencere durumu.
   WINDOWPLACEMENT placement_{sizeof(WINDOWPLACEMENT)};
   bool was_visible_ = true;
+  // Pencere simge durumunda: geri açılınca OnShowRequested (kilitliyse
+  // Hello sorulur).
+  bool minimized_ = false;
 
   // Süren yazma işi; aynı anda tek iş.
   std::function<void(ErrorOr<TypeResult>)> type_reply_;

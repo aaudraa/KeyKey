@@ -710,7 +710,9 @@ abstract class DesktopEventsApi {
   /// Kip açıkken odak başka bir programa geçti.
   void onQuickFillFocusLost();
 
-  /// Bildirim alanından "Aç" ya da ikinci açılış: pencere gösterilmek üzere.
+  /// Kullanıcı pencereyi açtı: bildirim alanından "Aç", ikinci açılış ya
+  /// da simge durumundan geri açma. Kasa kilitliyse Hello burada sorulur;
+  /// kendiliğinden kilitlenince sorulmaz.
   void onShowRequested();
 
   /// Bildirim alanından "Kilitle".

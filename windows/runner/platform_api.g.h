@@ -1881,7 +1881,9 @@ class DesktopEventsApi {
   void OnQuickFillFocusLost(
     std::function<void(void)>&& on_success,
     std::function<void(const FlutterError&)>&& on_error);
-  // Bildirim alanından "Aç" ya da ikinci açılış: pencere gösterilmek üzere.
+  // Kullanıcı pencereyi açtı: bildirim alanından "Aç", ikinci açılış ya
+  // da simge durumundan geri açma. Kasa kilitliyse Hello burada sorulur;
+  // kendiliğinden kilitlenince sorulmaz.
   void OnShowRequested(
     std::function<void(void)>&& on_success,
     std::function<void(const FlutterError&)>&& on_error);

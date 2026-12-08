@@ -2,11 +2,14 @@
 
 KeyKey'deki kullanıcıya görünen değişiklikler. Sürüm numaraları [anlamsal sürümlemeye](https://semver.org/lang/tr/) uyar. Yayımlanmamış değişiklikler "Yayımlanmamış" başlığı altında birikir; yayında başlık sürümün adını alır ([yayın](docs/yayin.md)).
 
-## 1.21.0
+## 1.21.1
+
+1.21.0 yayımlanmadı; değişiklikleri bu sürümde.
 
 ### Değişenler
 
 - **Bilgisayarda kilit:** KeyKey yine görev çubuğuna küçültünce ya da kapatınca kilitlenir. Windows Hello yalnızca pencereyi açınca, Ctrl+Shift+L'ye basınca ya da tarayıcıda bir KeyKey önerisine tıklayınca sorulur; kısayolla doldurduktan sonra 2 dakika yeniden sorulmaz. Bilgisayar boşta kalınca kilitlenmeyi tercih edersen Ayarlar → Kilit → Otomatik kilit'ten seçebilirsin. "Otomatik kilit" ve "Arka planda kilitlenme" ayarlarının yanındaki (i) her seçeneğin ne yaptığını anlatır.
+- **Windows Hello yalnızca KeyKey'i kullanmak istediğinde:** KeyKey kendiliğinden kilitlendiğinde Hello artık ekrana çıkmaz. KeyKey'i açtığında, pencereyi geri getirdiğinde ya da kısayolla doldururken sorulur.
 
 ### Düzeltilenler
 

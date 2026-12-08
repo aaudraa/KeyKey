@@ -11,6 +11,7 @@ import 'package:keykey/features/autofill/application/quick_fill_controller.dart'
 import 'package:keykey/features/lock/application/external_activity_gate.dart';
 import 'package:keykey/features/lock/application/lock_clock.dart';
 import 'package:keykey/features/lock/application/quick_fill_grace.dart';
+import 'package:keykey/features/lock/application/unlock_prompt.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/settings/application/settings_controller.dart';
 import 'package:keykey/features/sync/application/sync_controller.dart';
@@ -80,6 +81,8 @@ class _AutoLockScopeState extends ConsumerState<AutoLockScope>
         ?.windowHidden
         .listen((_) => _onHidden());
     _syncTimer(ref.read(vaultControllerProvider));
+    // Hello'nun açılış isteği kasanın ilk açılışını görmeli (Windows).
+    ref.read(startupUnlockPromptProvider);
   }
 
   @override

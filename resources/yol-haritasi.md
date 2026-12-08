@@ -338,6 +338,7 @@ Proje sahibi (2026-12-07): eklenti şimdilik yalnızca Zen için, Chrome sonra; 
 - [x] Tasarım ve plan (2026-12-07, proje sahibi uyurken; kararlar gerekçeleriyle belgede)
 - [x] Bilgisayarda kilit: bilgisayar 15 dakika boşta kalınca (ayarlanabilir)
 - [x] Kilit varsayılanı yeniden "KeyKey gizlenince" (proje sahibi, 2026-12-08: Hello yalnızca pencere açılınca ya da kısayolda); iki kilit ayarına açıklayıcı (i) (`bakim/kilit-varsayilani`)
+- [x] Windows kilit hataları (proje sahibi, 2026-12-08): X ile tepsiye gizlemek kilitlemiyordu (Flutter `SW_HIDE`'ı `hidden` bildirmiyor), "gizlenince" kipinde Hello kullanırken soruluyordu; kendiliğinden kilitte Hello artık ekrana çıkmıyor (`bakim/kilit-varsayilani`, `bakim/hello-istegi`; 1.21.1)
 - [x] Yerel köprü (`keykey-tarayici.exe`) ve boru sunucusu; Windows entegrasyon testi
 - [x] Dart köprüsü: öneri, doldurma, seçim penceresi, kısayolda eklenti
 - [x] Eklenti: öneri listesi, doldurma, köken denetimi
