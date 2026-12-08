@@ -143,6 +143,21 @@ class DesktopQuickFillSection extends ConsumerWidget {
               ),
             ),
           ),
+        // Kilitliyken öneriler: site, ad ve kullanıcı adı Windows'un
+        // kullanıcıya bağlı şifrelemesiyle (proje sahibi, 2026-12-08).
+        if (browser.available)
+          KkSwitchTile(
+            infoTitle: l10n.lockedSuggestions,
+            info: l10n.lockedSuggestionsHelp,
+            secondary: const KkIconBox(icon: Icons.lock_person_rounded),
+            title: Text(l10n.lockedSuggestions),
+            value: settings?.lockedSuggestions ?? false,
+            onChanged: !ready
+                ? null
+                : (value) => unawaited(
+                    _change(ref, (s) => s.copyWith(lockedSuggestions: value)),
+                  ),
+          ),
         KkSwitchTile(
           infoTitle: l10n.desktopSlowTyping,
           info: l10n.desktopSlowTypingHelp,

@@ -64,7 +64,7 @@ target_include_directories(keykey_import_crypto PRIVATE
 # Argon2'nin kodlama dosyasındaki sprintf; KeyKey kodlamayı kullanmaz.
 target_compile_definitions(keykey_import_crypto PRIVATE _CRT_SECURE_NO_WARNINGS)
 target_sources(${BINARY_NAME} PRIVATE $<TARGET_OBJECTS:keykey_import_crypto>)
-target_link_libraries(${BINARY_NAME} PRIVATE "bcrypt.lib")
+target_link_libraries(${BINARY_NAME} PRIVATE "bcrypt.lib" "crypt32.lib")
 target_link_libraries(${BINARY_NAME} PRIVATE "gdiplus.lib" "version.lib" "wtsapi32.lib")
 # Windows Hello (C++/WinRT). C++/WinRT, C++17'de kaldırılan eski
 # coroutine başlıklarını kullanır; çalıştırıcı C++20 ile derlenir.

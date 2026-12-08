@@ -215,6 +215,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     DesktopLock lock, {
     bool short = false,
   }) {
+    if (lock == DesktopLock.untilSystemLock) {
+      return short
+          ? l10n.desktopLockUntilSystemLockShort
+          : l10n.desktopLockUntilSystemLock;
+    }
     final minutes = lock.idleLimit?.inMinutes;
     if (minutes == null) {
       return short ? l10n.desktopLockOnHideShort : l10n.desktopLockOnHide;

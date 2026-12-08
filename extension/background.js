@@ -228,7 +228,10 @@ async function fromSuggestPage(message, sender) {
     case 'pick':
       if (typeof message.token !== 'string') return undefined;
       if (!(await clickCounts(session, message.session))) return false;
-      post({ type: 'fill', ...frameMessage(session, { token: message.token }) });
+      post({
+        type: 'fill',
+        ...frameMessage(session, { token: message.token, field: session.field }),
+      });
       return true;
     case 'choose':
       if (!(await clickCounts(session, message.session))) return false;

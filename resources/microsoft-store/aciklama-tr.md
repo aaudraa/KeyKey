@@ -75,13 +75,14 @@ Hesapsız parola yöneticisi ve 2FA. Telefonundaki KeyKey'le isteğe bağlı, u�
 
 ## Bu sürümdeki yenilikler (en çok 1500 karakter)
 
-Partner Center → Mağaza listelemeleri → Türkçe → "Bu sürümdeki yenilikler". Her gönderimde güncellenir; 1.21.1 için (Store'daki son sürüm 1.17.0'dı):
+Partner Center → Mağaza listelemeleri → Türkçe → "Bu sürümdeki yenilikler". Her gönderimde güncellenir; 1.22.0 için (Store'a son gönderilen 1.21.1):
 
 ```text
 • Her programda doldurma: giriş kutusuna tıkla, Ctrl+Shift+L'ye bas. KeyKey o site ya da program için kayıtlarını önerir; Enter kullanıcı adını ve parolayı, Alt+K 2FA kodunu yazar.
 • Bildirim alanı: pencereyi kapatınca KeyKey saatin yanındaki simgelere iner, kısayol çalışmaya devam eder.
+• Yeni kilit seçeneği "Bilgisayar kilitlenince": Windows oturumun açıkken kasa da açık kalır, kısayol hiç sormadan doldurur. Win+L, ekranın kapanması ve uyku kilitler.
+• Windows Hello artık KeyKey'in küçük penceresinin arkasında kalmıyor, her zaman en önde çıkıyor.
 • Otomatik kilit: KeyKey gizlenince ya da seçtiğin süre sonra sessizce kilitlenir; Windows Hello yalnızca KeyKey'i kullanmak istediğinde sorulur. Ayarlar → Kilit'teki (i) seçenekleri anlatır.
-• Hata düzeltmeleri ve iyileştirmeler.
 ```
 
 ## Telif hakkı

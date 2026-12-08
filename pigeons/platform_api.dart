@@ -697,6 +697,14 @@ abstract class DesktopApi {
   /// buna göre kurulur.
   bool isWindowShown();
 
+  /// Windows'un kullanıcıya bağlı şifrelemesi (DPAPI): kilitliyken Zen'e
+  /// önerilecek site listesi. Yalnızca bu Windows kullanıcısı açabilir;
+  /// bu kullanıcının programları sormadan açabilir. Hata: `null`.
+  Uint8List? protectForUser(Uint8List data);
+
+  /// [protectForUser]'ın tersi; başka kullanıcının ya da bozuk veri: `null`.
+  Uint8List? unprotectForUser(Uint8List data);
+
   /// Kurucuyu sessiz başlatır ve uygulamayı kapatır.
   void launchInstallerAndExit(String path);
 

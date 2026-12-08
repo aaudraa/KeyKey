@@ -25,11 +25,17 @@ enum DesktopLock {
   idle5(Duration(minutes: 5)),
   idle15(Duration(minutes: 15)),
   idle30(Duration(minutes: 30)),
-  idle60(Duration(minutes: 60));
+  idle60(Duration(minutes: 60)),
+
+  /// Yalnızca Windows oturumu kilitlenince (Win+L), ekran kapanınca ya da
+  /// uykuda; gizlemek ve boşta kalmak kilitlemez. Chrome'un kendi parola
+  /// yöneticisi gibi (proje sahibi, 2026-12-08).
+  untilSystemLock(null);
 
   new(this.idleLimit);
 
-  /// Bilgisayar bu kadar boşta kalınca kilitlenir; `null` ise [onHide].
+  /// Bilgisayar bu kadar boşta kalınca kilitlenir; `null` ise [onHide] ya
+  /// da [untilSystemLock].
   final Duration? idleLimit;
 }
 
@@ -99,6 +105,8 @@ final class DesktopSettings {
     this.lastUpdateCheck,
     this.skippedVersion,
     this.lock = DesktopLock.onHide,
+    this.lockedSuggestions = true,
+    this.extensionSeen = false,
   });
 
   /// Bozuk ya da eksik alan varsayılanını alır; dosya gizli değildir,
@@ -134,6 +142,11 @@ final class DesktopSettings {
       lastUpdateCheck: checked is String ? DateTime.tryParse(checked) : null,
       skippedVersion: skipped is String ? skipped : null,
       lock: lock ?? d.lock,
+      lockedSuggestions: flag(
+        'lockedSuggestions',
+        fallback: d.lockedSuggestions,
+      ),
+      extensionSeen: flag('extensionSeen', fallback: d.extensionSeen),
     );
   }
 
@@ -153,6 +166,15 @@ final class DesktopSettings {
   /// 16); şifreleme bundan etkilenmez.
   final DesktopLock lock;
 
+  /// Kasa kilitliyken de Zen'e önerilecek site listesi (site, ad, kullanıcı
+  /// adı; parola yok) Windows'un kullanıcıya bağlı şifrelemesiyle
+  /// saklanır (`LockedSiteIndex`). Kapatılınca liste silinir.
+  final bool lockedSuggestions;
+
+  /// Zen eklentisi bu bilgisayarda en az bir kez bağlandı; kilitliyken
+  /// site listesi ancak ondan sonra yazılır.
+  final bool extensionSeen;
+
   DesktopSettings copyWith({
     Hotkey? hotkey,
     bool? quickFill,
@@ -163,6 +185,8 @@ final class DesktopSettings {
     DateTime? lastUpdateCheck,
     String? skippedVersion,
     DesktopLock? lock,
+    bool? lockedSuggestions,
+    bool? extensionSeen,
   }) => DesktopSettings(
     hotkey: hotkey ?? this.hotkey,
     quickFill: quickFill ?? this.quickFill,
@@ -173,6 +197,8 @@ final class DesktopSettings {
     lastUpdateCheck: lastUpdateCheck ?? this.lastUpdateCheck,
     skippedVersion: skippedVersion ?? this.skippedVersion,
     lock: lock ?? this.lock,
+    lockedSuggestions: lockedSuggestions ?? this.lockedSuggestions,
+    extensionSeen: extensionSeen ?? this.extensionSeen,
   );
 
   Map<String, Object?> toJson() => {
@@ -185,6 +211,8 @@ final class DesktopSettings {
     'lastUpdateCheck': lastUpdateCheck?.toUtc().toIso8601String(),
     'skippedVersion': skippedVersion,
     'lock': lock.name,
+    'lockedSuggestions': lockedSuggestions,
+    'extensionSeen': extensionSeen,
   };
 }
 

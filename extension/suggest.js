@@ -6,30 +6,38 @@
 
 const CLICK_GUARD_MS = 300;
 
+function itemRows(reply) {
+  const items = Array.isArray(reply.items) ? reply.items : [];
+  return items
+    .filter((i) => i && typeof i.token === 'string')
+    .map((i) => ({
+      kind: 'item',
+      token: i.token,
+      name: String(i.name || ''),
+      username: String(i.username || ''),
+    }));
+}
+
 /**
- * KeyKey'in yanıtından satırlar: kayıtlar, ayraç ve eylem; kilitliyken
- * tek satır. Satır yoksa liste kapanır.
+ * KeyKey'in yanıtından satırlar: kayıtlar, ayraç ve eylem. Kilitliyken
+ * KeyKey'in kilitliyken öneri listesi bu siteyle eşleşen kayıt verdiyse
+ * onlar (seçilince kasa Hello ile açılır), yoksa tek satır. Satır yoksa
+ * liste kapanır.
  */
 function rowsFor(reply) {
   if (!reply) return [];
   switch (reply.state) {
-    case 'locked':
-      return [{ kind: 'choose', label: 'locked' }];
+    case 'locked': {
+      const items = itemRows(reply);
+      const locked = { kind: 'choose', label: 'locked' };
+      return items.length ? [...items, { kind: 'separator' }, locked] : [locked];
+    }
     case 'open': {
-      const items = Array.isArray(reply.items) ? reply.items : [];
-      if (!items.length) return [{ kind: 'choose', label: 'fillWithKeyKey' }];
-      return [
-        ...items
-          .filter((i) => i && typeof i.token === 'string')
-          .map((i) => ({
-            kind: 'item',
-            token: i.token,
-            name: String(i.name || ''),
-            username: String(i.username || ''),
-          })),
-        { kind: 'separator' },
-        { kind: 'choose', label: 'chooseOther' },
-      ];
+      const items = itemRows(reply);
+      if (!Array.isArray(reply.items) || !reply.items.length) {
+        return [{ kind: 'choose', label: 'fillWithKeyKey' }];
+      }
+      return [...items, { kind: 'separator' }, { kind: 'choose', label: 'chooseOther' }];
     }
     default:
       // Şifresiz sayfa ya da KeyKey kapalı: liste yok.

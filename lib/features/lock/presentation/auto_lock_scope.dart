@@ -131,6 +131,8 @@ class _AutoLockScopeState extends ConsumerState<AutoLockScope>
     // Windows'ta süre seçiliyse (5-60 dakika) kasa gizlendikten o kadar
     // sonra kilitlenir, bilgisayar kullanılsa da (proje sahibi,
     // 2026-12-08); "KeyKey gizlenince"de "Arka planda kilitlenme" ayarı.
+    // "Bilgisayar kilitlenince": gizlemek kilitlemez.
+    if (_untilSystemLock) return;
     final own =
         _desktopLock?.idleLimit ??
         ref.read(settingsControllerProvider)?.backgroundLock.delay ??
@@ -172,6 +174,7 @@ class _AutoLockScopeState extends ConsumerState<AutoLockScope>
         // Bilgisayarın boşta süresi ölçülüyorsa (Windows) o yoklama karar
         // verir; KeyKey'e dokunulmaması bilgisayarın boşta olması değildir.
         (_systemIdleLimit == null &&
+            !_untilSystemLock &&
             lastActivity != null &&
             clock.hasPassed(lastActivity, widget.idleTimeout)) ||
         // Süreyi kısayol uzattıysa yalnızca kısayol kipi pencereyi
@@ -231,9 +234,12 @@ class _AutoLockScopeState extends ConsumerState<AutoLockScope>
   /// yüklenmeden sıkı olan kural).
   Duration? get _systemIdleLimit {
     final lock = _desktopLock;
-    if (lock == null) return null;
+    if (lock == null || lock == DesktopLock.untilSystemLock) return null;
     return lock.idleLimit ?? widget.idleTimeout;
   }
+
+  /// Windows: yalnızca Win+L, ekran ve uyku kilitler.
+  bool get _untilSystemLock => _desktopLock == DesktopLock.untilSystemLock;
 
   /// Boşta kilidinin yoklama aralığı: kilit en geç süre + bu kadar gecikir.
   static const _idlePoll = Duration(seconds: 30);
@@ -252,6 +258,7 @@ class _AutoLockScopeState extends ConsumerState<AutoLockScope>
     _lastActivity = _clock.read();
     final systemIdle = _systemIdleLimit != null;
     _idleTimer = switch (status) {
+      _ when _untilSystemLock => null,
       VaultOpen() || VaultRecovering() when systemIdle => Timer.periodic(
         _idlePoll,
         (_) => unawaited(_checkSystemIdle()),

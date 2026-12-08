@@ -2,10 +2,18 @@
 
 KeyKey'deki kullanıcıya görünen değişiklikler. Sürüm numaraları [anlamsal sürümlemeye](https://semver.org/lang/tr/) uyar. Yayımlanmamış değişiklikler "Yayımlanmamış" başlığı altında birikir; yayında başlık sürümün adını alır ([yayın](docs/yayin.md)).
 
-## 1.21.3
+## 1.22.0
+
+1.21.3 yayımlanmadı; değişiklikleri bu sürümde.
+
+### Yeni
+
+- **Zen'de kilitliyken de öneriler:** KeyKey kilitliyken de Zen'in listesinde o sitedeki kayıtlarının adı ve kullanıcı adı çıkar. Birine tıklayınca Windows Hello sorulur ve o kayıt doldurulur; parolalar kasada kalır. Bunun için site, ad ve kullanıcı adları Windows'un senin hesabına bağlı şifrelemesiyle ayrıca saklanır; bilgisayarında senin hesabınla çalışan bir program bu listeyi okuyabilir, parolaları okuyamaz. Liste ancak Zen eklentisi bu bilgisayarda bir kez bağlandıktan sonra tutulur. Ayarlar → Otomatik doldurma → "Kilitliyken siteleri göster" ile kapatabilirsin; kapatınca ve KeyKey'i kaldırınca liste silinir.
+- **"Bilgisayar kilitlenince" otomatik kilidi:** Ayarlar → Kilit → Otomatik kilit'teki yeni seçenekte kasa, Windows oturumun açık olduğu sürece açık kalır; Zen'deki öneriler ve Ctrl+Shift+L hiç sormadan çalışır. Win+L, ekranın kapanması ve uyku kasayı kilitler.
 
 ### Değişenler
 
+- **Kurucu güncellediğini söylüyor:** KeyKey kuruluyken GitHub'daki kurucuyu çalıştırınca sihirbaz artık sıfırdan kuruyormuş gibi ilerlemiyor. Tek sayfada hangi sürümden hangisine geçtiğini ve kasanla ayarlarının olduğu gibi kaldığını yazıyor, düğmesi **Güncelle**. KeyKey açıksa "kapatın" uyarısı yerine onu kendisi kapatıyor, bitince yeniden açıyor. Kurucunun dili Windows'un diline göre seçiliyor, ayrıca sorulmuyor.
 - **Zen'de kilit tek dokunuş:** Kasa kilitliyken giriş kutusunun altındaki "KeyKey kilitli · açmak için tıkla" artık KeyKey'in penceresini açmaz; yalnızca Windows Hello çıkar. Onaylayınca liste aynı yerde o sitenin kayıtlarıyla dolar, birine tıklayınca doldurulur. Kasa ondan sonra 2 dakika açık kalır, sonra ayarına göre kendiliğinden kilitlenir. Hello kurulu değilse KeyKey'in küçük penceresi ana parolayı sorar.
 
 ### Düzeltilenler

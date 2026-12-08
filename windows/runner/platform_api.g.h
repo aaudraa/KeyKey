@@ -1846,6 +1846,12 @@ class DesktopApi {
   // Kasa pencere gizliyken açılırsa (Zen eklentisinden Hello) kilit süresi
   // buna göre kurulur.
   virtual ErrorOr<bool> IsWindowShown() = 0;
+  // Windows'un kullanıcıya bağlı şifrelemesi (DPAPI): kilitliyken Zen'e
+  // önerilecek site listesi. Yalnızca bu Windows kullanıcısı açabilir;
+  // bu kullanıcının programları sormadan açabilir. Hata: `null`.
+  virtual ErrorOr<std::optional<std::vector<uint8_t>>> ProtectForUser(const std::vector<uint8_t>& data) = 0;
+  // [protectForUser]'ın tersi; başka kullanıcının ya da bozuk veri: `null`.
+  virtual ErrorOr<std::optional<std::vector<uint8_t>>> UnprotectForUser(const std::vector<uint8_t>& data) = 0;
   // Kurucuyu sessiz başlatır ve uygulamayı kapatır.
   virtual std::optional<FlutterError> LaunchInstallerAndExit(const std::string& path) = 0;
   // Uygulamayı gerçekten kapatır (bildirim alanında kalmaz).

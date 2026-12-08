@@ -2949,6 +2949,14 @@ interface DesktopApi {
    * buna göre kurulur.
    */
   fun isWindowShown(): Boolean
+  /**
+   * Windows'un kullanıcıya bağlı şifrelemesi (DPAPI): kilitliyken Zen'e
+   * önerilecek site listesi. Yalnızca bu Windows kullanıcısı açabilir;
+   * bu kullanıcının programları sormadan açabilir. Hata: `null`.
+   */
+  fun protectForUser(data: ByteArray): ByteArray?
+  /** [protectForUser]'ın tersi; başka kullanıcının ya da bozuk veri: `null`. */
+  fun unprotectForUser(data: ByteArray): ByteArray?
   /** Kurucuyu sessiz başlatır ve uygulamayı kapatır. */
   fun launchInstallerAndExit(path: String)
   /** Uygulamayı gerçekten kapatır (bildirim alanında kalmaz). */
@@ -3145,6 +3153,40 @@ interface DesktopApi {
           channel.setMessageHandler { _, reply ->
             val wrapped: List<Any?> = try {
               listOf(api.isWindowShown())
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.keykey.DesktopApi.protectForUser$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val dataArg = args[0] as ByteArray
+            val wrapped: List<Any?> = try {
+              listOf(api.protectForUser(dataArg))
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.keykey.DesktopApi.unprotectForUser$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val dataArg = args[0] as ByteArray
+            val wrapped: List<Any?> = try {
+              listOf(api.unprotectForUser(dataArg))
             } catch (exception: Throwable) {
               PlatformApiPigeonUtils.wrapError(exception)
             }

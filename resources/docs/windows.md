@@ -80,6 +80,7 @@ Proje sahibinin kararı (2026-11-30): **ikisi birden.** Store'daki sürüm kayna
 
 - **Microsoft Store:** MSIX paketi, Store imzalar. Bireysel geliştirici hesabı ücretsiz.
 - **GitHub:** İmzasız MSIX ancak geliştirici komutlarıyla kurulabildiği için (sıradan kullanıcıya göre değil) kullanıcı başına kurulan (yönetici izni istemeyen) bir `.exe` kurucu (Inno Setup, açık kaynak). Windows'un SmartScreen uyarısı çıkar; yayın notu "Ek bilgi → Yine de çalıştır" adımını ve dosyanın SHA-256 özetini verir. İmza sertifikası alınmaz (yıllık ücret).
+  - **Elle güncelleme (1.22.0):** kurucu kurulu sürümü (`HKCU\...\Uninstall\{AppId}_is1` → `DisplayVersion`) okur. Varsa sihirbaz "KeyKey güncellemesi" olur: görev sayfası atlanır (önceki seçim kalır), tek sayfada "1.21.2 → 1.22.0", verinin yerinde kaldığı ve düğme **Güncelle** yazar; kuruluş ve bitiş sayfaları da "güncelleniyor/güncellendi" der. Aynı sürüm "Yeniden kur", daha eski sürüm önce sorulur. Açık KeyKey için `AppMutex`'in "kapatın" kutusu yerine kurucu "Güncelle"ye basılınca onu Windows'un oturum kapanışındaki gibi (`WM_QUERYENDSESSION` + `WM_ENDSESSION`) kapatır, 10 saniye bekler; kapanmazsa nasıl kapatılacağını söyler. Kurucunun dili Windows'un dilinden seçilir (`ShowLanguageDialog=auto`). Proje sahibi (2026-12-08): "sıfırdan kuruluyormuş gibi ilerliyor, güncellediğini fark ettirmemiz lazım".
 
 ## Tasarım
 
