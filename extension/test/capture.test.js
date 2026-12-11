@@ -134,3 +134,14 @@ test('en üst çerçeve pageReady gönderir, alt çerçeve göndermez', () => {
   assert.deepEqual(top.sent.filter((m) => m.kind === 'pageReady'), [{ kind: 'pageReady' }]);
   assert.deepEqual(sub.sent.filter((m) => m.kind === 'pageReady'), []);
 });
+
+test('kademeli giriş: şifresiz e-posta adımı username gönderir', () => {
+  const email = new FakeInput({ type: 'email', value: 'furkan@example.com' });
+  const form = new FakeContainer('form', [email]);
+  const page = load(fakeDocument([form]));
+  page.fire('submit', form);
+  assert.deepEqual(page.captured(), []);
+  assert.deepEqual(page.sent.filter((m) => m.kind === 'username'), [
+    { kind: 'username', username: 'furkan@example.com' },
+  ]);
+});

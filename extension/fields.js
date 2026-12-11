@@ -175,6 +175,23 @@
   }
 
   /**
+   * Kademeli girişin e-posta adımı: formda parola kutusu yoksa, dolu ve
+   * görünür kullanıcı adı ya da e-posta kutusunun değeri; yoksa null.
+   */
+  function usernameStep(trigger, doc, view) {
+    const scope = formOf(trigger);
+    if (!scope) return null;
+    const inputs = Array.from(scope.querySelectorAll('input')).filter((i) => isVisible(i, view));
+    if (inputs.some(isPassword)) return null;
+    const user = inputs.find((i) => {
+      if (!isTextLike(i) || !i.value) return false;
+      const auto = autocompleteOf(i);
+      return typeOf(i) === 'email' || auto.includes('username') || auto.includes('email');
+    });
+    return user ? String(user.value) : null;
+  }
+
+  /**
    * Değeri yazar ve sayfanın çatısının (React gibi) görmesi için `input`
    * ve `change` olaylarını gönderir.
    */
@@ -251,6 +268,7 @@
     classify,
     targets,
     submission,
+    usernameStep,
     isSubmitLike,
     setValue,
     deepActive,

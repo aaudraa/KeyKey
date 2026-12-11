@@ -7,6 +7,13 @@ const HOST = 'io.github.aaudraa.keykey';
 const REQUEST_TIMEOUT_MS = 3000;
 const RETRY_MS = 60 * 1000;
 const SUGGEST_PAGE = browser.runtime.getURL('suggest.html');
+/** KeyKey'in eklentinin isteklerine verdiği yanıtlar. */
+const REPLY_TYPES = new Set(['suggestions', 'offerState', 'offerResult']);
+const BAR_DELAY_MS = 1500;
+const EXPIRE_CHECK_MS = 15 * 1000;
+
+/** Kaydetme önerileri (Faz 9): sekme başına en çok bir tane (offers.js). */
+const offers = globalThis.KeyKeyOffers.createOffers();
 
 let port = null;
 let nextId = 1;
@@ -83,7 +90,7 @@ async function onNative(message) {
   if (!message || message.v !== 1) return;
   // Yalnızca öneri yanıtı bekleyen isteği karşılar: KeyKey'in kendi
   // istekleri (context, fillNow) aynı numarayı taşıyabilir.
-  if (message.type === 'suggestions' && pending.has(message.id)) {
+  if (REPLY_TYPES.has(message.type) && pending.has(message.id)) {
     const resolve = pending.get(message.id);
     pending.delete(message.id);
     resolve(message);
@@ -182,6 +189,17 @@ function fromPage(message, sender) {
     case 'close':
       sessions.delete(message.session);
       return undefined;
+    case 'captured':
+      onCaptured(message, sender);
+      return undefined;
+    case 'username': {
+      const origin = originOf(sender.url);
+      if (origin) offers.rememberUsername(sender.tab.id, origin, message.username, Date.now());
+      return undefined;
+    }
+    case 'pageReady':
+      if (sender.frameId === 0) onPageReady(sender);
+      return undefined;
     case 'key': {
       const session = sessions.get(message.session);
       if (session && session.tabId === sender.tab.id && session.frameId === sender.frameId) {
@@ -250,7 +268,61 @@ browser.tabs.onRemoved.addListener((tabId) => {
   for (const [id, session] of sessions) {
     if (session.tabId === tabId) sessions.delete(id);
   }
+  offerDone(offers.remove(tabId));
 });
+
+// Kaydetme önerisi (Faz 9). Tasarım: resources/docs/sifre-kaydetme.md,
+// "Şeridi ne zaman göstermek".
+
+function offerDone(token) {
+  if (token) post({ type: 'offerDone', token });
+}
+
+async function onCaptured(message, sender) {
+  const origin = originOf(sender.url);
+  if (!origin || typeof message.password !== 'string' || !message.password) return;
+  const tabId = sender.tab.id;
+  const captured = offers.capture(
+    tabId,
+    origin,
+    { username: typeof message.username === 'string' ? message.username : '', password: message.password },
+    Date.now(),
+  );
+  if (!captured) return;
+  offerDone(captured.replaced);
+  const reply = await request({ type: 'offer', tabId, ...captured.request });
+  const entry = offers.accept(tabId, reply);
+  if (!entry) return;
+  setTimeout(() => showOffer(tabId, entry.token), BAR_DELAY_MS);
+}
+
+/** Şeridi sekmenin en üst çerçevesinde açtırır; ulaşamazsa pageReady bekler. */
+async function showOffer(tabId, token) {
+  const entry = offers.get(tabId);
+  if (!entry || !token || entry.token !== token || entry.shown) return;
+  const opened = await browser.tabs
+    .sendMessage(tabId, { kind: 'openBar', token }, { frameId: 0 })
+    .catch(() => false);
+  if (opened === true) entry.shown = true;
+}
+
+function onPageReady(sender) {
+  const origin = originOf(sender.url);
+  const tabId = sender.tab.id;
+  const entry = offers.get(tabId);
+  if (!origin || !entry) return;
+  if (offers.pageReady(tabId, origin) === 'drop') {
+    offerDone(entry.token);
+    return;
+  }
+  // Yeni sayfa önceki şeridi götürdü: yeniden açılır.
+  entry.shown = false;
+  showOffer(tabId, entry.token);
+}
+
+setInterval(() => {
+  for (const token of offers.expire(Date.now())) offerDone(token);
+}, EXPIRE_CHECK_MS);
 
 // KeyKey sonradan açılırsa kısayol da eklentiyi bulsun diye arada bir
 // yeniden bağlanılır (köprü KeyKey kapalıyken hemen kapanır).

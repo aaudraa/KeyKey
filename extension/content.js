@@ -172,13 +172,19 @@
 
   function capture(trigger) {
     const found = F.submission(trigger, document, window);
-    if (!found) return;
+    const step = found ? null : F.usernameStep(trigger, document, window);
+    if (!found && !step) return;
     const scope = trigger.form || (trigger.tagName === 'FORM' ? trigger : document);
     const now = Date.now();
     const last = lastCapture.get(scope);
     if (last !== undefined && now - last < CAPTURE_INTERVAL_MS) return;
     lastCapture.set(scope, now);
-    send({ kind: 'captured', username: found.username, password: found.password });
+    if (found) {
+      send({ kind: 'captured', username: found.username, password: found.password });
+    } else {
+      // Kademeli giriş: parola sonraki sayfada istenecek.
+      send({ kind: 'username', username: step });
+    }
   }
 
   function formOfButton(el) {

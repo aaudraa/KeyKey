@@ -19,7 +19,7 @@
     }
   },
   "background": {
-    "scripts": ["background.js"]
+    "scripts": ["offers.js", "background.js"]
   },
   "permissions": ["nativeMessaging"],
   "content_scripts": [

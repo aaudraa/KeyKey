@@ -276,3 +276,15 @@ test('isSubmitLike: gönder düğmeleri evet, type=button ve reset hayır', () =
   assert.equal(F.isSubmitLike(reset), false);
   assert.equal(F.isSubmitLike(new FakeElement('div')), false);
 });
+
+test('usernameStep: parolasız formdaki dolu e-posta ya da kullanıcı adı kutusu', () => {
+  const email = new FakeInput({ type: 'email', value: 'furkan' });
+  const { form: f, doc } = form([email]);
+  assert.equal(F.usernameStep(f, doc, view), 'furkan');
+  const search = new FakeInput({ type: 'text', value: 'kedi' });
+  const other = form([search]);
+  assert.equal(F.usernameStep(other.form, other.doc, view), null);
+  const pass = new FakeInput({ type: 'password', value: '' });
+  f.append(pass);
+  assert.equal(F.usernameStep(f, doc, view), null);
+});
