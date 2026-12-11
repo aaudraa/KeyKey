@@ -45,7 +45,7 @@ jobs:
       # Zen eklentisi: kutu seçimi, öneri listesi, tıklama tuzağı.
       - name: Eklenti testleri
         run: |
-          node --test extension/test/*.test.js
+          node --test extension/test/*.test.js resources/scripts/eklenti/updates.test.mjs
           surum="$(sed -n 's/^version: \([0-9.]*\).*/\1/p' pubspec.yaml)"
           eklenti="$(node -p "require('./extension/manifest.json').version")"
           if [[ "$surum" != "$eklenti" ]]; then

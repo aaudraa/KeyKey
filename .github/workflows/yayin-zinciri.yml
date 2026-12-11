@@ -235,15 +235,17 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Denetim
         run: |
-          node --test extension/test/*.test.js
+          node --test extension/test/*.test.js resources/scripts/eklenti/updates.test.mjs
           surum="$(sed -n 's/^version: \([0-9.]*\).*/\1/p' pubspec.yaml)"
           eklenti="$(node -p "require('./extension/manifest.json').version")"
           if [[ -z "$surum" || "$surum" != "$eklenti" ]]; then
             echo "HATA: pubspec.yaml '$surum', extension/manifest.json '$eklenti'." >&2
             exit 1
           fi
+          # --self-hosted: eklenti GitHub'dan dağıtılır, update_url'si var.
           resources/scripts/eklenti/node_modules/.bin/web-ext lint \
-            --source-dir extension --ignore-files 'test/**' --warnings-as-errors
+            --source-dir extension --ignore-files 'test/**' --warnings-as-errors \
+            --self-hosted
           echo "surum=$surum" >> "$GITHUB_ENV"
       - name: İmza
         if: ${{ !inputs.prova }}
@@ -272,6 +274,8 @@ jobs:
             --api-key "$AMO_JWT_ISSUER" --api-secret "$AMO_JWT_SECRET" \
             --approval-timeout 1200000 || imzasiz "Mozilla imzası başarısız"
           cp imza/*.xpi "eklenti/keykey-zen-${surum}.xpi"
+          # Zen eklentiyi buradan günceller (manifest.json, update_url).
+          node resources/scripts/eklenti/updates.mjs "$surum" > eklenti/updates.json
       - if: ${{ !inputs.prova }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
