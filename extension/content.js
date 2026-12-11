@@ -164,6 +164,63 @@
     true,
   );
 
+  // Kaydetme önerisi (Faz 9): gönderilen formun şifresi arka plana gider;
+  // köken, sekme ve çerçeve arka planda gönderenden alınır.
+  // Tasarım: resources/docs/sifre-kaydetme.md, "Gönderimi yakalamak".
+  const CAPTURE_INTERVAL_MS = 1000;
+  const lastCapture = new WeakMap();
+
+  function capture(trigger) {
+    const found = F.submission(trigger, document, window);
+    if (!found) return;
+    const scope = trigger.form || (trigger.tagName === 'FORM' ? trigger : document);
+    const now = Date.now();
+    const last = lastCapture.get(scope);
+    if (last !== undefined && now - last < CAPTURE_INTERVAL_MS) return;
+    lastCapture.set(scope, now);
+    send({ kind: 'captured', username: found.username, password: found.password });
+  }
+
+  function formOfButton(el) {
+    if (el.form) return el.form;
+    for (let node = el.parentElement; node; node = node.parentElement) {
+      if (String(node.tagName || '').toUpperCase() === 'FORM') return node;
+    }
+    return null;
+  }
+
+  document.addEventListener(
+    'submit',
+    (event) => {
+      if (event.isTrusted) capture(fieldOf(event));
+    },
+    true,
+  );
+
+  document.addEventListener(
+    'click',
+    (event) => {
+      if (!event.isTrusted) return;
+      const target = fieldOf(event);
+      if (!F.isSubmitLike(target)) return;
+      // Düğmenin formu kaydedilir: ardından gelen submit aynı tetik sayılır.
+      capture(formOfButton(target) || target);
+    },
+    true,
+  );
+
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (!event.isTrusted || event.key !== 'Enter') return;
+      const field = fieldOf(event);
+      if (F.isPassword(field)) capture(field.form || field);
+    },
+    true,
+  );
+
+  if (window.top === window) send({ kind: 'pageReady' });
+
   window.addEventListener('scroll', place, { passive: true, capture: true });
   window.addEventListener('resize', place, { passive: true });
 
