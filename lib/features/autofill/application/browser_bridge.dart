@@ -14,7 +14,9 @@ import 'package:keykey/core/platform/platform_api.g.dart';
 import 'package:keykey/core/vault/biometric_bridge.dart';
 import 'package:keykey/features/autofill/application/autofill_matches.dart';
 import 'package:keykey/features/autofill/application/quick_fill_controller.dart';
+import 'package:keykey/features/autofill/application/save_editor.dart';
 import 'package:keykey/features/autofill/data/locked_site_index.dart';
+import 'package:keykey/features/autofill/data/never_save_sites.dart';
 import 'package:keykey/features/autofill/domain/browser_frame.dart';
 import 'package:keykey/features/autofill/domain/login_matcher.dart';
 import 'package:keykey/features/autofill/domain/public_suffix_list.dart';
@@ -25,6 +27,8 @@ import 'package:keykey/features/vault/application/logins_controller.dart';
 import 'package:keykey/features/vault/data/login_content.dart';
 import 'package:keykey/features/vault/data/login_repository.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
+
+part 'browser_save_offers.dart';
 
 /// Eklentiyle bağlantıların durumu: Ayarlar "bağlı" gösterir.
 final class BrowserBridgeState {
@@ -84,7 +88,8 @@ final browserBridgeProvider =
 /// eşleştirir ve parolayı yalnızca kullanıcının seçtiği kayıt için, yalnızca
 /// isteyen çerçeveye gönderir. Tasarım: `resources/docs/
 /// tarayici-eklentisi.md`, "Akış" ve "Öneri listesi".
-final class BrowserBridge extends Notifier<BrowserBridgeState> {
+final class BrowserBridge extends Notifier<BrowserBridgeState>
+    with _SaveOffers {
   static const tokenLifetime = Duration(minutes: 2);
   static const contextTimeout = Duration(milliseconds: 400);
   static const fillTimeout = Duration(seconds: 3);
@@ -157,6 +162,7 @@ final class BrowserBridge extends Notifier<BrowserBridgeState> {
     return const BrowserBridgeState();
   }
 
+  @override
   BrowserLink? get _link => ref.read(browserLinkProvider);
 
   /// Kilitliyken öneri listesi: köprü çalışıyorsa (Store paketinde
@@ -272,6 +278,12 @@ final class BrowserBridge extends Notifier<BrowserBridgeState> {
         await _fillFromList(connection, decoded);
       case 'choose':
         await _choose(connection, decoded);
+      case 'offer' when id is int:
+        await _offer(connection, id, decoded);
+      case 'offerAction' when id is int:
+        await _offerAction(connection, id, decoded);
+      case 'offerDone':
+        _saveOffers.remove(decoded['token']);
       case 'context' || 'filled' when id is int:
         _pending.remove(id)?.complete(decoded);
     }
@@ -432,6 +444,7 @@ final class BrowserBridge extends Notifier<BrowserBridgeState> {
   /// açık kalır; pencere gizli olduğundan sonra ayarına göre kilitlenir
   /// (AutoLockScope). Başka bir istek Hello'yu zaten sorduysa `busy`:
   /// ikinci Hello ya da pencere açılmaz.
+  @override
   Future<_InPlace> _unlockInPlace() async {
     if (_unlocking) return _InPlace.busy;
     _unlocking = true;
@@ -531,6 +544,7 @@ final class BrowserBridge extends Notifier<BrowserBridgeState> {
 
   /// [origin] ile eşleşen, çöpte olmayan kayıtlar; önce tam alan adı.
   /// Kasa açık değilse ya da kayıtlar yüklenemezse `null`.
+  @override
   Future<List<LoginItem>?> _matches(WebOrigin origin) async {
     final items = await _loadedLogins();
     if (items == null || !ref.mounted) return null;
@@ -600,6 +614,7 @@ final class BrowserBridge extends Notifier<BrowserBridgeState> {
     }
   }
 
+  @override
   String _newToken() => base64Url
       .encode(List<int>.generate(16, (_) => _random.nextInt(256)))
       .replaceAll('=', '');
@@ -622,6 +637,7 @@ final class BrowserBridge extends Notifier<BrowserBridgeState> {
     }
   }
 
+  @override
   void _send(int connection, Map<String, Object?> message) {
     final link = _link;
     if (link == null) return;

@@ -17,7 +17,9 @@ import 'package:keykey/core/vault/biometric_bridge.dart';
 import 'package:keykey/features/autofill/application/autofill_matches.dart';
 import 'package:keykey/features/autofill/application/browser_bridge.dart';
 import 'package:keykey/features/autofill/application/quick_fill_controller.dart';
+import 'package:keykey/features/autofill/application/save_editor.dart';
 import 'package:keykey/features/autofill/data/locked_site_index.dart';
+import 'package:keykey/features/autofill/data/never_save_sites.dart';
 import 'package:keykey/features/autofill/data/quick_fill_choices.dart';
 import 'package:keykey/features/autofill/domain/public_suffix_list.dart';
 import 'package:keykey/features/lock/application/lock_clock.dart';
@@ -57,6 +59,7 @@ void main() {
   late FakeLockClock clock;
   late ProviderContainer container;
   late File indexFile;
+  late File neverFile;
 
   setUpAll(() async {
     sodium = await SodiumSumoInit.init();
@@ -82,6 +85,7 @@ void main() {
       }
     });
     indexFile = File('${temp.path}/kilitli_oneriler.bin');
+    neverFile = File('${temp.path}/sorulmayacak.bin');
     final database = VaultDatabase(NativeDatabase.memory());
     addTearDown(database.close);
     container = ProviderContainer(
@@ -109,6 +113,7 @@ void main() {
         ),
         lockClockProvider.overrideWithValue(clock),
         lockedSiteIndexFileProvider.overrideWithValue(indexFile),
+        neverSaveSitesFileProvider.overrideWithValue(neverFile),
       ],
     );
     addTearDown(container.dispose);
@@ -695,5 +700,227 @@ void main() {
     await pumpEventQueue();
     // Desteklenmeyen kökene yalnızca veri içermeyen "unsupported" gider.
     expect(api.sent.map((s) => s.$2['state']), ['unsupported']);
+  });
+
+  group('kaydetme önerisi (Faz 9)', () {
+    Map<String, Object?> offer({
+      String origin = 'https://github.com',
+      String username = 'yeni',
+      String password = 'yeni-parola',
+    }) => {
+      'id': 11,
+      'type': 'offer',
+      'origin': origin,
+      'tabId': 3,
+      'username': username,
+      'password': password,
+    };
+
+    Future<String> act(String token, String action) async {
+      final reply = await ask({
+        'id': 12,
+        'type': 'offerAction',
+        'token': token,
+        'action': action,
+      });
+      expect(reply['type'], 'offerResult');
+      expect(reply['id'], 12);
+      return reply['result']! as String;
+    }
+
+    List<LoginItem> items() =>
+        (container.read(loginsControllerProvider) as LoginsLoaded).items
+            .toList();
+
+    Future<void> loaded() async {
+      for (
+        var i = 0;
+        i < 100 && container.read(loginsControllerProvider) is! LoginsLoaded;
+        i++
+      ) {
+        await pumpEventQueue();
+      }
+    }
+
+    setUp(loaded);
+
+    test('eşleşme yok: new, site kayıtlı alan adı', () async {
+      final reply = await ask(offer(origin: 'https://www.gitlab.com'));
+      expect(reply['type'], 'offerState');
+      expect(reply['id'], 11);
+      expect(reply['state'], 'new');
+      expect(reply['site'], 'gitlab.com');
+      expect(reply['token'], isA<String>());
+      expect(jsonEncode(reply), isNot(contains('yeni-parola')));
+    });
+
+    test('aynı kullanıcı adı, farklı şifre: update ve kaydın adı', () async {
+      final reply = await ask(offer(username: ' furkan '));
+      expect(reply['state'], 'update');
+      expect(reply['name'], 'GitHub');
+    });
+
+    test('aynı şifre skip: KeyKey doldurduysa sorulmaz', () async {
+      final reply = await ask(
+        offer(username: 'furkan', password: 'parola-GitHub'),
+      );
+      expect(reply['state'], 'skip');
+      expect(reply['token'], isNull);
+    });
+
+    test('http ve ayar kapalıyken skip', () async {
+      expect((await ask(offer(origin: 'http://github.com')))['state'], 'skip');
+      await container
+          .read(desktopSettingsProvider.notifier)
+          .change((s) => s.copyWith(offerSave: false));
+      expect((await ask(offer()))['state'], 'skip');
+    });
+
+    test('kilitliyken locked', () async {
+      container.read(vaultControllerProvider.notifier).lock();
+      await pumpEventQueue();
+      expect((await ask(offer()))['state'], 'locked');
+    });
+
+    test('save new kaydeder: ad, kullanıcı adı, şifre, adres', () async {
+      final token =
+          (await ask(offer(origin: 'https://www.gitlab.com')))['token']!
+              as String;
+      expect(await act(token, 'save'), 'saved');
+      final saved = items().firstWhere((i) => i.content.name == 'gitlab.com');
+      expect(saved.content.username, 'yeni');
+      expect(saved.content.password, 'yeni-parola');
+      expect(saved.content.urls, ['https://www.gitlab.com']);
+    });
+
+    test('update yalnızca tıklamayla ve yalnızca eşleşen kayda', () async {
+      final token = (await ask(offer(username: 'furkan')))['token']! as String;
+      final before = items().firstWhere((i) => i.content.name == 'GitHub');
+      expect(before.content.password, 'parola-GitHub');
+      expect(await act(token, 'save'), 'updated');
+      expect(
+        items().firstWhere((i) => i.content.name == 'GitHub').content.password,
+        'yeni-parola',
+      );
+      expect(
+        items()
+            .firstWhere((i) => i.content.name == 'GitHub iş')
+            .content
+            .password,
+        'parola-GitHub iş',
+      );
+    });
+
+    test('token bir kez kullanılır', () async {
+      final token =
+          (await ask(offer(origin: 'https://gitlab.com')))['token']! as String;
+      expect(await act(token, 'save'), 'saved');
+      expect(await act(token, 'save'), 'failed');
+    });
+
+    test('kilitliyken save Hello sonra kaydeder', () async {
+      container.read(vaultControllerProvider.notifier).lock();
+      await pumpEventQueue();
+      final token = (await ask(offer(username: 'furkan')))['token']! as String;
+      service
+        ..biometricSupportValue = BiometricSupport.available
+        ..biometricEnabled = true
+        ..nextBiometric = const BiometricSuccess(null);
+      expect(await act(token, 'save'), 'updated');
+      expect(service.biometricPrompts, 1);
+      await loaded();
+      expect(
+        items().firstWhere((i) => i.content.name == 'GitHub').content.password,
+        'yeni-parola',
+      );
+    });
+
+    test('kilitliyken Hello yoksa düzenleme penceresine geçer', () async {
+      container.read(vaultControllerProvider.notifier).lock();
+      await pumpEventQueue();
+      final token = (await ask(offer()))['token']! as String;
+      expect(await act(token, 'save'), 'editing');
+      final request = container.read(saveEditorProvider);
+      expect(request, isNotNull);
+      expect(request!.draft.password, 'yeni-parola');
+    });
+
+    test('Zen önde değilse yok sayılır', () async {
+      final token =
+          (await ask(offer(origin: 'https://gitlab.com')))['token']! as String;
+      api.foreground = false;
+      expect(await act(token, 'save'), 'cancelled');
+      expect(items().where((i) => i.content.name == 'gitlab.com'), isEmpty);
+      api.foreground = true;
+      expect(await act(token, 'save'), 'saved');
+    });
+
+    test('never siteyi ekler; o sitede bir daha sorulmaz', () async {
+      final token =
+          (await ask(offer(origin: 'https://www.gitlab.com')))['token']!
+              as String;
+      expect(await act(token, 'never'), 'cancelled');
+      expect(await NeverSaveSites(neverFile, desktop).read(), {'gitlab.com'});
+      expect(
+        (await ask(offer(origin: 'https://about.gitlab.com')))['state'],
+        'skip',
+      );
+      expect(await act(token, 'save'), 'failed');
+    });
+
+    test(
+      'edit: yeni kayıtta taslakla, güncellemede kaydın kimliğiyle',
+      () async {
+        var token =
+            (await ask(offer(origin: 'https://gitlab.com')))['token']!
+                as String;
+        expect(await act(token, 'edit'), 'editing');
+        var request = container.read(saveEditorProvider)!;
+        expect(request.existingId, isNull);
+        expect(request.draft.name, 'gitlab.com');
+        expect(request.draft.urls, ['https://gitlab.com']);
+        token = (await ask(offer(username: 'furkan')))['token']! as String;
+        expect(await act(token, 'edit'), 'editing');
+        request = container.read(saveEditorProvider)!;
+        expect(request.existingId, Uint8List.fromList('GitHub'.codeUnits));
+        expect(request.draft.password, 'yeni-parola');
+        expect(request.draft.username, 'furkan');
+      },
+    );
+
+    test('offerDone ve 2 dakika sonra token geçersiz', () async {
+      var token =
+          (await ask(offer(origin: 'https://gitlab.com')))['token']! as String;
+      link.onMessage(
+        1,
+        jsonEncode({'v': 1, 'type': 'offerDone', 'token': token}),
+      );
+      await pumpEventQueue();
+      expect(await act(token, 'save'), 'failed');
+      token =
+          (await ask(offer(origin: 'https://gitlab.com')))['token']! as String;
+      clock.advance(BrowserBridge.tokenLifetime + const Duration(seconds: 1));
+      expect(await act(token, 'save'), 'failed');
+    });
+
+    test('başka bağlantının tokenı geçersiz', () async {
+      final token =
+          (await ask(offer(origin: 'https://gitlab.com')))['token']! as String;
+      link.onConnection(2, true);
+      await pumpEventQueue();
+      api.sent.clear();
+      link.onMessage(
+        2,
+        jsonEncode({
+          'v': 1,
+          'id': 12,
+          'type': 'offerAction',
+          'token': token,
+          'action': 'save',
+        }),
+      );
+      await pumpEventQueue(times: 50);
+      expect(api.sent.last.$2['result'], 'failed');
+    });
   });
 }
