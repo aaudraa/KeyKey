@@ -60,6 +60,19 @@ List<int>? _parts(RegExpMatch? match) => match == null
     ? null
     : [for (var i = 1; i <= 3; i++) int.parse(match.group(i)!)];
 
+/// [version], [than]'dan eski mi (`1.9.0 < 1.10.0`; derleme numarası
+/// sayılmaz). İkisinden biri sürüm değilse `false`. Zen eklentisi
+/// uygulamadan eskiyse Ayarlar uyarır (Faz 9).
+bool isOlderVersion(String version, String than) {
+  final a = _parts(_version.firstMatch(version));
+  final b = _parts(_version.firstMatch(than));
+  if (a == null || b == null) return false;
+  for (var i = 0; i < 3; i++) {
+    if (a[i] != b[i]) return a[i] < b[i];
+  }
+  return false;
+}
+
 /// GitHub'ın `releases/latest` yanıtından, [currentVersion]'dan yeniyse
 /// kurucunun bilgisi; yoksa ya da yanıtta bir şey tutmazsa `null`.
 ReleaseInfo? parseLatestRelease(

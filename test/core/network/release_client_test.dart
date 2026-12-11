@@ -228,4 +228,16 @@ void main() {
       );
     });
   });
+
+  test(
+    'isOlderVersion: sayısal karşılaştırma, bilinmeyen sürüm eski sayılmaz',
+    () {
+      expect(isOlderVersion('1.22.0', '1.23.0'), isTrue);
+      expect(isOlderVersion('1.9.0', '1.10.0'), isTrue);
+      expect(isOlderVersion('1.23.0', '1.23.0+34'), isFalse);
+      expect(isOlderVersion('1.24.0', '1.23.0'), isFalse);
+      expect(isOlderVersion('?', '1.23.0'), isFalse);
+      expect(isOlderVersion('1.22.0', 'bozuk'), isFalse);
+    },
+  );
 }

@@ -42,11 +42,7 @@ mixin _SaveOffers on Notifier<BrowserBridgeState> {
   /// Sayfanın gönderdiği değerlerin üst sınırı.
   static const _maxLength = 1000;
 
-  NeverSaveSites? get _neverSites {
-    final file = ref.read(neverSaveSitesFileProvider);
-    final api = ref.read(desktopBridgeProvider)?.api;
-    return file == null || api == null ? null : NeverSaveSites(file, api);
-  }
+  NeverSaveSites? get _neverSites => ref.read(neverSaveSitesProvider);
 
   Future<String?> _siteOf(WebOrigin origin) async {
     if (origin.isLocalhost) return origin.host;

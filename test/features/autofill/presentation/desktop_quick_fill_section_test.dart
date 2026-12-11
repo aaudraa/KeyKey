@@ -1,12 +1,16 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keykey/app/router.dart';
+import 'package:keykey/core/platform/app_packages.dart';
 import 'package:keykey/core/platform/browser_link.dart';
 import 'package:keykey/core/platform/desktop_bridge.dart';
 import 'package:keykey/core/platform/desktop_settings.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
+import 'package:keykey/features/autofill/data/never_save_sites.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:sodium/sodium_sumo.dart';
 
@@ -34,6 +38,8 @@ void main() {
     WidgetTester tester, {
     PlatformCapabilities capabilities = PlatformCapabilities.windows,
     BrowserLink? browser,
+    File? neverFile,
+    String appVersion = '1.23.0',
   }) async {
     tester.view.physicalSize = const Size(1200, 4000);
     tester.view.devicePixelRatio = 1;
@@ -50,6 +56,9 @@ void main() {
             DesktopBridge(api, listen: false),
           ),
         if (browser != null) browserLinkProvider.overrideWithValue(browser),
+        if (neverFile != null)
+          neverSaveSitesFileProvider.overrideWithValue(neverFile),
+        appVersionProvider.overrideWith((ref) async => appVersion),
       ],
     );
     return ProviderScope.containerOf(
@@ -203,7 +212,7 @@ void main() {
   testWidgets('Zen eklentisi: bağlı değil, bağlanınca sürüm', (tester) async {
     final browser = FakeBrowserApi();
     final link = BrowserLink(browser, listen: false);
-    await open(tester, browser: link);
+    await open(tester, browser: link, appVersion: '1.20.0');
     await tester.pumpAndSettle();
     expect(find.text('Zen eklentisi'), findsOneWidget);
     expect(find.text('Bağlı değil · kurmak için dokun'), findsOneWidget);
@@ -221,5 +230,73 @@ void main() {
     await open(tester, browser: BrowserLink(browser, listen: false));
     await tester.pumpAndSettle();
     expect(find.text('Zen eklentisi'), findsNothing);
+  });
+
+  // Faz 9: kaydetme önerisi. Tasarım: resources/docs/sifre-kaydetme.md.
+  testWidgets('kaydetme önerisi anahtarı ayarı değiştirir', (tester) async {
+    final link = BrowserLink(FakeBrowserApi(), listen: false);
+    final container = await open(tester, browser: link);
+    await tester.pumpAndSettle();
+    expect(settingsOf(container).offerSave, isTrue);
+    await tester.tap(find.text('Yeni şifreleri kaydetmeyi öner'));
+    await tester.pumpAndSettle();
+    expect(settingsOf(container).offerSave, isFalse);
+  });
+
+  /// Gerçek dosya okuması sahte saatte ilerlemez: çerçeveler arasında
+  /// gerçek zamanda beklenir.
+  Future<void> settleIo(WidgetTester tester) async {
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+    }
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('sorulmayacak siteler listelenir ve silinir', (tester) async {
+    final dir = Directory.systemTemp.createTempSync('sorma');
+    addTearDown(() {
+      try {
+        dir.deleteSync(recursive: true);
+      } on FileSystemException {
+        // Windows dosyayı hâlâ tutuyor olabilir; geçici klasör kalır.
+      }
+    });
+    final file = File('${dir.path}/sorulmayacak.bin');
+    final sites = NeverSaveSites(file, api);
+    await tester.runAsync(() async {
+      await sites.add('github.com');
+      await sites.add('gitlab.com');
+    });
+    final link = BrowserLink(FakeBrowserApi(), listen: false);
+    await open(tester, browser: link, neverFile: file);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sorulmayacak siteler'));
+    await settleIo(tester);
+    expect(find.text('github.com'), findsOneWidget);
+    expect(find.text('gitlab.com'), findsOneWidget);
+    await tester.tap(find.byTooltip('github.com sitesini listeden çıkar'));
+    await settleIo(tester);
+    expect(await tester.runAsync(sites.read), {'gitlab.com'});
+    await settleIo(tester);
+    expect(find.text('github.com'), findsNothing);
+  });
+
+  testWidgets('eklenti uygulamadan eskiyse uyarı, aynıysa yok', (tester) async {
+    final link = BrowserLink(FakeBrowserApi(), listen: false);
+    await open(tester, browser: link);
+    link
+      ..onConnection(1, true)
+      ..onMessage(1, '{"v":1,"type":"hello","version":"1.22.0"}');
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Eski sürüm 1.22.0 · güncellemek için dokun'),
+      findsOneWidget,
+    );
+    link.onMessage(1, '{"v":1,"type":"hello","version":"1.23.0"}');
+    await tester.pumpAndSettle();
+    expect(find.text('Bağlı · sürüm 1.23.0'), findsOneWidget);
   });
 }

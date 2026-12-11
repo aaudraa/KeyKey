@@ -3,11 +3,19 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:keykey/core/platform/desktop_bridge.dart';
 import 'package:keykey/core/platform/platform_api.g.dart';
 
 /// "Bu sitede sorma" listesinin dosyası; yalnızca Windows'ta `bootstrap`
 /// verir.
 final neverSaveSitesFileProvider = Provider<File?>((ref) => null);
+
+/// Liste; dosya ya da Windows köprüsü yoksa `null`.
+final neverSaveSitesProvider = Provider<NeverSaveSites?>((ref) {
+  final file = ref.watch(neverSaveSitesFileProvider);
+  final api = ref.watch(desktopBridgeProvider)?.api;
+  return file == null || api == null ? null : NeverSaveSites(file, api);
+});
 
 /// Zen'de kaydetme şeridinin sorulmayacağı siteler (kayıtlı alan adı).
 /// Kasa kilitliyken de okunabilmesi için kasada değil, ayrı bir dosyada,
