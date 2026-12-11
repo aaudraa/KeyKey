@@ -12,6 +12,7 @@ Proje sahibi (2026-12-11): "tarayıcıdan bir şifre giriyorsam kaydetmiyor, sad
 2. Şerit tek tıkla kaydeder; aynı sitede aynı kullanıcı adlı bir kayıt varsa "Güncelle" der.
 3. Kasa kilitliyse kaydetmeden önce Windows Hello sorulur; KeyKey penceresi açılmaz.
 4. "Bu sitede sorma" o siteyi bir daha sormamak üzere hatırlar; Ayarlar'dan geri alınır.
+5. Eklenti yeni sürümlere kendiliğinden güncellenir ([aşağıda](#eklentinin-kendini-güncellemesi)).
 
 ## Hedef olmayanlar
 
@@ -95,6 +96,15 @@ Ayarlar → Otomatik doldurma (Windows): "Yeni şifreleri kaydetmeyi öner" (var
 | Eklenti → KeyKey | `offer` | köken, sekme, kullanıcı adı, şifre; yanıt `offerState`: `state` (`skip`, `new`, `update`, `locked`), `token`, kayıt adı |
 | Eklenti → KeyKey | `offerAction` | `token`, `action` (`save`, `edit`, `dismiss`, `never`); yanıt `offerResult`: `saved`, `updated`, `same`, `failed`, `cancelled` |
 | Eklenti → KeyKey | `offerDone` | `token` (şerit kapandı, şifreyi unut) |
+
+### Eklentinin kendini güncellemesi
+
+Proje sahibi (2026-12-11): "eklenti kendini güncellemiyor." Neden: `manifest.json`'da `update_url` yok. Mozilla'nın sitesinde listelenmeyen, GitHub'dan kurulan bir eklenti bu alan olmadan hiç güncellenmez.
+
+- `browser_specific_settings.gecko.update_url`: `https://github.com/aaudraa/KeyKey/releases/latest/download/updates.json`.
+- Yayın zinciri imzalı `.xpi`'nin yanına `updates.json`'ı da koyar: sürüm ve o sürümün `.xpi` bağlantısı (Firefox'un [güncelleme bildirimi](https://extensionworkshop.com/documentation/manage/updating-your-extension/) biçiminde). Eklenti o yayına girmediyse `updates.json` da girmez; Zen bir önceki yayındakini bulamaz ve günceller beklemez, sorun olmaz.
+- Zen günde bir denetler. 1.22.0 eklentisinde bu alan olmadığı için 1.23.0 bir kez elle kurulur; sonrası kendiliğinden.
+- KeyKey, `hello`'daki eklenti sürümü kendi sürümünden eskiyse Ayarlar → Otomatik doldurma (Windows) bölümünde "Eklenti eski, güncelle" der ve indirme bağlantısını verir.
 
 ## Güvenlik
 
