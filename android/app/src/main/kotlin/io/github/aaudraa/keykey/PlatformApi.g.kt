@@ -2944,6 +2944,11 @@ interface DesktopApi {
   /** Microsoft Store (MSIX) paketinden mi çalışıyor. */
   fun isPackaged(): Boolean
   /**
+   * Ana pencereyi gösterir ve öne getirir (bildirim alanındaki "Aç" gibi).
+   * Zen'in kaydetme şeridinden "Düzenle" (Faz 9).
+   */
+  fun showMainWindow()
+  /**
    * KeyKey'in penceresi ekranda mı (gizli ya da simge durumunda değil).
    * Kasa pencere gizliyken açılırsa (Zen eklentisinden Hello) kilit süresi
    * buna göre kurulur.
@@ -3138,6 +3143,22 @@ interface DesktopApi {
           channel.setMessageHandler { _, reply ->
             val wrapped: List<Any?> = try {
               listOf(api.isPackaged())
+            } catch (exception: Throwable) {
+              PlatformApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.keykey.DesktopApi.showMainWindow$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              api.showMainWindow()
+              listOf(null)
             } catch (exception: Throwable) {
               PlatformApiPigeonUtils.wrapError(exception)
             }

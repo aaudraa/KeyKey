@@ -39,6 +39,7 @@ import 'package:keykey/features/sync/presentation/sync_join_screen.dart';
 import 'package:keykey/features/sync/presentation/sync_screen.dart';
 import 'package:keykey/features/sync/presentation/sync_setup_form.dart';
 import 'package:keykey/features/vault/application/vault_entries.dart';
+import 'package:keykey/features/vault/data/login_content.dart';
 import 'package:keykey/features/vault/presentation/card_detail_screen.dart';
 import 'package:keykey/features/vault/presentation/card_edit_screen.dart';
 import 'package:keykey/features/vault/presentation/favorites_screen.dart';
@@ -380,7 +381,12 @@ final routerProvider = Provider<GoRouter>((ref) {
                         kkRoute(
                           parentNavigatorKey: rootNavigatorKey,
                           path: 'yeni',
-                          builder: (context, state) => const LoginEditScreen(),
+                          builder: (context, state) => LoginEditScreen(
+                            draft: switch (state.extra) {
+                              final LoginContent draft => draft,
+                              _ => null,
+                            },
+                          ),
                         ),
                       ],
                     ),
@@ -418,6 +424,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                           path: 'duzenle',
                           builder: (context, state) => LoginEditScreen(
                             idHex: state.pathParameters['id'],
+                            draft: switch (state.extra) {
+                              final LoginContent draft => draft,
+                              _ => null,
+                            },
                           ),
                         ),
                       ],

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:keykey/app/desktop_scope.dart';
@@ -10,13 +12,30 @@ import 'package:keykey/app/ui/kk_snack.dart';
 import 'package:keykey/app/ui/window_frame_sync.dart';
 import 'package:keykey/core/platform/desktop_bridge.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
+import 'package:keykey/features/autofill/application/save_editor.dart';
 import 'package:keykey/features/autofill/presentation/quick_fill_overlay.dart';
 import 'package:keykey/features/backup/application/auto_backup_controller.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/lock/presentation/auto_lock_scope.dart';
 import 'package:keykey/features/settings/application/theme_controller.dart';
 import 'package:keykey/features/sync/application/sync_controller.dart';
+import 'package:keykey/features/vault/presentation/login_ids.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
+
+void _openSaveEditor(WidgetRef ref) {
+  if (ref.read(vaultControllerProvider) is! VaultOpen) return;
+  final request = ref.read(saveEditorProvider.notifier).take();
+  if (request == null) return;
+  final id = request.existingId;
+  ref
+      .read(routerProvider)
+      .go(
+        id == null
+            ? AppRoutes.vaultNew
+            : AppRoutes.vaultItemEdit(loginIdHex(id)),
+        extra: request.draft,
+      );
+}
 
 class KeyKeyApp extends ConsumerWidget {
   const new({super.key});
@@ -30,6 +49,20 @@ class KeyKeyApp extends ConsumerWidget {
       })
       // Otomatik yedek ve senkron yalnızca ana uygulamada çalışır; durumlarını
       // ayarlar okur.
+      // Zen'in kaydetme şeridinden "Düzenle": pencere öne gelir, kasa
+      // açıksa (değilse açılınca) kayıt ekranı taslakla açılır (Faz 9).
+      ..listen(saveEditorProvider, (_, next) {
+        if (next == null) return;
+        unawaited(ref.read(desktopBridgeProvider)?.api.showMainWindow());
+        _openSaveEditor(ref);
+      })
+      ..listen(vaultControllerProvider, (_, next) {
+        if (next is! VaultOpen) return;
+        // Kilit ekranının kendi yönlendirmesinden sonra.
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => _openSaveEditor(ref),
+        );
+      })
       ..listen(autoBackupControllerProvider, (_, _) {})
       ..listen(syncControllerProvider, (_, _) {});
     // Windows'ta Fluent görünümü (resources/docs/windows-gorunumu.md).

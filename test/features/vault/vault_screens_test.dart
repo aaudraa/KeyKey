@@ -20,6 +20,7 @@ import 'package:keykey/app/ui/kk_secret_text.dart';
 import 'package:keykey/app/ui/kk_snack.dart';
 import 'package:keykey/core/platform/document_files.dart';
 import 'package:keykey/core/platform/web_links.dart';
+import 'package:keykey/features/autofill/application/save_editor.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
 import 'package:keykey/features/vault/application/login_search.dart';
 import 'package:keykey/features/vault/application/logins_controller.dart';
@@ -865,6 +866,72 @@ void main() {
   });
 
   group('ekleme ve düzenleme', () {
+    // Zen'in kaydetme şeridinden "Düzenle" (Faz 9).
+    testWidgets('kaydetme şeridinden yeni kayıt taslakla açılır', (
+      tester,
+    ) async {
+      await pumpVault(tester);
+      ProviderScope.containerOf(tester.element(find.byType(VaultScreen)))
+          .read(saveEditorProvider.notifier)
+          .request(
+            const SaveEditRequest(
+              LoginContent(
+                name: 'gitlab.com',
+                username: 'yeni',
+                password: 'yeni-parola',
+                urls: ['https://gitlab.com'],
+              ),
+            ),
+          );
+      await tester.pumpAndSettle();
+      expect(find.byType(LoginEditScreen), findsOneWidget);
+      expect(find.widgetWithText(TextField, 'gitlab.com'), findsOneWidget);
+      expect(find.widgetWithText(TextField, 'yeni'), findsOneWidget);
+      expect(
+        find.widgetWithText(TextField, 'https://gitlab.com'),
+        findsOneWidget,
+      );
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(LoginEditScreen)),
+      );
+      expect(container.read(saveEditorProvider), isNull);
+      await tester.tap(find.widgetWithText(FilledButton, 'Kaydet'));
+      await tester.pumpAndSettle();
+      final saved = logins.items.firstWhere(
+        (i) => i.content.name == 'gitlab.com',
+      );
+      expect(saved.content.password, 'yeni-parola');
+    });
+
+    testWidgets('kaydetme şeridinden güncelleme kaydın ekranında, yeni '
+        'şifreyle', (tester) async {
+      await pumpVault(tester);
+      final posta = logins.items.first;
+      ProviderScope.containerOf(tester.element(find.byType(VaultScreen)))
+          .read(saveEditorProvider.notifier)
+          .request(
+            SaveEditRequest(
+              posta.content.copyWith(password: 'yeni-parola'),
+              existingId: posta.id,
+            ),
+          );
+      await tester.pumpAndSettle();
+      expect(find.byType(LoginEditScreen), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Kaydet'));
+      await tester.pumpAndSettle();
+      expect(
+        logins.items
+            .firstWhere((i) => i.content.name == 'Posta')
+            .content
+            .password,
+        'yeni-parola',
+      );
+      expect(
+        logins.items.where((i) => i.content.name == 'Posta'),
+        hasLength(1),
+      );
+    });
+
     testWidgets('yeni kayıt ekleniyor ve listede görünüyor', (tester) async {
       await pumpVault(tester);
 

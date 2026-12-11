@@ -408,6 +408,11 @@ ErrorOr<bool> DesktopApiImpl::IsRunAtStartup() {
 
 ErrorOr<bool> DesktopApiImpl::IsPackaged() { return Packaged(); }
 
+std::optional<FlutterError> DesktopApiImpl::ShowMainWindow() {
+  ShowMain();
+  return std::nullopt;
+}
+
 ErrorOr<bool> DesktopApiImpl::IsWindowShown() {
   return ::IsWindowVisible(window_) && !::IsIconic(window_);
 }
