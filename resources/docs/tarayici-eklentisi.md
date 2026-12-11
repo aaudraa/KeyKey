@@ -17,7 +17,7 @@ Faz 7'de Zen'de site pencere başlığından **tahmin ediliyor**. Sahte bir site
 ## Hedef olmayanlar
 
 - Chrome, Edge ve öteki tarayıcılar (ileride).
-- Eklentinin araç çubuğundaki açılır penceresi, yeni parola kaydetme önerisi, kart doldurma, passkey, 2FA kodunun listeden doldurulması (kısayolda Alt+K kalır).
+- Eklentinin araç çubuğundaki açılır penceresi, kart doldurma, passkey, 2FA kodunun listeden doldurulması (kısayolda Alt+K kalır).
 - Eklentinin Mozilla'nın eklenti sitesinde listelenmesi. Eklenti listelenmeden imzalanır ve GitHub yayınından kurulur.
 - Android'de değişiklik.
 
@@ -137,6 +137,9 @@ Uzunluk önekli JSON (Firefox'un yerel mesajlaşma biçimi), her mesajda `v: 1`;
 | KeyKey → Eklenti | `context` | kısayolda odaklı çerçeve sorusu; yanıt `found`, köken, sekme, çerçeve, kutu türü |
 | KeyKey → Eklenti | `fillNow` | sekme, çerçeve, beklenen köken, kullanıcı adı, parola ya da 2FA kodu (`text`); yanıt `filled`: `ok`, `noField`, `originChanged` |
 | KeyKey → Eklenti | `vault` | `open` ya da `locked` |
+| Eklenti → KeyKey | `offer` | köken, sekme, kullanıcı adı, şifre; yanıt `offerState` ([şifre kaydetme](sifre-kaydetme.md), 1.23.0) |
+| Eklenti → KeyKey | `offerAction` | token, `save`/`edit`/`dismiss`/`never`; yanıt `offerResult` |
+| Eklenti → KeyKey | `offerDone` | token (şerit kapandı) |
 
 KeyKey bilinmeyen ya da bozuk mesajı yok sayar. Listeden gelen `fill` ancak öndeki pencere o köprüyü başlatan tarayıcı sürecininse parolayı alır ([Güvenlik](#güvenlik)).
 
@@ -147,7 +150,7 @@ KeyKey bilinmeyen ya da bozuk mesajı yok sayar. Listeden gelen `fill` ancak ön
 - **Sekme değişimi:** Köken, öneri ya da kısayol anında ve doldurmadan hemen önce iki kez denetlenir.
 - **Öneri listesi:** kasa kilitliyken yalnızca "kilitli" yazar; adresi eşleşmeyen sitede kayıt göstermez, yalnızca "KeyKey ile doldur" satırı çıkar; `http` sayfalarda açılmaz.
 - **Bellekte:** C++ ve eklenti parolayı yalnızca mesajı iletirken tutar; C++ kopyaları `SecureZeroMemory` ile silinir. JavaScript dizgeleri silinemez; sekmenin çöp toplayıcısına kalır ([bilinen sınır 21](guvenlik-tasarimi.md#bilinen-sınırlar)).
-- **İmza:** Eklenti Mozilla'nın listelenmeyen kanalında imzalanır; imzayı proje sahibinin Mozilla hesabı atar. İmzasız eklentiyi Zen kalıcı olarak kurmaz.
+- **İmza:** Eklenti Mozilla'nın listelenmeyen kanalında imzalanır; imzayı proje sahibinin Mozilla hesabı atar. İmzasız eklentiyi Zen kalıcı olarak kurmaz. 1.23.0'dan itibaren `update_url` ile kendini günceller ([şifre kaydetme](sifre-kaydetme.md#eklentinin-kendini-güncellemesi)).
 
 ## Denemeler
 

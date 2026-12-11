@@ -109,6 +109,9 @@ Type: filesandordirs; Name: "{localappdata}\aaudraa\KeyKey\tarayici"
 ; kasa kalır ama bu liste programla birlikte gider.
 Type: files; Name: "{userappdata}\aaudraa\KeyKey\kilitli_oneriler.bin"
 Type: files; Name: "{userappdata}\aaudraa\KeyKey\kilitli_oneriler.bin.tmp"
+; "Bu sitede sorma" listesi (DPAPI ile şifreli alan adları).
+Type: files; Name: "{userappdata}\aaudraa\KeyKey\sorulmayacak_siteler.bin"
+Type: files; Name: "{userappdata}\aaudraa\KeyKey\sorulmayacak_siteler.bin.tmp"
 
 [Icons]
 Name: "{autoprograms}\KeyKey"; Filename: "{app}\keykey.exe"

@@ -563,6 +563,17 @@ Yalnızca GitHub'daki kurulum dosyasıyla kurulan sürümde; Store paketinde yok
 - **Kilitliyken "açmak için tıkla" (1.21.3):** KeyKey'in penceresi açılmaz, Windows Hello sorulur (Hello penceresi her zaman üstte, `HWND_TOPMOST`). Geçilirse kasa açılır, kısayolun 2 dakikası başlar; pencere gizli olduğu için (`isWindowShown`) gizlemenin kilit süresi o an kurulur. Hello yoksa ya da geçilmezse seçim penceresi açılır ve ana parolayı bekler, Hello'yu yeniden sormaz.
 - **Bedeli:** aynı Windows kullanıcısıyla çalışan zararlı bir program boruya kendi köprü kopyasıyla bağlanamaz, ama Zen'i başlatıp eklentiyi kullanabilir ya da sayfaya kendi betiğini sokabilir; öneri listesi bu yüzden adresi eşleşen kayıtların adını ve kullanıcı adını ona gösterebilir ([bilinen sınır 16](#bilinen-sınırlar), [21](#bilinen-sınırlar)). Doldurulan parolayı sayfanın betiği her zaman okuyabilir; bu elle yazmada da böyledir.
 
+### Şifre kaydetme şeridi (1.23.0)
+
+Zen'de gönderilen bir formun şifresini kaydetme önerisi. Tasarım: [şifre kaydetme](sifre-kaydetme.md).
+
+- **Yakalama:** içerik betiği yalnızca tarayıcının gerçek (`isTrusted`) `submit`, gönder düğmesi tıklaması ya da parola kutusunda Enter olayında, formdaki görünür ve dolu parola kutularını okur. Sayfanın kendi betiği de form gönderebilir ve kutulara istediğini yazabilir; sonucu en kötü ihtimalle o sitenin kendi kökenine bağlı bir kaydetme sorusudur, kullanıcı tıklamadan hiçbir şey yazılmaz.
+- **Şifrenin yolu:** içerik betiği → arka plan → köprü → KeyKey. Köken sayfanın söylediğinden değil, tarayıcının gönderen çerçeve için bildirdiği adresten alınır. Eklenti şifreyi KeyKey'in tokenı gelince bırakır; KeyKey 2 dakika ya da şerit kapanana kadar bellekte tutar. `http` sayfalarda (localhost dışında) sorulmaz.
+- **Şerit:** öneri listesiyle aynı yapı: eklentinin kendi sayfası (`save.html`), kapalı gölge kökte, üst katmanda; tıklama tuzağı denetimleri ve açılıştan sonraki 300 ms aynen. Şeritte site, kullanıcı adı ve (güncellemede) kaydın adı durur; şifre yok. Şerit yalnızca içerik betiğinin açtığı çerçeveden konuşabilir.
+- **Kaydetme:** KeyKey tıklamayı ancak öndeki pencere köprüyü başlatan Zen'se kabul eder. Güncelleme yalnızca adresi o kökenle eşleşen ve kullanıcı adı aynı olan kayda uygulanır; eşleşmeyen kayıt hiçbir zaman değişmez. Kasa kilitliyse önce Hello.
+- **Sorulmayacak siteler:** kayıtlı alan adları, kasada değil `sorulmayacak_siteler.bin`'de, DPAPI ile (kilitliyken de okunabilsin diye). Kullanıcının hangi sitelerde kaydetmeyi reddettiğini ele verir; aynı Windows kullanıcısının programları okuyabilir ([bilinen sınır 22](#bilinen-sınırlar) ile aynı). Kaldırıcı siler.
+- **JavaScript dizgeleri:** eklentideki şifre kopyaları silinemez ([bilinen sınır 21](#bilinen-sınırlar)).
+
 ### Kilitliyken öneriler (1.22.0)
 
 Proje sahibinin kararı (2026-12-08): Zen'in listesi kasa kilitliyken de o sitedeki kayıtları göstersin. Kasanın kendisi kilitliyken bunu bilemez (adlar da şifreli), bu yüzden ayrı bir liste tutulur.
