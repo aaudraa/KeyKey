@@ -7,6 +7,7 @@ const HOST = 'io.github.aaudraa.keykey';
 const REQUEST_TIMEOUT_MS = 3000;
 const RETRY_MS = 60 * 1000;
 const SUGGEST_PAGE = browser.runtime.getURL('suggest.html');
+const SAVE_PAGE = browser.runtime.getURL('save.html');
 /** KeyKey'in eklentinin isteklerine verdiği yanıtlar. */
 const REPLY_TYPES = new Set(['suggestions', 'offerState', 'offerResult']);
 const BAR_DELAY_MS = 1500;
@@ -165,8 +166,10 @@ async function clickCounts(session, sessionId) {
 
 browser.runtime.onMessage.addListener((message, sender) => {
   if (!message || typeof message.kind !== 'string' || !sender.tab) return undefined;
-  const fromList = typeof sender.url === 'string' && sender.url.startsWith(SUGGEST_PAGE);
-  return fromList ? fromSuggestPage(message, sender) : fromPage(message, sender);
+  const url = typeof sender.url === 'string' ? sender.url : '';
+  if (url.startsWith(SUGGEST_PAGE)) return fromSuggestPage(message, sender);
+  if (url.startsWith(SAVE_PAGE)) return fromSavePage(message, sender);
+  return fromPage(message, sender);
 });
 
 function fromPage(message, sender) {
@@ -200,6 +203,14 @@ function fromPage(message, sender) {
     case 'pageReady':
       if (sender.frameId === 0) onPageReady(sender);
       return undefined;
+    case 'barOpen': {
+      const entry = offers.get(sender.tab.id);
+      if (!entry || !entry.token || sender.frameId !== 0) return undefined;
+      if (typeof message.session !== 'string' || typeof message.barFrameId !== 'number') return undefined;
+      if (message.barFrameId <= 0) return undefined;
+      bars.set(message.session, { tabId: sender.tab.id, barFrameId: message.barFrameId, token: entry.token });
+      return undefined;
+    }
     case 'key': {
       const session = sessions.get(message.session);
       if (session && session.tabId === sender.tab.id && session.frameId === sender.frameId) {
@@ -268,7 +279,9 @@ browser.tabs.onRemoved.addListener((tabId) => {
   for (const [id, session] of sessions) {
     if (session.tabId === tabId) sessions.delete(id);
   }
-  offerDone(offers.remove(tabId));
+  const token = offers.remove(tabId);
+  offerDone(token);
+  if (token) closeBarsOf(token);
 });
 
 // Kaydetme önerisi (Faz 9). Tasarım: resources/docs/sifre-kaydetme.md,
@@ -320,8 +333,76 @@ function onPageReady(sender) {
   showOffer(tabId, entry.token);
 }
 
+/** Açık şeritler: oturum → sekme, şerit çerçevesi, token. */
+const bars = new Map();
+
+function closeBarsOf(token) {
+  for (const [session, b] of bars) {
+    if (b.token !== token) continue;
+    bars.delete(session);
+    browser.tabs.sendMessage(b.tabId, { kind: 'closeBar', session }, { frameId: 0 }).catch(() => undefined);
+  }
+}
+
+/** Şerit yalnızca içerik betiğinin açtığı çerçeveden konuşabilir. */
+async function fromSavePage(message, sender) {
+  const b = bars.get(message.session);
+  if (!b || b.tabId !== sender.tab.id || b.barFrameId !== sender.frameId) return undefined;
+  const entry = offers.get(b.tabId);
+  if (!entry || entry.token !== b.token) {
+    closeBarsOf(b.token);
+    return undefined;
+  }
+  switch (message.kind) {
+    case 'barLoad':
+      return { state: entry.state, site: entry.site, name: entry.name, username: entry.username };
+    case 'barSize':
+      browser.tabs
+        .sendMessage(b.tabId, { kind: 'barSize', session: message.session, height: message.height }, { frameId: 0 })
+        .catch(() => undefined);
+      return undefined;
+    case 'barClose':
+      offerDone(offers.remove(b.tabId));
+      closeBarsOf(b.token);
+      return undefined;
+    case 'barAction':
+      return barAction(b, message);
+    default:
+      return undefined;
+  }
+}
+
+const BAR_ACTIONS = new Set(['save', 'edit', 'dismiss', 'never']);
+
+async function barAction(b, message) {
+  if (!BAR_ACTIONS.has(message.action)) return undefined;
+  const visible = await browser.tabs
+    .sendMessage(b.tabId, { kind: 'barVisible', session: message.session }, { frameId: 0 })
+    .catch(() => false);
+  if (visible !== true) return undefined;
+  if (message.action === 'dismiss') {
+    offerDone(offers.remove(b.tabId));
+    closeBarsOf(b.token);
+    return 'closed';
+  }
+  const reply = await request({ type: 'offerAction', token: b.token, action: message.action });
+  const result = reply && typeof reply.result === 'string' ? reply.result : 'failed';
+  if (message.action === 'save' && result === 'cancelled') return result;
+  // Kaydedildi, düzenleme penceresine geçti ya da site listeye girdi:
+  // KeyKey tokenı bıraktı.
+  offers.remove(b.tabId);
+  if (message.action !== 'save') {
+    closeBarsOf(b.token);
+    return 'closed';
+  }
+  return result;
+}
+
 setInterval(() => {
-  for (const token of offers.expire(Date.now())) offerDone(token);
+  for (const token of offers.expire(Date.now())) {
+    offerDone(token);
+    closeBarsOf(token);
+  }
 }, EXPIRE_CHECK_MS);
 
 // KeyKey sonradan açılırsa kısayol da eklentiyi bulsun diye arada bir
