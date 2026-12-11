@@ -122,6 +122,58 @@
     return { username: null, password: null };
   }
 
+  function formOf(el) {
+    if (!el) return null;
+    if (String(el.tagName || '').toUpperCase() === 'FORM') return el;
+    if (el.form) return el.form;
+    for (let node = el.parentElement; node; node = node.parentElement) {
+      if (String(node.tagName || '').toUpperCase() === 'FORM') return node;
+    }
+    return null;
+  }
+
+  /** Formu gönderen düğme mi: gönder düğmesi ya da formdaki tipsiz düğme. */
+  function isSubmitLike(el) {
+    if (!el || typeof el.tagName !== 'string') return false;
+    const tag = el.tagName.toUpperCase();
+    const type = typeOf(el);
+    if (tag === 'BUTTON') return type === '' || type === 'submit';
+    if (tag === 'INPUT') return type === 'submit' || type === 'image';
+    return false;
+  }
+
+  /**
+   * Gönderilen formdan kaydedilecek şifre (Faz 9). [trigger] form, düğme
+   * ya da kutu olabilir; formu yoksa çevresindeki kutulara bakılır.
+   * `new-password` kutusu önce gelir; sonra tekrarlanan şifre (kayıt ya da
+   * değiştirme); tek kutuda o. Belirsizse ya da şifre yoksa null.
+   * Tasarım: resources/docs/sifre-kaydetme.md, "Gönderimi yakalamak".
+   */
+  function submission(trigger, doc, view) {
+    const scope = formOf(trigger);
+    const inputs = scope
+      ? Array.from(scope.querySelectorAll('input'))
+      : inputsAround(trigger, doc, view, isPassword);
+    const passwords = inputs.filter((i) => isPassword(i) && isVisible(i, view) && i.value);
+    if (!passwords.length) return null;
+    let chosen = passwords.find((i) => autocompleteOf(i).includes('new-password')) || null;
+    let kind = 'login';
+    if (passwords.length > 1) {
+      if (!chosen) {
+        chosen = passwords.find((p, i) => passwords.some((q, j) => j !== i && q.value === p.value)) || null;
+      }
+      if (!chosen) return null;
+      const distinct = new Set(passwords.map((p) => p.value));
+      kind = distinct.size > 1 ? 'change' : 'signup';
+    } else if (chosen) {
+      kind = 'signup';
+    } else {
+      chosen = passwords[0];
+    }
+    const user = usernameBefore(passwords[0], doc, view);
+    return { username: user ? String(user.value || '') : '', password: chosen.value, kind };
+  }
+
   /**
    * Değeri yazar ve sayfanın çatısının (React gibi) görmesi için `input`
    * ve `change` olaylarını gönderir.
@@ -198,6 +250,8 @@
     shouldSuggest,
     classify,
     targets,
+    submission,
+    isSubmitLike,
     setValue,
     deepActive,
     frameIsClear,

@@ -187,3 +187,92 @@ test('tıklama tuzağı: ortasında başka öğe varsa ya da sayfadan çıktıys
   host.rect = { left: 0, top: 0, width: 0, height: 0 };
   assert.equal(F.frameIsClear(host, doc, view), false);
 });
+
+// Kaydetme önerisi (Faz 9): gönderilen formdan hangi şifre alınır.
+// Tasarım: resources/docs/sifre-kaydetme.md, "Gönderimi yakalamak".
+
+function form(inputs) {
+  const f = new FakeContainer('form', inputs);
+  return { form: f, doc: fakeDocument([f]) };
+}
+
+test('tek parola: giriş', () => {
+  const user = new FakeInput({ type: 'email', value: 'furkan' });
+  const pass = new FakeInput({ type: 'password', value: 'p1' });
+  const { form: f, doc } = form([user, pass]);
+  assert.deepEqual(F.submission(f, doc, view), { username: 'furkan', password: 'p1', kind: 'login' });
+});
+
+test('iki aynı parola: kayıt', () => {
+  const user = new FakeInput({ type: 'text', value: 'furkan' });
+  const a = new FakeInput({ type: 'password', value: 'p1' });
+  const b = new FakeInput({ type: 'password', value: 'p1' });
+  const { form: f, doc } = form([user, a, b]);
+  assert.deepEqual(F.submission(f, doc, view), { username: 'furkan', password: 'p1', kind: 'signup' });
+});
+
+test('new-password kutusu öncelikli', () => {
+  const old = new FakeInput({ type: 'password', value: 'eski' });
+  const neu = new FakeInput({ type: 'password', value: 'yeni' });
+  neu.attributes.autocomplete = 'new-password';
+  const { form: f, doc } = form([old, neu]);
+  assert.deepEqual(F.submission(f, doc, view), { username: '', password: 'yeni', kind: 'change' });
+});
+
+test('üç kutu, ikisi aynı: değiştirme', () => {
+  const old = new FakeInput({ type: 'password', value: 'eski' });
+  const a = new FakeInput({ type: 'password', value: 'yeni' });
+  const b = new FakeInput({ type: 'password', value: 'yeni' });
+  const { form: f, doc } = form([old, a, b]);
+  assert.deepEqual(F.submission(f, doc, view), { username: '', password: 'yeni', kind: 'change' });
+});
+
+test('iki farklı parola, tekrar yok: null', () => {
+  const a = new FakeInput({ type: 'password', value: 'p1' });
+  const b = new FakeInput({ type: 'password', value: 'p2' });
+  const { form: f, doc } = form([a, b]);
+  assert.equal(F.submission(f, doc, view), null);
+});
+
+test('boş ya da gizli parola: null', () => {
+  const pass = new FakeInput({ type: 'password', value: '' });
+  const { form: f, doc } = form([pass]);
+  assert.equal(F.submission(f, doc, view), null);
+  pass.value = 'p1';
+  pass.style.display = 'none';
+  assert.equal(F.submission(f, doc, view), null);
+});
+
+test('kullanıcı adı kutusu yoksa username boş; düğmeden ve kutudan da bulunur', () => {
+  const pass = new FakeInput({ type: 'password', value: 'p1' });
+  const button = new FakeElement('button', { type: 'submit' });
+  const { form: f, doc } = form([pass]);
+  f.append(button);
+  const expected = { username: '', password: 'p1', kind: 'login' };
+  assert.deepEqual(F.submission(button, doc, view), expected);
+  assert.deepEqual(F.submission(pass, doc, view), expected);
+});
+
+test('formsuz sayfa: tetiğin çevresindeki kutular', () => {
+  const user = new FakeInput({ type: 'text', value: 'furkan' });
+  const pass = new FakeInput({ type: 'password', value: 'p1' });
+  const button = new FakeElement('button', { type: 'button' });
+  const box = new FakeContainer('div', [user, pass, button]);
+  const doc = fakeDocument([box]);
+  assert.deepEqual(F.submission(button, doc, view), { username: 'furkan', password: 'p1', kind: 'login' });
+});
+
+test('isSubmitLike: gönder düğmeleri evet, type=button ve reset hayır', () => {
+  const f = new FakeContainer('form', []);
+  const submit = f.append(new FakeElement('button', { type: 'submit' }));
+  const untyped = f.append(new FakeElement('button', { type: '' }));
+  const input = f.append(new FakeInput({ type: 'submit' }));
+  const plain = f.append(new FakeElement('button', { type: 'button' }));
+  const reset = f.append(new FakeElement('button', { type: 'reset' }));
+  assert.equal(F.isSubmitLike(submit), true);
+  assert.equal(F.isSubmitLike(untyped), true);
+  assert.equal(F.isSubmitLike(input), true);
+  assert.equal(F.isSubmitLike(plain), false);
+  assert.equal(F.isSubmitLike(reset), false);
+  assert.equal(F.isSubmitLike(new FakeElement('div')), false);
+});
