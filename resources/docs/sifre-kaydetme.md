@@ -93,7 +93,7 @@ Ayarlar → Otomatik doldurma (Windows): "Yeni şifreleri kaydetmeyi öner" (var
 
 | Yön | Mesaj | İçerik |
 | --- | --- | --- |
-| Eklenti → KeyKey | `offer` | köken, sekme, kullanıcı adı, şifre; yanıt `offerState`: `state` (`skip`, `new`, `update`, `locked`), `token`, kayıt adı |
+| Eklenti → KeyKey | `offer` | köken, sekme, kullanıcı adı, şifre; yanıt `offerState`: `state` (`skip`, `new`, `update`, `locked`), `token`, `site` (kayıtlı alan adı), kayıt adı |
 | Eklenti → KeyKey | `offerAction` | `token`, `action` (`save`, `edit`, `dismiss`, `never`); yanıt `offerResult`: `saved`, `updated`, `same`, `failed`, `cancelled` |
 | Eklenti → KeyKey | `offerDone` | `token` (şerit kapandı, şifreyi unut) |
 
