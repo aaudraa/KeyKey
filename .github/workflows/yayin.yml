@@ -90,9 +90,12 @@ jobs:
             --notes-file notlar.md
 
   # Play'e yükleme: zincir bitince, "yayin" ortamında çalışır (ortam yalnızca
-  # v* etiketlerine açık; onaylayıcı tanımlıysa bu iş de onay bekler). Servis
-  # hesabı anahtarı yalnızca bu işin yükleme adımına verilir. Anahtar yoksa iş
-  # uyarıyla atlanır (yeşil biter). Taslak sürümü etkilemez.
+  # v* etiketlerine açık; onaylayıcı tanımlıysa bu iş de onay bekler). Kalıcı
+  # anahtar yok: iş GitHub OIDC belirteciyle Workload Identity Federation
+  # üzerinden servis hesabı adına kısa ömürlü kimlik alır; id-token izni
+  # yalnızca bu işte. İki değişken (KEYKEY_PLAY_WIF_PROVIDER,
+  # KEYKEY_PLAY_SERVICE_ACCOUNT) yoksa iş uyarıyla atlanır (yeşil biter).
+  # Taslak sürümü etkilemez.
   play:
     name: Play'e yükleme
     needs: zincir
@@ -101,6 +104,7 @@ jobs:
     environment: yayin
     permissions:
       contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -109,19 +113,35 @@ jobs:
         with:
           name: dist
           path: dist
-      # Gizli değer if'te kullanılamaz; adıma yalnızca var olup olmadığı
-      # (true/false) verilir, değerin kendisi yalnızca yükleme adımında geçer.
+      # Değişkenler gizli değildir (anahtar değil, kimlik sağlayıcısının adı ve
+      # servis hesabının e-postası); adıma env ile verilir, ikisi de varsa
+      # sonraki adımlar çalışır.
       - id: anahtar
-        name: Play hizmet hesabı anahtarı var mı
+        name: Play erişim değişkenleri var mı
         env:
-          VAR: ${{ secrets.KEYKEY_PLAY_SERVICE_ACCOUNT_JSON != '' }}
+          WIF_PROVIDER: ${{ vars.KEYKEY_PLAY_WIF_PROVIDER }}
+          SERVICE_ACCOUNT: ${{ vars.KEYKEY_PLAY_SERVICE_ACCOUNT }}
         run: |
-          if [[ "$VAR" == "true" ]]; then
+          if [[ -n "$WIF_PROVIDER" && -n "$SERVICE_ACCOUNT" ]]; then
             echo "yukle=true" >> "$GITHUB_OUTPUT"
           else
             echo "yukle=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::KEYKEY_PLAY_SERVICE_ACCOUNT_JSON yok; AAB Play'e yüklenmedi, taslaktan elle yükle."
+            echo "::warning::KEYKEY_PLAY_WIF_PROVIDER ya da KEYKEY_PLAY_SERVICE_ACCOUNT yok; AAB Play'e yüklenmedi, taslaktan elle yükle."
           fi
+      # Auth adımı kimlik dosyasını workspace'e yazar (checkout'tan sonra olmalı).
+      # Dosya external_account türündedir: kalıcı anahtar yok, ama içinde iş
+      # sürdükçe geçerli GitHub OIDC istek belirteci var. upload action'ı onu
+      # GOOGLE_APPLICATION_CREDENTIALS olarak okur. export_environment_variables
+      # kapalıyken auth'un post adımı dosyayı silmez; son adım siler.
+      - id: auth
+        name: Google'a anahtarsız giriş (WIF)
+        if: ${{ steps.anahtar.outputs.yukle == 'true' }}
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.KEYKEY_PLAY_WIF_PROVIDER }}
+          service_account: ${{ vars.KEYKEY_PLAY_SERVICE_ACCOUNT }}
+          create_credentials_file: true
+          export_environment_variables: false
       - name: Yenilikler metinleri
         if: ${{ steps.anahtar.outputs.yukle == 'true' }}
         env:
@@ -133,7 +153,7 @@ jobs:
         if: ${{ steps.anahtar.outputs.yukle == 'true' }}
         uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
         with:
-          serviceAccountJsonPlainText: ${{ secrets.KEYKEY_PLAY_SERVICE_ACCOUNT_JSON }}
+          serviceAccountJson: ${{ steps.auth.outputs.credentials_file_path }}
           packageName: io.github.aaudraa.keykey
           releaseFiles: dist/keykey-${{ needs.zincir.outputs.version }}.aab
           mappingFile: dist/keykey-${{ needs.zincir.outputs.version }}-mapping.txt
@@ -142,3 +162,8 @@ jobs:
           userFraction: ${{ needs.zincir.outputs.user_fraction }}
           whatsNewDirectory: ${{ runner.temp }}/yenilikler
           releaseName: ${{ needs.zincir.outputs.version }}
+      - name: Kimlik dosyasını sil
+        if: ${{ always() && steps.auth.outputs.credentials_file_path != '' }}
+        env:
+          CREDS: ${{ steps.auth.outputs.credentials_file_path }}
+        run: rm -f "$CREDS"

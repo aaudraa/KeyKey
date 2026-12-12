@@ -2,17 +2,50 @@
 
 Yayın zinciri imzalı AAB'yi, `mapping.txt`'yi ve "Yenilikler" metinlerini Google Play Developer API ile seçtiğin kanala kendisi yükler; Play Console'a elle dosya taşımazsın. Aşağıdaki 1-3. bölümler proje sahibinin **tek seferlik** adımlarıdır.
 
+Erişim **anahtarsızdır**: GitHub Actions işi GitHub'ın OIDC belirtecini Google'a gösterir (Workload Identity Federation, WIF) ve servis hesabı adına kısa ömürlü bir belirteç alır. Kalıcı bir JSON anahtarı üretilmez, saklanmaz, sızamaz. Kuruluş politikası `iam.disableServiceAccountKeyCreation` olduğu gibi kalır; gevşetmen gerekmez.
+
 Cloud ve Play Console'un menü adları Türkçe verilmiştir; konsol İngilizce açılırsa aynı sıradaki karşılıkları seç.
 
-## 1. Google Cloud'da servis hesabı
+## 1. Google Cloud: anahtarsız erişim (Workload Identity Federation)
 
-1. [console.cloud.google.com](https://console.cloud.google.com) → üstteki proje seçici → KeyKey projesi (Drive OAuth için zaten açıldı, bkz. [`google-cloud/oauth.md`](../google-cloud/oauth.md)).
-2. **API'ler ve Hizmetler → Kitaplık** → "Google Play Android Developer API" → **Etkinleştir**.
-3. **IAM ve Yönetici → Hizmet hesapları → Hizmet hesabı oluştur**. Ad: `keykey-play-yukleme`. Cloud rolü **verme**; yetkiyi Play Console'dan vereceksin.
-4. Oluşan hesabı aç → **Anahtarlar → Anahtar ekle → Yeni anahtar oluştur → JSON**. Dosya bilgisayarına iner.
-5. Hesabın e-posta adresini not et (`keykey-play-yukleme@<proje>.iam.gserviceaccount.com`).
+Servis hesabı zaten var: `keykey-play-yukleme`, e-postası `keykey-play-yukleme@keykey-516218.iam.gserviceaccount.com` (proje `keykey-516218`). Cloud rolü **yok**; yetkiyi Play Console'dan vereceksin (2. bölüm).
 
-Kuruluş politikası anahtar oluşturmayı engellerse (**Anahtar oluşturma devre dışı** hatası), kuruluş yöneticisinden `iam.disableServiceAccountKeyCreation` politikasını bu proje için kaldırmasını iste; kişisel hesapta genelde bu engel yoktur.
+[console.cloud.google.com](https://console.cloud.google.com) → sağ üstte **Cloud Shell'i etkinleştir** → açılan terminale şu bloğu yapıştır:
+
+```sh
+PROJECT_ID=keykey-516218
+SA=keykey-play-yukleme@keykey-516218.iam.gserviceaccount.com
+REPO=aaudraa/KeyKey
+gcloud config set project "$PROJECT_ID"
+gcloud services enable androidpublisher.googleapis.com iamcredentials.googleapis.com sts.googleapis.com
+gcloud iam workload-identity-pools create github --location=global --display-name="GitHub Actions"
+gcloud iam workload-identity-pools providers create-oidc keykey-github \
+  --location=global --workload-identity-pool=github --display-name="KeyKey yayin" \
+  --issuer-uri="https://token.actions.githubusercontent.com" \
+  --attribute-mapping="google.subject=assertion.sub,attribute.repository=assertion.repository,attribute.environment=assertion.environment" \
+  --attribute-condition="assertion.repository_owner_id == '184309740' && assertion.repository == '$REPO' && assertion.environment == 'yayin'"
+PROJECT_NUMBER="$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)')"
+gcloud iam service-accounts add-iam-policy-binding "$SA" \
+  --role=roles/iam.workloadIdentityUser \
+  --member="principalSet://iam.googleapis.com/projects/${PROJECT_NUMBER}/locations/global/workloadIdentityPools/github/attribute.repository/${REPO}"
+echo "gh variable set KEYKEY_PLAY_WIF_PROVIDER --env yayin --repo $REPO --body projects/${PROJECT_NUMBER}/locations/global/workloadIdentityPools/github/providers/keykey-github"
+echo "gh variable set KEYKEY_PLAY_SERVICE_ACCOUNT --env yayin --repo $REPO --body $SA"
+```
+
+Son iki satır iki `gh variable set` komutu yazdırır. Bunları kendi bilgisayarında (`gh` bağlıyken) çalıştır ya da Claude'a ver ([3. bölüm](#3-github-değişkenleri)).
+
+Blok ne yapar:
+
+- **`gcloud services enable ...`**: Play Developer API'yi (`androidpublisher`) açar. `sts` (Security Token Service) GitHub'ın OIDC belirtecini Google belirtecine çevirir; `iamcredentials` (IAM Credentials API) bu belirteçle servis hesabının kimliğine bürünmeyi sağlar. İkisi kapalıysa giriş adımı hata verir.
+- **`workload-identity-pools create github`**: dış kimlikleri (burada yalnızca GitHub) toplayan havuzu açar.
+- **`providers create-oidc keykey-github`**: havuza GitHub'ın OIDC yayıncısını (`https://token.actions.githubusercontent.com`) tanıtır. `attribute-mapping` belirtecin içindeki depo ve ortam bilgisini Google tarafında okunur kılar. `attribute-condition` yalnızca `aaudraa/KeyKey` deposundan ve `yayin` ortamında çalışan işleri kabul eder; başka depo ya da ortam, hatta aynı depodan `yayin` dışındaki bir iş, belirteç alamaz. `repository_owner_id` (`184309740`, `aaudraa` hesabının değişmeyen kimliği) koşulu, hesap adı bir gün başkasına geçerse aynı adla açılan bir deponun belirteç almasını engeller. `yayin` ortamı da yalnızca `v*` etiketlerine açıktır.
+- **`add-iam-policy-binding ... roles/iam.workloadIdentityUser`**: havuzdaki bu depoyu servis hesabına bağlar; yani depo, servis hesabı adına belirteç isteyebilir. Servis hesabının kendisine Cloud rolü verilmez; Play'de yapabildikleri 2. bölümdeki izinlerle sınırlıdır.
+- **`echo` satırları**: proje numarasını hesaplayıp iki `gh variable set` komutunu yazdırır; elle numara aramazsın.
+
+Notlar:
+
+- Bloğu yeniden çalıştırırsan havuz ve sağlayıcı satırları "zaten var" (`ALREADY_EXISTS`) hatası verir; o satırları atla, gerisi güvenle yeniden çalışır.
+- Kuruluş politikası `iam.workloadIdentityPoolProviders` sağlayıcı oluşturmayı engelleyebilir (hata mesajında bu politika adı geçer). O zaman izin verilen sağlayıcılara `https://token.actions.githubusercontent.com` eklenmelidir.
 
 ## 2. Play Console'da izin
 
@@ -31,17 +64,28 @@ Notlar:
 - İznin etkili olması 24 saate kadar sürebilir. Hemen denersen API yetki hatası verir; bekleyip yeniden dene.
 - Üretim izni isteğe bağlıdır: vermezsen `production` kanalına yükleme, `play-oran` ve `play-durdur` API'de yetki hatasıyla durur, test kanalları çalışmaya devam eder. İstersen yalnızca **Sürümleri test kanallarına yayınla** ile başla, üretime geçince üretim iznini sonradan ekle. Üretim iznini ileride yine Play Console'dan geri alabilirsin.
 
-## 3. Anahtarı GitHub'a koy
+## 3. GitHub değişkenleri
 
-Anahtar yalnızca `yayin` ortamının gizli değerlerinde durur (yükleme anahtarının yanında). Ortam yalnızca `v*` etiketlerine açıktır. Yükleme ve dağıtım işleri de bu ortamda çalışır; ortamda onaylayıcı tanımlıysa her iş onay bekler.
+Bunlar anahtar değil, kimlik sağlayıcısının adı ve servis hesabının e-postasıdır; gizli değildir, bu yüzden **secret** değil **değişken** (variable) olarak tutulur. İkisi de `yayin` ortamındadır; ortam yalnızca `v*` etiketlerine açıktır. Yükleme ve dağıtım işleri de bu ortamda çalışır; ortamda onaylayıcı tanımlıysa her iş onay bekler.
 
-1. GitHub → repo **Settings → Environments → yayin → Environment secrets → Add secret**. Ad: `KEYKEY_PLAY_SERVICE_ACCOUNT_JSON`, değer: JSON dosyasının tamamı. Ya da JSON dosyasının olduğu klasörde **Git Bash ya da cmd'den** (PowerShell borusu metnin başına görünmez bir U+FEFF (BOM) ekleyebilir; 1.15.0'da başka bir gizli değerde böyle oldu, bkz. [yayın belgesi](../docs/yayin.md#windows-1150den)):
+| Değişken (`yayin` ortamı) | Değer |
+|---|---|
+| `KEYKEY_PLAY_WIF_PROVIDER` | `projects/<proje numarası>/locations/global/workloadIdentityPools/github/providers/keykey-github` |
+| `KEYKEY_PLAY_SERVICE_ACCOUNT` | `keykey-play-yukleme@keykey-516218.iam.gserviceaccount.com` |
 
-   ```sh
-   gh secret set KEYKEY_PLAY_SERVICE_ACCOUNT_JSON --env yayin < dosya.json
-   ```
+Cloud Shell bloğunun son iki satırı hazır komutları yazdırır; kendi bilgisayarında çalıştır:
 
-2. JSON dosyasını bilgisayarından sil. Anahtar Google'da yeniden üretilebilir; repoya asla koyma.
+```sh
+gh variable set KEYKEY_PLAY_WIF_PROVIDER --env yayin --repo aaudraa/KeyKey --body projects/<proje numarası>/locations/global/workloadIdentityPools/github/providers/keykey-github
+gh variable set KEYKEY_PLAY_SERVICE_ACCOUNT --env yayin --repo aaudraa/KeyKey --body keykey-play-yukleme@keykey-516218.iam.gserviceaccount.com
+```
+
+Ya da GitHub → repo **Settings → Environments → yayin → Environment variables → Add variable**.
+
+Değişkenlerden biri yoksa:
+
+- `yayin.yml`'in `play` işi uyarı verip yüklemeyi atlar ve yeşil biter; AAB'yi taslak GitHub sürümünden elle yüklersin.
+- `play-oran` ve `play-durdur` hata verip durur.
 
 ## 4. Kanal ve oran
 
@@ -97,8 +141,8 @@ gh workflow run play-oran.yml --ref v1.24.0 -f oran=0.2
 [`yayin.yml`](../../.github/workflows/yayin.yml) elle başlatılır (etiket gönderilmesi tek başına yayın başlatmaz):
 
 1. **Derleme işi** (onaydan önce, anahtarsız): kanal ve oran doğrulanır ([`play-ayarlari.sh`](../scripts/play-ayarlari.sh)). Hatalı girdi, onay beklemeden durdurur. Yayın provası da bunu çalıştırır; provada Play'e hiçbir şey yüklenmez.
-2. **İmza işi** (`yayin` ortamı): imzalar ve denetler. Bu işte Play anahtarı yoktur.
-3. **`play` işi** (imza bitince, yine `yayin` ortamı): `dist` artifact'indeki imzalı AAB'yi, `mapping.txt`'yi ve `fastlane/metadata/android/{en-US,tr-TR}/changelogs/<derleme numarası>.txt` metinlerini yükler. `KEYKEY_PLAY_SERVICE_ACCOUNT_JSON` yoksa iş uyarı verip yüklemeyi atlar, yeşil biter; AAB'yi taslak GitHub sürümünden elle yüklersin. Taslak sürüm `play` işinden bağımsız oluşur.
+2. **İmza işi** (`yayin` ortamı): imzalar ve denetler. Bu işte Play erişimi yoktur.
+3. **`play` işi** (imza bitince, yine `yayin` ortamı): GitHub'dan OIDC belirteci alır, Google STS'ye gösterir ve servis hesabı adına kısa ömürlü bir belirteç edinir; kalıcı anahtar yoktur. Sonra `dist` artifact'indeki imzalı AAB'yi, `mapping.txt`'yi ve `fastlane/metadata/android/{en-US,tr-TR}/changelogs/<derleme numarası>.txt` metinlerini yükler. `KEYKEY_PLAY_WIF_PROVIDER` ya da `KEYKEY_PLAY_SERVICE_ACCOUNT` yoksa iş uyarı verip yüklemeyi atlar, yeşil biter; AAB'yi taslak GitHub sürümünden elle yüklersin. Taslak sürüm `play` işinden bağımsız oluşur.
 
 Başarısız bir yüklemeyi yeniden denerken dikkat: Play'e bir kez kabul edilen derleme numarası (`versionCode`) bir daha yüklenemez. Yükleme hiç kabul edilmediyse (ör. izin hatası) iş akışını yeniden çalıştırmak yeter. Dosya kabul edildi ama kanala atama yarıda kaldıysa Play Console'dan elle tamamla ya da derleme numarasını artırıp yeni sürüm çıkar.
 
@@ -106,10 +150,21 @@ Başarısız bir yüklemeyi yeniden denerken dikkat: Play'e bir kez kabul edilen
 
 Yükleme [`r0adkll/upload-google-play`](https://github.com/r0adkll/upload-google-play) action'ıyla yapılır; commit SHA'sına sabitlidir (v1.1.5, `e738b9dd8f2476ea806d921b64aacd24f34515a5`), yani etiket sonradan başka koda taşınamaz. Dependabot (`github-actions`) yeni sürümleri PR olarak önerir.
 
-Fastlane yerine bu action seçildi: fastlane çalışma anında Ruby ve yaklaşık 80 gem kurar, kökte `Gemfile` ve `Gemfile.lock` ister. Action tek dosyadır, SHA ile değişmez, Dependabot güncelliyor. Oran ve durdurma için ayrı bir betik ([`play-dagitim.sh`](../scripts/play-dagitim.sh)) doğrudan Play Developer API'yi çağırır (`curl`, `jq`, `openssl`); ek bağımlılık yoktur.
+Girişi [`google-github-actions/auth`](https://github.com/google-github-actions/auth) yapar (v3.0.0, `7c6bc770dae815cd3e89ee6cdf493a5fab2cc093`, aynı şekilde SHA'ya sabit). `play` işi için `create_credentials_file: true` ile bir `external_account` kimlik dosyası üretir (kalıcı anahtar yok; iş sürdükçe geçerli GitHub OIDC istek belirteci içerir) ve yolunu `serviceAccountJson` girdisine verir. Bunun çalıştığı şöyle doğrulandı: upload action'ı verilen yolu `GOOGLE_APPLICATION_CREDENTIALS` yapar ve `google.auth.GoogleAuth` ile (Application Default Credentials) oturum açar; paketlenmiş `lib/index.js` `google-auth-library` 9.15.1 içerir ve `external_account`, `IdentityPoolClient` ile `service_account_impersonation_url` desteği o pakette vardır. Action yalnızca `serviceAccountJsonPlainText` verildiğinde kendi dosyasını siler; bizim dosyamızı `play` işinin son adımı, iş düşse de siler (`export_environment_variables: false` iken auth'un kendi temizliği çalışmaz).
 
-## 6. Anahtar sızarsa
+`play-oran` ve `play-durdur` ise `token_format: access_token` ile `androidpublisher` kapsamlı, 600 saniyelik bir erişim belirteci ister ve onu betiğe `PLAY_ACCESS_TOKEN` olarak verir; betik belirteci yalnızca umask 077'li geçici bir başlık dosyasına yazar. İki iş akışında da `id-token: write` izni yalnızca ilgili işe verilmiştir.
 
-1. Google Cloud'da **IAM ve Yönetici → Hizmet hesapları → keykey-play-yukleme → Anahtarlar** → sızan anahtarı **Sil**.
-2. Aynı yerde yeni bir JSON anahtarı üret ve `yayin` ortamındaki `KEYKEY_PLAY_SERVICE_ACCOUNT_JSON` değerini güncelle ([3. bölüm](#3-anahtarı-githuba-koy)). Eski JSON dosyasını sil.
-3. İstersen Play Console → **Kullanıcılar ve izinler**'den servis hesabını kaldır; yeniden davet etmeden Play'e yükleme çalışmaz.
+Fastlane yerine bu action seçildi: fastlane çalışma anında Ruby ve yaklaşık 80 gem kurar, kökte `Gemfile` ve `Gemfile.lock` ister. Action tek dosyadır, SHA ile değişmez, Dependabot güncelliyor. Oran ve durdurma için ayrı bir betik ([`play-dagitim.sh`](../scripts/play-dagitim.sh)) doğrudan Play Developer API'yi çağırır (`curl`, `jq`); ek bağımlılık yoktur.
+
+## 6. Erişimi kesmek
+
+Sızacak kalıcı bir anahtar olmadığı için "anahtarı yenile" adımı yoktur. Şüphelenirsen ya da erişimi kapatmak istersen:
+
+1. Cloud Shell'de sağlayıcıyı kapat (yeniden açmak için aynı komutu `--no-disabled` ile çalıştır):
+
+   ```sh
+   gcloud iam workload-identity-pools providers update-oidc keykey-github --location=global --workload-identity-pool=github --disabled
+   ```
+
+   Ya da servis hesabındaki `roles/iam.workloadIdentityUser` bağlamasını kaldır. Bu noktadan sonra hiçbir iş yeni belirteç alamaz; zaten alınmış kısa ömürlü belirteçler süreleri dolunca kendiliğinden biter.
+2. Play Console → **Kullanıcılar ve izinler**'den servis hesabını kaldır; yeniden davet etmeden Play'e yükleme çalışmaz.
