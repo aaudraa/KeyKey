@@ -6,7 +6,11 @@ name: Yayın zinciri
 # dosyalarını "windows", imzalı Zen eklentisini "eklenti" artifact'ine koyar; taslak GitHub sürümünü yayin.yml oluşturur. Provada
 # (prova: true) tek kullanımlık bir anahtar kullanılır, dosya toplanmaz. Bu iş
 # akışı yazma izni istemez: prova onu yalnızca okuma izniyle çağırır.
-# Çağıranlar: yayin.yml (etiket), yayin-provasi.yml (PR, haftalık).
+# Play'e yükleme bu zincirde değil, yayin.yml'deki "play" işinde yapılır; bu
+# zincir yalnızca yükleme ayarlarını (kanallar, kademeli dağıtım oranı)
+# derleme işinde, onaydan önce doğrular ve sonucu çıktı olarak verir. Provada
+# da doğrulanır.
+# Çağıranlar: yayin.yml (etiket üzerinde elle başlatma), yayin-provasi.yml (PR, haftalık).
 # Ayrıntılar: resources/docs/yayin.md
 on:
   workflow_call:
@@ -14,10 +18,29 @@ on:
       prova:
         type: boolean
         required: true
+      play_kanallari:
+        description: "Play'e yüklenecek kanallar, virgülle ayrılmış (internal, alpha, production ya da özel bir kapalı test kanalının adı)"
+        type: string
+        required: false
+        default: alpha
+      play_orani:
+        description: "Yalnızca production için başlangıç oranı (ör. 0.2); boşsa 0.2, en çok 0.5"
+        type: string
+        required: false
+        default: ""
     outputs:
       version:
         description: pubspec.yaml'daki sürüm (ör. 1.13.0)
         value: ${{ jobs.derle.outputs.version }}
+      tracks:
+        description: Play kanalları, virgülle ayrılmış (doğrulanmış)
+        value: ${{ jobs.derle.outputs.tracks }}
+      status:
+        description: Play sürüm durumu (completed ya da inProgress)
+        value: ${{ jobs.derle.outputs.status }}
+      user_fraction:
+        description: Kademeli dağıtım oranı (inProgress ise)
+        value: ${{ jobs.derle.outputs.user_fraction }}
 
 permissions:
   contents: read
@@ -40,6 +63,9 @@ jobs:
     timeout-minutes: 60
     outputs:
       version: ${{ steps.surum.outputs.version }}
+      tracks: ${{ steps.play.outputs.tracks }}
+      status: ${{ steps.play.outputs.status }}
+      user_fraction: ${{ steps.play.outputs.user_fraction }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -66,6 +92,14 @@ jobs:
           fi
           echo "version=${version}" >> "$GITHUB_OUTPUT"
           python3 resources/scripts/check-fastlane.py
+      # Hatalı kanal ya da oran, onay beklenmeden burada durdurur. Girdiler
+      # kabuğa env ile verilir, komuta gömülmez.
+      - id: play
+        name: Play yükleme ayarları
+        env:
+          PLAY_KANALLARI: ${{ inputs.play_kanallari }}
+          PLAY_ORANI: ${{ inputs.play_orani }}
+        run: bash resources/scripts/play-ayarlari.sh --cikti "$GITHUB_OUTPUT"
       - run: flutter pub get
       - name: AAB
         env:

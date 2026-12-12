@@ -1,7 +1,8 @@
 name: Yayın provası
 
 # Yayın zincirinin tamamını tek kullanımlık bir anahtarla dener: derleme,
-# imza, imza denetimi, AAB'den üretilen APK'nın güvenlik denetimi. Taslak
+# imza, imza denetimi, AAB'den üretilen APK'nın güvenlik denetimi, Play
+# yükleme ayarlarının doğrulanması (Play'e yükleme yapılmaz). Taslak
 # oluşmaz, gerçek anahtara erişilmez. Yayın dosyaları değişen her PR'da,
 # haftada bir ve elle çalışır. Betik testleri de burada koşar.
 on:
@@ -9,6 +10,7 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/yayin*.yml"
+      - ".github/workflows/play-*.yml"
       - "resources/scripts/**"
       - "android/**"
       - "windows/**"
@@ -39,6 +41,8 @@ jobs:
       - run: |
           bash resources/scripts/yeniden-dene-test.sh
           bash resources/scripts/surum-notu-test.sh
+          bash resources/scripts/play-ayarlari-test.sh
+          bash resources/scripts/play-dagitim-test.sh
           bash resources/scripts/windows-surum-notu-test.sh
           bash resources/scripts/surum-notu.sh "$(sed -n 's/^version: *\([^+ ]*\).*$/\1/p' pubspec.yaml)" resources/CHANGELOG.md >/dev/null
 

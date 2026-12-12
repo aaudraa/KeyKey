@@ -1,14 +1,28 @@
 name: Yayın
 
-# v ile başlayan bir etiket gönderilince Play'e gidecek AAB'yi derler,
-# yükleme anahtarıyla imzalar, denetler ve Windows'un MSIX'i ve kurucusuyla
-# birlikte taslak bir GitHub sürümüne koyar.
+# v ile başlayan bir etiket üzerinde elle başlatılır (etiketi göndermek tek
+# başına yayın başlatmaz):
+#   gh workflow run yayin.yml --ref v1.24.0 -f kanallar=internal,alpha
+# Play'e gidecek AAB'yi derler, yükleme anahtarıyla imzalar, denetler ve
+# Windows'un MSIX'i ve kurucusuyla birlikte taslak bir GitHub sürümüne koyar.
 # İmza işi "yayin" ortamında proje sahibinin onayını bekler. Yazma izni
 # yalnızca taslağı oluşturan işte; zincir okuma izniyle çalışır.
-# Ayrıntılar: resources/docs/yayin.md
+# İmzadan sonra "play" işi (yine "yayin" ortamı) AAB'yi, mapping.txt'yi ve
+# "Yenilikler" metinlerini seçilen Play kanallarına yükler; taslakla ikisi
+# birbirinden bağımsızdır. Etiket pubspec.yaml sürümüyle uyuşmazsa (ör. main'den
+# başlatılırsa) zincir durur.
+# Ayrıntılar: resources/docs/yayin.md, resources/google-play/api-yukleme.md
 on:
-  push:
-    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      kanallar:
+        description: "Play kanalları, virgülle ayrılmış: internal, alpha (kapalı test), production ya da Play Console'da adı verilmiş özel bir kapalı test kanalı. production tek başına verilir ve her zaman kademeli başlar."
+        type: string
+        default: alpha
+      oran:
+        description: "Yalnızca production için başlangıç oranı (ör. 0.2); boşsa 0.2, en çok 0.5"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -26,6 +40,8 @@ jobs:
     uses: ./.github/workflows/yayin-zinciri.yml
     with:
       prova: false
+      play_kanallari: ${{ inputs.kanallar }}
+      play_orani: ${{ inputs.oran }}
     secrets: inherit
 
   taslak:
@@ -72,3 +88,57 @@ jobs:
             --draft --verify-tag "${prerelease[@]}" \
             --title "KeyKey ${VERSION}" \
             --notes-file notlar.md
+
+  # Play'e yükleme: zincir bitince, "yayin" ortamında çalışır (ortam yalnızca
+  # v* etiketlerine açık; onaylayıcı tanımlıysa bu iş de onay bekler). Servis
+  # hesabı anahtarı yalnızca bu işin yükleme adımına verilir. Anahtar yoksa iş
+  # uyarıyla atlanır (yeşil biter). Taslak sürümü etkilemez.
+  play:
+    name: Play'e yükleme
+    needs: zincir
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: yayin
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      # Gizli değer if'te kullanılamaz; adıma yalnızca var olup olmadığı
+      # (true/false) verilir, değerin kendisi yalnızca yükleme adımında geçer.
+      - id: anahtar
+        name: Play hizmet hesabı anahtarı var mı
+        env:
+          VAR: ${{ secrets.KEYKEY_PLAY_SERVICE_ACCOUNT_JSON != '' }}
+        run: |
+          if [[ "$VAR" == "true" ]]; then
+            echo "yukle=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "yukle=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::KEYKEY_PLAY_SERVICE_ACCOUNT_JSON yok; AAB Play'e yüklenmedi, taslaktan elle yükle."
+          fi
+      - name: Yenilikler metinleri
+        if: ${{ steps.anahtar.outputs.yukle == 'true' }}
+        env:
+          # Ayarlar zincirde doğrulandı; aynı değerler yeniden verilir.
+          PLAY_KANALLARI: ${{ needs.zincir.outputs.tracks }}
+          PLAY_ORANI: ${{ needs.zincir.outputs.user_fraction }}
+        run: bash resources/scripts/play-ayarlari.sh --cikti /dev/null --yenilikler "${RUNNER_TEMP}/yenilikler"
+      - name: Play'e yükle
+        if: ${{ steps.anahtar.outputs.yukle == 'true' }}
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.KEYKEY_PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: io.github.aaudraa.keykey
+          releaseFiles: dist/keykey-${{ needs.zincir.outputs.version }}.aab
+          mappingFile: dist/keykey-${{ needs.zincir.outputs.version }}-mapping.txt
+          tracks: ${{ needs.zincir.outputs.tracks }}
+          status: ${{ needs.zincir.outputs.status }}
+          userFraction: ${{ needs.zincir.outputs.user_fraction }}
+          whatsNewDirectory: ${{ runner.temp }}/yenilikler
+          releaseName: ${{ needs.zincir.outputs.version }}
