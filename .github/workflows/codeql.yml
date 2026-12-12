@@ -62,6 +62,19 @@ jobs:
           channel: stable
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
+      # CodeQL 2.27.6 Kotlin'in 2.4.30'dan eski sürümlerini okur; proje 2.5
+      # ile derlenir. Yalnızca bu taramada 2.4.21 (dil özellikleri aynı,
+      # 2.5'le derlenmiş kütüphaneleri okur). CodeQL 2.5'i okuyunca bu adım
+      # silinir; settings.gradle.kts'deki sürüm değişirse adım durur.
+      - if: matrix.language == 'java-kotlin'
+        name: Kotlin sürümü (yalnızca tarama için)
+        run: |
+          f=android/settings.gradle.kts
+          grep -q 'id("org.jetbrains.kotlin.android") version "2.5.0"' "$f" || {
+            echo "HATA: $f'deki Kotlin sürümü değişmiş; bu adımı güncelle." >&2
+            exit 1
+          }
+          sed -i 's/id("org.jetbrains.kotlin.android") version "2.5.0"/id("org.jetbrains.kotlin.android") version "2.4.21"/' "$f"
       - if: matrix.language == 'java-kotlin'
         name: Gradle ayarları
         run: |
