@@ -3874,6 +3874,26 @@
   },
   "zenExtensionNotConnected": "Not connected · tap to install",
   "zenExtensionHelp": "Click a sign-in field in Zen and KeyKey suggests that site's items right below it; click one to fill. The list only shows items whose website matches, and the password goes only to the page you clicked, only for the item you picked.\n\nTo install, tap this row: KeyKey's latest GitHub release opens. Click the keykey-zen-….xpi file there in Zen and choose \"Add\". The extension connects by itself while KeyKey is open.",
+  "zenExtensionOutdated": "Old version {version} · tap to update",
+  "@zenExtensionOutdated": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "offerSave": "Offer to save new passwords",
+  "offerSaveHelp": "When on, signing in to a site in Zen with a new password, signing up or changing your password shows a small KeyKey bar at the top right of the page asking whether to save the password. The password is never shown in the bar. If it matches the one in your vault, no bar appears.\n\nSites where you chose \"Never for this site\" are listed below. The list is kept in a separate file, encrypted with Windows' per-account protection, so it can be read while KeyKey is locked.",
+  "neverSaveSites": "Sites never asked",
+  "neverSaveSitesEmpty": "The list is empty. Sites where you choose \"Never for this site\" in the bar appear here.",
+  "neverSaveRemove": "Remove {site} from the list",
+  "@neverSaveRemove": {
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
+  },
   "lockedSuggestions": "Show sites while locked",
   "lockedSuggestionsHelp": "When on, KeyKey shows the names and usernames of your records for that site in Zen's list even while locked. Click one and Windows Hello is asked, then that record is filled; passwords stay in the vault and go nowhere until it's unlocked.\n\nTo do this, your records' site addresses, names and usernames are kept in a separate file, encrypted with Windows' encryption tied to your account. If your disk is stolen or another Windows user on this computer looks, it can't be opened without your Windows password. But a program running in your account, such as malware you installed by mistake, can read this list even while KeyKey is locked: it learns which sites you use and with which usernames, not your passwords.\n\nIf you turn it off, the list is deleted right away and only the \"KeyKey is locked\" row appears while locked.",
   "desktopSlowTypingHelp": "Waits briefly between letters. For programs that drop letters.",

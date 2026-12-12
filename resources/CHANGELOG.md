@@ -2,6 +2,16 @@
 
 KeyKey'deki kullanıcıya görünen değişiklikler. Sürüm numaraları [anlamsal sürümlemeye](https://semver.org/lang/tr/) uyar. Yayımlanmamış değişiklikler "Yayımlanmamış" başlığı altında birikir; yayında başlık sürümün adını alır ([yayın](docs/yayin.md)).
 
+## 1.23.0
+
+### Yeni
+
+- **Zen'de yeni şifreyi kaydetme:** Zen'de bir siteye yeni bir şifreyle giriş yaptığında, kayıt olduğunda ya da şifreni değiştirdiğinde sayfanın sağ üstünde KeyKey'in küçük bir şeridi çıkar: **Kaydet** tek tıkla kasaya ekler, aynı kullanıcı adıyla kaydın varsa **Güncelle** der. **Düzenle** kaydı KeyKey'de açar, **Bu sitede sorma** o siteyi bir daha sormaz. Şifre şeritte görünmez; kasandakiyle aynıysa şerit hiç çıkmaz. Kasa kilitliyse yalnızca Windows Hello sorulur. Ayarlar → Otomatik doldurma → "Yeni şifreleri kaydetmeyi öner" ile kapatabilir, "Sorulmayacak siteler"den listeyi düzenleyebilirsin.
+
+### Değişenler
+
+- **Zen eklentisi kendini güncelliyor:** Eklenti artık yeni sürümleri GitHub'dan kendisi alıyor. 1.22.0 eklentisi bunu bilmediği için 1.23.0'ı bir kez elle kurman gerekiyor: Ayarlar → Otomatik doldurma'daki Zen eklentisi satırı eski sürümü "Eski sürüm · güncellemek için dokun" diye gösterir, dokununca indirme sayfası açılır.
+
 ## 1.22.0
 
 1.21.3 yayımlanmadı; değişiklikleri bu sürümde.

@@ -67,6 +67,9 @@ final class FakeDesktopApi implements DesktopApi {
   @override
   Future<bool> isWindowShown() async => windowShown;
 
+  @override
+  Future<void> showMainWindow() async => calls.add('showMainWindow');
+
   /// DPAPI'nin sahtesi: baytları ters çevirir; [failProtect] ise `null`.
   bool failProtect = false;
 

@@ -1842,6 +1842,9 @@ class DesktopApi {
   virtual ErrorOr<bool> IsRunAtStartup() = 0;
   // Microsoft Store (MSIX) paketinden mi çalışıyor.
   virtual ErrorOr<bool> IsPackaged() = 0;
+  // Ana pencereyi gösterir ve öne getirir (bildirim alanındaki "Aç" gibi).
+  // Zen'in kaydetme şeridinden "Düzenle" (Faz 9).
+  virtual std::optional<FlutterError> ShowMainWindow() = 0;
   // KeyKey'in penceresi ekranda mı (gizli ya da simge durumunda değil).
   // Kasa pencere gizliyken açılırsa (Zen eklentisinden Hello) kilit süresi
   // buna göre kurulur.

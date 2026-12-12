@@ -1,11 +1,22 @@
 {
   "extensionName": { "message": "KeyKey" },
-  "extensionDescription": {
-    "message": "Click a sign-in field and KeyKey suggests and fills that site's items from your vault. Needs the KeyKey Windows app on this computer."
-  },
+  "extensionDescription": { "message": "Click a sign-in field and KeyKey suggests and fills that site's items from your vault. Needs the KeyKey Windows app on this computer." },
   "chooseOther": { "message": "Choose another item" },
   "fillWithKeyKey": { "message": "Fill with KeyKey" },
   "locked": { "message": "KeyKey is locked · click to unlock" },
   "noUsername": { "message": "no username" },
-  "listLabel": { "message": "KeyKey suggestions" }
+  "listLabel": { "message": "KeyKey suggestions" },
+  "barLabel": { "message": "KeyKey save password" },
+  "barSaveTitle": { "message": "Save password for $SITE$?", "placeholders": { "site": { "content": "$1" } } },
+  "barUpdateTitle": { "message": "Update the password of $NAME$?", "placeholders": { "name": { "content": "$1" } } },
+  "barSave": { "message": "Save" },
+  "barUpdate": { "message": "Update" },
+  "barNotNow": { "message": "Not now" },
+  "barNever": { "message": "Never for this site" },
+  "barEdit": { "message": "Edit" },
+  "barClose": { "message": "Close" },
+  "barSaved": { "message": "Saved" },
+  "barUpdated": { "message": "Updated" },
+  "barSame": { "message": "Already saved" },
+  "barFailed": { "message": "Could not save" }
 }

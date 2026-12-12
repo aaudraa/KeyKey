@@ -692,6 +692,10 @@ abstract class DesktopApi {
   /// Microsoft Store (MSIX) paketinden mi çalışıyor.
   bool isPackaged();
 
+  /// Ana pencereyi gösterir ve öne getirir (bildirim alanındaki "Aç" gibi).
+  /// Zen'in kaydetme şeridinden "Düzenle" (Faz 9).
+  void showMainWindow();
+
   /// KeyKey'in penceresi ekranda mı (gizli ya da simge durumunda değil).
   /// Kasa pencere gizliyken açılırsa (Zen eklentisinden Hello) kilit süresi
   /// buna göre kurulur.

@@ -1,11 +1,22 @@
 {
   "extensionName": { "message": "KeyKey" },
-  "extensionDescription": {
-    "message": "Giriş kutusuna tıklayınca KeyKey kasandaki o sitenin kayıtlarını önerir ve doldurur. Bilgisayarda KeyKey'in Windows sürümü gerekir."
-  },
+  "extensionDescription": { "message": "Giriş kutusuna tıklayınca KeyKey kasandaki o sitenin kayıtlarını önerir ve doldurur. Bilgisayarda KeyKey'in Windows sürümü gerekir." },
   "chooseOther": { "message": "Başka bir kayıt seç" },
   "fillWithKeyKey": { "message": "KeyKey ile doldur" },
   "locked": { "message": "KeyKey kilitli · açmak için tıkla" },
   "noUsername": { "message": "kullanıcı adı yok" },
-  "listLabel": { "message": "KeyKey önerileri" }
+  "listLabel": { "message": "KeyKey önerileri" },
+  "barLabel": { "message": "KeyKey şifre kaydetme" },
+  "barSaveTitle": { "message": "$SITE$ için şifre kaydedilsin mi?", "placeholders": { "site": { "content": "$1" } } },
+  "barUpdateTitle": { "message": "$NAME$ kaydının şifresi güncellensin mi?", "placeholders": { "name": { "content": "$1" } } },
+  "barSave": { "message": "Kaydet" },
+  "barUpdate": { "message": "Güncelle" },
+  "barNotNow": { "message": "Şimdi değil" },
+  "barNever": { "message": "Bu sitede sorma" },
+  "barEdit": { "message": "Düzenle" },
+  "barClose": { "message": "Kapat" },
+  "barSaved": { "message": "Kaydedildi" },
+  "barUpdated": { "message": "Güncellendi" },
+  "barSame": { "message": "Zaten kayıtlı" },
+  "barFailed": { "message": "Kaydedilemedi" }
 }

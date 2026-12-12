@@ -27,9 +27,13 @@ import 'package:keykey/l10n/generated/app_localizations.dart';
 
 /// Kayıt ekleme ve düzenleme. [idHex] yoksa yeni kayıt oluşturur.
 class LoginEditScreen extends ConsumerStatefulWidget {
-  const new({this.idHex, super.key});
+  const new({this.idHex, this.draft, super.key});
 
   final String? idHex;
+
+  /// Zen'in kaydetme şeridinden gelen ad, kullanıcı adı, parola ve
+  /// adresler (Faz 9): alanlar bunlarla dolar, kaydetmek kullanıcıya kalır.
+  final LoginContent? draft;
 
   @override
   ConsumerState<LoginEditScreen> createState() => _LoginEditScreenState();
@@ -259,6 +263,22 @@ class _LoginEditScreenState extends ConsumerState<LoginEditScreen> {
         );
       }
       _fill(item);
+      final draft = widget.draft;
+      if (draft != null) {
+        _name.text = draft.name;
+        _username.text = draft.username;
+        _password.text = draft.password;
+        for (final url in _urls) {
+          url.dispose();
+        }
+        _urls
+          ..clear()
+          ..addAll([
+            for (final url in draft.urls) TextEditingController(text: url),
+            if (draft.urls.isEmpty) TextEditingController(),
+          ]);
+        _dirty = true;
+      }
     }
     final glass = KkGlass.of(context);
     final theme = Theme.of(context);

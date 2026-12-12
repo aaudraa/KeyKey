@@ -107,6 +107,7 @@ final class DesktopSettings {
     this.lock = DesktopLock.onHide,
     this.lockedSuggestions = true,
     this.extensionSeen = false,
+    this.offerSave = true,
   });
 
   /// Bozuk ya da eksik alan varsayılanını alır; dosya gizli değildir,
@@ -147,6 +148,7 @@ final class DesktopSettings {
         fallback: d.lockedSuggestions,
       ),
       extensionSeen: flag('extensionSeen', fallback: d.extensionSeen),
+      offerSave: flag('offerSave', fallback: d.offerSave),
     );
   }
 
@@ -175,6 +177,9 @@ final class DesktopSettings {
   /// site listesi ancak ondan sonra yazılır.
   final bool extensionSeen;
 
+  /// Zen'de gönderilen yeni şifreler için kaydetme şeridi (Faz 9).
+  final bool offerSave;
+
   DesktopSettings copyWith({
     Hotkey? hotkey,
     bool? quickFill,
@@ -187,6 +192,7 @@ final class DesktopSettings {
     DesktopLock? lock,
     bool? lockedSuggestions,
     bool? extensionSeen,
+    bool? offerSave,
   }) => DesktopSettings(
     hotkey: hotkey ?? this.hotkey,
     quickFill: quickFill ?? this.quickFill,
@@ -199,6 +205,7 @@ final class DesktopSettings {
     lock: lock ?? this.lock,
     lockedSuggestions: lockedSuggestions ?? this.lockedSuggestions,
     extensionSeen: extensionSeen ?? this.extensionSeen,
+    offerSave: offerSave ?? this.offerSave,
   );
 
   Map<String, Object?> toJson() => {
@@ -213,6 +220,7 @@ final class DesktopSettings {
     'lock': lock.name,
     'lockedSuggestions': lockedSuggestions,
     'extensionSeen': extensionSeen,
+    'offerSave': offerSave,
   };
 }
 

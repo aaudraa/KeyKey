@@ -3026,6 +3026,25 @@ class DesktopApi {
     return pigeonVar_replyValue! as bool;
   }
 
+  /// Ana pencereyi gösterir ve öne getirir (bildirim alanındaki "Aç" gibi).
+  /// Zen'in kaydetme şeridinden "Düzenle" (Faz 9).
+  Future<void> showMainWindow() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.keykey.DesktopApi.showMainWindow$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
   /// KeyKey'in penceresi ekranda mı (gizli ya da simge durumunda değil).
   /// Kasa pencere gizliyken açılırsa (Zen eklentisinden Hello) kilit süresi
   /// buna göre kurulur.

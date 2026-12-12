@@ -52,6 +52,13 @@ const _page = '''
   <input id="u" type="email" autocomplete="username">
   <input id="p" type="password">
 </form>
+<!-- Faz 9: kayıt formu; sayfa doldurmadan sonra kendisi gönderir
+     (requestSubmit tarayıcının gerçek submit olayını üretir). -->
+<form id="kayit">
+  <input id="ku" type="email" autocomplete="username">
+  <input id="kp" type="password" autocomplete="new-password">
+  <input id="kp2" type="password" autocomplete="new-password">
+</form>
 <script>
   // İçerik betiği sayfa yüklendikten sonra gelir; odak ondan sonra.
   setTimeout(() => document.getElementById('p').focus(), 2000);
@@ -59,6 +66,16 @@ const _page = '''
     document.getElementById(id).addEventListener('change', (e) =>
       fetch('/report?' + id + '=' + encodeURIComponent(e.target.value)));
   }
+  document.getElementById('kayit').addEventListener('submit', (e) => {
+    e.preventDefault();
+    fetch('/report?submitted=1');
+  });
+  fetch('/kaydet-bekle').then(() => {
+    document.getElementById('ku').value = 'yeni@example.com';
+    document.getElementById('kp').value = 'yeni-parola';
+    document.getElementById('kp2').value = 'yeni-parola';
+    document.getElementById('kayit').requestSubmit();
+  });
 </script>
 ''';
 
@@ -69,6 +86,8 @@ void main() {
   late SodiumSumo sodium;
   late HttpServer server;
   final reports = StreamController<Map<String, String>>.broadcast();
+  // Sayfa kayıt formunu doldurmadan önce bunu bekler (Faz 9).
+  final submitNow = Completer<void>();
   Process? webExt;
   String? previous;
   String? previousManifest;
@@ -88,7 +107,8 @@ void main() {
       previousManifest = manifest.readAsStringSync();
     }
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0)
-      ..listen((request) {
+      ..listen((request) async {
+        if (request.uri.path == '/kaydet-bekle') await submitNow.future;
         if (request.uri.path == '/report') {
           reports.add(request.uri.queryParameters);
         }
@@ -258,6 +278,18 @@ void main() {
         }
         await both.cancel();
         expect(values, {'u': 'furkan@example.com', 'p': 'deneme-parolasi'});
+
+        // Faz 9: sayfa kayıt formunu gönderir; eklenti KeyKey'e kaydetmeyi
+        // sorar, KeyKey token verir ve şerit açılır (şeride tıklama gerçek
+        // kullanıcı ister; o adım proje sahibinin denemesinde).
+        final offer = link.messages
+            .map((m) => jsonDecode(m.$2) as Map<String, Object?>)
+            .firstWhere((m) => m['type'] == 'offer');
+        submitNow.complete();
+        final asked = await offer.timeout(const Duration(seconds: 30));
+        expect(asked['origin'], origin);
+        expect(asked['username'], 'yeni@example.com');
+        expect(asked['password'], 'yeni-parola');
       });
     },
     timeout: const Timeout(Duration(minutes: 5)),

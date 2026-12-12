@@ -16,6 +16,7 @@ KeyKey, Android için hesapsız, sunucusuz ve açık kaynak bir parola yönetici
 | 6 | Otomatik doldurma isabeti | M | `faz/6-doldurma-isabeti` | Bitti: `1.18.0` GitHub'da (2026-12-07), Play kapalı teste yüklenecek |
 | 7 | Windows'ta tarayıcı doldurma | XL | `faz/7-masaustu-doldurma` | Bitti: `1.19.0` GitHub'da (2026-12-08), Play kapalı teste yüklenecek |
 | 8 | Zen eklentisi | L | `faz/8-zen-eklentisi` | Bitti: `1.22.0` GitHub'da (2026-12-08), Mozilla imzalı eklentiyle; Store'a gönderildi |
+| 9 | Tarayıcıda şifre kaydetme | M | `faz/9-sifre-kaydetme` | Sürüyor: `1.23.0`; kod bitti, proje sahibinin denemesi bekliyor |
 
 Büyüklük göreli iş miktarını gösterir, takvim sözü değildir. Dal adları faz başlayınca kesinleşir. İlerlemeyi [milestone'lardan](https://github.com/aaudraa/KeyKey/milestones) da izleyebilirsin.
 
@@ -352,6 +353,21 @@ Proje sahibi (2026-12-07): eklenti şimdilik yalnızca Zen için, Chrome sonra; 
 - [x] Proje sahibinin bilgisayarında deneme (2026-12-08: bağlantı, kilitliyken liste, Hello, kurucuyla güncelleme)
 
 **Bitti sayılması için:** Zen'de giriş kutusuna tıklayınca sitenin kayıtları kutunun altında çıkıyor ve tıklayınca doluyor; sahte sitede kayıt adı görünmüyor; eklenti yokken kısayol Faz 7'deki gibi çalışıyor; bilgisayarda kullanırken Windows Hello tekrar tekrar sorulmuyor; kontroller ve CI yeşil.
+
+### Faz 9 — Tarayıcıda şifre kaydetme
+
+Proje sahibi (2026-12-11): "tarayıcıdan bir şifre giriyorsam kaydetmiyor, sadece doldurmayı soruyor"; aynı gün "eklenti kendini güncellemiyor". Sorunun yeri için şeridi seçti ("Şerit olsun"). Tasarım: [şifre kaydetme](docs/sifre-kaydetme.md); plan: [2026-12-11](planlar/2026-12-11-faz-9-sifre-kaydetme.md). Takip: #47. Yalnızca GitHub'daki kurucu sürümünü etkiler (Store paketinde Zen köprüsü yok, Android değişmedi): Store'a ve Play'e gönderim gerekmez.
+
+- [x] Tasarım, plan ve proje sahibinin onayı (2026-12-11)
+- [x] Eklenti: gönderimi yakalama (giriş, kayıt, şifre değiştirme, kademeli giriş), sekmedeki öneri, sağ üstte şerit
+- [x] KeyKey: karar (yeni, güncelle, aynı, kilitli), kaydetme, Hello, "Bu sitede sorma" (DPAPI), "Düzenle" penceresi
+- [x] Ayarlar: "Yeni şifreleri kaydetmeyi öner", "Sorulmayacak siteler", eski eklenti uyarısı
+- [x] Eklentinin kendini güncellemesi (`update_url`, yayında `updates.json`)
+- [ ] Uçtan uca deneme geçici profilli gerçek Zen'de (kurulu KeyKey kapalıyken)
+- [ ] Son inceleme
+- [ ] Proje sahibinin bilgisayarında deneme: gerçek sitelerde kaydet, güncelle, sorma; 1.23.0 eklentisini bir kez elle kurma, sonraki sürümde kendiliğinden güncelleme
+
+**Bitti sayılması için:** Zen'de yeni bir şifreyle giriş ya da kayıt sonrası şerit çıkıyor ve Kaydet kaydı ekliyor; aynı şifrede çıkmıyor; Güncelle yalnızca o sitenin aynı kullanıcı adlı kaydını değiştiriyor; "Bu sitede sorma" sonrası çıkmıyor; eklenti bir sonraki sürüme kendiliğinden geçiyor; kontroller ve CI yeşil.
 
 ## Riskler
 

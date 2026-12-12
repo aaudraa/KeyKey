@@ -39,40 +39,7 @@
     lastAsk = { field, at: now };
     close();
     const session = randomSession();
-    // Kap tarayıcının üst katmanında (popover) durur: sayfanın hiçbir öğesi
-    // üstüne çıkamaz. Çerçeve kapalı bir gölge kökün içinde: sayfa onun
-    // adresini (eklentinin kimliği ve oturum) okuyamaz, onu stillendiremez.
-    const host = document.createElement('div');
-    host.setAttribute('popover', 'manual');
-    pin(host, {
-      position: 'fixed',
-      inset: 'auto',
-      margin: '0',
-      padding: '0',
-      border: '0',
-      overflow: 'visible',
-      background: 'transparent',
-      display: 'block',
-      opacity: '1',
-      visibility: 'visible',
-      filter: 'none',
-      transform: 'none',
-      'clip-path': 'none',
-      'mask-image': 'none',
-      'mix-blend-mode': 'normal',
-      'pointer-events': 'auto',
-      width: LIST_WIDTH + 'px',
-      height: '0',
-      'border-radius': '10px',
-      'box-shadow': '0 6px 24px rgba(0,0,0,.18)',
-    });
-    const frame = document.createElement('iframe');
-    frame.setAttribute('aria-label', 'KeyKey');
-    frame.setAttribute('tabindex', '-1');
-    frame.style.cssText =
-      'display:block;width:100%;height:100%;border:0;margin:0;padding:0;' +
-      'border-radius:10px;background:transparent;color-scheme:normal';
-    host.attachShadow({ mode: 'closed' }).appendChild(frame);
+    const { host, frame } = makeFrame(LIST_WIDTH, '10px');
     list = { field, host, frame, session, openedAt: now, selected: false };
     place();
     document.documentElement.appendChild(host);
@@ -92,6 +59,47 @@
       // Arka plan yalnızca bu çerçevenin isteklerini bu oturuma sayar.
       listFrameId,
     });
+  }
+
+  /**
+   * Eklentinin sayfası için kap ve çerçeve. Kap tarayıcının üst katmanında
+   * (popover) durur: sayfanın hiçbir öğesi üstüne çıkamaz. Çerçeve kapalı
+   * bir gölge kökün içinde: sayfa onun adresini (eklentinin kimliği ve
+   * oturum) okuyamaz, onu stillendiremez.
+   */
+  function makeFrame(width, radius) {
+    const host = document.createElement('div');
+    host.setAttribute('popover', 'manual');
+    pin(host, {
+      position: 'fixed',
+      inset: 'auto',
+      margin: '0',
+      padding: '0',
+      border: '0',
+      overflow: 'visible',
+      background: 'transparent',
+      display: 'block',
+      opacity: '1',
+      visibility: 'visible',
+      filter: 'none',
+      transform: 'none',
+      'clip-path': 'none',
+      'mask-image': 'none',
+      'mix-blend-mode': 'normal',
+      'pointer-events': 'auto',
+      width: width + 'px',
+      height: '0',
+      'border-radius': radius,
+      'box-shadow': '0 6px 24px rgba(0,0,0,.18)',
+    });
+    const frame = document.createElement('iframe');
+    frame.setAttribute('aria-label', 'KeyKey');
+    frame.setAttribute('tabindex', '-1');
+    frame.style.cssText =
+      'display:block;width:100%;height:100%;border:0;margin:0;padding:0;' +
+      'border-radius:' + radius + ';background:transparent;color-scheme:normal';
+    host.attachShadow({ mode: 'closed' }).appendChild(frame);
+    return { host, frame };
   }
 
   function place() {
@@ -164,6 +172,71 @@
     true,
   );
 
+  // Kaydetme önerisi (Faz 9): gönderilen formun şifresi arka plana gider;
+  // köken, sekme ve çerçeve arka planda gönderenden alınır.
+  // Tasarım: resources/docs/sifre-kaydetme.md, "Gönderimi yakalamak".
+  const CAPTURE_INTERVAL_MS = 1000;
+  const lastCapture = new WeakMap();
+
+  function capture(trigger) {
+    const found = F.submission(trigger, document, window);
+    const step = found ? null : F.usernameStep(trigger, document, window);
+    if (!found && !step) return;
+    const scope = trigger.form || (trigger.tagName === 'FORM' ? trigger : document);
+    const now = Date.now();
+    const last = lastCapture.get(scope);
+    if (last !== undefined && now - last < CAPTURE_INTERVAL_MS) return;
+    lastCapture.set(scope, now);
+    if (found) {
+      const message = { kind: 'captured', username: found.username, password: found.password };
+      if (found.oldPassword) message.oldPassword = found.oldPassword;
+      send(message);
+    } else {
+      // Kademeli giriş: parola sonraki sayfada istenecek.
+      send({ kind: 'username', username: step });
+    }
+  }
+
+  function formOfButton(el) {
+    if (el.form) return el.form;
+    for (let node = el.parentElement; node; node = node.parentElement) {
+      if (String(node.tagName || '').toUpperCase() === 'FORM') return node;
+    }
+    return null;
+  }
+
+  document.addEventListener(
+    'submit',
+    (event) => {
+      if (event.isTrusted) capture(fieldOf(event));
+    },
+    true,
+  );
+
+  document.addEventListener(
+    'click',
+    (event) => {
+      if (!event.isTrusted) return;
+      const target = fieldOf(event);
+      if (!F.isSubmitLike(target)) return;
+      // Düğmenin formu kaydedilir: ardından gelen submit aynı tetik sayılır.
+      capture(formOfButton(target) || target);
+    },
+    true,
+  );
+
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (!event.isTrusted || event.key !== 'Enter') return;
+      const field = fieldOf(event);
+      if (F.isPassword(field)) capture(field.form || field);
+    },
+    true,
+  );
+
+  if (window.top === window) send({ kind: 'pageReady' });
+
   window.addEventListener('scroll', place, { passive: true, capture: true });
   window.addEventListener('resize', place, { passive: true });
 
@@ -192,8 +265,59 @@
     return wrote ? 'ok' : 'noField';
   }
 
+  // Kaydetme şeridi (Faz 9): yalnızca en üst çerçevede, sağ üstte.
+  const BAR_WIDTH = 360;
+  let bar = null;
+
+  function openBar() {
+    if (window.top !== window) return false;
+    closeBar();
+    const session = randomSession();
+    const { host, frame } = makeFrame(BAR_WIDTH, '12px');
+    pin(host, { top: '12px', right: '12px', left: 'auto' });
+    bar = { host, session, openedAt: Date.now() };
+    document.documentElement.appendChild(host);
+    host.showPopover();
+    let barFrameId;
+    try {
+      barFrameId = browser.runtime.getFrameId(frame);
+    } catch {
+      closeBar();
+      return false;
+    }
+    frame.src = browser.runtime.getURL('save.html') + '#' + session;
+    send({ kind: 'barOpen', session, barFrameId });
+    return true;
+  }
+
+  function closeBar() {
+    if (!bar) return;
+    const { host } = bar;
+    bar = null;
+    host.remove();
+  }
+
   browser.runtime.onMessage.addListener((message) => {
     switch (message && message.kind) {
+      case 'openBar':
+        return Promise.resolve(openBar());
+      case 'barSize':
+        if (bar && message.session === bar.session) {
+          const height = Math.max(0, Math.min(Number(message.height) || 0, 240));
+          bar.host.style.setProperty('height', height + 'px', 'important');
+        }
+        return undefined;
+      case 'barVisible': {
+        const ok =
+          !!bar &&
+          message.session === bar.session &&
+          Date.now() - bar.openedAt >= CLICK_GUARD_MS &&
+          F.frameIsClear(bar.host, document, window, list ? [list.host] : []);
+        return Promise.resolve(ok);
+      }
+      case 'closeBar':
+        if (bar && message.session === bar.session) closeBar();
+        return undefined;
       case 'context': {
         // Kısayol: odak bu çerçevedeyse kökeni ve kutu türünü söyler;
         // yoksa susar (başka bir çerçeve yanıtlar).
@@ -224,7 +348,7 @@
           !!list &&
           message.session === list.session &&
           Date.now() - list.openedAt >= CLICK_GUARD_MS &&
-          F.frameIsClear(list.host, document, window);
+          F.frameIsClear(list.host, document, window, bar ? [bar.host] : []);
         return Promise.resolve(ok);
       }
       case 'close':

@@ -41,6 +41,7 @@ class DesktopApiImpl : public DesktopApi {
   std::optional<FlutterError> SetRunAtStartup(bool enabled) override;
   ErrorOr<bool> IsRunAtStartup() override;
   ErrorOr<bool> IsPackaged() override;
+  std::optional<FlutterError> ShowMainWindow() override;
   ErrorOr<bool> IsWindowShown() override;
   ErrorOr<std::optional<std::vector<uint8_t>>> ProtectForUser(
       const std::vector<uint8_t>& data) override;

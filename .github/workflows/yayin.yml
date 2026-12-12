@@ -63,7 +63,7 @@ jobs:
           cp windows/*.msix windows/*-kurulum.exe dist/
           # Zen eklentisi yalnızca imzalandıysa (yayin-zinciri.yml, "eklenti").
           if compgen -G 'eklenti/*.xpi' > /dev/null; then
-            cp eklenti/*.xpi dist/
+            cp eklenti/*.xpi eklenti/updates.json dist/
           fi
           prerelease=()
           [[ "$VERSION" == *-* ]] && prerelease=(--prerelease)

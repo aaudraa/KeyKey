@@ -1052,6 +1052,26 @@
   },
   "zenExtensionNotConnected": "Bağlı değil · kurmak için dokun",
   "zenExtensionHelp": "Zen'de bir giriş kutusuna tıklayınca KeyKey o sitenin kayıtlarını kutunun altında önerir; birine tıklayınca kutular dolar. Liste yalnızca adresi eşleşen kayıtları gösterir, parola yalnızca tıkladığın kayıt için ve yalnızca o sayfaya gider.\n\nKurmak için bu satıra dokun: KeyKey'in GitHub'daki son yayını açılır. Oradaki keykey-zen-….xpi dosyasına Zen'de tıkla ve \"Ekle\"ye bas. KeyKey açıkken eklenti kendiliğinden bağlanır.",
+  "zenExtensionOutdated": "Eski sürüm {version} · güncellemek için dokun",
+  "@zenExtensionOutdated": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "offerSave": "Yeni şifreleri kaydetmeyi öner",
+  "offerSaveHelp": "Açıkken Zen'de bir siteye yeni bir şifreyle giriş yaptığında, kayıt olduğunda ya da şifreni değiştirdiğinde sayfanın sağ üstünde KeyKey'in küçük bir şeridi çıkar ve şifreyi kaydetmek isteyip istemediğini sorar. Şifre şeritte görünmez. Kasandaki şifreyle aynıysa şerit çıkmaz.\n\n\"Bu sitede sorma\" dediğin siteler aşağıdaki listede durur. Liste kasa kilitliyken de okunabilmesi için ayrı bir dosyada, Windows'un senin hesabına bağlı şifrelemesiyle saklanır.",
+  "neverSaveSites": "Sorulmayacak siteler",
+  "neverSaveSitesEmpty": "Liste boş. Şeritte \"Bu sitede sorma\" dediğin siteler burada görünür.",
+  "neverSaveRemove": "{site} sitesini listeden çıkar",
+  "@neverSaveRemove": {
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
+  },
   "lockedSuggestions": "Kilitliyken siteleri göster",
   "lockedSuggestionsHelp": "Açıkken KeyKey kilitliyken de Zen'deki listede o sitedeki kayıtlarının adını ve kullanıcı adını gösterir. Birine tıklayınca Windows Hello sorulur ve o kayıt doldurulur; parolalar kasada kalır, kasa açılmadan hiçbir yere gitmez.\n\nBunun için kayıtlarının site adresi, adı ve kullanıcı adı ayrı bir dosyada, Windows'un senin hesabına bağlı şifrelemesiyle saklanır. Diskin çalınırsa ya da bilgisayardaki başka bir Windows kullanıcısı bakarsa Windows parolan olmadan açılamaz. Ama senin hesabında çalışan bir program, örneğin yanlışlıkla kurduğun zararlı bir yazılım, KeyKey kilitliyken de bu listeyi okuyabilir: hangi sitelere hangi kullanıcı adıyla üye olduğunu öğrenir, parolalarını göremez.\n\nKapatırsan liste hemen silinir ve kilitliyken listede yalnızca \"KeyKey kilitli\" satırı çıkar.",
   "desktopSlowTypingHelp": "Harfler arasında kısa bekler. Harf kaçıran programlar için.",

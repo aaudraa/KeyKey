@@ -28,6 +28,7 @@ import 'package:keykey/features/authenticator/application/otps_controller.dart';
 import 'package:keykey/features/authenticator/data/import/platform_aes_gcm.dart';
 import 'package:keykey/features/authenticator/data/otp_repository.dart';
 import 'package:keykey/features/autofill/data/locked_site_index.dart';
+import 'package:keykey/features/autofill/data/never_save_sites.dart';
 import 'package:keykey/features/autofill/data/quick_fill_choices.dart';
 import 'package:keykey/features/backup/application/auto_backup_controller.dart';
 import 'package:keykey/features/backup/application/backup_service.dart';
@@ -166,6 +167,9 @@ Future<List<Override>> bootstrap() async {
       ),
       lockedSiteIndexFileProvider.overrideWithValue(
         File('${directory.path}/kilitli_oneriler.bin'),
+      ),
+      neverSaveSitesFileProvider.overrideWithValue(
+        File('${directory.path}/sorulmayacak_siteler.bin'),
       ),
     ],
     windowFrameProvider.overrideWithValue(platform.windowFrame),
