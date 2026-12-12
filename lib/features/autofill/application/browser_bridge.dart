@@ -91,6 +91,10 @@ final browserBridgeProvider =
 final class BrowserBridge extends Notifier<BrowserBridgeState>
     with _SaveOffers {
   static const tokenLifetime = Duration(minutes: 2);
+
+  /// Kilitliyken istenen kaydetme düzenlemesinin kasanın açılmasını
+  /// beklediği süre.
+  static const editLifetime = Duration(minutes: 5);
   static const contextTimeout = Duration(milliseconds: 400);
   static const fillTimeout = Duration(seconds: 3);
 
@@ -133,6 +137,7 @@ final class BrowserBridge extends Notifier<BrowserBridgeState>
         final open = next is VaultOpen;
         if ((previous is VaultOpen) == open) return;
         if (!open) _tokens.clear();
+        if (open) _openPendingEdit();
         _broadcast({'type': 'vault', 'state': open ? 'open' : 'locked'});
       })
       // Kilitliyken öneriler: kayıtlar her yüklenişte ve değişince yazılır.

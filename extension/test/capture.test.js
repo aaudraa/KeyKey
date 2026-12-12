@@ -145,3 +145,15 @@ test('kademeli giriş: şifresiz e-posta adımı username gönderir', () => {
     { kind: 'username', username: 'furkan@example.com' },
   ]);
 });
+
+test('şifre değiştirme formu eski şifreyi de gönderir', () => {
+  const old = new FakeInput({ type: 'password', value: 'eski' });
+  const a = new FakeInput({ type: 'password', value: 'yeni' });
+  const b = new FakeInput({ type: 'password', value: 'yeni' });
+  const form = new FakeContainer('form', [old, a, b]);
+  const page = load(fakeDocument([form]));
+  page.fire('submit', form);
+  assert.deepEqual(page.captured(), [
+    { kind: 'captured', username: '', password: 'yeni', oldPassword: 'eski' },
+  ]);
+});

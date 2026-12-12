@@ -50,9 +50,9 @@ Proje sahibi 2026-12-11'de A'yı seçti ("Şerit olsun").
 └───────────────────────────────────────────────────┘
 ```
 
-   Aynı sitede aynı kullanıcı adlı kayıt varsa başlık "GitHub kaydının şifresi güncellensin mi?" olur ve ilk düğme [Güncelle] olur. Şifre şeritte hiç görünmez.
+   Aynı sitede aynı kullanıcı adlı kayıt varsa başlık "GitHub kaydının şifresi güncellensin mi?" olur ve ilk düğme [Güncelle] olur. Şifre şeritte hiç görünmez. Kullanıcı adı sormayan formlarda (yalnızca şifre) güncellenecek kayıt eski şifreden, o yoksa sitedeki tek kayıttan bulunur ([aşağıda](#keykey-dart)).
 3. **Kaydet / Güncelle:** kasa açıksa kayıt hemen yazılır, şerit "Kaydedildi" deyip 2 saniyede kapanır. Kilitliyse Hello Zen'in önünde çıkar (Faz 8'in "açmak için tıkla"sı gibi); geçilince kaydedilir. Hello yoksa ya da geçilmezse KeyKey'in küçük penceresi ana parolayı sorar, sonra kaydeder.
-4. **✎ Düzenle:** KeyKey'in kaydetme penceresi açılır (Android'deki ekranın masaüstü hâli: ad, kullanıcı adı, şifre, site; var olan kayıt kartı). Kullanıcı bunu kendisi istediği için burada pencere öne gelir.
+4. **✎ Düzenle:** KeyKey'in kaydetme penceresi açılır (Android'deki ekranın masaüstü hâli: ad, kullanıcı adı, şifre, site; var olan kayıt kartı). Kullanıcı bunu kendisi istediği için burada pencere öne gelir. Kasa kilitliyse önce kilit ekranı görünür; kayıt ekranı kasa açılınca açılır, çünkü hangi kaydın güncelleneceği ancak o zaman bilinir. Kasa 5 dakika içinde açılmazsa istek düşer ve şifre unutulur.
 5. **Şimdi değil** ya da ✕: şerit kapanır, o şifre unutulur. **Bu sitede sorma:** şerit kapanır, site listeye girer.
 6. Şerit 2 dakika boyunca ya da sekmede başka bir siteye geçilene kadar kalır; tıklanmazsa kendiliğinden kapanır ve şifre unutulur.
 
@@ -82,9 +82,9 @@ Ayarlar → Otomatik doldurma (Windows): "Yeni şifreleri kaydetmeyi öner" (var
 
 ### KeyKey (Dart)
 
-- `offer` geldiğinde: ayar kapalıysa ya da köken sorulmayacak siteler listesindeyse `skip`. Kasa açıksa `matchLogins`'in web kuralıyla eşleşen kayıtlar arasında `existingLoginFor` (aynı kullanıcı adı) aranır: şifresi aynıysa `skip`, farklıysa `update`, yoksa `new`. Kasa kilitliyse `locked` (şerit "kaydedilsin mi?" der; kararı kilit açılınca verir).
+- `offer` geldiğinde: ayar kapalıysa ya da köken sorulmayacak siteler listesindeyse `skip`. Kasa açıksa `matchLogins`'in web kuralıyla eşleşen kayıtlar (aynı adres ve aynı kayıtlı alan adındaki alt alan adları; Android'deki gibi) arasında `existingLoginFor` (aynı kullanıcı adı) aranır: şifresi aynıysa `skip`, farklıysa `update`, yoksa `new`. Kullanıcı adı boşsa (yalnızca şifre soran formlar) eşleşen kayıtlardan birinin şifresi aynıysa `skip` (KeyKey'in doldurduğu şifreyle giriş); değilse şifre değiştirme formundaki eski şifreyi tutan kayıt, o da yoksa sitede tek kayıt varsa o kayıt `update` olur; yoksa `new`. Kasa kilitliyse `locked` (şerit "kaydedilsin mi?" der; kararı kilit açılınca verir).
 - `offerAction: save`: kilitliyse Hello (`_unlockInPlace`); sonra yeniden değerlendirir. `new` ise yeni kayıt: ad `suggestedLoginName` (alan adı, `www.` olmadan), kullanıcı adı, şifre, site `https://<host>` (Android'in `saveBindingFor` kuralı); `update` ise yalnızca şifre değişir (eski şifre kaydın geçmişine Android'deki gibi). Kilit açılınca şifre kasadakiyle aynıysa hiçbir şey yazılmaz, şeride "Zaten kayıtlı" gider. Yanıt: `saved`, `updated`, `same`, `failed`.
-- `edit`: kaydetme penceresi açılır, alanlar dolu gelir.
+- `edit`: kaydetme penceresi açılır, alanlar dolu gelir. Kasa kilitliyse istek köprüde bekler ve kasa açılınca kayıtlarla yeniden eşleştirilir; 5 dakika (`editLifetime`) sonra düşer. Hello'suz kilitli kaydetme de bu yolu izler.
 - `never`: köken listeye girer.
 - Sorulmayacak siteler listesi kayıtlı alan adı olarak tutulur, kasaya değil Windows'un kullanıcıya bağlı şifrelemesiyle (DPAPI, `locked_site_index` gibi) ayrı bir dosyada; kasa kilitliyken de `skip` diyebilmek için.
 - Kaydetme Faz 2'nin senkronuyla öteki cihazlara gider; ayrıca bir şey gerekmez.
@@ -109,7 +109,7 @@ Proje sahibi (2026-12-11): "eklenti kendini güncellemiyor." Neden: `manifest.js
 ## Güvenlik
 
 - **Sahte gönderim:** Sayfanın betiği `submit` tetikleyebilir ve kutulara istediğini yazabilir. Sonuç en kötü ihtimalle o sitenin kendi kökenine bağlı bir kaydetme sorusudur; kullanıcı tıklamadan hiçbir şey yazılmaz. Kayıt her zaman `sender.url`'nin kökenine bağlanır, sayfanın söylediği adrese değil.
-- **Başka bir kaydın şifresini değiştirmek:** `update` yalnızca adresi o kökenle eşleşen ve kullanıcı adı aynı olan kayda uygulanır; eşleşmeyen kayıt hiçbir zaman güncellenmez.
+- **Başka bir kaydın şifresini değiştirmek:** `update` yalnızca adresi o siteyle eşleşen kayda uygulanır: aynı adres ya da aynı kayıtlı alan adındaki bir alt alan adı (`accounts.example.com`'daki form `example.com` kaydını güncelleyebilir; Android'in kaydetme kuralı da böyle). Kayıtlı alan adı farklı olan kayıt hiçbir zaman güncellenmez. Kullanıcı adı yoksa güncellenecek kayıt eski şifreden ya da sitedeki tek kayıttan bulunur; ikisi de yoksa yeni kayıt önerilir.
 - **Şeride tıklatma:** Faz 8'in tıklama tuzağı denetimleri; ayrıca şerit açıldıktan sonraki ilk 300 ms tıklama sayılmaz.
 - **Şifrenin yolu:** içerik betiği → arka plan → köprü → KeyKey; eklenti şifreyi token gelince bırakır. KeyKey'de şifre 2 dakika ya da şerit kapanana kadar bellekte durur, sonra silinir. Faz 8'deki gibi JavaScript dizgeleri silinemez ([bilinen sınır 21](guvenlik-tasarimi.md#bilinen-sınırlar)).
 - **Sahte bağlantı:** `offer`'ı aynı kullanıcının bir programı da gönderebilir; bu kasaya istenmeyen bir kayıt eklemeyi denemekten öteye gitmez ve yine gerçek bir tıklama (`offerAction`) ister. `offerAction` ancak öndeki pencere köprüyü başlatan Zen sürecininse kabul edilir (Faz 8'in `fill` denetimi). Bilinen sınır 16 geçerli.
@@ -118,7 +118,7 @@ Proje sahibi (2026-12-11): "eklenti kendini güncellemiyor." Neden: `manifest.js
 ## Denemeler
 
 - `node --test`: gönderim tetikleri, hangi şifrenin seçildiği (giriş, kayıt, değiştirme, kademeli giriş, belirsiz), `http` atlama, şeridin tıklama denetimi.
-- Dart: `offer` durumları (ayar kapalı, liste, aynı, farklı, yok, kilitli), `offerAction` (kaydet, güncelle, kilitliyken Hello, düzenle, sorma), token süresi ve silinmesi, eşleşmeyen kaydın güncellenmemesi.
+- Dart: `offer` durumları (ayar kapalı, liste, aynı, farklı, yok, kilitli, kullanıcı adsız), `offerAction` (kaydet, güncelle, kilitliyken Hello, düzenle, sorma), kilitliyken bekleyen düzenleme ve süresi, token süresi ve silinmesi, eşleşmeyen kaydın güncellenmemesi.
 - Uçtan uca: tek kullanımlık Zen profilinde yerel bir deneme sayfasıyla (giriş, kayıt, şifre değiştirme, tek sayfalık uygulama).
 - Proje sahibinin bilgisayarında imzalı eklentiyle gerçek sitelerde.
 

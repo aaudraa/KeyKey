@@ -11,8 +11,9 @@ final class _SaveOffer {
     this.site,
     this.username,
     this.password,
-    this.issued,
-  );
+    this.issued, {
+    this.oldPassword,
+  });
 
   final int connection;
   final WebOrigin origin;
@@ -22,12 +23,21 @@ final class _SaveOffer {
   final String username;
   final String password;
   final LockInstant issued;
+
+  /// Şifre değiştirme formunda eski şifre: kullanıcı adı yoksa hangi
+  /// kaydın güncelleneceğini o söyler.
+  final String? oldPassword;
 }
 
 /// Kaydetme şeridinin KeyKey tarafı. Tasarım: `resources/docs/
 /// sifre-kaydetme.md`, "KeyKey (Dart)" ve "Güvenlik".
 mixin _SaveOffers on Notifier<BrowserBridgeState> {
   final _saveOffers = <String, _SaveOffer>{};
+
+  /// Kasa kilitliyken istenen düzenleme ve isteğin anı: kasa açılınca
+  /// kayıtla yeniden eşleştirilip kayıt ekranına geçer; açılmazsa
+  /// [BrowserBridge.editLifetime] sonra düşer.
+  (_SaveOffer, LockInstant)? _pendingEdit;
 
   // BrowserBridge'in verdikleri.
   BrowserLink? get _link;
@@ -62,11 +72,55 @@ mixin _SaveOffers on Notifier<BrowserBridgeState> {
     return null;
   }
 
+  /// Önerinin güncelleyeceği kayıt; yoksa yeni kayıt. Kullanıcı adı varsa
+  /// aynı kullanıcı adlı kayıt. Yoksa (yalnızca şifre soran formlar) eski
+  /// şifreyi tutan kayıt, o da yoksa sitede tek kayıt varsa o.
+  static LoginItem? _recordFor(
+    List<LoginItem> matches,
+    String username,
+    String? oldPassword,
+  ) {
+    if (username.trim().isNotEmpty) return _sameUser(matches, username);
+    if (oldPassword != null) {
+      for (final item in matches) {
+        if (item.content.password == oldPassword) return item;
+      }
+    }
+    return matches.length == 1 ? matches.single : null;
+  }
+
+  /// Kasada zaten var mı: aynı kaydın şifresi aynıysa; kullanıcı adı
+  /// yoksa sitedeki herhangi bir kaydın şifresi aynıysa (KeyKey'in
+  /// doldurduğu şifreyle giriş).
+  static bool _alreadySaved(
+    List<LoginItem> matches,
+    LoginItem? record,
+    String username,
+    String password,
+  ) {
+    if (record != null && record.content.password == password) return true;
+    return username.trim().isEmpty &&
+        matches.any((i) => i.content.password == password);
+  }
+
   void _dropExpiredOffers() {
     final clock = ref.read(lockClockProvider);
     _saveOffers.removeWhere(
       (_, o) => clock.hasPassed(o.issued, BrowserBridge.tokenLifetime),
     );
+    final pending = _pendingEdit;
+    if (pending != null &&
+        clock.hasPassed(pending.$2, BrowserBridge.editLifetime)) {
+      _pendingEdit = null;
+    }
+  }
+
+  /// Kasa açıldı: bekleyen düzenleme süresi geçmediyse kayıt ekranına.
+  void _openPendingEdit() {
+    _dropExpiredOffers();
+    final pending = _pendingEdit;
+    _pendingEdit = null;
+    if (pending != null) unawaited(_requestEdit(pending.$1));
   }
 
   /// `offer`: kasada aynısı varsa ya da sorulmayacaksa `skip`; yoksa
@@ -79,6 +133,11 @@ mixin _SaveOffers on Notifier<BrowserBridgeState> {
     final origin = WebOrigin.parse(json['origin']);
     final username = json['username'];
     final password = json['password'];
+    final old = json['oldPassword'];
+    final oldPassword =
+        old is String && old.isNotEmpty && old.length <= _maxLength
+        ? old
+        : null;
     final settings = ref.read(desktopSettingsProvider).value;
     if (origin == null ||
         !origin.isSecure ||
@@ -108,8 +167,8 @@ mixin _SaveOffers on Notifier<BrowserBridgeState> {
           reply('skip');
           return;
         }
-        final existing = _sameUser(matches, username);
-        if (existing != null && existing.content.password == password) {
+        final existing = _recordFor(matches, username, oldPassword);
+        if (_alreadySaved(matches, existing, username, password)) {
           reply('skip');
           return;
         }
@@ -130,6 +189,7 @@ mixin _SaveOffers on Notifier<BrowserBridgeState> {
       username.trim(),
       password,
       ref.read(lockClockProvider).read(),
+      oldPassword: oldPassword,
     );
     while (_saveOffers.length > _maxOffers) {
       _saveOffers.remove(_saveOffers.keys.first);
@@ -206,14 +266,14 @@ mixin _SaveOffers on Notifier<BrowserBridgeState> {
       result('failed');
       return;
     }
-    final existing = _sameUser(matches, entry.username);
+    final existing = _recordFor(matches, entry.username, entry.oldPassword);
     final logins = ref.read(loginsControllerProvider.notifier);
     try {
-      if (existing == null) {
+      if (_alreadySaved(matches, existing, entry.username, entry.password)) {
+        result('same');
+      } else if (existing == null) {
         await logins.add(_draftFor(entry));
         if (ref.mounted) result('saved');
-      } else if (existing.content.password == entry.password) {
-        result('same');
       } else {
         // Eski parola kaydın geçmişine girer (LoginsController.update).
         await logins.update(
@@ -238,13 +298,19 @@ mixin _SaveOffers on Notifier<BrowserBridgeState> {
     );
   }
 
+  /// Pencere öne gelir. Kasa açıksa kayıt ekranı taslakla açılır; kilitliyse
+  /// kilit ekranı görünür, düzenleme kasa açılınca ([_openPendingEdit]):
+  /// hangi kaydın güncelleneceği ancak o zaman bilinir.
   Future<void> _requestEdit(_SaveOffer entry) async {
-    LoginItem? existing;
-    if (ref.read(vaultControllerProvider) is VaultOpen) {
-      final matches = await _matches(entry.origin);
-      if (!ref.mounted) return;
-      if (matches != null) existing = _sameUser(matches, entry.username);
+    unawaited(ref.read(desktopBridgeProvider)?.api.showMainWindow());
+    if (ref.read(vaultControllerProvider) is! VaultOpen) {
+      _pendingEdit = (entry, ref.read(lockClockProvider).read());
+      return;
     }
+    _pendingEdit = null;
+    final matches = await _matches(entry.origin);
+    if (!ref.mounted || matches == null) return;
+    final existing = _recordFor(matches, entry.username, entry.oldPassword);
     ref
         .read(saveEditorProvider.notifier)
         .request(

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:keykey/app/desktop_scope.dart';
@@ -23,9 +21,10 @@ import 'package:keykey/features/vault/presentation/login_ids.dart';
 import 'package:keykey/l10n/generated/app_localizations.dart';
 
 void _openSaveEditor(WidgetRef ref) {
-  if (ref.read(vaultControllerProvider) is! VaultOpen) return;
   final request = ref.read(saveEditorProvider.notifier).take();
-  if (request == null) return;
+  if (request == null || ref.read(vaultControllerProvider) is! VaultOpen) {
+    return;
+  }
   final id = request.existingId;
   ref
       .read(routerProvider)
@@ -47,22 +46,17 @@ class KeyKeyApp extends ConsumerWidget {
       ..listen(vaultControllerProvider, (_, next) {
         if (next is! VaultOpen) hideKkSnack();
       })
-      // Otomatik yedek ve senkron yalnızca ana uygulamada çalışır; durumlarını
-      // ayarlar okur.
-      // Zen'in kaydetme şeridinden "Düzenle": pencere öne gelir, kasa
-      // açıksa (değilse açılınca) kayıt ekranı taslakla açılır (Faz 9).
+      // Zen'in kaydetme şeridinden "Düzenle": kayıt ekranı taslakla açılır
+      // (Faz 9). İstek yalnızca kasa açıkken gelir (BrowserBridge); kilit
+      // ekranının kendi yönlendirmesinden sonra açılır.
       ..listen(saveEditorProvider, (_, next) {
         if (next == null) return;
-        unawaited(ref.read(desktopBridgeProvider)?.api.showMainWindow());
-        _openSaveEditor(ref);
+        WidgetsBinding.instance
+          ..addPostFrameCallback((_) => _openSaveEditor(ref))
+          ..scheduleFrame();
       })
-      ..listen(vaultControllerProvider, (_, next) {
-        if (next is! VaultOpen) return;
-        // Kilit ekranının kendi yönlendirmesinden sonra.
-        WidgetsBinding.instance.addPostFrameCallback(
-          (_) => _openSaveEditor(ref),
-        );
-      })
+      // Otomatik yedek ve senkron yalnızca ana uygulamada çalışır; durumlarını
+      // ayarlar okur.
       ..listen(autoBackupControllerProvider, (_, _) {})
       ..listen(syncControllerProvider, (_, _) {});
     // Windows'ta Fluent görünümü (resources/docs/windows-gorunumu.md).

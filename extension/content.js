@@ -188,7 +188,9 @@
     if (last !== undefined && now - last < CAPTURE_INTERVAL_MS) return;
     lastCapture.set(scope, now);
     if (found) {
-      send({ kind: 'captured', username: found.username, password: found.password });
+      const message = { kind: 'captured', username: found.username, password: found.password };
+      if (found.oldPassword) message.oldPassword = found.oldPassword;
+      send(message);
     } else {
       // Kademeli giriş: parola sonraki sayfada istenecek.
       send({ kind: 'username', username: step });
@@ -310,7 +312,7 @@
           !!bar &&
           message.session === bar.session &&
           Date.now() - bar.openedAt >= CLICK_GUARD_MS &&
-          F.frameIsClear(bar.host, document, window);
+          F.frameIsClear(bar.host, document, window, list ? [list.host] : []);
         return Promise.resolve(ok);
       }
       case 'closeBar':
@@ -346,7 +348,7 @@
           !!list &&
           message.session === list.session &&
           Date.now() - list.openedAt >= CLICK_GUARD_MS &&
-          F.frameIsClear(list.host, document, window);
+          F.frameIsClear(list.host, document, window, bar ? [bar.host] : []);
         return Promise.resolve(ok);
       }
       case 'close':

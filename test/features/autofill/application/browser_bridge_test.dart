@@ -707,6 +707,7 @@ void main() {
       String origin = 'https://github.com',
       String username = 'yeni',
       String password = 'yeni-parola',
+      String? oldPassword,
     }) => {
       'id': 11,
       'type': 'offer',
@@ -714,6 +715,7 @@ void main() {
       'tabId': 3,
       'username': username,
       'password': password,
+      'oldPassword': ?oldPassword,
     };
 
     Future<String> act(String token, String action) async {
@@ -766,6 +768,37 @@ void main() {
       );
       expect(reply['state'], 'skip');
       expect(reply['token'], isNull);
+    });
+
+    test("kullanıcı adsız: KeyKey'in doldurduğu şifre skip", () async {
+      final reply = await ask(offer(username: '', password: 'parola-GitHub'));
+      expect(reply['state'], 'skip');
+    });
+
+    test('kullanıcı adsız şifre değiştirme: eski şifreyi tutan kayıt '
+        'güncellenir', () async {
+      final reply = await ask(
+        offer(username: '', oldPassword: 'parola-GitHub iş'),
+      );
+      expect(reply['state'], 'update');
+      expect(reply['name'], 'GitHub iş');
+      expect(await act(reply['token']! as String, 'save'), 'updated');
+      final updated = items().firstWhere((i) => i.content.name == 'GitHub iş');
+      expect(updated.content.password, 'yeni-parola');
+      expect(updated.content.username, 'furkan-is');
+    });
+
+    test('kullanıcı adsız, sitede tek kayıt: o kayıt güncellenir', () async {
+      final reply = await ask(
+        offer(origin: 'https://store.steampowered.com', username: ''),
+      );
+      expect(reply['state'], 'update');
+      expect(reply['name'], 'Steam');
+    });
+
+    test('kullanıcı adsız, birden çok kayıt ve eski şifre yok: new', () async {
+      final reply = await ask(offer(username: ''));
+      expect(reply['state'], 'new');
     });
 
     test('http ve ayar kapalıyken skip', () async {
@@ -835,14 +868,40 @@ void main() {
       );
     });
 
-    test('kilitliyken Hello yoksa düzenleme penceresine geçer', () async {
+    test('kilitliyken Hello yoksa pencere açılır; kasa açılınca kayıtla '
+        'eşleşip düzenlemeye geçer', () async {
       container.read(vaultControllerProvider.notifier).lock();
       await pumpEventQueue();
-      final token = (await ask(offer()))['token']! as String;
+      final token = (await ask(offer(username: 'furkan')))['token']! as String;
+      desktop.calls.clear();
       expect(await act(token, 'save'), 'editing');
+      expect(desktop.calls, contains('showMainWindow'));
+      expect(container.read(saveEditorProvider), isNull);
+      await container
+          .read(vaultControllerProvider.notifier)
+          .unlockWithPassword(FakeVaultService.correctPassword);
+      await loaded();
+      await pumpEventQueue();
       final request = container.read(saveEditorProvider);
       expect(request, isNotNull);
       expect(request!.draft.password, 'yeni-parola');
+      // Kilitliyken kayıt bilinmiyordu; açılınca GitHub'ın kaydı bulunur.
+      final github = items().firstWhere((i) => i.content.name == 'GitHub');
+      expect(request.existingId, github.id);
+    });
+
+    test('kilitli bekleyen düzenleme 5 dakika sonra düşer', () async {
+      container.read(vaultControllerProvider.notifier).lock();
+      await pumpEventQueue();
+      final token = (await ask(offer()))['token']! as String;
+      expect(await act(token, 'edit'), 'editing');
+      clock.advance(BrowserBridge.editLifetime + const Duration(seconds: 1));
+      await container
+          .read(vaultControllerProvider.notifier)
+          .unlockWithPassword(FakeVaultService.correctPassword);
+      await loaded();
+      await pumpEventQueue();
+      expect(container.read(saveEditorProvider), isNull);
     });
 
     test('Zen önde değilse yok sayılır', () async {

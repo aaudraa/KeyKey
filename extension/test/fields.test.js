@@ -216,7 +216,12 @@ test('new-password kutusu öncelikli', () => {
   const neu = new FakeInput({ type: 'password', value: 'yeni' });
   neu.attributes.autocomplete = 'new-password';
   const { form: f, doc } = form([old, neu]);
-  assert.deepEqual(F.submission(f, doc, view), { username: '', password: 'yeni', kind: 'change' });
+  assert.deepEqual(F.submission(f, doc, view), {
+    username: '',
+    password: 'yeni',
+    kind: 'change',
+    oldPassword: 'eski',
+  });
 });
 
 test('üç kutu, ikisi aynı: değiştirme', () => {
@@ -224,7 +229,12 @@ test('üç kutu, ikisi aynı: değiştirme', () => {
   const a = new FakeInput({ type: 'password', value: 'yeni' });
   const b = new FakeInput({ type: 'password', value: 'yeni' });
   const { form: f, doc } = form([old, a, b]);
-  assert.deepEqual(F.submission(f, doc, view), { username: '', password: 'yeni', kind: 'change' });
+  assert.deepEqual(F.submission(f, doc, view), {
+    username: '',
+    password: 'yeni',
+    kind: 'change',
+    oldPassword: 'eski',
+  });
 });
 
 test('iki farklı parola, tekrar yok: null', () => {
@@ -287,4 +297,16 @@ test('usernameStep: parolasız formdaki dolu e-posta ya da kullanıcı adı kutu
   const pass = new FakeInput({ type: 'password', value: '' });
   f.append(pass);
   assert.equal(F.usernameStep(f, doc, view), null);
+});
+
+test('tıklama tuzağı: eklentinin kendi öteki kabı (şerit) üst katmanda engel sayılmaz', () => {
+  const { host, doc } = openList();
+  const bar = new FakeElement('div', { popoverOpen: true });
+  doc.html.append(bar);
+  doc.topLayer = [bar, host];
+  assert.equal(F.frameIsClear(host, doc, view), false);
+  assert.equal(F.frameIsClear(host, doc, view, [bar]), true);
+  const page = new FakeElement('div', { popoverOpen: true });
+  doc.topLayer = [bar, page, host];
+  assert.equal(F.frameIsClear(host, doc, view, [bar]), false);
 });

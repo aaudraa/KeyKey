@@ -56,9 +56,11 @@
         const previous = offers.get(tabId);
         const entry = { origin, username, password: data.password, at: now, hops: 0 };
         offers.set(tabId, entry);
+        const request = { origin, username, password: data.password };
+        if (typeof data.oldPassword === 'string' && data.oldPassword) request.oldPassword = data.oldPassword;
         return {
           replaced: previous && previous.token ? previous.token : null,
-          request: { origin, username, password: data.password },
+          request,
         };
       },
 
@@ -82,13 +84,16 @@
         return offers.get(tabId) || null;
       },
 
-      /** Sekmede yeni sayfa: sitenin dışına ikinci geçişte öneri düşer. */
+      /**
+       * Sekmede yeni sayfa: sitedeyse `keep`, sitenin dışına ilk geçişte
+       * `away`, ikincisinde öneri düşer (`drop`).
+       */
       pageReady(tabId, origin) {
         const entry = offers.get(tabId);
         if (!entry) return 'none';
         if (onSite(origin, entry.site || hostOf(entry.origin))) return 'keep';
         entry.hops += 1;
-        if (entry.hops < 2) return 'keep';
+        if (entry.hops < 2) return 'away';
         offers.delete(tabId);
         return 'drop';
       },

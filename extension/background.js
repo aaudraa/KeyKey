@@ -5,6 +5,11 @@
 
 const HOST = 'io.github.aaudraa.keykey';
 const REQUEST_TIMEOUT_MS = 3000;
+/**
+ * Şeritteki tıklamanın yanıtı: kasa kilitliyse KeyKey önce Windows Hello'yu
+ * sorar; kullanıcının yüzünü ya da PIN'ini beklemek saniyeler sürer.
+ */
+const ACTION_TIMEOUT_MS = 2 * 60 * 1000;
 const RETRY_MS = 60 * 1000;
 const SUGGEST_PAGE = browser.runtime.getURL('suggest.html');
 const SAVE_PAGE = browser.runtime.getURL('save.html');
@@ -53,7 +58,7 @@ function post(message) {
 }
 
 /** KeyKey'e sorar; yanıt gelmezse ya da KeyKey kapalıysa null. */
-function request(message) {
+function request(message, timeoutMs = REQUEST_TIMEOUT_MS) {
   const id = nextId++;
   return new Promise((resolve) => {
     pending.set(id, resolve);
@@ -64,7 +69,7 @@ function request(message) {
     }
     setTimeout(() => {
       if (pending.delete(id)) resolve(null);
-    }, REQUEST_TIMEOUT_MS);
+    }, timeoutMs);
   });
 }
 
@@ -298,7 +303,11 @@ async function onCaptured(message, sender) {
   const captured = offers.capture(
     tabId,
     origin,
-    { username: typeof message.username === 'string' ? message.username : '', password: message.password },
+    {
+      username: typeof message.username === 'string' ? message.username : '',
+      password: message.password,
+      oldPassword: typeof message.oldPassword === 'string' ? message.oldPassword : undefined,
+    },
     Date.now(),
   );
   if (!captured) return;
@@ -316,7 +325,10 @@ async function showOffer(tabId, token) {
   const opened = await browser.tabs
     .sendMessage(tabId, { kind: 'openBar', token }, { frameId: 0 })
     .catch(() => false);
-  if (opened === true) entry.shown = true;
+  if (opened === true) {
+    entry.shown = true;
+    entry.everShown = true;
+  }
 }
 
 function onPageReady(sender) {
@@ -324,10 +336,16 @@ function onPageReady(sender) {
   const tabId = sender.tab.id;
   const entry = offers.get(tabId);
   if (!origin || !entry) return;
-  if (offers.pageReady(tabId, origin) === 'drop') {
+  const where = offers.pageReady(tabId, origin);
+  if (where === 'drop') {
     offerDone(entry.token);
+    closeBarsOf(entry.token);
     return;
   }
+  // Başka bir sitede şerit yalnızca gönderimden hemen sonraki yönlendirmede
+  // (giriş sonrası tek oturum açma sayfası) çıkar; kullanıcı şeridi gördükten
+  // sonra başka siteye geçtiyse o sitede gösterilmez.
+  if (where === 'away' && entry.everShown) return;
   // Yeni sayfa önceki şeridi götürdü: yeniden açılır.
   entry.shown = false;
   showOffer(tabId, entry.token);
@@ -385,13 +403,17 @@ async function barAction(b, message) {
     closeBarsOf(b.token);
     return 'closed';
   }
-  const reply = await request({ type: 'offerAction', token: b.token, action: message.action });
+  const reply = await request(
+    { type: 'offerAction', token: b.token, action: message.action },
+    ACTION_TIMEOUT_MS,
+  );
   const result = reply && typeof reply.result === 'string' ? reply.result : 'failed';
   if (message.action === 'save' && result === 'cancelled') return result;
   // Kaydedildi, düzenleme penceresine geçti ya da site listeye girdi:
   // KeyKey tokenı bıraktı.
   offers.remove(b.tabId);
-  if (message.action !== 'save') {
+  // `editing`: Hello yoktu, kayıt KeyKey'in penceresinde açıldı.
+  if (message.action !== 'save' || result === 'editing') {
     closeBarsOf(b.token);
     return 'closed';
   }

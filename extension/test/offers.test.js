@@ -60,7 +60,7 @@ test('iki farklı alan adı geçişinde düşer, aynı sitenin alt alan adı say
   offers.capture(1, GH, { username: 'a', password: 'p' }, 0);
   offers.accept(1, { state: 'new', token: 't1', site: 'github.com' });
   assert.equal(offers.pageReady(1, 'https://gist.github.com'), 'keep');
-  assert.equal(offers.pageReady(1, 'https://sso.example.com'), 'keep');
+  assert.equal(offers.pageReady(1, 'https://sso.example.com'), 'away');
   assert.equal(offers.pageReady(1, 'https://other.example.com'), 'drop');
   assert.equal(offers.get(1), null);
 });
@@ -80,4 +80,12 @@ test('sekme kapanınca tokenı verir', () => {
   offers.accept(1, { state: 'new', token: 't1', site: 'github.com' });
   assert.equal(offers.remove(1), 't1');
   assert.equal(offers.remove(1), null);
+});
+
+test("şifre değiştirmede eski şifre KeyKey'e gider (hangi kayıt güncellenecek)", () => {
+  const offers = createOffers();
+  const got = offers.capture(1, GH, { username: '', password: 'yeni', oldPassword: 'eski' }, 0);
+  assert.equal(got.request.oldPassword, 'eski');
+  const plain = offers.capture(2, GH, { username: 'a', password: 'p' }, 0);
+  assert.equal('oldPassword' in plain.request, false);
 });

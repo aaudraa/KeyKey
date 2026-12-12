@@ -171,7 +171,14 @@
       chosen = passwords[0];
     }
     const user = usernameBefore(passwords[0], doc, view);
-    return { username: user ? String(user.value || '') : '', password: chosen.value, kind };
+    const found = { username: user ? String(user.value || '') : '', password: chosen.value, kind };
+    // Şifre değiştirme: eski şifre, kullanıcı adı yoksa hangi kaydın
+    // güncelleneceğini KeyKey'e söyler.
+    if (kind === 'change') {
+      const old = passwords.find((p) => p.value !== chosen.value);
+      if (old) found.oldPassword = old.value;
+    }
+    return found;
   }
 
   /**
@@ -239,12 +246,13 @@
    * var mı. Sayfa listeyi saydamlaştırıp ya da kaydırıp kullanıcıya başka
    * bir şey tıklatamaz.
    */
-  function frameIsClear(host, doc, view) {
+  /** [own]: eklentinin kendi öteki kapları (liste ve şerit birbirini engellemez). */
+  function frameIsClear(host, doc, view, own = []) {
     if (!host || host.isConnected === false) return false;
     if (typeof host.matches === 'function' && !host.matches(':popover-open')) return false;
     if (doc.fullscreenElement) return false;
     const topLayer = Array.from(doc.querySelectorAll(':popover-open, :modal'));
-    if (topLayer.some((el) => el !== host)) return false;
+    if (topLayer.some((el) => el !== host && !own.includes(el))) return false;
     if (!styleIsPlain(view.getComputedStyle(host))) return false;
     // Üst katmana atalarının saydamlığı, filtresi ve dönüşümü uygulanmaz
     // (karanlık mod eklentilerinin html{filter:invert} kuralı listeyi
