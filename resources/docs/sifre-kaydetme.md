@@ -46,7 +46,8 @@ Proje sahibi 2026-12-11'de A'yı seçti ("Şerit olsun").
 ┌───────────────────────────────────────────────────┐
 │ 🔑 KeyKey: github.com için şifre kaydedilsin mi?  │
 │    furkan                                         │
-│ [Kaydet]  [Şimdi değil]  [Bu sitede sorma]  ✎    │
+│ [        Kaydet       ] [       Düzenle       ]   │
+│ [     Şimdi değil     ] [   Bu sitede sorma   ]   │
 └───────────────────────────────────────────────────┘
 ```
 

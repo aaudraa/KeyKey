@@ -28,11 +28,12 @@ function barView(offer) {
       ? { key: 'barUpdateTitle', args: [String(offer.name || '')] }
       : { key: 'barSaveTitle', args: [String(offer.site || '')] },
     username: offer.username ? String(offer.username) : null,
+    // 2×2 ızgara (save.css): üstte Kaydet ve Düzenle, altta kapatanlar.
     buttons: [
       { label: update ? 'barUpdate' : 'barSave', action: 'save' },
+      { label: 'barEdit', action: 'edit' },
       { label: 'barNotNow', action: 'dismiss' },
       { label: 'barNever', action: 'never' },
-      { label: 'barEdit', action: 'edit' },
     ],
     message: null,
     closeAfterMs: null,

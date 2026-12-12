@@ -1,0 +1,2 @@
+This release is all about KeyKey on your computer; your phone works just as before.
+• Small improvements under the hood.
