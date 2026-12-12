@@ -16,7 +16,7 @@ KeyKey, Android için hesapsız, sunucusuz ve açık kaynak bir parola yönetici
 | 6 | Otomatik doldurma isabeti | M | `faz/6-doldurma-isabeti` | Bitti: `1.18.0` GitHub'da (2026-12-07), Play kapalı teste yüklenecek |
 | 7 | Windows'ta tarayıcı doldurma | XL | `faz/7-masaustu-doldurma` | Bitti: `1.19.0` GitHub'da (2026-12-08), Play kapalı teste yüklenecek |
 | 8 | Zen eklentisi | L | `faz/8-zen-eklentisi` | Bitti: `1.22.0` GitHub'da (2026-12-08), Mozilla imzalı eklentiyle; Store'a gönderildi |
-| 9 | Tarayıcıda şifre kaydetme | M | `faz/9-sifre-kaydetme` | Sürüyor: `1.23.0`; kod bitti, proje sahibinin denemesi bekliyor |
+| 9 | Tarayıcıda şifre kaydetme | M | `faz/9-sifre-kaydetme` | Bitti: `1.23.0` GitHub'da (2026-12-12), Mozilla imzalı eklentiyle; proje sahibinin gerçek sitelerde denemesi bekliyor |
 
 Büyüklük göreli iş miktarını gösterir, takvim sözü değildir. Dal adları faz başlayınca kesinleşir. İlerlemeyi [milestone'lardan](https://github.com/aaudraa/KeyKey/milestones) da izleyebilirsin.
 
@@ -363,8 +363,9 @@ Proje sahibi (2026-12-11): "tarayıcıdan bir şifre giriyorsam kaydetmiyor, sad
 - [x] KeyKey: karar (yeni, güncelle, aynı, kilitli), kaydetme, Hello, "Bu sitede sorma" (DPAPI), "Düzenle" penceresi
 - [x] Ayarlar: "Yeni şifreleri kaydetmeyi öner", "Sorulmayacak siteler", eski eklenti uyarısı
 - [x] Eklentinin kendini güncellemesi (`update_url`, yayında `updates.json`)
-- [ ] Uçtan uca deneme geçici profilli gerçek Zen'de (kurulu KeyKey kapalıyken)
-- [ ] Son inceleme
+- [x] Uçtan uca deneme geçici profilli gerçek Zen'de (kurulu KeyKey kapalıyken) (2026-12-12)
+- [x] Son inceleme; bulgular düzeltildi (PR #48, 2026-12-12)
+- [x] Yayın: `1.23.0` GitHub'da (2026-12-12)
 - [ ] Proje sahibinin bilgisayarında deneme: gerçek sitelerde kaydet, güncelle, sorma; 1.23.0 eklentisini bir kez elle kurma, sonraki sürümde kendiliğinden güncelleme
 
 **Bitti sayılması için:** Zen'de yeni bir şifreyle giriş ya da kayıt sonrası şerit çıkıyor ve Kaydet kaydı ekliyor; aynı şifrede çıkmıyor; Güncelle yalnızca o sitenin aynı kullanıcı adlı kaydını değiştiriyor; "Bu sitede sorma" sonrası çıkmıyor; eklenti bir sonraki sürüme kendiliğinden geçiyor; kontroller ve CI yeşil.
