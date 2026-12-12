@@ -8,15 +8,15 @@ const { barView } = require('../save.js');
 
 const actions = (view) => view.buttons.map((b) => [b.label, b.action]);
 
-test('new: "<site> için şifre kaydedilsin mi?", Kaydet/Şimdi değil/Bu sitede sorma/Düzenle', () => {
+test('new: "<site> için şifre kaydedilsin mi?", 2×2: Kaydet/Düzenle, Şimdi değil/Bu sitede sorma', () => {
   const view = barView({ state: 'new', site: 'github.com', username: 'furkan' });
   assert.deepEqual(view.title, { key: 'barSaveTitle', args: ['github.com'] });
   assert.equal(view.username, 'furkan');
   assert.deepEqual(actions(view), [
     ['barSave', 'save'],
+    ['barEdit', 'edit'],
     ['barNotNow', 'dismiss'],
     ['barNever', 'never'],
-    ['barEdit', 'edit'],
   ]);
 });
 

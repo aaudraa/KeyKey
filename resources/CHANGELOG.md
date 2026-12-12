@@ -2,6 +2,12 @@
 
 KeyKey'deki kullanıcıya görünen değişiklikler. Sürüm numaraları [anlamsal sürümlemeye](https://semver.org/lang/tr/) uyar. Yayımlanmamış değişiklikler "Yayımlanmamış" başlığı altında birikir; yayında başlık sürümün adını alır ([yayın](docs/yayin.md)).
 
+## 1.23.1
+
+### Düzeltilenler
+
+- **Zen'deki kaydetme şeridinin düğmeleri düzenli:** Dört düğme tek satıra sığmıyordu ve "Düzenle" alt satırda tek başına kalıyordu. Artık iki satırda, eşit genişlikte: üstte **Kaydet** ve **Düzenle**, altta **Şimdi değil** ve **Bu sitede sorma**. Eklenti bu sürüme kendiliğinden geçer.
+
 ## 1.23.0
 
 ### Yeni

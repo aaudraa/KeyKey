@@ -71,10 +71,20 @@ body {
 }
 
 .buttons {
-  display: flex;
-  flex-wrap: wrap;
+  /* Eşit genişlikte 2×2: dört düğme tek satıra sığmıyordu ve sonuncusu
+     alt satırda tek başına kalıyordu (proje sahibi, 2026-12-12). */
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 6px;
   margin-top: 10px;
+}
+
+.buttons button {
+  min-width: 0;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 button {
