@@ -6,8 +6,9 @@ name: Play dağıtım oranı
 # dosyası o etikette bulunmalı):
 #   gh workflow run play-oran.yml --ref v1.24.0 -f oran=0.5
 # "yayin" ortamı yalnızca v* etiketlerine açıktır; onaylayıcı tanımlıysa bu iş
-# de onay bekler. Servis hesabı anahtarı (KEYKEY_PLAY_SERVICE_ACCOUNT_JSON) o
-# ortamdadır.
+# de onay bekler. Kalıcı anahtar yok: iş GitHub OIDC ile Workload Identity
+# Federation üzerinden kısa ömürlü bir erişim belirteci alır; iki değişken
+# (KEYKEY_PLAY_WIF_PROVIDER, KEYKEY_PLAY_SERVICE_ACCOUNT) o ortamdadır.
 # Ayrıntılar: resources/google-play/api-yukleme.md
 on:
   workflow_dispatch:
@@ -31,17 +32,35 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment: yayin
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Play erişim değişkenleri var mı
+        env:
+          WIF_PROVIDER: ${{ vars.KEYKEY_PLAY_WIF_PROVIDER }}
+          SERVICE_ACCOUNT: ${{ vars.KEYKEY_PLAY_SERVICE_ACCOUNT }}
+        run: |
+          if [[ -z "$WIF_PROVIDER" || -z "$SERVICE_ACCOUNT" ]]; then
+            echo "::error::yayin ortamında KEYKEY_PLAY_WIF_PROVIDER ya da KEYKEY_PLAY_SERVICE_ACCOUNT yok; dağıtım değiştirilemedi."
+            exit 1
+          fi
+      - id: auth
+        name: Google'a anahtarsız giriş (WIF)
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.KEYKEY_PLAY_WIF_PROVIDER }}
+          service_account: ${{ vars.KEYKEY_PLAY_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+          access_token_lifetime: 600s
+          create_credentials_file: false
+          export_environment_variables: false
       - name: Oranı uygula
         env:
           ORAN: ${{ inputs.oran }}
-          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.KEYKEY_PLAY_SERVICE_ACCOUNT_JSON }}
-        run: |
-          if [[ -z "$PLAY_SERVICE_ACCOUNT_JSON" ]]; then
-            echo "::error::yayin ortamında KEYKEY_PLAY_SERVICE_ACCOUNT_JSON yok; dağıtım değiştirilemedi."
-            exit 1
-          fi
-          bash resources/scripts/play-dagitim.sh oran "$ORAN"
+          PLAY_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: bash resources/scripts/play-dagitim.sh oran "$ORAN"

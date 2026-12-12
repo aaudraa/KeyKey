@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Play'deki production kanalının kademeli dağıtımını Google Play Developer
-# API ile değiştirir. Servis hesabı JSON'ı PLAY_SERVICE_ACCOUNT_JSON ortam
-# değişkeninden okunur; değer hiçbir yere yazılmaz, özel anahtar geçici bir
-# dosyada tutulur ve çıkışta silinir.
+# API ile değiştirir. Kısa ömürlü erişim belirteci PLAY_ACCESS_TOKEN ortam
+# değişkeninden okunur (iş akışında google-github-actions/auth üretir; kalıcı
+# anahtar yoktur). Belirteç komut satırına verilmez: umask 077'li geçici bir
+# dizindeki başlık dosyasına yazılır, curl'e -H @dosya ile geçer ve çıkışta
+# silinir.
 #
 # Kullanım:
 #   play-dagitim.sh oran <x>   0 < x <= 1. 1: herkese (completed, userFraction
@@ -55,8 +57,6 @@ donustur() {
   printf '%s\n' "$cikti"
 }
 
-b64url() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
-
 gecici=""
 edit=""
 temizle() {
@@ -85,28 +85,11 @@ istek() {
   fi
 }
 
-# Servis hesabıyla oturum açar, $gecici/basliklar dosyasına erişim başlığını yazar.
-oturum_ac() {
-  [[ -n "${PLAY_SERVICE_ACCOUNT_JSON:-}" ]] || hata "PLAY_SERVICE_ACCOUNT_JSON yok."
-  local eposta simdi baslik talep imza
-  eposta="$(jq -er '.client_email' <<< "$PLAY_SERVICE_ACCOUNT_JSON")" || hata "servis hesabı JSON'ında client_email yok."
-  jq -er '.private_key' <<< "$PLAY_SERVICE_ACCOUNT_JSON" > "$gecici/anahtar.pem" || hata "servis hesabı JSON'ında private_key yok."
-  simdi="$(date +%s)"
-  baslik="$(printf '{"alg":"RS256","typ":"JWT"}' | b64url)"
-  talep="$(jq -nc --arg iss "$eposta" --argjson iat "$simdi" \
-    '{iss: $iss, scope: "https://www.googleapis.com/auth/androidpublisher", aud: "https://oauth2.googleapis.com/token", iat: $iat, exp: ($iat + 600)}' | b64url)"
-  imza="$(printf '%s.%s' "$baslik" "$talep" | openssl dgst -sha256 -sign "$gecici/anahtar.pem" | b64url)" || hata "JWT imzalanamadı; private_key geçerli mi?"
-  rm -f "$gecici/anahtar.pem"
-  # Gövde dosyadan gider: imzalı talep komut satırında görünmez.
-  printf 'grant_type=urn%%3Aietf%%3Aparams%%3Aoauth%%3Agrant-type%%3Ajwt-bearer&assertion=%s.%s.%s' "$baslik" "$talep" "$imza" > "$gecici/govde"
-  if ! curl --fail-with-body -sS -X POST -d @"$gecici/govde" -o "$gecici/yanit" \
-      https://oauth2.googleapis.com/token 2> "$gecici/curl-hata"; then
-    hata "Google oturumu açılamadı: $(jq -r '.error_description // .error // empty' "$gecici/yanit" 2>/dev/null || true)"
-  fi
-  local belirtec
-  belirtec="$(jq -er '.access_token' "$gecici/yanit")" || hata "Google erişim belirteci vermedi."
-  [[ "${GITHUB_ACTIONS:-}" != "true" ]] || echo "::add-mask::${belirtec}"
-  printf 'Authorization: Bearer %s\n' "$belirtec" > "$gecici/basliklar"
+# Erişim belirtecini $gecici/basliklar dosyasına başlık olarak yazar.
+basliklari_yaz() {
+  [[ -n "${PLAY_ACCESS_TOKEN:-}" ]] || hata "PLAY_ACCESS_TOKEN yok."
+  [[ "${GITHUB_ACTIONS:-}" != "true" ]] || echo "::add-mask::${PLAY_ACCESS_TOKEN}"
+  printf 'Authorization: Bearer %s\n' "$PLAY_ACCESS_TOKEN" > "$gecici/basliklar"
 }
 
 uygula() {
@@ -114,7 +97,7 @@ uygula() {
   umask 077
   gecici="$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/play-dagitim.XXXXXX")"
   trap temizle EXIT
-  oturum_ac
+  basliklari_yaz
   printf '{}' > "$gecici/bos"
   istek POST "${API}/edits" "$gecici/bos"
   edit="$(jq -er '.id' "$gecici/yanit")" || hata "Play edit oluşturmadı."
