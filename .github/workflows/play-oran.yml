@@ -1,0 +1,47 @@
+name: Play dağıtım oranı
+
+# Google Play'deki production kanalının kademeli dağıtım oranını değiştirir.
+# 1 verilirse sürüm herkese açılır; durdurulmuş bir dağıtım da bu iş akışıyla
+# yeniden başlar. Son yayının etiketi üzerinde elle başlatılır (iş akışı
+# dosyası o etikette bulunmalı):
+#   gh workflow run play-oran.yml --ref v1.24.0 -f oran=0.5
+# "yayin" ortamı yalnızca v* etiketlerine açıktır; onaylayıcı tanımlıysa bu iş
+# de onay bekler. Servis hesabı anahtarı (KEYKEY_PLAY_SERVICE_ACCOUNT_JSON) o
+# ortamdadır.
+# Ayrıntılar: resources/google-play/api-yukleme.md
+on:
+  workflow_dispatch:
+    inputs:
+      oran:
+        description: "Yeni oran: 0'dan büyük, en çok 1 (ör. 0.5); 1 herkese açar"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  oran:
+    name: Dağıtım oranını değiştir
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: yayin
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Oranı uygula
+        env:
+          ORAN: ${{ inputs.oran }}
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.KEYKEY_PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [[ -z "$PLAY_SERVICE_ACCOUNT_JSON" ]]; then
+            echo "::error::yayin ortamında KEYKEY_PLAY_SERVICE_ACCOUNT_JSON yok; dağıtım değiştirilemedi."
+            exit 1
+          fi
+          bash resources/scripts/play-dagitim.sh oran "$ORAN"

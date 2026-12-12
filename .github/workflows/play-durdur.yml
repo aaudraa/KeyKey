@@ -1,0 +1,40 @@
+name: Play dağıtımını durdur
+
+# Google Play'deki production kanalında süren kademeli dağıtımı durdurur
+# (halted). Yeniden başlatmak için play-oran.yml'yi çalıştır. Son yayının
+# etiketi üzerinde elle başlatılır (iş akışı dosyası o etikette bulunmalı):
+#   gh workflow run play-durdur.yml --ref v1.24.0
+# "yayin" ortamı yalnızca v* etiketlerine açıktır; onaylayıcı tanımlıysa bu iş
+# de onay bekler. Servis hesabı anahtarı (KEYKEY_PLAY_SERVICE_ACCOUNT_JSON) o
+# ortamdadır.
+# Ayrıntılar: resources/google-play/api-yukleme.md
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  durdur:
+    name: Dağıtımı durdur
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: yayin
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Dağıtımı durdur
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.KEYKEY_PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [[ -z "$PLAY_SERVICE_ACCOUNT_JSON" ]]; then
+            echo "::error::yayin ortamında KEYKEY_PLAY_SERVICE_ACCOUNT_JSON yok; dağıtım durdurulamadı."
+            exit 1
+          fi
+          bash resources/scripts/play-dagitim.sh durdur
