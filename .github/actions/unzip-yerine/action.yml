@@ -1,0 +1,32 @@
+name: unzip yerine Windows tar'ı
+description: >-
+  flutter-action SDK zip'ini `unzip -q -o <arşiv> -d <klasör>` ile açar;
+  windows-2025 imajının Git Bash'inde unzip artık yok (2026-12-12). Yerine
+  Windows'un kendi tar'ı (bsdtar, zip açar): indirme yok. unzip varsa
+  hiçbir şey yapmaz.
+runs:
+  using: composite
+  steps:
+    - name: unzip yerine Windows tar'ı
+      if: runner.os == 'Windows'
+      shell: bash
+      run: |
+        command -v unzip && exit 0
+        dir="$RUNNER_TEMP/unzip-yerine"
+        mkdir -p "$dir"
+        cat > "$dir/unzip" <<'EOF'
+        #!/usr/bin/env bash
+        set -euo pipefail
+        archive="" dest="."
+        while [ $# -gt 0 ]; do
+          case "$1" in
+            -q|-o) shift ;;
+            -d) dest="$2"; shift 2 ;;
+            *) archive="$1"; shift ;;
+          esac
+        done
+        mkdir -p "$dest"
+        exec /c/Windows/System32/tar.exe -xf "$archive" -C "$dest"
+        EOF
+        chmod +x "$dir/unzip"
+        echo "$dir" >> "$GITHUB_PATH"
