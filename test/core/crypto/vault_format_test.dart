@@ -150,10 +150,13 @@ void main() {
 
     test('geçiş sayısı', () => expectRejected((kdf) => kdf['opsLimit'] = 4));
 
-    test(
-      'bellek',
-      () => expectRejected((kdf) => kdf['memLimit'] = 128 * 1024 * 1024),
-    );
+    // Bellek tavanı tabana eşit (64 MiB): başka bir bellek değeri Argon2id'ye
+    // varmadan, okunurken reddedilir.
+    test('bellek', () {
+      final map = editableHeader();
+      part(map, 'kdf')['memLimit'] = 128 * 1024 * 1024;
+      expectInvalid(map);
+    });
 
     test('tuz', () {
       return expectRejected((kdf) {
@@ -218,12 +221,29 @@ void main() {
       expectInvalid(slot);
     });
 
+    test('uygulamanın ürettiği en yüksek değerler ve tavan okunuyor', () {
+      for (final ops in [12, 16]) {
+        final map = editableHeader();
+        part(map, 'kdf')
+          ..['opsLimit'] = ops
+          ..['memLimit'] = 64 * 1024 * 1024;
+        final header = VaultHeader.fromJsonString(jsonEncode(map));
+        expect(header.kdf.opsLimit, ops);
+        expect(header.kdf.memLimit, 64 * 1024 * 1024);
+      }
+    });
+
     test('Argon2id sınırları dışında değerler', () {
       for (final (key, value) in [
         ('opsLimit', KdfParams.minOpsLimit - 1),
         ('opsLimit', KdfParams.maxOpsLimit + 1),
         ('memLimit', KdfParams.minMemLimit - 1),
         ('memLimit', KdfParams.maxMemLimit + 1),
+        // Yeni tavanın bir fazlası ve eski tavanlar (1.23.1 ve öncesi).
+        ('opsLimit', 17),
+        ('memLimit', 64 * 1024 * 1024 + 1),
+        ('opsLimit', 32),
+        ('memLimit', 1024 * 1024 * 1024),
         ('opsLimit', '3'),
         ('memLimit', 67108864.5),
       ]) {

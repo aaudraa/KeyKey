@@ -101,6 +101,9 @@ class FakeVaultService implements VaultService {
   /// Verilirse parolayla açma bu tamamlanana kadar sürer.
   Completer<void>? unlockGate;
 
+  /// `true` ise parolayla açma, Argon2id hata döndürmüş gibi davranır.
+  bool kdfFails = false;
+
   VaultSession newSession() {
     final key = sodium.secureRandom(32);
     return VaultSession(
@@ -165,6 +168,7 @@ class FakeVaultService implements VaultService {
     if (currentWait > Duration.zero) {
       return UnlockOutcome(PasswordMustWait(currentWait));
     }
+    if (kdfFails) throw const KeyDerivationFailedException();
     if (password == correctPassword) {
       return UnlockOutcome(const PasswordAccepted(), newSession());
     }
@@ -843,6 +847,9 @@ class FakeRestoreService implements RestoreService {
   int merges = 0;
   bool corrupted = false;
 
+  /// `true` ise parolayla açma, Argon2id hata döndürmüş gibi davranır.
+  bool kdfFails = false;
+
   /// `true` ise yedek açılırken daha yeni bir sürümün içeriği gibi davranır.
   bool newer = false;
   int cardCount = 0;
@@ -872,6 +879,7 @@ class FakeRestoreService implements RestoreService {
 
   @override
   Future<OpenedBackup> openWithPassword(BackupFile file, String text) async {
+    if (kdfFails) throw const KeyDerivationFailedException();
     if (text != password) throw const WrongSecretException();
     return _opened(file);
   }

@@ -294,6 +294,24 @@ void main() {
       expect(find.text('Kasamla birleştir'), findsNothing);
     });
 
+    testWidgets('Argon2id hata verirse anlaşılır mesaj gösteriliyor', (
+      tester,
+    ) async {
+      restores.kdfFails = true;
+      await openFromSetup(tester);
+
+      await typeSecret(tester, FakeRestoreService.password);
+
+      expect(
+        find.text(
+          'Cihazın belleği yetmediği için parola denenemedi. '
+          'Başka uygulamaları kapatıp yeniden dene.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('3 parola ve 2 2FA hesabı'), findsNothing);
+    });
+
     testWidgets('geri yükleyince kasa açılıyor', (tester) async {
       await openFromSetup(tester);
       await typeSecret(tester, FakeRestoreService.password);

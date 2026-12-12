@@ -116,6 +116,8 @@ class _SyncJoinScreenState extends ConsumerState<SyncJoinScreen> {
             ? l10n.syncJoinWrongRecoveryKey
             : l10n.syncJoinWrongPassword,
       );
+    } on KeyDerivationFailedException {
+      _fail(l10n.keyDerivationFailed);
     } on NewerBackupException {
       _fail(l10n.restoreNewerVersion);
     } on Exception {

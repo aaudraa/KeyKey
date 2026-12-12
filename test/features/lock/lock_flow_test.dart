@@ -189,6 +189,24 @@ void main() {
       expect(field.controller?.text, isEmpty);
     });
 
+    testWidgets('Argon2id hata verirse anlaşılır mesaj, yanlış parola '
+        'denmiyor', (tester) async {
+      service.kdfFails = true;
+      await pumpLocked(tester);
+
+      await enterPassword(tester, FakeVaultService.correctPassword);
+
+      expect(
+        find.text(
+          'Cihazın belleği yetmediği için parola denenemedi. '
+          'Başka uygulamaları kapatıp yeniden dene.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Parola yanlış.'), findsNothing);
+      expect(find.byType(HomeScreen), findsNothing);
+    });
+
     testWidgets('masaüstünde "Aç"a tıklanınca yanlış paroladan sonra odak '
         'kutuya dönüyor', (tester) async {
       // Masaüstünde kutunun dışına tıklamak odağı kutudan alır; yeniden

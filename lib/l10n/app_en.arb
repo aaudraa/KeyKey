@@ -264,6 +264,10 @@
   "@lockFailed": {
     "description": "Unexpected error while unlocking."
   },
+  "keyDerivationFailed": "The device ran out of memory, so the password could not be checked. Close other apps and try again.",
+  "@keyDerivationFailed": {
+    "description": "Argon2id could not run (memory could not be allocated); the password was not tried and the attempt does not count. Shown on the lock, restore and sync join screens."
+  },
   "lockForgot": "I forgot my password",
   "@lockForgot": {
     "description": "Button: open the recovery key screen."
