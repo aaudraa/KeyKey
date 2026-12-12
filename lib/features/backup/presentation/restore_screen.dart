@@ -138,6 +138,8 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
         (false, true) => l10n.restoreSyncWrongPassword,
         (false, false) => l10n.restoreWrongPassword,
       });
+    } on KeyDerivationFailedException {
+      _fail(l10n.keyDerivationFailed);
     } on CorruptedDataException {
       _fail(l10n.restoreCorrupted);
     } on NewerBackupException {

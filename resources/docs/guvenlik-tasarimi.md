@@ -103,11 +103,15 @@ Parmak izi ── Android Keystore ───────────────
 | | Bellek | Geçiş |
 |---|---|---|
 | **Taban** (altına inilmez) | 64 MiB | 3 |
-| **Tavan** (üstü dosya okunurken reddedilir) | 1 GiB | 32 |
+| **Tavan** (üstü dosya okunurken reddedilir) | 64 MiB | 16 |
 
 - libsodium'da paralellik her zaman 1'dir.
 - Kalibrasyon, kasa oluşturulurken tabanla bir ölçüm yapar. Cihaz hedef süreden (1 saniye) çok hızlıysa geçiş sayısını en fazla 12'ye kadar artırır, belleğe dokunmaz. Bellek sabit tutulur, çünkü otomatik doldurma ekranı da aynı parametrelerle çalışacak ve düşük bellekli cihazlarda uygulamanın kapatılmaması gerekiyor.
-- Tavan, değiştirilmiş bir dosyanın uygulamayı belleksiz bırakmasını engeller.
+- **Tavan** (1.23.1'e kadar 1 GiB ve 32 geçişti). Parametreler dosyadan (kasa üst bilgisi, yedek, senkron dosyası) okunur ve AEAD doğrulamasından **önce** kullanılır; dosyayı değiştiren biri Argon2id'ye istediği değeri verebilir. Android bellek ayırmayı çoğu zaman reddetmez (overcommit), sayfalar doldurulurken sistem süreci öldürür; bu yakalanamaz bir çökmedir ve doldurma süreci de aynı parametrelerle çalışır. Bu yüzden tavan, uygulamanın ürettiği değerlere çekildi:
+  - **Bellek 64 MiB, yani tabana eşit.** Uygulama belleği hiçbir zaman değiştirmedi; her dosya 64 MiB ile yazıldı. Dosya, uygulamanın kendi kullandığından fazla bellek isteyemez; 2-3 GB RAM'li telefondaki doldurma süreci için de bu ölçülmüş bir yüktür. Belleği ileride artırmak gerekirse önce tavanı açan bir sürüm yayımlanmalı: bu sürüm ve sonrası 64 MiB'tan fazlasını isteyen dosyayı "geçersiz üst bilgi" diye reddeder (senkronda bütün cihazların güncellenmesi gerekir).
+  - **Geçiş 16.** Kalibrasyon en fazla 12 üretir; 16, kalibrasyonu ileride biraz yükseltmeye pay bırakır. Geçiş bellek istemez, yalnızca süreyi uzatır: 16 geçiş S20 FE'de yaklaşık 1,2 saniye, dört kat yavaş bir telefonda 5 saniye civarıdır (32 geçişte bunun iki katıydı).
+  - Uygulamanın şimdiye kadar ürettiği bütün değerler (64 MiB, 3-12 geçiş) tavanın içindedir; hiçbir kasa ya da yedek açılamaz hale gelmez. Testler bunu ve tavanın bir fazlasının reddedildiğini denetler.
+- **Argon2id hata verirse.** libsodium bellek ayıramazsa Argon2id hata döndürür; hata ayrı isolate'ten `SodiumException` olarak gelir ve `KeyDerivationFailedException`'a çevrilir. Kilit, geri yükleme ve senkrona katılma ekranları "Cihazın belleği yetmediği için parola denenemedi" der; yanlış parola gibi gösterilmez. Hatalı deneme sayacına etkisi [Hatalı parola beklemesi](#hatalı-parola-beklemesi) bölümünde.
 - Parametreler üst bilgide saklanır, yani kasa oluşturulduğu cihazdan bağımsız açılır.
 
 Parola, UTF-8 baytları olarak olduğu gibi kullanılır, Unicode normalleştirmesi yapılmaz. Android klavyeleri Türkçe harfleri tek karakter olarak üretir. iOS sürümü gündeme gelirse bu karar yeni bir KDF sürümüyle gözden geçirilmeli.
@@ -381,6 +385,10 @@ Kasa üç durumdan birindedir: **kurulmamış**, **kilitli** veya **açık**. Ka
 | 9 ve üstü | 15 dakika |
 
 - Sayaç Argon2id başlamadan **önce** artırılıp diske yazılır ve yalnızca başarılı açmada sıfırlanır. Böylece işlemin ortasında uygulamayı öldürerek deneme kazanılamaz.
+- **Tek istisna: Argon2id açıkça hata döndürürse** (bellek ayrılamazsa, `KeyDerivationFailedException`) bu deneme geri alınır ve ceza doğmaz. Anahtar türetilmediği ve AEAD hiç denenmediği için parola hakkında hiçbir şey öğrenilmez, yani bu bir deneme değildir. Geri alma deneme kazandırmaz:
+  - Yalnızca hatanın uygulamaya döndüğü durumda yapılır. Süreç öldürülürse (sistemin bellek temizliği dahil) kod buraya gelmez ve deneme sayılı kalır.
+  - Sayaç, denemeden hemen önceki haline (sayı ve son hata zamanı) döner; o halin altına inemez. Sayaç o arada değiştiyse (başka bir deneme sayıldı ya da sıfırlandı) hiçbir şey yapılmaz, yani başka bir deneme silinmez.
+  - Hatayı bilerek tetiklemek için ya cihazın belleğini tüketmek ya da üst bilgiyi değiştirmek gerekir; bunu yapabilen biri parolayı her durumda yalnızca Argon2id'yi tamamlatarak deneyebilir, hata yolu ona fazladan deneme vermez.
 - Bekleme uygulama yeniden başlayınca da sürer. Saat geri alınmışsa (şu an < `last_failed_at`) `last_failed_at` şu ana çekilir ve bekleme baştan başlar.
 - Kasa hiçbir zaman kendiliğinden silinmez. Yanlışlıkla veya başkası tarafından veri kaybettirilmesi, denemeleri sınırlamaktan daha büyük bir risktir.
 - Bekleme yalnızca parola için geçerlidir. Kurtarma anahtarı 256 bit rastgele olduğu için tahmin edilemez, parmak izi denemelerini Android sınırlar.
@@ -947,7 +955,7 @@ parça   = uzunluk (4 bayt, büyük uçlu) || şifreli parça
 - İkili alanlar Base64'tür.
 - Parmak izi yuvası ve hatalı deneme sayacı yedeğe girmez. Parmak izi yalnızca o cihazın Keystore anahtarıyla açılır, sayaç da cihaza aittir.
 - **Okurken doğrulama katıdır:** Sihir, sürüm, uzunluklar, üst bilgi ve JSON alanları tek tek denetlenir. Bilinmeyen sürüm, eksik veya fazla alan, yinelenen kayıt kimliği ve yanlış tür reddedilir.
-- **Sınırlar:** Dosya en fazla 64 MiB, kayıt sayısı en fazla 100 000 olabilir. Argon2id parametreleri kasadaki tavanla sınırlıdır; böylece değiştirilmiş bir dosya cihazı belleksiz bırakamaz.
+- **Sınırlar:** Dosya en fazla 64 MiB, kayıt sayısı en fazla 100 000 olabilir. Argon2id parametreleri kasadaki [tavanla](#argon2id-parametreleri) (64 MiB bellek, 16 geçiş) sınırlıdır; böylece değiştirilmiş bir dosya cihazı belleksiz bırakamaz. Bellek yine de ayrılamazsa geri yükleme ekranı bunu yanlış paroladan ayırır.
 - **Yazarken boyut denetimi:** Notlar 64 KiB'a kadar olabildiği için kasa sınırı aşabilir. Dosyanın boyutu şifrelemeden önce kesin olarak hesaplanır (baş kısım, akış başlığı, düz metin, her parçanın uzunluk alanı ve etiketi); 64 MiB'ı aşarsa yedek yazılmaz (`BackupTooLargeException`). Bir test tam 64 MiB'lık yedeğin yazılıp okunduğunu, bir bayt fazlasının yazılmadığını denetler. Elle yedekte kullanıcıya sebebi söylenir, otomatik yedekte "yazılamadı" durumu gösterilir. Okunamayacak bir dosya böylece hiç üretilmez.
 
 ### Yedek alma

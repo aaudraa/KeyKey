@@ -62,6 +62,7 @@
   "lockWrongPassword": "Parola yanlış.",
   "lockWait": "Çok fazla hatalı deneme. {time} sonra yeniden dene.",
   "lockFailed": "Kasa açılamadı. Lütfen yeniden dene.",
+  "keyDerivationFailed": "Cihazın belleği yetmediği için parola denenemedi. Başka uygulamaları kapatıp yeniden dene.",
   "lockForgot": "Parolamı unuttum",
   "recoveryTitle": "Kurtarma anahtarı",
   "recoveryIntro": "Kasanı oluştururken yazdığın kurtarma anahtarını gir. Ardından yeni bir ana parola belirleyeceksin.",

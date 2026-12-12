@@ -7,6 +7,7 @@ import 'package:keykey/core/crypto/kdf_params.dart';
 import 'package:keykey/core/crypto/password_kdf.dart';
 import 'package:sodium/sodium_sumo.dart';
 
+import '../../support/kdf_failing_sodium.dart';
 import 'hex.dart';
 import 'vectors.dart';
 
@@ -96,6 +97,40 @@ void main() {
       );
       expect(bytesOf(key), hasLength(32));
     });
+
+    // KDF hatasının ayırt edilmesi bu davranışa dayanıyor: libsodium hata
+    // döndürünce (örneğin bellek ayrılamayınca) isolate'ten yine
+    // SodiumException gelir, RemoteError gibi başka bir şey gelmez.
+    test(
+      'isolate içindeki libsodium hatası SodiumException olarak dönüyor',
+      () {
+        // argon2i en az 3 geçiş ister; Dart tarafı argon2id'nin tabanıyla (1)
+        // denetlediği için hata libsodium'un kendisinden döner. Bellek
+        // ayrılmadan reddedilir.
+        final call = sodium.runIsolated(
+          (_, _) => sodium.crypto.pwhash.callRaw(
+            outLen: KdfParams.keyLength,
+            password: PasswordKdf.encodePassword('parola'),
+            salt: Uint8List(KdfParams.saltLength),
+            opsLimit: 1,
+            memLimit: KdfParams.minMemLimit,
+            alg: CryptoPwhashAlgorithm.argon2i13,
+          ),
+        );
+        expect(call, throwsA(isA<SodiumException>()));
+      },
+    );
+
+    test('Argon2id hata döndürünce KeyDerivationFailedException', () async {
+      final failing = KdfFailingSodium();
+      final password = PasswordKdf.encodePassword('parola');
+
+      await expectLater(
+        PasswordKdf(failing).deriveKey(password, params()),
+        throwsA(isA<KeyDerivationFailedException>()),
+      );
+      expect(failing.runs, 1);
+    });
   });
 
   test('parola UTF-8 olarak kodlanıyor', () {
@@ -121,12 +156,51 @@ void main() {
     test('taban ve tavan kabul ediliyor', () {
       expect(build, returnsNormally);
       expect(
-        () => build(
+        () => KdfParams(
           opsLimit: KdfParams.maxOpsLimit,
           memLimit: KdfParams.maxMemLimit,
+          salt: salt,
         ),
         returnsNormally,
       );
+    });
+
+    // Tavan, uygulamanın şimdiye kadar ürettiği hiçbir dosyayı reddetmemeli;
+    // yoksa kullanıcı kasasını ya da yedeğini açamaz.
+    test('uygulamanın ürettiği bütün değerler kabul ediliyor', () {
+      for (
+        var ops = KdfParams.minOpsLimit;
+        ops <= PasswordKdf.maxCalibratedOpsLimit;
+        ops++
+      ) {
+        expect(
+          () =>
+              KdfParams(opsLimit: ops, memLimit: 64 * 1024 * 1024, salt: salt),
+          returnsNormally,
+        );
+      }
+      expect(
+        PasswordKdf.maxCalibratedOpsLimit,
+        lessThanOrEqualTo(KdfParams.maxOpsLimit),
+      );
+    });
+
+    test('tavan 64 MiB ve 16 geçiş, bir fazlası reddediliyor', () {
+      const mib = 1024 * 1024;
+      expect(
+        () => KdfParams(opsLimit: 16, memLimit: 64 * mib, salt: salt),
+        returnsNormally,
+      );
+      final invalid = <void Function()>[
+        () => build(opsLimit: 17),
+        () => build(memLimit: 64 * mib + 1),
+        // Eski tavanlar (1.23.1 ve öncesi).
+        () => build(opsLimit: 32),
+        () => build(memLimit: 1024 * mib),
+      ];
+      for (final call in invalid) {
+        expect(call, throwsA(isA<InvalidVaultHeaderException>()));
+      }
     });
 
     test('sınır dışı değerler reddediliyor', () {

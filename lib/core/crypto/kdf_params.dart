@@ -34,9 +34,17 @@ final class KdfParams {
   static const keyLength = 32;
 
   static const minOpsLimit = 3;
-  static const maxOpsLimit = 32;
+
+  /// Kalibrasyon en fazla 12 geçiş üretir; 16, ileride kalibrasyonu biraz
+  /// yükseltebilmek için pay bırakır.
+  static const maxOpsLimit = 16;
   static const int minMemLimit = 64 * 1024 * 1024;
-  static const int maxMemLimit = 1024 * 1024 * 1024;
+
+  /// Uygulama belleği hiç değiştirmez (her zaman taban). Parametreler AEAD
+  /// doğrulamasından önce kullanıldığı için tavan, değiştirilmiş bir dosyanın
+  /// uygulamanın kendi kullandığından fazla bellek istemesini engeller;
+  /// düşük bellekli telefonda doldurma süreci de aynı parametrelerle çalışır.
+  static const int maxMemLimit = minMemLimit;
 
   final int opsLimit;
   final int memLimit;

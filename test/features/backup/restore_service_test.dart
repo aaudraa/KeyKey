@@ -19,6 +19,8 @@ import 'package:keykey/features/vault/data/note_content.dart';
 import 'package:keykey/features/vault/data/vault_record_repository.dart';
 import 'package:sodium/sodium_sumo.dart';
 
+import '../../support/kdf_failing_sodium.dart';
+
 /// İki ayrı kasa: biri yedeği alan, öbürü yedeği alan telefon.
 final class _Vault {
   new(this.database, this.store, this.service, this.session, this.recovery);
@@ -145,6 +147,29 @@ void main() {
       expect(opened.records, hasLength(4));
       expect(opened.createdAt, DateTime.utc(2026, 11, 7));
       opened.dispose();
+    });
+
+    // Argon2id hata döndürürse (örneğin bellek ayrılamazsa) parola denenmemiş
+    // olur; ekran bunu yanlış paroladan ayırıp anlaşılır bir mesaj gösterir.
+    test('Argon2id hata verirse anlaşılır hata, kasa değişmiyor', () async {
+      await put(a, 1);
+      final file = await backupOf(a);
+      final header = a.session.header.toJsonString();
+      final records = await a.store.allRecords();
+      final failing = KdfFailingSodium();
+
+      await expectLater(
+        RestoreService(
+          sodium: failing,
+          store: a.store,
+        ).openWithPassword(file, passwordA),
+        throwsA(isA<KeyDerivationFailedException>()),
+      );
+
+      expect(failing.runs, 1);
+      expect((await a.store.readHeader())!.toJsonString(), header);
+      expect(await a.store.allRecords(), hasLength(records.length));
+      expect((await a.store.readUnlockAttempts()).failedAttempts, 0);
     });
 
     test('senkron dosyası yedek gibi açılıyor', () async {

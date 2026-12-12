@@ -10,6 +10,8 @@ import 'package:keykey/core/vault/vault_service.dart';
 import 'package:keykey/core/vault/vault_session.dart';
 import 'package:sodium/sodium_sumo.dart';
 
+import '../../support/kdf_failing_sodium.dart';
+
 void main() {
   const password = 'ilk-Ana-Parola-47';
   const newPassword = 'ikinci-Ana-Parola-58';
@@ -247,6 +249,101 @@ void main() {
 
       final attempts = await store.readUnlockAttempts();
       expect(attempts.failedAttempts, 2);
+    });
+
+    // Argon2id hata döndürürse (örneğin bellek ayrılamazsa) parola denenmemiş
+    // olur: anlaşılır bir hata döner ve deneme sayılmaz.
+    group('Argon2id hata verirse', () {
+      late KdfFailingSodium failing;
+      late VaultService failingService;
+
+      setUp(() {
+        failing = KdfFailingSodium();
+        failingService = VaultService(
+          sodium: failing,
+          store: store,
+          clock: () => now,
+        );
+      });
+
+      test('anlaşılır hata dönüyor, deneme sayılmıyor', () async {
+        final (session, _) = await createVault();
+        int? duringKdf;
+        failing.onRun = () async {
+          duringKdf = (await store.readUnlockAttempts()).failedAttempts;
+        };
+
+        await expectLater(
+          failingService.unlockWithPassword(session.header, password),
+          throwsA(isA<KeyDerivationFailedException>()),
+        );
+
+        // Sayaç Argon2id'den önce diske yazıldı (uygulamayı öldürerek deneme
+        // kazanılamaz); hata açıkça dönünce geri alındı.
+        expect(failing.runs, 1);
+        expect(duringKdf, 1);
+        final attempts = await store.readUnlockAttempts();
+        expect(attempts.failedAttempts, 0);
+        expect(attempts.lastFailedAt, isNull);
+        expect(await failingService.remainingWait(), Duration.zero);
+      });
+
+      test('önceki hatalı denemeler olduğu gibi kalıyor', () async {
+        final (session, _) = await createVault();
+        final earlier = now;
+        for (var i = 0; i < 4; i++) {
+          await store.registerFailedAttempt(earlier);
+        }
+        now = now.add(const Duration(seconds: 6));
+
+        await expectLater(
+          failingService.unlockWithPassword(session.header, password),
+          throwsA(isA<KeyDerivationFailedException>()),
+        );
+
+        final attempts = await store.readUnlockAttempts();
+        expect(attempts.failedAttempts, 4);
+        expect(attempts.lastFailedAt, earlier);
+        // Yeni bekleme doğmadı.
+        expect(await failingService.remainingWait(), Duration.zero);
+      });
+
+      test('bekleme sürerken Argon2id hiç çalışmıyor', () async {
+        final (session, _) = await createVault();
+        for (var i = 0; i < 4; i++) {
+          await store.registerFailedAttempt(now);
+        }
+
+        final outcome = await failingService.unlockWithPassword(
+          session.header,
+          password,
+        );
+
+        expect(outcome.attempt, isA<PasswordMustWait>());
+        expect(failing.runs, 0);
+        expect((await store.readUnlockAttempts()).failedAttempts, 4);
+      });
+
+      test(
+        'parola değiştirmede de deneme sayılmıyor, üst bilgi aynı',
+        () async {
+          final (session, _) = await createVault();
+          final before = session.header.toJsonString();
+
+          await expectLater(
+            failingService.changePassword(
+              session,
+              currentPassword: password,
+              newPassword: newPassword,
+            ),
+            throwsA(isA<KeyDerivationFailedException>()),
+          );
+
+          expect((await store.readUnlockAttempts()).failedAttempts, 0);
+          expect(session.header.toJsonString(), before);
+          expect((await store.readHeader())!.toJsonString(), before);
+        },
+      );
     });
   });
 

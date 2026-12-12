@@ -15,6 +15,12 @@ final class WrongSecretException extends CryptoException {
   const new() : super('Kasa bu bilgiyle açılamadı.');
 }
 
+/// Argon2id çalışamadı; libsodium hata döndürdü (pratikte bellek
+/// ayrılamadı). Parola hiç denenmedi, yani yanlış parola sayılmaz.
+final class KeyDerivationFailedException extends CryptoException {
+  const new() : super('Anahtar türetilemedi.');
+}
+
 /// Kurtarma anahtarı metni geçerli bir biçimde değil.
 final class InvalidRecoveryKeyException extends CryptoException {
   const new(super.message);

@@ -527,6 +527,38 @@ final class VaultStore {
     });
   }
 
+  /// [registerFailedAttempt]'in saydığı denemeyi geri alır: sayaç ve zaman
+  /// [previous]'a döner. Yalnızca Argon2id hata döndürüp parola hiç
+  /// denenmediğinde kullanılır.
+  ///
+  /// Sayaç [previous]'tan [registered]'a tek adımda geçmiş ve o zamandan beri
+  /// değişmemiş olmalı; arada başka bir deneme sayıldıysa ya da sayaç
+  /// sıfırlandıysa hiçbir şey yapılmaz. Böylece geri alma, başka bir
+  /// denemeyi hiçbir zaman silmez ve sayacı denemeden önceki halinin altına
+  /// indiremez.
+  Future<void> undoFailedAttempt({
+    required UnlockAttempts previous,
+    required UnlockAttempts registered,
+  }) {
+    return _database.transaction(() async {
+      final current = await readUnlockAttempts();
+      final registeredAt = registered.lastFailedAt;
+      final untouched =
+          registeredAt != null &&
+          registered.failedAttempts == previous.failedAttempts + 1 &&
+          current.failedAttempts == registered.failedAttempts &&
+          current.lastFailedAt?.millisecondsSinceEpoch ==
+              registeredAt.millisecondsSinceEpoch;
+      if (!untouched) return;
+      final previousAt = previous.lastFailedAt;
+      if (previous.failedAttempts == 0 || previousAt == null) {
+        await resetUnlockAttempts();
+      } else {
+        await _writeAttempts(previous.failedAttempts, previousAt);
+      }
+    });
+  }
+
   /// Son hata zamanını değiştirir, sayaca dokunmaz.
   ///
   /// Saat geri alındığında beklemenin atlanamaması için kullanılır.

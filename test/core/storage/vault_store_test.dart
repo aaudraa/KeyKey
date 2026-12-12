@@ -380,6 +380,86 @@ void main() {
       expect(read.failedAttempts, 0);
       expect(read.lastFailedAt, isNull);
     });
+
+    // Argon2id hata döndürünce parola denenmemiş olur; sayılan deneme geri
+    // alınır (güvenlik tasarımı, "Hatalı parola beklemesi").
+    group('geri alma', () {
+      final later = now.add(const Duration(minutes: 3));
+
+      test('önceki sayacı ve zamanı geri getiriyor', () async {
+        await store.registerFailedAttempt(now);
+        final previous = await store.readUnlockAttempts();
+        final registered = await store.registerFailedAttempt(later);
+
+        await store.undoFailedAttempt(
+          previous: previous,
+          registered: registered,
+        );
+
+        final read = await store.readUnlockAttempts();
+        expect(read.failedAttempts, 1);
+        expect(read.lastFailedAt, now);
+      });
+
+      test('ilk deneme geri alınınca sayaç boşalıyor', () async {
+        final previous = await store.readUnlockAttempts();
+        final registered = await store.registerFailedAttempt(now);
+
+        await store.undoFailedAttempt(
+          previous: previous,
+          registered: registered,
+        );
+
+        final read = await store.readUnlockAttempts();
+        expect(read.failedAttempts, 0);
+        expect(read.lastFailedAt, isNull);
+      });
+
+      test('arada başka deneme sayıldıysa hiçbir şey değişmiyor', () async {
+        final previous = await store.readUnlockAttempts();
+        final registered = await store.registerFailedAttempt(now);
+        await store.registerFailedAttempt(later);
+
+        await store.undoFailedAttempt(
+          previous: previous,
+          registered: registered,
+        );
+
+        final read = await store.readUnlockAttempts();
+        expect(read.failedAttempts, 2);
+        expect(read.lastFailedAt, later);
+      });
+
+      test('arada sayaç sıfırlandıysa hiçbir şey değişmiyor', () async {
+        final previous = await store.readUnlockAttempts();
+        final registered = await store.registerFailedAttempt(now);
+        await store.resetUnlockAttempts();
+        await store.registerFailedAttempt(later);
+
+        await store.undoFailedAttempt(
+          previous: previous,
+          registered: registered,
+        );
+
+        final read = await store.readUnlockAttempts();
+        expect(read.failedAttempts, 1);
+        expect(read.lastFailedAt, later);
+      });
+
+      test('önceki okuma ile sayma arasında deneme sayıldıysa '
+          'hiçbir şey değişmiyor', () async {
+        final previous = await store.readUnlockAttempts();
+        await store.registerFailedAttempt(now);
+        final registered = await store.registerFailedAttempt(later);
+
+        await store.undoFailedAttempt(
+          previous: previous,
+          registered: registered,
+        );
+
+        expect((await store.readUnlockAttempts()).failedAttempts, 2);
+      });
+    });
   });
 
   group('dosya üzerinde', () {

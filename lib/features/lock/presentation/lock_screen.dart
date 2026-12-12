@@ -13,6 +13,7 @@ import 'package:keykey/app/ui/kk_bars.dart';
 import 'package:keykey/app/ui/kk_glass.dart';
 import 'package:keykey/app/ui/kk_motion.dart';
 import 'package:keykey/app/ui/kk_shake.dart';
+import 'package:keykey/core/crypto/crypto_exceptions.dart';
 import 'package:keykey/core/platform/desktop_bridge.dart';
 import 'package:keykey/core/platform/platform_capabilities.dart';
 import 'package:keykey/core/vault/biometric_bridge.dart';
@@ -291,6 +292,9 @@ class _LockScreenState extends ConsumerState<LockScreen> {
         case PasswordMustWait(:final wait):
           _startWait(wait);
       }
+    } on KeyDerivationFailedException {
+      // Parola denenmedi ve sayılmadı; kutu temizlenmez.
+      if (mounted) setState(() => _error = l10n.keyDerivationFailed);
     } on Exception {
       if (mounted) setState(() => _error = l10n.lockFailed);
     } finally {

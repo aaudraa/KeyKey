@@ -390,6 +390,26 @@ void main() {
       expect(marks.enabledAt, DateTime.utc(2026, 11, 20, 12, 2));
     });
 
+    testWidgets('Argon2id hata verirse anlaşılır mesaj gösteriliyor', (
+      tester,
+    ) async {
+      join.error = const KeyDerivationFailedException();
+      await toJoin(tester);
+      await tester.tap(find.text('Kat'));
+      await tester.pumpAndSettle();
+
+      await submit(tester, 'O-Kasanin-Parolasi-1');
+
+      expect(join.joins, 0);
+      expect(
+        find.text(
+          'Cihazın belleği yetmediği için parola denenemedi. '
+          'Başka uygulamaları kapatıp yeniden dene.',
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('eski notlar silinemezse katılınmıyor', (tester) async {
       sync.clearError = const SyncTransportException(SyncFailureKind.offline);
       await toJoin(tester);

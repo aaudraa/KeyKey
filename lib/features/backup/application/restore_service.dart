@@ -103,7 +103,8 @@ class RestoreService {
   BackupFile parse(Uint8List bytes) => _codec.parse(bytes);
 
   /// Yanlış parolada [WrongSecretException], bozuk içerikte
-  /// [CorruptedDataException] veya [InvalidBackupException].
+  /// [CorruptedDataException] veya [InvalidBackupException]. Argon2id hata
+  /// döndürürse (bellek ayrılamazsa) [KeyDerivationFailedException].
   Future<OpenedBackup> openWithPassword(
     BackupFile file,
     String password,

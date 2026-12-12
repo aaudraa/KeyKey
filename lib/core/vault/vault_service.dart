@@ -121,6 +121,8 @@ class VaultService {
   ///
   /// Sayaç Argon2id'den önce artırılır ve yalnızca doğru parolada sıfırlanır,
   /// böylece işlemin ortasında uygulamayı öldürerek deneme kazanılamaz.
+  /// Argon2id hata döndürürse (bellek ayrılamazsa) deneme geri alınır ve
+  /// [KeyDerivationFailedException] fırlatılır.
   Future<UnlockOutcome> unlockWithPassword(
     VaultHeader header,
     String password,
@@ -373,6 +375,7 @@ class VaultService {
     final wait = await remainingWait();
     if (wait > Duration.zero) return (PasswordMustWait(wait), null);
 
+    final previous = await _store.readUnlockAttempts();
     final attempts = await _store.registerFailedAttempt(_clock());
     try {
       final key = await _crypto.unlockWithPassword(header, password);
@@ -383,6 +386,12 @@ class VaultService {
         PasswordRejected(UnlockBackoff.waitAfter(attempts.failedAttempts)),
         null,
       );
+    } on KeyDerivationFailedException {
+      // Argon2id hata döndürdü (bellek ayrılamadı): anahtar türetilmedi,
+      // parola hiç denenmedi. Bu deneme geri alınır, ceza doğmaz. Süreç
+      // öldürülürse buraya gelinmez ve deneme sayılı kalır.
+      await _store.undoFailedAttempt(previous: previous, registered: attempts);
+      rethrow;
     }
   }
 
