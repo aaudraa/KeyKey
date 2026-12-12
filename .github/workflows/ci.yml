@@ -59,8 +59,9 @@ jobs:
         run: |
           ci="$(sed -n 's/^  FLUTTER_VERSION: "\(.*\)"$/\1/p' .github/workflows/ci.yml)"
           yayin="$(sed -n 's/^  FLUTTER_VERSION: "\(.*\)"$/\1/p' .github/workflows/yayin-zinciri.yml)"
-          if [[ -z "$ci" || "$ci" != "$yayin" ]]; then
-            echo "HATA: Flutter sürümü ci.yml'de '$ci', yayin-zinciri.yml'de '$yayin'." >&2
+          codeql="$(sed -n 's/^  FLUTTER_VERSION: "\(.*\)"$/\1/p' .github/workflows/codeql.yml)"
+          if [[ -z "$ci" || "$ci" != "$yayin" || "$ci" != "$codeql" ]]; then
+            echo "HATA: Flutter sürümü ci.yml'de '$ci', yayin-zinciri.yml'de '$yayin', codeql.yml'de '$codeql'." >&2
             exit 1
           fi
 

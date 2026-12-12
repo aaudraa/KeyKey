@@ -1,0 +1,100 @@
+# CodeQL kod taraması. GitHub'ın hazır kurulumu Android'in Kotlin kodunu
+# derleyemiyordu (Gradle ayarları Flutter SDK'sını ister); burada Kotlin
+# işi önce Flutter'ı kurar. Öteki diller derlemesiz taranır. Hazır kurulum
+# kapalıdır: açıkken bu iş akışının sonuçları kabul edilmez.
+name: CodeQL
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: "27 3 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: "3.47.9"
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: actions
+            build-mode: none
+          - language: c-cpp
+            build-mode: none
+          - language: java-kotlin
+            build-mode: manual
+          - language: javascript-typescript
+            build-mode: none
+          - language: python
+            build-mode: none
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Kotlin: Android derlemesinin hazırlığı (ci.yml, "Android derlemesi").
+      - if: matrix.language == 'java-kotlin'
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+      - if: matrix.language == 'java-kotlin'
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      # CodeQL 2.27.6 Kotlin'in 2.4.30'dan eski sürümlerini okur; proje 2.5
+      # ile derlenir. Yalnızca bu taramada 2.4.21 (dil özellikleri aynı,
+      # 2.5'le derlenmiş kütüphaneleri okur). CodeQL 2.5'i okuyunca bu adım
+      # silinir; settings.gradle.kts'deki sürüm değişirse adım durur.
+      - if: matrix.language == 'java-kotlin'
+        name: Kotlin sürümü (yalnızca tarama için)
+        run: |
+          f=android/settings.gradle.kts
+          grep -q 'id("org.jetbrains.kotlin.android") version "2.5.0"' "$f" || {
+            echo "HATA: $f'deki Kotlin sürümü değişmiş; bu adımı güncelle." >&2
+            exit 1
+          }
+          sed -i 's/id("org.jetbrains.kotlin.android") version "2.5.0"/id("org.jetbrains.kotlin.android") version "2.4.21"/' "$f"
+      - if: matrix.language == 'java-kotlin'
+        name: Gradle ayarları
+        run: |
+          flutter pub get
+          flutter build apk --debug --config-only
+
+      - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+
+      # CodeQL Kotlin derleyicisini izleyerek okur: daemon'suz, önbelleksiz
+      # ve derleyici Gradle'ın içinde çalışmalı, yoksa derleme görünmez.
+      - if: matrix.build-mode == 'manual'
+        name: Kotlin derlemesi
+        working-directory: android
+        run: >-
+          ./gradlew :app:compileDebugKotlin --console=plain --no-daemon
+          --no-build-cache -Pkotlin.compiler.execution.strategy=in-process
+
+      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          category: /language:${{ matrix.language }}
