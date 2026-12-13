@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:keykey/app/secret_field.dart';
 import 'package:keykey/app/ui/kk_sheet.dart';
+import 'package:keykey/core/crypto/crypto_exceptions.dart';
 import 'package:keykey/core/vault/biometric_bridge.dart';
 import 'package:keykey/core/vault/vault_service.dart';
 import 'package:keykey/core/vault/vault_session.dart';
@@ -91,6 +92,9 @@ class _PasswordDialogState extends ConsumerState<_PasswordDialog> {
       }
     } on VaultLockedException {
       if (mounted) Navigator.pop(context, false);
+    } on KeyDerivationFailedException {
+      // Parola denenmedi ve sayılmadı; kutu temizlenmez.
+      if (mounted) setState(() => _error = l10n.keyDerivationFailed);
     } on Exception {
       if (mounted) setState(() => _error = l10n.lockFailed);
     } finally {

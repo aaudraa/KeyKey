@@ -9,6 +9,7 @@ import 'package:keykey/app/ui/kk_bars.dart';
 import 'package:keykey/app/ui/kk_form.dart';
 import 'package:keykey/app/ui/kk_sheet.dart';
 import 'package:keykey/app/ui/kk_snack.dart';
+import 'package:keykey/core/crypto/crypto_exceptions.dart';
 import 'package:keykey/core/vault/vault_service.dart';
 import 'package:keykey/features/backup/application/auto_backup_controller.dart';
 import 'package:keykey/features/backup/presentation/backup_section.dart';
@@ -133,6 +134,9 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
         case PasswordMustWait(:final wait):
           _startWait(wait);
       }
+    } on KeyDerivationFailedException {
+      // Parola denenmedi ve sayılmadı; kutular temizlenmez.
+      if (mounted) setState(() => _error = l10n.keyDerivationFailed);
     } on Exception {
       if (mounted) setState(() => _error = l10n.setupFailed);
     } finally {

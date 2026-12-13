@@ -80,6 +80,17 @@ void main() {
     expect(find.text(FakeVaultService.newRecoveryKey), findsNothing);
   });
 
+  testWidgets('anahtar türetme bellek yüzünden başarısızsa bellek mesajı '
+      'gösteriliyor', (tester) async {
+    service.kdfFails = true;
+    await open(tester);
+
+    await enterPassword(tester, FakeVaultService.correctPassword);
+
+    expect(find.textContaining('belleği yetmediği için'), findsOneWidget);
+    expect(find.text(FakeVaultService.newRecoveryKey), findsNothing);
+  });
+
   testWidgets(
     'doğru parola yeni anahtarı gösteriyor, doğrulayınca kaydediyor',
     (tester) async {

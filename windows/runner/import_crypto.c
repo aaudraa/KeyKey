@@ -158,7 +158,7 @@ KEYKEY_EXPORT int keykey_kdbx_argon2(int type, uint8_t* password,
                                      uint32_t associated_length,
                                      uint8_t* out) {
   if ((type != 0 && type != 2) || iterations < 1 || iterations > 1000 ||
-      memory_kib < 8 || memory_kib > 1048576 || parallelism < 1 ||
+      memory_kib < 8 || memory_kib > 262144 || parallelism < 1 ||
       parallelism > 64) {
     return ARGON2_INCORRECT_PARAMETER;
   }

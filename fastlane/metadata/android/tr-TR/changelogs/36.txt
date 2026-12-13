@@ -1,0 +1,2 @@
+• Daha sağlam kilit açma: Telefonun belleği yetmediğinde KeyKey artık bunu açıkça söylüyor; bu deneme yanlış parola sayılmıyor, bekleme cezası da doğmuyor.
+• Daha güvenli yedekler: Değiştirilmiş bir yedek ya da KeePass dosyası artık telefonunu zorlayacak kadar bellek isteyemiyor.
