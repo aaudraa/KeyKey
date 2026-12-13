@@ -75,14 +75,14 @@ Password manager and 2FA with no account. Optional end-to-end encrypted sync wit
 
 ## What's new in this version (up to 1500 characters)
 
-Partner Center → Store listings → English → "What's new in this version". Updated with every submission; for 1.22.0 (last submitted to the Store: 1.21.1):
+Partner Center → Store listings → English → "What's new in this version". Updated with every submission; for 1.23.2 (last submitted to the Store: 1.22.0):
 
 ```text
-• Fill in any app: click a sign-in field and press Ctrl+Shift+L. KeyKey suggests your entries for that site or app; Enter types the username and password, Alt+K the 2FA code.
-• Notification area: closing the window sends KeyKey next to the clock, and the shortcut keeps working.
-• New lock option "When the computer locks": the vault stays open while your Windows session is unlocked, and the shortcut fills without asking. Win+L, the screen turning off and sleep lock it.
-• Windows Hello no longer hides behind KeyKey's small window; it always comes to the front.
-• Auto-lock: KeyKey locks quietly when hidden or after the time you choose; Windows Hello is asked only when you want to use KeyKey. The (i) in Settings → Lock explains the options.
+• Saving new passwords in Zen: when you sign in with a new password or change one in Zen, a small bar appears at the top right of the page; Save adds it to your vault in one click, and says Update if an entry with the same username exists. The password never shows in the bar. Turn it off in Settings → Autofill → "Offer to save new passwords", and edit the list under "Never ask on these sites".
+• Tidier Zen bar buttons: Save and Edit on top, Not now and Don't ask on this site below, in two rows of equal width.
+• The Zen extension updates itself: it now fetches new versions on its own. The old extension doesn't know this, so update it by hand once: Settings → Autofill, click the Zen extension row.
+• A clear warning when memory runs short: if your computer doesn't have enough memory to try your password, KeyKey says so plainly; that attempt doesn't count as a wrong password and brings no waiting penalty.
+• Sturdier against modified files: a tampered vault or backup file can no longer demand too much memory and force the app to close. Files imported from KeePass also have a 256 MiB memory limit.
 ```
 
 ## Copyright

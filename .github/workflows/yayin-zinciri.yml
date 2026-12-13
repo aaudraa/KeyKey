@@ -74,6 +74,25 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+      # Maven Central GitHub'ın makinelerine arada 429 veriyor; önbelleksiz
+      # derleme her bağımlılığı baştan indirdiği için üç koşu üst üste düştü.
+      # Önbellek yalnızca OKUNUR (actions/cache/restore, kayıt adımı yok):
+      # etiket ve PR koşuları, imzalı derlemenin girdisi olabilecek bir
+      # önbelleği değiştiremesin. Kaydı ci.yml'deki "Android derlemesi" işi
+      # yapar (setup-java'nın `cache: gradle` girdisi); anahtarlar onunkiyle
+      # aynı biçimde (setup-java v6.3.0 src/cache.ts) ve ön ekle de eşleşir.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.gradle/caches
+          key: setup-java-Linux-x64-gradle-${{ hashFiles('**/*.gradle*', '**/gradle.properties', '**/gradle-wrapper.properties', 'buildSrc/**/Versions.kt', 'buildSrc/**/Dependencies.kt', 'gradle/*.versions.toml', '**/versions.properties') }}
+          restore-keys: |
+            setup-java-Linux-x64-gradle-
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.gradle/wrapper
+          key: setup-java-Linux-x64-gradle-wrapper-${{ hashFiles('**/gradle-wrapper.properties') }}
+          restore-keys: |
+            setup-java-Linux-x64-gradle-wrapper-
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
@@ -107,7 +126,8 @@ jobs:
           KEYKEY_IMZASIZ: "1"
         run: |
           source resources/scripts/yeniden-dene.sh
-          yeniden_dene_429 3 60 flutter build appbundle --release
+          # 429'da 5 deneme, aralarında 120 sn (Maven'in sınırı dakikalar içinde açılıyor).
+          yeniden_dene_429 5 120 flutter build appbundle --release
           mkdir out
           cp build/app/outputs/bundle/release/app-release.aab out/imzasiz.aab
           cp build/app/outputs/mapping/release/mapping.txt out/mapping.txt
