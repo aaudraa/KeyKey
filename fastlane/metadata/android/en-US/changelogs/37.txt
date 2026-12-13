@@ -1,0 +1,3 @@
+• Safer autofill: KeyKey no longer fills without asking on a sibling subdomain of the entry's address; you pick from the list and see the entry's address. A password field on an http page is no longer filled together with an https login frame.
+• Warm light: the glow at the top of your screens now drifts and breathes slowly, gently on the eyes. It stops if you remove animations on your phone.
+• Less battery use: with 2FA codes or Home open, the screen no longer redraws constantly while idle.

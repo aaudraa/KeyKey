@@ -75,14 +75,11 @@ Password manager and 2FA with no account. Optional end-to-end encrypted sync wit
 
 ## What's new in this version (up to 1500 characters)
 
-Partner Center → Store listings → English → "What's new in this version". Updated with every submission; for 1.23.2 (last submitted to the Store: 1.22.0):
+Partner Center → Store listings → English → "What's new in this version". Updated with every submission; for 1.24.0 (last submitted to the Store: 1.23.2):
 
 ```text
-• Saving new passwords in Zen: when you sign in with a new password or change one in Zen, a small bar appears at the top right of the page; Save adds it to your vault in one click, and says Update if an entry with the same username exists. The password never shows in the bar. Turn it off in Settings → Autofill → "Offer to save new passwords", and edit the list under "Never ask on these sites".
-• Tidier Zen bar buttons: Save and Edit on top, Not now and Don't ask on this site below, in two rows of equal width.
-• The Zen extension updates itself: it now fetches new versions on its own. The old extension doesn't know this, so update it by hand once: Settings → Autofill, click the Zen extension row.
-• A clear warning when memory runs short: if your computer doesn't have enough memory to try your password, KeyKey says so plainly; that attempt doesn't count as a wrong password and brings no waiting penalty.
-• Sturdier against modified files: a tampered vault or backup file can no longer demand too much memory and force the app to close. Files imported from KeePass also have a 256 MiB memory limit.
+• Less CPU use: mouse movement no longer re-arms the auto-lock timer needlessly, so your computer works less.
+• Fewer redraws: with 2FA codes or Home open, the screen no longer redraws constantly while idle; codes refresh four times a second. Codes keep running when you switch to another window.
 ```
 
 ## Copyright
