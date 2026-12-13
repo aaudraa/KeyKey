@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -243,11 +244,23 @@ void main() {
     expect(settingsOf(container).offerSave, isFalse);
   });
 
-  /// Gerçek dosya okuması sahte saatte ilerlemez: çerçeveler arasında
-  /// gerçek zamanda beklenir.
-  Future<void> settleIo(WidgetTester tester) async {
-    for (var i = 0; i < 10; i++) {
+  /// Gerçek dosya G/Ç'si sahte saatte ilerlemez: [done] doğru olana dek
+  /// çerçeve çekilir ve gerçek zamanda kısa beklenir. Sabit bekleme yükte
+  /// yetmediği için koşul beklenir; süre aşılırsa test açık mesajla düşer.
+  Future<void> settleUntil(
+    WidgetTester tester,
+    FutureOr<bool> Function() done, {
+    String what = 'beklenen durum',
+    Duration timeout = const Duration(seconds: 10),
+  }) async {
+    final deadline = DateTime.now().add(timeout);
+    while (true) {
       await tester.pump(const Duration(milliseconds: 50));
+      final ok = await tester.runAsync(() async => await done());
+      if (ok ?? false) break;
+      if (DateTime.now().isAfter(deadline)) {
+        fail('$what ${timeout.inSeconds} sn içinde gerçekleşmedi');
+      }
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 20)),
       );
@@ -274,13 +287,26 @@ void main() {
     await open(tester, browser: link, neverFile: file);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Sorulmayacak siteler'));
-    await settleIo(tester);
+    await settleUntil(
+      tester,
+      () =>
+          find.text('github.com').evaluate().isNotEmpty &&
+          find.text('gitlab.com').evaluate().isNotEmpty,
+      what: 'iki sitenin listelenmesi',
+    );
     expect(find.text('github.com'), findsOneWidget);
     expect(find.text('gitlab.com'), findsOneWidget);
     await tester.tap(find.byTooltip('github.com sitesini listeden çıkar'));
-    await settleIo(tester);
+    await settleUntil(tester, () async {
+      final kalan = await sites.read();
+      return kalan.length == 1 && kalan.contains('gitlab.com');
+    }, what: 'silme yazımının diske inmesi');
     expect(await tester.runAsync(sites.read), {'gitlab.com'});
-    await settleIo(tester);
+    await settleUntil(
+      tester,
+      () => find.text('github.com').evaluate().isEmpty,
+      what: 'silinen sitenin listeden kalkması',
+    );
     expect(find.text('github.com'), findsNothing);
   });
 
