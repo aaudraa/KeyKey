@@ -75,14 +75,11 @@ Hesapsız parola yöneticisi ve 2FA. Telefonundaki KeyKey'le isteğe bağlı, u�
 
 ## Bu sürümdeki yenilikler (en çok 1500 karakter)
 
-Partner Center → Mağaza listelemeleri → Türkçe → "Bu sürümdeki yenilikler". Her gönderimde güncellenir; 1.23.2 için (Store'a son gönderilen 1.22.0):
+Partner Center → Mağaza listelemeleri → Türkçe → "Bu sürümdeki yenilikler". Her gönderimde güncellenir; 1.24.0 için (Store'a son gönderilen 1.23.2):
 
 ```text
-• Zen'de yeni şifreyi kaydetme: Zen'de yeni bir şifreyle giriş yapınca ya da şifreni değiştirince sayfanın sağ üstünde küçük bir şerit çıkar; Kaydet tek tıkla kasaya ekler, aynı kullanıcı adıyla kayıt varsa Güncelle der. Şifre şeritte görünmez. Ayarlar → Otomatik doldurma → "Yeni şifreleri kaydetmeyi öner" ile kapatır, "Sorulmayacak siteler"den listeyi düzenlersin.
-• Zen şeridinin düğmeleri düzenli: Kaydet ve Düzenle üstte, Şimdi değil ve Bu sitede sorma altta, iki satırda eşit genişlikte.
-• Zen eklentisi kendini güncelliyor: Yeni sürümleri artık kendisi alır. Eski eklenti bunu bilmediği için bir kez elle güncellemen gerekir: Ayarlar → Otomatik doldurma'daki Zen eklentisi satırına tıkla.
-• Bellek yetmezse açık uyarı: Bilgisayarın belleği parolanı denemeye yetmezse KeyKey bunu açıkça söyler; bu deneme yanlış parola sayılmaz, bekleme cezası da çıkmaz.
-• Değiştirilmiş dosyalara karşı daha sağlam: Kurcalanmış bir kasa ya da yedek dosyası artık fazla bellek isteyip uygulamayı kapattıramaz. KeePass'ten içe aktarılan dosyalarda da bellek sınırı 256 MiB.
+• Daha az işlemci: Fare hareketi artık otomatik kilit sayacını gereksiz yere sürekli kurmuyor; bilgisayarın daha az çalışıyor.
+• Daha az yenileme: 2FA kodları ve Ana sayfa açıkken ekran boşta sürekli yeniden çizilmiyor; kodlar saniyede dört kez yenileniyor. Başka pencereye geçince kod akmaya devam ediyor.
 ```
 
 ## Telif hakkı

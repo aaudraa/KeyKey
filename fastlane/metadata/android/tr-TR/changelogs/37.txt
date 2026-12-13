@@ -1,0 +1,3 @@
+• Daha güvenli doldurma: Kaydın adresinin kardeşi olan bir alt alan adında KeyKey artık sormadan doldurmuyor; listeden kaydın adresini görüp seçiyorsun. http sayfasındaki parola kutusu da https giriş çerçevesiyle birlikte doldurulmuyor.
+• Sıcak ışık: Ekranların tepesindeki ışık yavaşça kayıp soluyor; göz yormuyor. Telefonda animasyonları kaldırınca duruyor.
+• Daha az pil: 2FA kodları ve Ana sayfa açıkken ekran boşta sürekli yeniden çizilmiyor.

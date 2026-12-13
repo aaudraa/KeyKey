@@ -113,9 +113,60 @@ void main() {
         'doğrudan dolar', () {
       final result = directFillCandidate(
         target: browser,
-        matches: only(matched, LoginMatchKind.sameSite),
+        matches: only(matched, LoginMatchKind.exactHost),
       );
       expect(result, same(matched));
+    });
+
+    // Denetim (2026-12-13): kardeş alt alan adı başka birinin sitesi
+    // olabilir; kullanıcı kaydı listede görüp seçer.
+    LoginItem at(String url) => LoginItem(
+      id: Uint8List.fromList([9]),
+      content: LoginContent(name: 'Site', urls: [url]),
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+    );
+    AutofillTarget page(String host) => AutofillTarget(
+      packageName: 'com.android.chrome',
+      certsSha256: const [cert],
+      webDomain: host,
+      webScheme: 'https',
+    );
+
+    test('kardeş alt alan adındaki tek kayıtta liste açılır', () {
+      final portal = at('https://portal.uni.edu');
+      final result = directFillCandidate(
+        target: page('saldirgan.uni.edu'),
+        matches: only(portal, LoginMatchKind.sameSite),
+      );
+      expect(result, isNull);
+    });
+
+    test('kaydın alt alan adındaki tek kayıt sorulmadan dolar', () {
+      final bank = at('https://banka.com');
+      final result = directFillCandidate(
+        target: page('giris.banka.com'),
+        matches: only(bank, LoginMatchKind.sameSite),
+      );
+      expect(result, same(bank));
+    });
+
+    test('hedefin sondaki noktası yok sayılır, kayıt sorulmadan dolar', () {
+      final bank = at('https://banka.com');
+      final result = directFillCandidate(
+        target: page('giris.banka.com.'),
+        matches: only(bank, LoginMatchKind.sameSite),
+      );
+      expect(result, same(bank));
+    });
+
+    test('kaydın üst alan adındaki tek kayıtta liste açılır', () {
+      final login = at('https://giris.banka.com');
+      final result = directFillCandidate(
+        target: page('banka.com'),
+        matches: only(login, LoginMatchKind.sameSite),
+      );
+      expect(result, isNull);
     });
 
     test('iki eşleşmede liste açılır', () {

@@ -87,6 +87,7 @@ class _AutoLockScopeState extends ConsumerState<AutoLockScope>
 
   @override
   void dispose() {
+    _pointerCooldown?.cancel();
     _idleTimer?.cancel();
     _backgroundTimer?.cancel();
     unawaited(_windowEvents?.cancel());
@@ -211,6 +212,28 @@ class _AutoLockScopeState extends ConsumerState<AutoLockScope>
 
   void _restart() => _syncTimer(ref.read(vaultControllerProvider));
 
+  /// Sürekli gelen fare olayları için: zamanlayıcıyı hemen kurar, sonraki
+  /// bir saniyedeki olayları biriktirip süre bitince bir kez daha kurar.
+  /// Son hareket kaybolmaz; kilit hiçbir zaman erken gelmez.
+  void _restartThrottled() {
+    if (_pointerCooldown != null) {
+      _pointerPending = true;
+      return;
+    }
+    _restart();
+    _pointerCooldown = Timer(_pointerThrottle, () {
+      _pointerCooldown = null;
+      if (_pointerPending && mounted) {
+        _pointerPending = false;
+        _restartThrottled();
+      }
+    });
+  }
+
+  Timer? _pointerCooldown;
+  bool _pointerPending = false;
+  static const _pointerThrottle = Duration(seconds: 1);
+
   /// Bilgisayarda donanım klavyesinden her tuş kullanım sayılır; tuş
   /// başkasına da gider. Android'de yalnızca dokunma ve yazma sayılır.
   bool _onKey(KeyEvent event) {
@@ -290,12 +313,14 @@ class _AutoLockScopeState extends ConsumerState<AutoLockScope>
     return Listener(
       behavior: HitTestBehavior.translucent,
       onPointerDown: (_) => _restart(),
-      // Bilgisayarda fare hareketi ve tekerlek de kullanımdır.
+      // Bilgisayarda fare hareketi ve tekerlek de kullanımdır. Fare saniyede
+      // yüzlerce olay gönderir; zamanlayıcı en çok saniyede bir yeniden
+      // kurulur (denetim, 2026-12-13). Kilit en çok bir saniye geç kalır.
       onPointerHover: (_) {
-        if (_desktop) _restart();
+        if (_desktop) _restartThrottled();
       },
       onPointerSignal: (_) {
-        if (_desktop) _restart();
+        if (_desktop) _restartThrottled();
       },
       child: widget.child,
     );

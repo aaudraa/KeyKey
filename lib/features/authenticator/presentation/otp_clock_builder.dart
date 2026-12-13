@@ -1,14 +1,22 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:keykey/features/authenticator/application/otp_clock.dart';
 
-/// [builder]'ı o anki saatle çizer ve [active] iken saniyede birkaç kez
+/// [builder]'ı o anki saatle çizer ve [active] iken saniyede dört kez
 /// yeniler. Geri sayım ve TOTP kodları bununla güncel kalır.
 ///
-/// Her karede saate bakan bir `Ticker` kullanır. Ekran görünmezken, örneğin
-/// sekme arka plandayken, `TickerMode` onu durdurur. [active] `false` ise
-/// hiç çalışmaz; HOTP gibi zamana bağlı olmayan kodlar için pil harcanmaz.
+/// Saat bir sonraki çeyrek saniyede uyanan bir `Timer`dır, kare döngüsü
+/// değil: `Ticker` her ekran tazelemesinde (60-120 Hz) kare istiyordu ve
+/// 2FA ya da Ana sayfa açıkken telefon boşta bile cam bulanıklığıyla
+/// birlikte bütün ekranı sürekli yeniden çiziyordu (denetim, 2026-12-13).
+/// Ekran arkadayken (`TickerMode`) ve uygulama arka plandayken (`hidden`,
+/// `paused`, `detached`) durur; öne dönünce hemen yenilenir. Uygulama
+/// görünür ama odaksızken (`inactive`: başka pencereye tıklamak, bölünmüş
+/// ekran, bildirim perdesi) çalışmaya devam eder, kod eskimez.
+/// [active] `false` ise hiç çalışmaz; HOTP gibi zamana bağlı olmayan
+/// kodlar için pil harcanmaz.
 class OtpClockBuilder extends ConsumerStatefulWidget {
   const new({required this.active, required this.builder, super.key});
 
@@ -19,17 +27,24 @@ class OtpClockBuilder extends ConsumerStatefulWidget {
   ConsumerState<OtpClockBuilder> createState() => _OtpClockBuilderState();
 }
 
-class _OtpClockBuilderState extends ConsumerState<OtpClockBuilder>
-    with SingleTickerProviderStateMixin {
+class _OtpClockBuilderState extends ConsumerState<OtpClockBuilder> {
   /// Ekranın yenilendiği aralık. Geri sayım halkası bu adımla ilerler.
   static const _refreshStep = 250;
 
-  late final Ticker _ticker = createTicker(_onTick);
-  int _step = 0;
+  Timer? _timer;
+  late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
+    _lifecycle = AppLifecycleListener(
+      onStateChange: (_) => _sync(fromLifecycle: true),
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
     _sync();
   }
 
@@ -41,23 +56,41 @@ class _OtpClockBuilderState extends ConsumerState<OtpClockBuilder>
 
   @override
   void dispose() {
-    _ticker.dispose();
+    _timer?.cancel();
+    _lifecycle.dispose();
     super.dispose();
   }
 
   DateTime _now() => ref.read(otpClockProvider)();
 
-  void _sync() {
-    if (widget.active && !_ticker.isActive) {
-      _ticker.start();
-    } else if (!widget.active && _ticker.isActive) {
-      _ticker.stop();
+  void _sync({bool fromLifecycle = false}) {
+    if (!mounted) return;
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    final running =
+        widget.active &&
+        TickerMode.valuesOf(context).enabled &&
+        lifecycle != AppLifecycleState.hidden &&
+        lifecycle != AppLifecycleState.paused &&
+        lifecycle != AppLifecycleState.detached;
+    if (running && _timer == null) {
+      // Uygulama öne döndü: kodlar eskimiş olabilir, hemen yeniden çiz.
+      // Sekme öne gelince (`didChangeDependencies`) zaten yeniden çizilir.
+      if (fromLifecycle) setState(() {});
+      _schedule();
+    } else if (!running && _timer != null) {
+      _timer!.cancel();
+      _timer = null;
     }
   }
 
-  void _onTick(Duration _) {
-    final step = _now().millisecondsSinceEpoch ~/ _refreshStep;
-    if (step != _step) setState(() => _step = step);
+  /// Bir sonraki çeyrek saniye sınırında uyanır.
+  void _schedule() {
+    final ms = _now().millisecondsSinceEpoch % _refreshStep;
+    _timer = Timer(Duration(milliseconds: _refreshStep - ms), () {
+      if (!mounted) return;
+      setState(() {});
+      _schedule();
+    });
   }
 
   @override

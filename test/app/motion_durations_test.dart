@@ -12,7 +12,14 @@ const _allowed = {
   // Kameranın iki okuma arasındaki bekleme süresi.
   'qr_scan_screen.dart': ['scanDelay'],
   // Bilgisayarda kilit: sistemin boşta kalma süresinin yoklaması.
-  'auto_lock_scope.dart': ['_idlePoll', 'idleMilliseconds()'],
+  // Fare olaylarında zamanlayıcının en çok saniyede bir kurulması.
+  'auto_lock_scope.dart': [
+    '_idlePoll',
+    'idleMilliseconds()',
+    '_pointerThrottle',
+  ],
+  // 2FA: kodların çeyrek saniye sınırında yenilenmesi.
+  'otp_clock_builder.dart': ['_refreshStep'],
   // Yanlış parola beklemesinin saniyelik sayacı.
   'wait_countdown.dart': ['Timer.periodic', '_left - const Duration'],
 };

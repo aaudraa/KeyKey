@@ -2,6 +2,22 @@
 
 KeyKey'deki kullanıcıya görünen değişiklikler. Sürüm numaraları [anlamsal sürümlemeye](https://semver.org/lang/tr/) uyar. Yayımlanmamış değişiklikler "Yayımlanmamış" başlığı altında birikir; yayında başlık sürümün adını alır ([yayın](docs/yayin.md)).
 
+## 1.24.0
+
+### Yeni
+
+- **Tepedeki sıcak ışık yavaşça salınıyor:** Kök ekranların tepesindeki ışık artık 14 saniyede bir tur yana kayıyor, hafifçe genişleyip soluyor. Göz yormuyor, pil için saniyede 20 kare çiziliyor. Animasyonları kapatınca duruyor. Yalnızca Android'de; Windows'ta ışık yok.
+
+### Değişenler
+
+- **Parmak iziyle açılışta kadran da dönüyor:** Kasa kadranı artık parmak iziyle açarken de parolayla açılıştaki gibi bir tur dönüyor.
+- **Daha az pil, daha az işlemci:** 2FA kodları ve Ana sayfa açıkken ekran boşta sürekli yeniden çizilmiyor; kodlar saniyede dört kez yenileniyor. Bölünmüş ekranda ya da başka pencereye geçince kod akmaya devam ediyor. Windows'ta fare hareketi otomatik kilit sayacını gereksiz yere sürekli kurmuyor.
+
+### Güvenlik
+
+- **Kardeş alt alan adında sormadan doldurma yok (Android):** Kaydın adresinin kardeşi olan bir alt alan adında (`portal.uni.edu` kaydı, `baska.uni.edu` sayfası) KeyKey artık sormadan doldurmuyor; liste açılıyor, kaydın adresini görüp seçiyorsun. Kaydın kendi alt alan adında (`banka.com` kaydı, `giris.banka.com`) eskisi gibi doğrudan doluyor.
+- **http sayfasındaki parola kutusu doldurulmuyor (Android):** Aynı alan adının http sayfasına konmuş parola kutusu, https giriş çerçevesiyle birlikte doldurulmuyor.
+
 ## 1.23.2
 
 ### Düzeltilenler

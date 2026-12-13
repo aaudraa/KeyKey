@@ -372,6 +372,17 @@ Proje sahibi (2026-12-11): "tarayıcıdan bir şifre giriyorsam kaydetmiyor, sad
 
 **Bitti sayılması için:** Zen'de yeni bir şifreyle giriş ya da kayıt sonrası şerit çıkıyor ve Kaydet kaydı ekliyor; aynı şifrede çıkmıyor; Güncelle yalnızca o sitenin aynı kullanıcı adlı kaydını değiştiriyor; "Bu sitede sorma" sonrası çıkmıyor; eklenti bir sonraki sürüme kendiliğinden geçiyor; kontroller ve CI yeşil.
 
+### Bakım — Hareket, kilit ve denetim (2026-12-13)
+
+- [x] Tepedeki sıcak ışık yavaşça salınır (14 sn'de bir tur, saniyede 20 kare; animasyon kapalı, ekran arkada, uygulama arka planda ya da ışık ekrandan çıkınca durur). Parmak iziyle açılışta kadran parolayla açılıştaki gibi döner. PR #57, birleşti.
+- [x] Güvenlik ve başarım denetimi (Gemini taraması, iddialar kodda doğrulandı). Öncelikli düzeltmeler PR #58: kardeş alt alan adında sormadan doldurma kapandı (kaydın alt alan adında açık); Android'de çerçeve alan adı ve şemayla tanınır; 2FA saati ekran tazelemesine bağlı değil, çeyrek saniyede bir yenilenir (odak kaybında çalışır, arka planda durur); Windows'ta fare hareketi kilit zamanlayıcısını en çok saniyede bir kurar.
+- [ ] Başarım: büyük kasada listeler tembel kurulsun (arama sonuçları, klasör, favoriler, parola raporu, doldurma seçicisi; `SliverList.builder`).
+- [ ] Başarım: kilit açılışında kayıtların toplu şifre çözümü, JSON ve yedek kodlaması ana izolattan çıksın.
+- [ ] Başarım: tek kayıt değişince bütün kasanın yeniden indekslenmesi ve parola raporunun baştan hesaplanması azaltılsın; `AppShell`/`KasaScreen`/`VaultScreen` sağlayıcıları `select` ile izlesin.
+- [ ] Başarım: içe aktarmada kayıtlar tek işlemde yazılsın; `Records(type)` indeksi (şema göçü, K1).
+- [ ] Güvenlik (düşük): parmak izini açarken kilitlenirse yuva yazılmasın; kurulum iptalinde bekleyen anahtar silinsin; `_sessionFromRawKey` ve KeePass `_decryptProtected` hata yolunda bellek temizliği; Android 11'de kısmi bindirme bayrağı; Windows'ta pano temizliğinin yeniden denenmesi; senkron istemcilerinde sıkıştırma bombası sınırı.
+- Bilerek kabul edilen: Windows boru köprüsü tarayıcıyı dosya adıyla tanır; aynı kullanıcının zararlı yazılımı tehdit modelinin dışında (güvenlik tasarımı, bilinen sınır 16).
+
 ## Riskler
 
 | Risk | Etki | Önlem |
