@@ -81,15 +81,17 @@ jobs:
       # önbelleği değiştiremesin. Kaydı ci.yml'deki "Android derlemesi" işi
       # yapar (setup-java'nın `cache: gradle` girdisi); anahtarlar onunkiyle
       # aynı biçimde (setup-java v6.3.0 src/cache.ts) ve ön ekle de eşleşir.
+      # Yol, setup-java gibi tam yazılır (os.homedir()): önbelleğin sürüm
+      # parmak izi yolun yazılışından hesaplanır, "~/" yazılırsa eşleşmez.
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ~/.gradle/caches
+          path: /home/runner/.gradle/caches
           key: setup-java-Linux-x64-gradle-${{ hashFiles('**/*.gradle*', '**/gradle.properties', '**/gradle-wrapper.properties', 'buildSrc/**/Versions.kt', 'buildSrc/**/Dependencies.kt', 'gradle/*.versions.toml', '**/versions.properties') }}
           restore-keys: |
             setup-java-Linux-x64-gradle-
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ~/.gradle/wrapper
+          path: /home/runner/.gradle/wrapper
           key: setup-java-Linux-x64-gradle-wrapper-${{ hashFiles('**/gradle-wrapper.properties') }}
           restore-keys: |
             setup-java-Linux-x64-gradle-wrapper-
