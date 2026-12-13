@@ -291,9 +291,13 @@ class VaultController extends Notifier<VaultStatus> {
     return _service.enableBiometric(status.session, texts);
   }
 
+  /// [onVerified], parmak izi kabul edilip kasa anahtarı çözüldükten sonra,
+  /// kasa açılmadan önce beklenir: kilit ekranı kadranı bu arada döndürür.
+  /// Beklerken kasa başka yoldan açılır ya da kilitlenirse oturum silinir.
   Future<BiometricOutcome<void>> unlockWithBiometric(
-    BiometricTexts texts,
-  ) async {
+    BiometricTexts texts, {
+    Future<void> Function()? onVerified,
+  }) async {
     final status = state;
     if (status is! VaultLocked) throw StateError('Kasa kilitli değil.');
 
@@ -301,6 +305,13 @@ class VaultController extends Notifier<VaultStatus> {
     final outcome = await _service.unlockWithBiometric(status.header, texts);
     switch (outcome) {
       case BiometricSuccess(value: final session):
+        if (onVerified != null) {
+          try {
+            await onVerified();
+          } on Object {
+            // Süs; hatası kasanın açılmasını engellemez.
+          }
+        }
         _adopt(session, generation);
         return const BiometricSuccess(null);
       case BiometricCancelled():

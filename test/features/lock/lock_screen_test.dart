@@ -96,6 +96,39 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  // Proje sahibi (2026-12-13): parmak iziyle açılınca kadran dönmüyordu;
+  // kasa kadran turunu bitirmeden açılıyordu.
+  testWidgets('parmak iziyle açılınca kadran döner, kasa tur bitince açılır', (
+    tester,
+  ) async {
+    service
+      ..biometricSupportValue = BiometricSupport.available
+      ..biometricEnabled = true
+      ..nextBiometric = const BiometricSuccess(null)
+      ..biometricGate = Completer<void>();
+    await pumpKeyKey(
+      tester,
+      status: VaultLocked(service.header),
+      service: service,
+      settle: false,
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(service.biometricPrompts, 1);
+    expect(dial(tester).state, LockDialState.idle);
+
+    service.biometricGate!.complete();
+    await tester.pump();
+    await tester.pump();
+    expect(dial(tester).state, LockDialState.opening);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(LockDial)),
+    );
+    expect(container.read(vaultControllerProvider), isA<VaultLocked>());
+
+    await tester.pumpAndSettle();
+    expect(container.read(vaultControllerProvider), isA<VaultOpen>());
+  });
+
   testWidgets('parmak izi kapalıyken daire yok', (tester) async {
     await pumpLocked(tester);
     expect(find.byTooltip('Parmak izi kullan'), findsNothing);

@@ -73,6 +73,9 @@ class _LockScreenState extends ConsumerState<LockScreen> {
   bool _biometricPending = false;
   bool _biometricReady = false;
 
+  /// Parmak izi kabul edildi; kasa açılmadan önce kadran bir tur döner.
+  bool _biometricOpening = false;
+
   /// Windows: pencere açılınca ya da kısayolla doldurma başlayınca Hello
   /// istenir; isteğin pencere öne geldikten sonra açılması için kısa bekleme.
   Timer? _arrivalPrompt;
@@ -150,7 +153,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
     });
   }
 
-  LockDialState get _dialState => _busy
+  LockDialState get _dialState => _busy || _biometricOpening
       ? LockDialState.opening
       : _rejected
       ? LockDialState.rejected
@@ -211,11 +214,13 @@ class _LockScreenState extends ConsumerState<LockScreen> {
               title: l10n.biometricUnlockTitle,
               negativeButton: l10n.biometricUseMasterPassword,
             ),
+            onVerified: _spinOpen,
           );
     } on Exception {
       if (mounted) {
         setState(() {
           _biometricPending = false;
+          _biometricOpening = false;
           _error = _words(l10n).failed;
         });
         _showKeyboard();
@@ -223,7 +228,10 @@ class _LockScreenState extends ConsumerState<LockScreen> {
       return;
     }
     if (!mounted) return;
-    setState(() => _biometricPending = false);
+    setState(() {
+      _biometricPending = false;
+      _biometricOpening = false;
+    });
     if (outcome is! BiometricSuccess) _showKeyboard();
     switch (outcome) {
       case BiometricSuccess() || BiometricCancelled():
@@ -238,6 +246,15 @@ class _LockScreenState extends ConsumerState<LockScreen> {
       case BiometricFailed():
         setState(() => _error = _words(l10n).failed);
     }
+  }
+
+  /// Parmak izi kabul edildi: kadran parolayla açılıştaki gibi bir tur atar,
+  /// kasa tur bitince açılır. Doldurma penceresinde kadran yok, beklenmez.
+  Future<void> _spinOpen() async {
+    if (!mounted || widget.compact) return;
+    final spin = KkMotion.of(context, KkMotion.dialSpin);
+    setState(() => _biometricOpening = true);
+    if (spin > Duration.zero) await Future<void>.delayed(spin);
   }
 
   @override

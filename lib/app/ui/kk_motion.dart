@@ -50,6 +50,13 @@ abstract final class KkMotion {
   static const drift = Duration(seconds: 24);
   static const calmDrift = Duration(seconds: 36);
 
+  /// Tepedeki ışığın bir salınımı: yana kayıp geri gelir, hafifçe solup
+  /// parlar. Gözü yormayacak kadar yavaş, fark edilecek kadar hızlı.
+  static const glowSway = Duration(seconds: 14);
+
+  /// Işığın bir adımı: saniyede 20 kare, pil ve cam bulanıklığı için.
+  static const glowFrame = Duration(milliseconds: 50);
+
   /// Kilit ekranında parmak izi simgesinin bir nefesi (madde 4.2).
   static const breath = Duration(milliseconds: 2400);
 
