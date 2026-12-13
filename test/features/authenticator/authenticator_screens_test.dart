@@ -20,6 +20,7 @@ import 'package:keykey/features/authenticator/presentation/authenticator_screen.
 import 'package:keykey/features/authenticator/presentation/otp_display.dart';
 import 'package:keykey/features/authenticator/presentation/otp_ring.dart';
 import 'package:keykey/features/lock/application/vault_controller.dart';
+import 'package:keykey/features/settings/data/app_settings.dart';
 import 'package:keykey/features/vault/data/login_content.dart';
 import 'package:sodium/sodium_sumo.dart';
 
@@ -95,11 +96,13 @@ void main() {
   Future<void> openAuthenticator(
     WidgetTester tester, {
     Locale locale = const Locale('tr'),
+    FakeSettingsRepository? settings,
   }) async {
     await pumpKeyKey(
       tester,
       status: VaultOpen(service.newSession()),
       service: service,
+      settings: settings,
       otps: otps,
       clock: () => now,
       clipboard: clipboard,
@@ -315,6 +318,43 @@ void main() {
 
       now = DateTime.fromMillisecondsSinceEpoch(60000, isUtc: true);
       await settle(tester);
+      expect(find.text('359 152'), findsOneWidget);
+    });
+
+    testWidgets('odak kaybında (inactive) saat akar, arka planda durur', (
+      tester,
+    ) async {
+      addTearDown(
+        () => tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        ),
+      );
+      // Varsayılan ayarda arka plana geçince kasa hemen kilitlenir; kod
+      // ekranı görünür kalsın diye bir dakikalık bekleme seçilir.
+      await openAuthenticator(
+        tester,
+        settings: FakeSettingsRepository(
+          AppSettings.defaults.copyWith(backgroundLock: BackgroundLock.minute1),
+        ),
+      );
+      expect(find.text('30'), findsWidgets);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      now = DateTime.fromMillisecondsSinceEpoch(45500, isUtc: true);
+      await settle(tester);
+      expect(find.text('15'), findsWidgets);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      now = DateTime.fromMillisecondsSinceEpoch(60000, isUtc: true);
+      await settle(tester);
+      expect(find.text('359 152'), findsNothing);
+      expect(find.text('15'), findsWidgets);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
       expect(find.text('359 152'), findsOneWidget);
     });
 
