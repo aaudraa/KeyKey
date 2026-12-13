@@ -75,14 +75,14 @@ Hesapsız parola yöneticisi ve 2FA. Telefonundaki KeyKey'le isteğe bağlı, u�
 
 ## Bu sürümdeki yenilikler (en çok 1500 karakter)
 
-Partner Center → Mağaza listelemeleri → Türkçe → "Bu sürümdeki yenilikler". Her gönderimde güncellenir; 1.22.0 için (Store'a son gönderilen 1.21.1):
+Partner Center → Mağaza listelemeleri → Türkçe → "Bu sürümdeki yenilikler". Her gönderimde güncellenir; 1.23.2 için (Store'a son gönderilen 1.22.0):
 
 ```text
-• Her programda doldurma: giriş kutusuna tıkla, Ctrl+Shift+L'ye bas. KeyKey o site ya da program için kayıtlarını önerir; Enter kullanıcı adını ve parolayı, Alt+K 2FA kodunu yazar.
-• Bildirim alanı: pencereyi kapatınca KeyKey saatin yanındaki simgelere iner, kısayol çalışmaya devam eder.
-• Yeni kilit seçeneği "Bilgisayar kilitlenince": Windows oturumun açıkken kasa da açık kalır, kısayol hiç sormadan doldurur. Win+L, ekranın kapanması ve uyku kilitler.
-• Windows Hello artık KeyKey'in küçük penceresinin arkasında kalmıyor, her zaman en önde çıkıyor.
-• Otomatik kilit: KeyKey gizlenince ya da seçtiğin süre sonra sessizce kilitlenir; Windows Hello yalnızca KeyKey'i kullanmak istediğinde sorulur. Ayarlar → Kilit'teki (i) seçenekleri anlatır.
+• Zen'de yeni şifreyi kaydetme: Zen'de yeni bir şifreyle giriş yapınca ya da şifreni değiştirince sayfanın sağ üstünde küçük bir şerit çıkar; Kaydet tek tıkla kasaya ekler, aynı kullanıcı adıyla kayıt varsa Güncelle der. Şifre şeritte görünmez. Ayarlar → Otomatik doldurma → "Yeni şifreleri kaydetmeyi öner" ile kapatır, "Sorulmayacak siteler"den listeyi düzenlersin.
+• Zen şeridinin düğmeleri düzenli: Kaydet ve Düzenle üstte, Şimdi değil ve Bu sitede sorma altta, iki satırda eşit genişlikte.
+• Zen eklentisi kendini güncelliyor: Yeni sürümleri artık kendisi alır. Eski eklenti bunu bilmediği için bir kez elle güncellemen gerekir: Ayarlar → Otomatik doldurma'daki Zen eklentisi satırına tıkla.
+• Bellek yetmezse açık uyarı: Bilgisayarın belleği parolanı denemeye yetmezse KeyKey bunu açıkça söyler; bu deneme yanlış parola sayılmaz, bekleme cezası da çıkmaz.
+• Değiştirilmiş dosyalara karşı daha sağlam: Kurcalanmış bir kasa ya da yedek dosyası artık fazla bellek isteyip uygulamayı kapattıramaz. KeePass'ten içe aktarılan dosyalarda da bellek sınırı 256 MiB.
 ```
 
 ## Telif hakkı
