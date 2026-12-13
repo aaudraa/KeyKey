@@ -116,7 +116,7 @@ Dosya güvenilmeyen veridir; kötü niyetli bir dosya cihazı dakikalarca meşgu
 |---|---|---|
 | `.kdbx` dosyası | 32 MiB | Eki çok olan kasalar 10 MiB'ı aşabiliyor. CSV/JSON'un 10 MiB sınırı değişmez. Gözden geçirmede 64 MiB'tan indirildi: dosya Kotlin'den Pigeon'la geçerken Java yığınında birkaç kopya olur (yığın sınırı 192 MB olan telefonlar). |
 | Açılmış XML | 64 MiB | gzip bombası. |
-| Argon2 belleği | 1 GiB | KeePassXC'in arayüzündeki en büyük değer 4 GiB ama telefonlar bunu ayıramaz; 1 GiB'ı aşan dosya "telefon için fazla bellek istiyor" mesajıyla açılmaz. |
+| Argon2 belleği | 256 MiB (1.23.1'e kadar 1 GiB) | KeePassXC'in arayüzündeki en büyük değer 4 GiB, varsayılanı 64 MiB. Android büyük ayırmayı reddetmez, sayfalar dolarken uygulamayı yakalanamaz biçimde öldürür; 1 GiB düşük RAM'li telefonda bunu yapabiliyordu. 256 MiB'ı aşan dosya "telefon için fazla ağır" mesajıyla, bellek ayrılmadan reddedilir. |
 | Argon2 geçiş sayısı | 1–1000 | |
 | Argon2 paralellik | 1–64 | |
 | AES-KDF turu | 1–1.000.000.000 | Telefonda yaklaşık on dakika. KeePass'ın "1 saniye" ayarı bugünkü bilgisayarlarda on milyonlarca tur verir. |

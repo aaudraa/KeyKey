@@ -115,6 +115,19 @@ void main() {
     expect(find.text('287 082'), findsOneWidget);
   });
 
+  testWidgets('anahtar türetme bellek yüzünden başarısızsa bellek mesajı '
+      'gösteriliyor', (tester) async {
+    await openAuthenticator(tester);
+    await tester.tap(find.text('Kodları göster'));
+    await settle(tester);
+    service.kdfFails = true;
+
+    await enterPassword(tester, FakeVaultService.correctPassword);
+
+    expect(find.textContaining('belleği yetmediği için'), findsOneWidget);
+    expect(find.text('287 082'), findsNothing);
+  });
+
   testWidgets('vazgeçilince kodlar gizli kalıyor', (tester) async {
     await openAuthenticator(tester);
 

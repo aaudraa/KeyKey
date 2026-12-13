@@ -191,6 +191,16 @@ void main() {
     });
   });
 
+  testWidgets('anahtar türetme bellek yüzünden başarısızsa bellek mesajı '
+      'gösteriliyor', (tester) async {
+    service.kdfFails = true;
+    await openChangePassword(tester);
+    await submitChange(tester, current: FakeVaultService.correctPassword);
+
+    expect(find.textContaining('belleği yetmediği için'), findsOneWidget);
+    expect(service.changedPassword, isNull);
+  });
+
   group('düzen', () {
     // Telefon denemesi 5: başlık üst çubukta sabit, kaydırınca değişmez.
     testWidgets('başlık çubukta sabit durur', (tester) async {

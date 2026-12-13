@@ -174,9 +174,13 @@ void main() {
   });
 
   group('ağır anahtar türetme', () {
-    test('1 GiB üstü bellek', () {
+    test('256 MiB üstü bellek', () {
       expect(
-        () => KdbxHeader.parse(_v4(kdf: _argon(memory: 2 << 30))),
+        () => KdbxHeader.parse(_v4(kdf: _argon(memory: (256 << 20) + 1024))),
+        throwsA(isA<KdbxTooHeavy>()),
+      );
+      expect(
+        () => KdbxHeader.parse(_v4(kdf: _argon(memory: 1 << 30))),
         throwsA(isA<KdbxTooHeavy>()),
       );
     });
@@ -195,9 +199,9 @@ void main() {
       );
     });
 
-    test('1 GiB tam sınırda kabul edilir', () {
+    test('256 MiB tam sınırda kabul edilir', () {
       expect(
-        KdbxHeader.parse(_v4(kdf: _argon(memory: 1 << 30))).kdf,
+        KdbxHeader.parse(_v4(kdf: _argon(memory: 256 << 20))).kdf,
         isA<Argon2Params>(),
       );
     });

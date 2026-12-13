@@ -99,7 +99,7 @@ class ImportCrypto : ImportCryptoApi {
         // Sınırlar Dart'ta da denetleniyor (KdbxHeader); burada da Int'e
         // sığmayan değer geçmesin.
         if ((type != 0L && type != 2L) || iterations !in 1..1000 ||
-            memoryKiB !in 8..1_048_576 || parallelism !in 1..64
+            memoryKiB !in 8..262_144 || parallelism !in 1..64
         ) {
             throw FlutterError("failed", "Geçersiz Argon2 parametresi.")
         }

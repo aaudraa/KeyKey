@@ -1,0 +1,2 @@
+• Sturdier unlocking: if your phone runs out of memory while checking your password, KeyKey now tells you so; the attempt doesn't count as a wrong password and starts no waiting time.
+• Safer backups: a tampered backup or KeePass file can no longer demand more memory than your phone can give.

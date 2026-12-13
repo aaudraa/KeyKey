@@ -188,6 +188,7 @@ class FakeVaultService implements VaultService {
     required String newPassword,
   }) async {
     if (currentWait > Duration.zero) return PasswordMustWait(currentWait);
+    if (kdfFails) throw const KeyDerivationFailedException();
     if (currentPassword != correctPassword) {
       return PasswordRejected(waitAfterReject);
     }
@@ -216,6 +217,7 @@ class FakeVaultService implements VaultService {
     if (currentWait > Duration.zero) {
       return (PasswordMustWait(currentWait), null);
     }
+    if (kdfFails) throw const KeyDerivationFailedException();
     if (currentPassword != correctPassword) {
       return (PasswordRejected(waitAfterReject), null);
     }

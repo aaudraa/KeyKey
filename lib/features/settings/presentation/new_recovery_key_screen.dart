@@ -120,6 +120,9 @@ class _NewRecoveryKeyScreenState extends ConsumerState<NewRecoveryKeyScreen> {
         case PasswordMustWait(:final wait):
           _countdown.start(wait);
       }
+    } on KeyDerivationFailedException {
+      // Parola denenmedi ve sayılmadı; kutu temizlenmez.
+      if (mounted) setState(() => _error = l10n.keyDerivationFailed);
     } on Exception {
       if (mounted) setState(() => _error = l10n.setupFailed);
     } finally {

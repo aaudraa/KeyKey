@@ -156,7 +156,10 @@ final class KdbxHeader {
 
   /// Başlık alanı ve sözlük değeri için üst sınır.
   static const int maxFieldBytes = 1024 * 1024;
-  static const int maxArgon2MemoryKiB = 1024 * 1024;
+
+  /// 256 MiB: KeePassXC'in varsayılanının (64 MiB) dört katı. 1 GiB
+  /// Android'de ayrılmaz, sayfalar dolarken sistem süreci öldürür.
+  static const int maxArgon2MemoryKiB = 256 * 1024;
   static const maxArgon2Iterations = 1000;
   static const maxArgon2Parallelism = 64;
   static const maxAesKdfRounds = 1000000000;

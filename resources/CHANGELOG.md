@@ -2,6 +2,13 @@
 
 KeyKey'deki kullanıcıya görünen değişiklikler. Sürüm numaraları [anlamsal sürümlemeye](https://semver.org/lang/tr/) uyar. Yayımlanmamış değişiklikler "Yayımlanmamış" başlığı altında birikir; yayında başlık sürümün adını alır ([yayın](docs/yayin.md)).
 
+## 1.23.2
+
+### Düzeltilenler
+
+- **Bellek yetmediğinde açık bir uyarı:** Cihazın belleği parolanı denemeye yetmezse KeyKey artık bunu açıkça söylüyor: kilit ekranında, yedekten geri yüklerken, senkrona katılırken, kimliğini doğrularken, ana parolayı değiştirirken ve yeni kurtarma anahtarı alırken. Bu deneme yanlış parola sayılmıyor, bekleme cezası da doğmuyor.
+- **Değiştirilmiş dosyalara karşı daha sağlam:** Kurcalanmış bir kasa ya da yedek dosyası artık KeyKey'in kendi kullandığından fazla bellek isteyemiyor; düşük bellekli telefonlarda uygulamayı kapattıramıyor. KeePass'ten içe aktarılan dosyalar için de bellek sınırı 256 MiB.
+
 ## 1.23.1
 
 ### Düzeltilenler
