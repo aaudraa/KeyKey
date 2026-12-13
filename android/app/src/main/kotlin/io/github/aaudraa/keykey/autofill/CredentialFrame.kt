@@ -26,12 +26,15 @@ object CredentialFrame {
             ?: credentialKinds.firstNotNullOfOrNull { kind -> form.of(kind).minOrNull() }
             ?: return Result(form, null, null)
         val frame = fields[anchor].frameDomain?.lowercase(Locale.ROOT)
+        val scheme = fields[anchor].frameScheme?.lowercase(Locale.ROOT)
+        // Çerçeve alan adı ve şemayla birlikte tanınır: aynı alan adının
+        // http sayfası https çerçevesiyle aynı köken değildir; ağı ele geçiren
+        // biri http sayfaya kendi parola kutusunu koyabilir.
+        fun sameFrame(index: Int) =
+            fields[index].frameDomain?.lowercase(Locale.ROOT) == frame &&
+                fields[index].frameScheme?.lowercase(Locale.ROOT) == scheme
         val kept = form.fields.mapValues { (kind, indices) ->
-            if (kind !in credentialKinds) {
-                indices
-            } else {
-                indices.filter { fields[it].frameDomain?.lowercase(Locale.ROOT) == frame }
-            }
+            if (kind !in credentialKinds) indices else indices.filter { sameFrame(it) }
         }.filterValues { it.isNotEmpty() }
         return Result(ParsedForm(kept), frame, fields[anchor].frameScheme)
     }

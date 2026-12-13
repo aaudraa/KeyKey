@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:keykey/features/autofill/application/autofill_bridge.dart';
+import 'package:keykey/features/autofill/domain/domain_name.dart';
 import 'package:keykey/features/autofill/domain/login_matcher.dart';
 import 'package:keykey/features/vault/data/login_repository.dart';
 
@@ -17,6 +18,17 @@ enum FillWarning {
 
   /// Kayda bağlı uygulamanın paket adı aynı, imzası farklı.
   signatureMismatch,
+}
+
+/// [host], kayıttaki adreslerden birinin alt alan adı mı.
+bool _underRecordHost(LoginItem item, String? host) {
+  if (host == null) return false;
+  final target = DomainName.normalize(host);
+  if (target == null) return false;
+  return item.content.urls.any((url) {
+    final recorded = DomainName.hostOfUrl(url);
+    return recorded != null && target.endsWith('.$recorded');
+  });
 }
 
 bool _contains(Iterable<LoginItem> items, LoginItem item) =>
@@ -67,6 +79,20 @@ LoginItem? directFillCandidate({
   required LoginMatches matches,
 }) {
   if (matches.matches.length != 1) return null;
+  // Kardeş alt alan adı (`baska.uni.edu`'da `portal.uni.edu` kaydı) başka
+  // birinin sitesi olabilir: liste açılır, kullanıcı kaydın adresini görüp
+  // seçer (denetim, 2026-12-13). Sayfa kayıttaki adresin alt alan adıysa
+  // (`giris.banka.com`'da `banka.com` kaydı) sorulmaz: üst alan adının
+  // çerezleri de alt alan adlarına gider, yeni bir güven eklenmez. Bu
+  // istisna bilinçlidir: üst alan adına (ör. `uni.edu`) kaydedilen hesap o
+  // alan adının her alt alan adında sorulmadan dolar; kullanıcı üst alan
+  // adını kaydettiyse alt alan adlarına güveniyor sayılır. Yalnızca kendi
+  // konağına ait ve `__Host-` çerezleri buna girmez.
+  final match = matches.matches.single;
+  if (match.kind == LoginMatchKind.sameSite &&
+      !_underRecordHost(match.item, target.webDomain)) {
+    return null;
+  }
   if (matches.signatureMismatches.isNotEmpty) return null;
   if (target.showsWebPage) return null;
   // Sitede yalnızca https sorulmadan doldurulur; bildirilmeyen bağlantı türü

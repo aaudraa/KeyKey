@@ -88,6 +88,22 @@ class CredentialFrameTest {
     }
 
     @Test
+    fun aynıAlanAdınınHttpSayfasındakiParolaAlanıDoldurulmuyor() {
+        // Ağı ele geçiren biri http sayfaya kendi parola kutusunu ve aynı
+        // alan adının https giriş çerçevesini koyar; kullanıcı çerçevedeki
+        // kutuya dokunur. Parola yalnızca https çerçevesine yazılır.
+        val result = restrict(
+            input("password", "password", "banka.example").copy(frameScheme = "http"),
+            input("email", "email", "banka.example").copy(isFocused = true),
+            input("password", "password", "banka.example"),
+        )
+
+        assertEquals("https", result.frameScheme)
+        assertEquals(listOf(1), result.form.of(FieldKind.USERNAME))
+        assertEquals(listOf(2), result.form.of(FieldKind.PASSWORD))
+    }
+
+    @Test
     fun alanAdıBüyükKüçükHarfeDuyarsız() {
         val result = restrict(
             input("password", "password", "Banka.Example"),
