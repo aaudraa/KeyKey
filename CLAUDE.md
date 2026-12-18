@@ -6,7 +6,8 @@ Bu dosya yalnızca kuralları içerir. Durum, plan ve kararların tek kaynağı 
 
 ## Çalışma
 
-- Küçük adımlarla ilerle ve commit'leri push'la. Yeni faza kullanıcı onay vermeden başlama.
+- Küçük adımlarla ilerle ve commit'leri push'la. Proje sahibi yeni fazlara, sürüm çıkarmaya, taslağı yayınlamaya ve Play yüklemelerine kalıcı izin verdi (2026-12-13: "ben her zaman yayınlamana izin veriyorum"); bunlar için ayrıca onay bekleme. Play üretimi her zaman kademeli başlar (varsayılan %20, ilk adımda en çok %50), %100'e rapordan sonra çıkılır.
+- Kullanıcıya görünen her değişiklik bir sürümle biter; iş ancak kullanıcıya ulaşınca bitmiş sayılır. Yol: [`resources/docs/yayin.md`](resources/docs/yayin.md).
 - Her faz tek dalda yürür: `faz/<numara>-<kısa-ad>`. Biten dallar silinmez.
 - Eksik bir araç varsa etrafından dolaşma, kur.
 - Issue ve milestone'ları iş ilerledikçe güncel tut.
@@ -34,6 +35,14 @@ Bir faz, temizlik yapılıp kullanıcıya raporlanmadan bitmiş sayılmaz; sonra
 - Proje kodu olmayan her dosya `resources/` altına girer. Kökte yalnızca orada olmak zorunda olanlar kalır.
 - Commit, issue, PR, belge ve kod yorumları Türkçedir. Kod adları İngilizce kalır. `Closes #n` da İngilizce kalmalı.
 - Commit biçimi: `<tür>(<alan>): <kısa açıklama>`. Türler yol haritasının "Commit mesajları" bölümünde.
+
+## Telefon ve cihaz testleri
+
+- Telefon gereken bir adımdan önce proje sahibine telefonu bağlamasını ve ekranda ne yapacağını söyle. Bağlıyken her seferinde sorma, ama ne yapacağını tek satırla yaz.
+- Kullanıcıya görünen akışlar gerçek kullanıcının yolundan denenir: uygulamayı açıp gerçek bağlantıya ya da düğmeye dokunarak, kullanıcının kuracağı gibi kurarak. `adb install`, `am start` gibi kısa yollar kullanıldıysa raporda yazılır.
+- adb yalnızca gözlem (ekran görüntüsü, `uiautomator dump`, `dumpsys`) ve kullanıcının basacağı yere dokunmak için. İzin pencereleri ve kişisel seçimler proje sahibine bırakılır.
+- Kablosuz deneme: test APK'sı ayrı bir applicationId ile derlenir ve GitHub'da taslak ön yayına (`deneme-<konu>-<n>`) yüklenir. Aynı konudaki küçük düzeltme aynı adlı APK'nın yerine geçer; konu bir sürümle yayınlanınca taslak silinir.
+- Emülatör, otomatik doldurma ve derleme tuzakları: [`resources/docs/gelistirme-notlari.md`](resources/docs/gelistirme-notlari.md).
 
 ## Kontroller
 
