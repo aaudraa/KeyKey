@@ -1,6 +1,6 @@
 # Faz 4: Yeni tasarım, uygulama planı
 
-> **Uygulayan için:** Görevler sırayla, her biri kendi test döngüsüyle yürür (superpowers:executing-plans). Proje sahibinin isteğiyle alt ajan kullanılmaz; uygulamayı ana oturum yapar, yalnızca en sondaki bütün dal incelemesi taze bir alt ajana verilir. Adımlar `- [ ]` ile işaretlenir. Takip: #14.
+> **Uygulayan için:** Görevler sırayla, her biri kendi test döngüsüyle yürür. Proje sahibinin isteğiyle alt ajan kullanılmaz; uygulamayı ana oturum yapar, yalnızca en sondaki bütün dal incelemesi taze bir alt ajana verilir. Adımlar `- [ ]` ile işaretlenir. Takip: #14.
 
 **Amaç:** KeyKey'in arayüzünü tasarım belgesindeki yeni görünüşe geçirmek: ana sayfa, tek Kasa sekmesi, yalnızca simgeli yüzen cam hap menü, renkli kayıtlar, Figtree, kasa kadranlı kilit ekranı. Sürüm 1.16.0.
 

@@ -1,6 +1,6 @@
 # Faz 3: Windows sürümü, uygulama planı
 
-> **Uygulayan için:** Görevler sırayla, her biri kendi test döngüsüyle yürür (superpowers:executing-plans). Adımlar `- [ ]` ile işaretlenir. Takip: #9.
+> **Uygulayan için:** Görevler sırayla, her biri kendi test döngüsüyle yürür. Adımlar `- [ ]` ile işaretlenir. Takip: #9.
 
 **Amaç:** KeyKey'in Windows 11 (x64) sürümü: kasa, kayıtlar, 2FA, yedek, Google Drive ve WebDAV senkronu, Windows Hello; Microsoft Store ve GitHub'dan dağıtım.
 
