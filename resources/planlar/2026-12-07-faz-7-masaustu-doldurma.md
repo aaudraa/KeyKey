@@ -1,6 +1,6 @@
 # Faz 7: Windows'ta kısayolla doldurma — uygulama planı
 
-> **Ajanlar için:** Bu plan proje sahibinin isteğiyle ana oturumda, görev görev uygulanır (superpowers:executing-plans). Adımlar `- [ ]` ile işaretlenir.
+> **Ajanlar için:** Bu plan proje sahibinin isteğiyle ana oturumda, görev görev uygulanır. Adımlar `- [ ]` ile işaretlenir.
 
 **Amaç:** Windows'ta Ctrl+Shift+L ile her penceredeki giriş kutusuna KeyKey'den kullanıcı adı, parola ya da 2FA kodu yazmak; bildirim alanı, başlangıç ve kurulum dosyası için uygulama içi güncelleme.
 

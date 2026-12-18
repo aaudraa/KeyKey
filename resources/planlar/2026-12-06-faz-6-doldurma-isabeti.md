@@ -1,6 +1,6 @@
 # Faz 6: Otomatik doldurma isabeti — uygulama planı
 
-> **Ajanlar için:** Bu plan görev görev uygulanır (superpowers:executing-plans, ana oturumda). Adımlar `- [ ]` kutularıyla izlenir.
+> **Ajanlar için:** Bu plan görev görev uygulanır (ana oturumda). Adımlar `- [ ]` kutularıyla izlenir.
 
 **Amaç:** "KeyKey ile doldur" önerisi mesaj, yorum, yanıt ve arama kutularında hiç çıkmasın; yanlış yerde çıkarsa kullanıcı onu o uygulama için kapatabilsin.
 

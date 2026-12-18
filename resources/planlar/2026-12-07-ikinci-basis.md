@@ -1,6 +1,6 @@
 # Kutuyu göremeyince ikinci basış — uygulama planı
 
-> **Ajanlar için:** superpowers:executing-plans ile görev görev uygulanır. Adımlar `- [ ]` ile izlenir.
+> **Ajanlar için:** Görev görev uygulanır. Adımlar `- [ ]` ile izlenir.
 
 **Amaç:** Hedefte odaklı kutu görünmüyorsa KeyKey körlemesine yazmaz; seçim bekletilir, kullanıcı kutuya tıklayıp kısayola yeniden basınca yazılır.
 

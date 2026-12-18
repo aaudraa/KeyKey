@@ -1,6 +1,6 @@
 # Faz 2: Google Drive senkronu, uygulama planı
 
-> **Uygulayan için:** Görevler sırayla, her biri kendi test döngüsüyle yürür (superpowers:executing-plans). Adımlar `- [ ]` ile işaretlenir. Takip: #8.
+> **Uygulayan için:** Görevler sırayla, her biri kendi test döngüsüyle yürür. Adımlar `- [ ]` ile işaretlenir. Takip: #8.
 
 **Amaç:** Senkronun ikinci taşıyıcısı olarak Google Drive'ın uygulama klasörü; kullanıcı yalnızca Google hesabını seçer.
 

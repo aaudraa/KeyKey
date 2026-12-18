@@ -1,6 +1,6 @@
 # Faz 5: Senkronu durdurma ve ayarlar — uygulama planı
 
-> **Ajanlar için:** Bu plan görev görev uygulanır (superpowers:executing-plans, ana oturumda). Adımlar `- [ ]` kutularıyla izlenir.
+> **Ajanlar için:** Bu plan görev görev uygulanır (ana oturumda). Adımlar `- [ ]` kutularıyla izlenir.
 
 **Amaç:** Kaldır ve "Bütün cihazlarda kapat" öteki cihazları gerçekten durdursun, istenirse kasalarını silsin; Ayarlar ekranı anlaşılır bölümlere ayrılsın.
 
